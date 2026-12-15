@@ -60,6 +60,7 @@ input.nm:focus{outline:2px solid var(--pc,var(--acc));outline-offset:0}
 .opt span{text-align:center;font-weight:700}
 .go{margin-left:auto;height:56px;padding:0 34px;border:0;border-radius:10px;background:var(--acc);color:#231500;font-weight:700;font-size:20px;box-shadow:0 6px 0 #8a5300}
 .go:hover{filter:brightness(1.08)}
+#reset{margin-left:auto;height:56px}#reset+.go{margin-left:0}
 .go:active{transform:translateY(3px);box-shadow:0 3px 0 #8a5300}
 .ghost{height:44px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:#2a3121}
 .pads{margin-top:14px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line);font-size:14px;color:var(--dim);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
@@ -156,6 +157,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div class="opt"><label>Tank speed</label><button data-o="spd" data-d="-1">‹</button><span id="o-spd"></span><button data-o="spd" data-d="1">›</button></div>
         <div class="opt"><label>Aiming</label><button data-o="aim" data-d="-1">‹</button><span id="o-aim"></span><button data-o="aim" data-d="1">›</button></div>
         <div class="opt"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
+        <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
         <button class="go" id="start">Start</button>
       </div>
       <div class="err" id="err"></div>
@@ -260,7 +262,7 @@ const AU={ac:null,sfxOn:store.get('sfx',true),musOn:store.get('mus',true),buf:{}
 const SAMPLES=['body','tink1','tink2','tink3','clack','metal','boom','rumble','deep','drum','slam','click','lock','tick','ratchet','latch','gobig','spawnw','sting','stinglong','fireworks','slambig','shutter','whoosh','impact'];
 const MUSVOL=.55,SFXVOL=.9;
 function initAudio(){
-  if(AU.ac){if(AU.ac.state==='suspended')AU.ac.resume();return}
+  if(AU.ac){if(AU.ac.state!=='running'&&AU.ac.state!=='closed')AU.ac.resume().catch(()=>{});if(AU.ac.state!=='closed')return;AU.ac=null}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   const ac=AU.ac=new AC();
   AU.master=ac.createGain();AU.master.gain.value=.85;
@@ -649,7 +651,7 @@ function touchGeo0(){
   const fr=R*.6;return {R,L:{x:cx,y:by},A:{x:innerWidth-cx,y:by},F:{x:innerWidth-Math.max(fr+12,side*.5),y:by-R-20-fr,r:fr}}}
 function tStart(e){const G=touchGeo(),x=e.clientX,y=e.clientY,o={id:e.pointerId,x,y,t0:performance.now(),far:0};TS.seen=true;
   if(x<innerWidth/2){if(TS.L)return;TS.L=o}
-  else if(!G.A||Math.hypot(x-G.F.x,y-G.F.y)<G.F.r*1.4||(view.mode==='side'&&y<G.F.y+G.F.r*.6&&x>innerWidth-view.side)||(view.mode==='bottom'&&y>innerHeight-view.band&&x<G.F.x+G.F.r*1.2)){if(TS.F)return;o.bx=G.F.x;o.by=G.F.y;TS.F=o;TS.ftap++}
+  else if(!G.A||Math.hypot(x-G.F.x,y-G.F.y)<G.F.r*1.4||(view.mode==='side'&&y<G.F.y+G.F.r*.6&&x>innerWidth-view.side)||(view.mode==='bottom'&&y>innerHeight-view.band&&x<G.F.x+G.F.r*1.2)){if(TS.F)return;o.bx=x;o.by=y;TS.F=o;TS.ftap++}
   else{if(TS.R)return;TS.R=o;TS.aimed=true}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}}
 function tMove(e){const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY;if(k==='R'&&G.A){const v=stick(s,G.A,G.R);s.far=Math.max(s.far,v.m)}}}}
@@ -662,7 +664,7 @@ function fireStick(G){const s=TS.F;if(!s)return null;return stick(s,{x:s.bx,y:s.
 let ftapSeen=0;
 function touchInput(I){const G=touchGeo(),L=stick(TS.L,G.L,G.R),A=G.A?stick(TS.R,G.A,G.R):null,F=fireStick(G);
   if(L&&L.m>.12){const k=Math.min(1,(L.m-.12)/.7)/L.m;I.mx=L.x*k;I.my=L.y*k}
-  if(F&&F.m>.35)I.aim=Math.atan2(F.y,F.x);else if(A&&A.m>.2)I.aim=Math.atan2(A.y,A.x);
+  if(F&&F.m>.45)I.aim=Math.atan2(F.y,F.x);else if(A&&A.m>.2)I.aim=Math.atan2(A.y,A.x);
   I.fire=!!TS.F;if(TS.ftap!==ftapSeen){ftapSeen=TS.ftap;I.fire=true}
   I.lock=TS.aimed;return I}
 cv.addEventListener('pointerdown',e=>{initAudio();if(e.pointerType==='touch'){e.preventDefault();tStart(e)}else{mouse.down=true}});
@@ -866,13 +868,7 @@ function updateTank(t,dt){
     if(t.fireT>0){t.fireT-=dt;if(Math.random()<.5)parts.push({k:'fire',x:t.x+rnd(-12,12),y:t.y+rnd(-12,12),vx:rnd(-10,10),vy:rnd(-30,-10),life:rnd(.25,.5),age:0,r:rnd(8,14)})}
     if(t.wreckSmoke>0){t.wreckSmoke-=dt;t.smokeT-=dt;if(t.smokeT<0){t.smokeT=.09;parts.push({k:'smoke',x:t.x+rnd(-8,8),y:t.y+rnd(-8,8),vx:rnd(-10,10)+12,vy:rnd(-25,-10),life:rnd(1,1.8),age:0,r:rnd(8,14),g:26,dark:true})}}return}
   const I=(state==='play')?readInput(t):{mx:0,my:0,aim:null,fire:false};
-  if(!aimOn()){
-    if(t.bot&&I.aim!=null){// a bot with no turret to swing turns its whole tank toward the shot
-      const mv=Math.hypot(I.mx,I.my),md=Math.atan2(I.my,I.mx);
-      if(mv<.1||Math.abs(angDiff(md,I.aim))>.45){I.mx=Math.cos(I.aim)*.35;I.my=Math.sin(I.aim)*.35}
-    }
-    I.aim=null;
-  }
+  if(!aimOn()){tankDrive(t,I,dt);return afterMove(t,I,dt)}
   let mx=I.mx,my=I.my;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
   const mag=Math.min(1,ml);
   let tvx=0,tvy=0;
@@ -884,17 +880,37 @@ function updateTank(t,dt){
     const align=Math.max(0,Math.cos(angDiff(t.ang,face)));
     const sp=TUNE.speed*mag*align*align;
     tvx=Math.cos(want)*sp;tvy=Math.sin(want)*sp;
-    if(I.aim==null&&!I.lock&&(t.human||!aimOn()))t.aimWant=want;
+    if(I.aim==null&&!I.lock&&t.human)t.aimWant=want;
   }
   const k=1-Math.exp(-TUNE.accel*dt);
   t.vx+=(tvx-t.vx)*k;t.vy+=(tvy-t.vy)*k;
+  afterMove(t,I,dt);
+}
+// Aiming off: classic tank controls. Up/down drive forward and back, left/right turn on the spot; the gun faces forward.
+function tankDrive(t,I,dt){
+  let thr,turn;
+  if(t.bot){// bots think in directions, so turn that into throttle and steering; to shoot they swing the whole tank
+    const mv=Math.min(1,Math.hypot(I.mx,I.my)),md=Math.atan2(I.my,I.mx);
+    const shoot=I.aim!=null&&(t.bot.mode==='fight'||t.bot.bankHold>0||mv<.3);
+    let face=shoot?I.aim:mv>.1?md:t.ang;
+    if(!shoot&&mv>.1&&Math.abs(angDiff(t.ang,md))>2.2)face=md+Math.PI;// back up instead of turning all the way round
+    const d=angDiff(t.ang,face);turn=clamp(d*4,-1,1);
+    thr=mv>.1?mv*Math.cos(angDiff(t.ang,md)):0;if(!shoot)thr*=Math.max(0,Math.cos(d));
+  }else{thr=clamp(-I.my,-1,1);turn=clamp(I.mx,-1,1)}
+  t.ang+=turn*TUNE.turn*.42*dt;
+  const sp=TUNE.speed*thr*(thr<0?.75:1),k=1-Math.exp(-TUNE.accel*dt);
+  t.vx+=(Math.cos(t.ang)*sp-t.vx)*k;t.vy+=(Math.sin(t.ang)*sp-t.vy)*k;
+  if(!I.lock)t.aimWant=t.ang;
+  I.aim=null;
+}
+function afterMove(t,I,dt){
   const ox=t.x,oy=t.y;
   t.x+=t.vx*dt;t.y+=t.vy*dt;
   pushOut(t,TUNE.radius);
   for(const o of tanks){if(o===t||!o.alive)continue;const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy),m=TUNE.radius*2;if(d<m&&d>0){const p=(m-d)/2;t.x+=dx/d*p;t.y+=dy/d*p;o.x-=dx/d*p;o.y-=dy/d*p}}
   const moved=Math.hypot(t.x-ox,t.y-oy);t.tread+=moved;
   if(I.aim!=null)t.aimWant=I.aim;
-  else if(t.bot&&mag>.1)t.aimWant=Math.atan2(my,mx);
+  else if(t.bot&&aimOn()&&Math.hypot(I.mx,I.my)>.1)t.aimWant=Math.atan2(I.my,I.mx);
   if(t.aimWant!=null)t.tur=rotTo(t.tur,t.aimWant,TUNE.turretTurn*dt);
   if(I.fire&&fire(t)&&t.human&&state==='play')learnShot(t);
   t.cd-=dt;t.flash=Math.max(0,t.flash-dt*4);t.recoil=Math.max(0,t.recoil-dt*6);t.hurtV=Math.max(0,t.hurtV-dt*2.2);
@@ -1164,10 +1180,10 @@ function slotHTML(s,i){
   else if(online)h+=`<div class="info"><b>${esc(s.name||'Online friend')}</b><small>Playing online${s.ctl?` with ${esc(s.ctl)}`:''}</small></div>`;
   else if(bot){h+=cyc(i,'lvl',s.c.slice(5));
     h+=cyc(i,'st',`<span title="${esc(s.style==='Copycat'?(learnedStyle()?'Plays like the people who play WW0 on this device':'Still learning: play a few more rounds yourself first'):STYLES[s.style]?STYLES[s.style].d:'A different style each match')}">Style: ${s.style}</span>`,true)}
-  else{h+=cyc(i,'ctl',s.c);
+  else{h+=cyc(i,'ctl',s.c+(isKeysOnly(s.c)&&AIMS[aimIdx].v?' + mouse':''));
     if(s.c==='Gamepad')h+=`<div class="padst ${s.pad!=null&&pads()[s.pad]?'ok':'wait'}">${padLabel(s)}</div>`;
     if(isKeysOnly(s.c)){const k=keysOf(s.c,s.keys);
-      if(binding&&binding.i===i)h+=`<div class="padst wait">Press the key for <b>${KEY_ACTS[binding.k][1]}</b> <small>(Esc cancels)</small></div>`;
+      if(binding&&binding.i===i&&s.c==='Custom keys')h+=`<div class="padst wait">Press the key for <b>${KEY_ACTS[binding.k][1]}</b> <small>(tap anywhere to cancel)</small></div>`;
       else h+=`<div class="keyset">${KEY_ACTS.map(([a,n])=>`<span title="${n}"><kbd>${esc(keyName(k[a]))}</kbd><small>${n}</small></span>`).join('')}${s.c==='Custom keys'?`<button class="ghost sm" data-s="${i}" data-a="bind">Set keys</button>`:''}</div>`;
       h+=`<div class="note">${AIMS[aimIdx].v?'Aim with the mouse.':'Aiming is off: the turret follows where you drive.'}</div>`}
     h+=`<input class="nm" data-s="${i}" maxlength="12" placeholder="Name (optional)" value="${esc(s.name)}" autocomplete="off" spellcheck="false" aria-label="${C.n} player name">`}
@@ -1186,6 +1202,7 @@ function renderPads(){
     :`<b>Controllers:</b> <span>none found yet. Plug one in (or pair it), then press any button on it so the browser can see it.</span>`;
 }
 let padSig='',binding=null;
+document.addEventListener('click',e=>{if(binding&&!(e.target.closest&&e.target.closest('[data-a="bind"]'))){binding=null;setTimeout(()=>{if(state==='menu')renderLobby()},0)}},true);
 function bindKey(code){const b=binding;if(!b)return;
   if(code==='Escape'){binding=null;renderLobby();return}
   const taken=Object.values(b.keys);if(taken.includes(code)){SFX.blip(.6);return}
@@ -1196,7 +1213,7 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(a==='x'){if(s.c==='Online')NET.kicked.add(s.peer);slotCfg[i]=Object.assign(normSlot({c:'Off'}),{name:s.c==='Online'?'':s.name,lp:s.lp,lb:s.lb,style:s.style});SFX.blip(.8)}
   else if(a==='p'){if(isBotC(s.c)||s.c==='Off'){s.c=defaultPlayerCtl(i);s.pad=null}SFX.blip(1.2)}
   else if(a==='b'){if(!isBotC(s.c)){s.c='Bot: '+s.lb;s.pad=null}SFX.blip(1.2)}
-  else if(a==='ctl'){const L=playerCtls();s.c=L[(L.indexOf(s.c)+d+L.length)%L.length];s.lp=s.c;if(s.c!=='Gamepad')s.pad=null;SFX.blip(1.2)}
+  else if(a==='ctl'){binding=null;const L=playerCtls();s.c=L[(L.indexOf(s.c)+d+L.length)%L.length];s.lp=s.c;if(s.c!=='Gamepad')s.pad=null;SFX.blip(1.2)}
   else if(a==='lvl'){const k=LEVELS.indexOf(s.c.slice(5));s.lb=LEVELS[(k+d+LEVELS.length)%LEVELS.length];s.c='Bot: '+s.lb;SFX.blip(1.2)}
   else if(a==='bind'){binding={i,k:0,keys:{}};SFX.blip(1.2)}
   else if(a==='st'){const k=STYLE_NAMES.indexOf(s.style);s.style=STYLE_NAMES[(k+d+STYLE_NAMES.length)%STYLE_NAMES.length];SFX.blip(1.2)}
@@ -1220,6 +1237,11 @@ function tryStart(){
   $('err').textContent='';startMatch();
 }
 $('start').addEventListener('click',tryStart);
+$('reset').addEventListener('click',()=>{// settings back to default; players too, except friends who are connected online
+  aimIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;binding=null;
+  const def=[isTouchDev?'Touch':'WASD','Bot: Normal','Bot: Normal','Off'];
+  slotCfg=slotCfg.map((s,i)=>s.c==='Online'?s:normSlot({c:def[i]}));
+  saveLobby();renderLobby()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')){initAudio();SFX.blip(1.15)}},true);
 $('resume').addEventListener('click',()=>pause(false));
 $('quit').addEventListener('click',toMenu);
@@ -1521,7 +1543,7 @@ function drawSticks(col,tank){
     g.globalAlpha=1};
   base(TS.L,G.L,'DRIVE');if(G.A)base(TS.R,G.A,'AIM');
   // fire button: a shell icon, with the reload shown around the rim
-  const F0=G.F,down=!!TS.F,cd=tank&&tank.cd>0?clamp(tank.cd/TUNE.cooldown,0,1):0;const fv=fireStick(G);
+  const F0=G.F,down=!!TS.F,cd=tank&&tank.cd>0?clamp(tank.cd/TUNE.cooldown,0,1):0;const fv0=fireStick(G),fv=fv0&&fv0.m>.45?fv0:null;
   if(down){g.globalAlpha=.6;g.fillStyle='rgba(10,12,8,.38)';g.beginPath();g.arc(F0.x,F0.y,F0.r*1.5+6,0,7);g.fill();g.strokeStyle=col.c;g.lineWidth=2;g.stroke();g.globalAlpha=1}
   const F={x:F0.x+(fv&&aimOn()?fv.x*F0.r*1.2:0),y:F0.y+(fv&&aimOn()?fv.y*F0.r*1.2:0),r:F0.r};
   g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.arc(F.x+2,F.y+(down?2:5),F.r,0,7);g.fill();
@@ -1596,10 +1618,12 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{if(!AU.ac)return;if(document.hidden)AU.ac.suspend();else AU.ac.resume()});
+document.addEventListener('visibilitychange',()=>{if(!AU.ac)return;if(document.hidden)AU.ac.suspend();else AU.ac.resume().catch(()=>{})});
+addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
+['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={geo:()=>touchGeo(),TS,get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,los};
+window.__ww0={geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,los};
 }
 </script>
 </body>
