@@ -1506,7 +1506,7 @@ function startRound(){
     const left=sp.slice();active.forEach((o,k)=>{const want=side[o.s.team]||[];const j=want.find(x=>left.includes(x))??left[0];order[k]=j;left.splice(left.indexOf(j),1)})}
   active.forEach((o,k)=>{const t=makeTank(o.i,o.s,map.spawns[order[k]]);
     if(t.bot){if(styleLock[o.i])t.bot=newBrain(t.bot.level,styleLock[o.i]);styleLock[o.i]=t.bot.style;t.label=t.bot.style}// a random style stays for the whole match
-    if(o.s.c==='Online')t.peer=o.s.peer;
+    if(o.s.c==='Online')t.peer=o.s.peer;else if(o.s.was)t.lostKey=o.s.was.peer;
     tanks.push(t)});
   state='countdown';stTimer=CD_LEN;timeScale=1;setMusicMode('game');
   tanks.forEach((t,i)=>SFX.spawn(t.x,i));
@@ -1700,7 +1700,7 @@ const GAME_URL='https://claude.ai/artifact/SgK4zMRzj1F6io3AYmvWBU';
 const gameLink=()=>(NET.p2p?location.origin+location.pathname:GAME_URL)+'#'+NET.code;
 const CODECH='abcdefghjkmnpqrstuvwxyz23456789';
 const GUEST_CTL=isTouchDev?['Touch','Gamepad','WASD','Arrows']:['WASD','Arrows','Gamepad'];
-const NET={lobby:null,room:null,mode:null,code:null,ok:null,bn:[0],bnSeq:0,kf:[],kfSeq:0,snaps:[],prev:null,hostPeer:null,mySlot:-1,myPeer:null,
+const NET={gid:(()=>{let g='';try{g=sessionStorage.getItem('ww0.gid')||''}catch(_){}if(!/^[a-z0-9]{10}$/.test(g)){g='';for(let i=0;i<10;i++)g+='abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0];try{sessionStorage.setItem('ww0.gid',g)}catch(_){}}return g})(),keyPeer:new Map(),lobby:null,room:null,mode:null,code:null,ok:null,bn:[0],bnSeq:0,kf:[],kfSeq:0,snaps:[],prev:null,hostPeer:null,mySlot:-1,myPeer:null,
   ctlIdx:0,gpad:null,fc:0,lastFire:false,sendT:0,kicked:new Set(),unsub:[],gcount:-1,lbSig:'',shellObjs:new Map(),bnShown:0,kfShown:0,joinedAt:0,myAim:null,lastHP:null};
 function netErr(e){const c=e&&e.code;if(['revoked','not_granted','capability_disabled','capability_removed','transform_error','not_permitted'].includes(c)){NET.ok=false}
   const msg=c==='not_permitted'||c==='not_granted'?'Online play is not available for this account here.':c==='limit_reached'?'Too many games open right now. Try again in a moment.':'Lost the connection. Try again.';
@@ -1728,30 +1728,34 @@ function p2pLobby(){return {join:async(name,role)=>{await loadPeerJS();return p2
 function p2pRoom(name,role){
   const opts=Object.assign({debug:0},window.WW0_PEER_OPTS||{});
   const hostId='ww0game-'+name;
-  let me=null,mine={},closed=false;const others=new Map(),conns=new Map(),subs=[];let snap=Object.freeze([]);
+  let me=null,mine={},closed=false,peer=null;const others=new Map(),conns=new Map(),subs=[];let snap=Object.freeze([]);
   const entry=(peer,pres,isMe)=>Object.freeze({peer,by:null,isMe,sameTab:isMe,kind:'viewer',guest:false,presence:Object.freeze(Object.assign({},pres||{})),updatedAt:Date.now()});
   const rebuild=()=>{snap=Object.freeze([entry(me||'me',mine,true),...others.values()]);subs.forEach(f=>{try{f({peers:snap,joined:[],left:[],updated:[]})}catch(_){}})};
   const byes=new Set();
-  const wire=c=>{c.on('data',d=>{if(d&&typeof d==='object'&&d.bye){byes.add(c.peer);others.delete(c.peer);rebuild();return}if(d&&typeof d==='object'&&d.p&&typeof d.p==='object'){byes.delete(c.peer);others.set(c.peer,entry(c.peer,d.p,false));rebuild()}});
-    c.on('close',()=>{conns.delete(c.peer);others.delete(c.peer);rebuild()});c.on('error',()=>{});
+  const wire=c=>{c.on('data',d=>{if(d&&typeof d==='object'&&d.bye){byes.add(c.peer);others.delete(c.peer);rebuild();return}if(d&&typeof d==='object'&&d.p&&typeof d.p==='object'){conns.set(c.peer,c);byes.delete(c.peer);others.set(c.peer,entry(c.peer,d.p,false));rebuild()}});
+    c.on('close',()=>{if(conns.get(c.peer)===c){conns.delete(c.peer);others.delete(c.peer);rebuild()}});c.on('error',()=>{});
     const hello=()=>{conns.set(c.peer,c);try{c.send({p:mine})}catch(_){}};if(c.open)hello();else c.on('open',hello)};
-  return new Promise((resolve,reject)=>{
-    const peer=role==='host'?new Peer(hostId,opts):new Peer(opts);
-    let retry=null;
-    const connectHost=()=>{if(closed)return;const c=peer.connect(hostId,{serialization:'json',reliable:true});wire(c)};
-    peer.on('open',id=>{me=id;rebuild();
-      if(role!=='host'){connectHost();retry=setInterval(()=>{if(!conns.size)connectHost()},1500)}
-      resolve(room)});
-    peer.on('connection',c=>{if(role==='host')wire(c);else c.close()});
-    peer.on('error',e=>{if(e&&e.type==='peer-unavailable')return;if(!me)reject({code:e&&e.type==='unavailable-id'?'limit_reached':'upstream_error',message:String(e&&e.type)})});
-    peer.on('disconnected',()=>{if(!closed)try{peer.reconnect()}catch(_){}});
-    const room={name,
-      presence:async patch=>{const next=Object.assign({},mine);for(const k in patch){if(patch[k]===null)delete next[k];else next[k]=patch[k]}mine=JSON.parse(JSON.stringify(next));for(const c of conns.values()){try{const dc=c.dataChannel;if(dc&&dc.bufferedAmount>262144)continue;c.send({p:mine})}catch(_){}}snap=Object.freeze([entry(me||'me',mine,true),...others.values()])},
-      peers:()=>snap,onPeers:f=>{subs.push(f);setTimeout(()=>f({peers:snap,joined:snap,left:[],updated:[]}),0);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
-      emit:async()=>{},on:()=>()=>{},connected:()=>!closed,onConnection:f=>{setTimeout(()=>f(!closed));return()=>{}},
-      gone:p=>byes.has(p),
-      leave:async()=>{closed=true;clearInterval(retry);for(const c of conns.values()){try{c.send({bye:1})}catch(_){}}await new Promise(r=>setTimeout(r,120));try{peer.destroy()}catch(_){}}};
-  });
+  const connectHost=()=>{if(closed||!peer||peer.destroyed||peer.disconnected||!me)return;try{wire(peer.connect(hostId,{serialization:'json',reliable:true}))}catch(_){}};
+  let done=null;
+  // a Peer that dies (lost signaling, phone slept) is replaced by a fresh one; the game keys friends by their own id, not the Peer's
+  const start=()=>{const p=role==='host'?new Peer(hostId,opts):new Peer(opts);peer=p;
+    p.on('open',id=>{if(peer!==p)return;me=id;rebuild();if(role!=='host')connectHost();if(done){done[0](room);done=null}});
+    p.on('connection',c=>{if(peer!==p){try{c.close()}catch(_){}return}if(role==='host')wire(c);else c.close()});
+    p.on('error',e=>{const t=e&&e.type;if(t==='peer-unavailable')return;
+      if(done&&!me){const rj=done[1];done=null;closed=true;try{p.destroy()}catch(_){}rj({code:t==='unavailable-id'?'limit_reached':'upstream_error',message:String(t)});return}
+      if(t==='unavailable-id'&&peer===p)try{p.destroy()}catch(_){}});
+    p.on('disconnected',()=>{setTimeout(()=>{try{if(!closed&&peer===p&&p.disconnected&&!p.destroyed)p.reconnect()}catch(_){}},400)});
+    p.on('close',()=>{if(!closed&&peer===p)setTimeout(()=>{if(!closed&&peer===p)start()},2000)})};
+  const room={name,
+    presence:async patch=>{const next=Object.assign({},mine);for(const k in patch){if(patch[k]===null)delete next[k];else next[k]=patch[k]}mine=JSON.parse(JSON.stringify(next));for(const c of conns.values()){try{const dc=c.dataChannel;if(dc&&dc.bufferedAmount>262144)continue;c.send({p:mine})}catch(_){}}snap=Object.freeze([entry(me||'me',mine,true),...others.values()])},
+    peers:()=>snap,onPeers:f=>{subs.push(f);setTimeout(()=>f({peers:snap,joined:snap,left:[],updated:[]}),0);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
+    emit:async()=>{},on:()=>()=>{},connected:()=>!closed,onConnection:f=>{setTimeout(()=>f(!closed));return()=>{}},
+    gone:p=>byes.has(p),
+    // throw the connection away (no goodbye) and come back with a fresh Peer
+    renew:()=>{if(closed)return;const old=peer;peer=null;me=null;for(const c of conns.values()){try{c.close()}catch(_){}}conns.clear();others.clear();rebuild();try{old&&old.destroy()}catch(_){}start()},
+    leave:async()=>{closed=true;clearInterval(retry);for(const c of conns.values()){try{c.send({bye:1})}catch(_){}}await new Promise(r=>setTimeout(r,120));try{peer&&peer.destroy()}catch(_){}}};
+  const retry=setInterval(()=>{if(role!=='host'&&!closed&&!conns.size)connectHost()},1500);
+  return new Promise((resolve,reject)=>{done=[resolve,reject];start()});
 }
 async function netInit(){
   if(!window.claude||typeof window.claude.use!=='function'){
@@ -1772,17 +1776,19 @@ async function hostGame(){
   {const iv=setInterval(()=>{if(NET.mode==='host')hostPeers()},1000);NET.unsub.push(()=>clearInterval(iv))}
   hostSend(performance.now(),true);renderOnline();
 }
-const NET_GRACE=20000;// how long a dropped friend keeps their tank and slot while they reconnect
+const NET_GRACE=30000;// how long a dropped friend keeps their tank and slot while they reconnect
+const keyOf=p=>{const g=p&&p.presence&&p.presence.gid;return typeof g==='string'&&/^[a-z0-9]{10}$/.test(g)?'g:'+g:p.peer};
 function liveGuests(){const now=Date.now(),seen=NET.seenAt||(NET.seenAt=new Map());const live=new Set();
-  for(const p of guestPeers()){seen.set(p.peer,now);live.add(p.peer)}
-  for(const [peer,t] of seen){if(live.has(peer))continue;const gone=NET.room&&NET.room.gone&&NET.room.gone(peer);if(!gone&&now-t<NET_GRACE)live.add(peer);else seen.delete(peer)}
+  for(const p of guestPeers()){const k=keyOf(p);NET.keyPeer.set(k,p.peer);if(NET.p2p&&now-(p.updatedAt||now)>2500)continue;seen.set(k,now);live.add(k)}// silent for a while: counts as dropped
+  for(const [k,t] of seen){if(live.has(k))continue;const gone=NET.room&&NET.room.gone&&NET.room.gone(NET.keyPeer.get(k));if(!gone&&now-t<NET_GRACE)live.add(k);else seen.delete(k)}
   return live}
 function guestPeers(){return NET.room?NET.room.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.role==="guest"):[]}
 function hostPeers(){
   const live=liveGuests();
-  // a friend left in the middle of a match: a bot takes over their tank
-  tanks.forEach(t=>{if(t.ctrl==='Online'&&!live.has(t.peer)){const st=pick(Object.keys(STYLES));t.ctrl='Bot: Normal';t.human=false;t.bot=newBrain('Normal',st);t.label=st;hud()}});
-  cfg&&cfg.slots&&cfg.slots.forEach((s,i)=>{if(s.c==='Online'&&!live.has(s.peer))cfg.slots[i]={c:'Bot: Normal',style:'Random'}});
+  // a friend left in the middle of a match: a bot takes over their tank (and hands it back if they return)
+  tanks.forEach(t=>{if(t.ctrl==='Online'&&!live.has(t.peer)){const st=pick(Object.keys(STYLES));t.lostKey=t.peer;t.ctrl='Bot: Normal';t.human=false;t.bot=newBrain('Normal',st);t.label=st;hud()}});
+  tanks.forEach(t=>{if(t.lostKey&&t.ctrl!=='Online'&&live.has(t.lostKey)&&!tanks.some(o=>o.ctrl==='Online'&&o.peer===t.lostKey)){t.ctrl='Online';t.human=true;t.bot=null;delete t.label;t.peer=t.lostKey;t.lostKey=null;hud()}});
+  cfg&&cfg.slots&&cfg.slots.forEach((s,i)=>{if(s.c==='Online'&&!live.has(s.peer))cfg.slots[i]={c:'Bot: Normal',style:'Random',was:s};else if(s.was&&live.has(s.was.peer)&&!cfg.slots.some(o=>o.c==='Online'&&o.peer===s.was.peer))cfg.slots[i]=s.was});
   assignGuests();
   const n=guestPeers().length;if(n!==NET.gcount){NET.gcount=n;renderOnline()}
 }
@@ -1790,19 +1796,20 @@ function assignGuests(){
   if(NET.mode!=='host'||state!=='menu')return;
   let changed=false;const gp=guestPeers();const live=liveGuests();
   slotCfg.forEach((s,i)=>{if(s.c==='Online'&&!live.has(s.peer)){slotCfg[i]=normSlot({c:'Off',lb:s.lb});changed=true}});
-  for(const p of gp){const nm=cleanName(p.presence.nm),ctl=GUEST_CTL.includes(p.presence.ctl)?p.presence.ctl:'';
-    const cur=slotCfg.find(s=>s.c==='Online'&&s.peer===p.peer);
+  for(const p of gp){const nm=cleanName(p.presence.nm),ctl=GUEST_CTL.includes(p.presence.ctl)?p.presence.ctl:'';const k=keyOf(p);
+    const cur=slotCfg.find(s=>s.c==='Online'&&s.peer===k);
     if(cur){if(cur.name!==nm||cur.ctl!==ctl){cur.name=nm;cur.ctl=ctl;changed=true}continue}
-    if(NET.kicked.has(p.peer))continue;
+    if(NET.kicked.has(k))continue;
     let i=slotCfg.findIndex(s=>s.c==='Off');if(i<0)i=slotCfg.findIndex(s=>isBotC(s.c));if(i<0)break;
-    slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb}),{c:'Online',peer:p.peer,name:nm,ctl,team:slotCfg[i].team??i%2});changed=true;SFX.join()}
+    slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb}),{c:'Online',peer:k,name:nm,ctl,team:slotCfg[i].team??i%2});changed=true;SFX.join()}
   if(changed)renderLobby();
 }
 const num=(x,a,b)=>typeof x==='number'&&isFinite(x)?clamp(x,a,b):0;
 function netInput(t){
   const I={mx:0,my:0,aim:null,fire:false,lock:false};
-  const p=NET.room&&NET.room.peers().find(q=>q.peer===t.peer);
+  let p=null;if(NET.room)for(const q of NET.room.peers()){if(!q.sameTab&&keyOf(q)===t.peer&&(!p||(q.updatedAt||0)>(p.updatedAt||0)))p=q}
   const v=p&&p.presence&&p.presence.in;if(!Array.isArray(v))return I;
+  if(NET.p2p&&Date.now()-(p.updatedAt||0)>900){if(typeof v[2]==='number'&&isFinite(v[2]))I.aim=v[2];return I}// nothing new from them: stop, don't keep driving
   I.mx=num(v[0],-1,1);I.my=num(v[1],-1,1);if(typeof v[2]==='number'&&isFinite(v[2]))I.aim=v[2];I.fire=v[3]===1;I.lock=v[4]===1;
   const fc=num(v[5],0,1e9);if(t.fcSeen!=null&&fc>t.fcSeen)I.fire=true;t.fcSeen=fc;
   return I;
@@ -1835,23 +1842,29 @@ async function joinGame(raw){
   NET.room=room;NET.mode='guest';NET.code=code;NET.joinedAt=performance.now();NET.hostPeer=null;NET.snaps=[];NET.prev=null;NET.lbSig='';
   $('err').textContent='';guestToWait();$('gStatus').textContent='Looking for the host…';
   NET.unsub.push(room.onPeers(()=>guestPeersChange(),e=>netErr(e)));
+  {const iv=setInterval(guestWatch,500);NET.unsub.push(()=>clearInterval(iv))}
   renderGuestCtl();
 }
+const GUEST_GIVEUP=75000;
+// guest watchdog: host silent? reconnect with a fresh connection; only give up after a long time and several tries
+function guestWatch(){
+  if(NET.mode!=='guest'||!NET.room||!NET.hostPeer)return;const now=Date.now(),h=findHost();
+  if(h&&(!NET.p2p||now-(h.updatedAt||now)<2500)){if(NET.lostAt){NET.lostAt=0;NET.tries=0;banner('Reconnected!',1200)}return}
+  if(!NET.lostAt){NET.lostAt=now;NET.tries=0;NET.renewAt=now;banner('Connection hiccup<small>Reconnecting to the host…</small>')}
+  if(NET.p2p&&NET.room.renew&&now-NET.lostAt>3000&&now-NET.renewAt>6000){NET.renewAt=now;NET.tries++;NET.room.renew()}
+  if(now-NET.lostAt>GUEST_GIVEUP&&(!NET.p2p||NET.tries>=3)){const c=NET.code;leaveGame(`Lost the connection to the host. Enter code ${c.slice(4).toUpperCase()} to join again.`)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.mode==='guest'&&NET.lostAt){NET.tries=0;NET.lostAt=Date.now()-3500;NET.renewAt=0}});
 function findHost(){return NET.room?NET.room.peers().find(p=>!p.sameTab&&p.presence&&p.presence.role==="host"):null}
 function guestPeersChange(){
   const h=findHost();
-  if(!h){if(!NET.hostPeer)return;
-    if(NET.room&&NET.room.gone&&NET.room.gone(NET.hostPeer)){leaveGame('The host left the game.');return}
-    if(!NET.lostAt){NET.lostAt=Date.now();banner('Connection hiccup<small>Reconnecting to the host…</small>');
-      const iv=setInterval(()=>{if(!NET.lostAt||!NET.mode){clearInterval(iv);return}if(Date.now()-NET.lostAt>NET_GRACE){clearInterval(iv);NET.lostAt=0;leaveGame('Lost the connection to the host.')}},500);NET.unsub.push(()=>clearInterval(iv))}
-    return}
-  if(NET.lostAt){NET.lostAt=0;banner('Reconnected!',900)}
+  if(!h){if(NET.hostPeer&&NET.room&&NET.room.gone&&NET.room.gone(NET.hostPeer))leaveGame('The host left the game.');return}
   NET.hostPeer=h.peer;
   const me=NET.room.peers().find(p=>p.isMe&&p.sameTab);NET.myPeer=me?me.peer:null;
   if(h.presence===NET.lastHP)return;NET.lastHP=h.presence;
   const lb=h.presence.lb,g=h.presence.g;
   {const av=g&&g.aim!=null?g.aim:lb&&lb.aim!=null?lb.aim:1;const was=NET.aim;NET.aim=av!==0;if(was!==NET.aim)renderGuestCtl()}
-  if(lb&&Array.isArray(lb.sl))NET.mySlot=lb.sl.findIndex(x=>Array.isArray(x)&&x[0]==='Online'&&x[1]===NET.myPeer);
+  if(lb&&Array.isArray(lb.sl))NET.mySlot=lb.sl.findIndex(x=>Array.isArray(x)&&x[0]==='Online'&&(x[1]==='g:'+NET.gid||x[1]===NET.myPeer));
   if(g&&typeof g==='object'&&Array.isArray(g.tk)&&Array.isArray(g.sh)){
     NET.snaps.push({t:performance.now(),g});if(NET.snaps.length>40)NET.snaps.shift();
     if(state==='gwait'){state='net';$('guest').classList.add('hide');$('hint').classList.remove('hide')}
@@ -1864,7 +1877,7 @@ function renderGuest(lb){
   if(!lb||!Array.isArray(lb.sl))return;const sig=JSON.stringify(lb)+NET.myPeer;if(sig===NET.lbSig)return;NET.lbSig=sig;
   const mine=NET.mySlot;
   $('gStatus').innerHTML=mine>=0?`Connected. You are ${cspan(mine)}. Waiting for the host to start…`:'Connected. All 4 tanks are taken, so you are watching. You will get a tank when a slot opens.';
-  $('gSlots').innerHTML=lb.sl.slice(0,4).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const tmn=lb.tms===1&&TEAM_C[c[3]]?' · '+TEAM_C[c[3]].n:'';const lab0=c[0]==='Online'?(c[1]===NET.myPeer?'You':nm||'Online friend'):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');const lab=c[0]==='Off'?lab0:lab0+tmn;return `<div style="color:${COLORS[i].c}"><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}</small></div>`}).join('')+
+  $('gSlots').innerHTML=lb.sl.slice(0,4).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const tmn=lb.tms===1&&TEAM_C[c[3]]?' · '+TEAM_C[c[3]].n:'';const lab0=c[0]==='Online'?(c[1]==='g:'+NET.gid||c[1]===NET.myPeer?'You':nm||'Online friend'):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');const lab=c[0]==='Off'?lab0:lab0+tmn;return `<div style="color:${COLORS[i].c}"><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}</small></div>`}).join('')+
     `<div><span>Rules</span><small style="color:var(--dim)">${lb.tms===1?'Teams'+(lb.ff===1?' (no friendly fire)':'')+', ':''}${lb.aim===0?'Aiming off, ':''}${num(lb.bnc,0,3)} ricochet${lb.bnc===1?'':'s'}, ${lb.self===1?'no self-hits, ':''}First to ${num(lb.w,1,10)}, ${esc(String(lb.hp||''))}, ${esc(String(lb.sp||''))} speed, ${esc(String(lb.m||''))}</small></div>`;
 }
 function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)&&NET.aim!==false?' + mouse':'')}
@@ -1895,7 +1908,7 @@ function guestInputTick(){
 }
 function guestSend(now){
   if(NET.mode!=='guest'||!NET.room||now-NET.sendT<33||!NET.in)return;NET.sendT=now;const I=NET.in;
-  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName()}).catch(()=>{});
+  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid}).catch(()=>{});
 }
 const INTERP=110;
 function applySnap(g){
