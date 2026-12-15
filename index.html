@@ -223,7 +223,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <div class="edgrp" id="edTools"></div>
       <div class="edgrp"><button id="edMir" title="Paint on both halves at once">Mirror: Both</button><button id="edUndo" title="Ctrl+Z">Undo</button><button id="edClear">Clear</button></div>
       <div class="edgrp"><select id="edLoad" aria-label="Load a level"></select><input id="edName" maxlength="20" placeholder="Level name" autocomplete="off" spellcheck="false" aria-label="Level name"></div>
-      <div class="edgrp"><button id="edTest" class="hot">Test play</button><button id="edSave">Save</button><button id="edExport" title="Download a level file you can send">Download file</button><button id="edCopy" title="Copy the level as text">Copy code</button><button id="edImport">Open file</button><input type="file" id="edFile" accept=".json,.txt,application/json,text/plain" hidden><button id="edDel">Delete</button><button id="edBack">Back</button></div>
+      <div class="edgrp"><button id="edTest" class="hot">Test play</button><button id="edSave">Save</button><button id="edExport" title="Download a level file you can send">Download file</button><button id="edCopy" title="Copy the level as text">Copy code</button><button id="edImport">Open file</button><input type="file" id="edFile" accept=".json,.txt,application/json,text/plain" hidden><button id="edDel" title="Delete this saved level">Delete level</button><button id="edShare" title="Copy a link that opens this level">Share link</button><button id="edBack">Back</button></div>
       <div id="edMsg"></div>
     </div>
   </section>
@@ -510,7 +510,7 @@ COLORS.forEach(c=>{c.glow=sprite(32,[[0,'#fff'],[.18,c.l],[.45,c.c+'88'],[1,c.c+
 let map=null;
 function buildMap(idx,lvl,noVis){
   const m=lvl||allMaps()[idx]||MAPS[0];const full=levelRows(m);const key=full.join('');
-  if(map&&map.key===key&&(map.vis||noVis)){map.idx=idx;map.n=m.n;map.user=!!(m.user||lvl);map.grid.set(map.grid0);map.bhp.set(map.bhp0);map.fuse.fill(0);map.bver=0;syncBlocks();return}
+  if(map&&map.key===key&&(map.vis||noVis)){map.idx=idx;map.n=m.n;map.user=!!(m.user||lvl);map.grid.set(map.grid0);map.bhp.set(map.bhp0);map.fuse.fill(0);map.fuseD={};map.fuseBy={};map.bver=0;syncBlocks();return}
   const grid=new Uint8Array(NC),bf=new Uint8Array(NC),bhp0=new Uint8Array(NC);const spawns=[];
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=full[y][x],c=y*GW+x;
     if(ch==='#')grid[c]=T_WALL;else if(ch==='o')grid[c]=T_HOLE;else if(ch in BLK_CH){grid[c]=T_BLOCK;bf[c]=BLK_CH[ch];bhp0[c]=bf[c]&B_ONE?1:BLOCK_HP}
@@ -562,18 +562,21 @@ function buildStatic(keepDecals){
 function drawBlocks(){
   const g=bctx;g.setTransform(RS,0,0,RS,0,0);g.clearRect(0,0,W,H);if(!map)return;
   const at=(cx,cy)=>cx<0||cy<0||cx>=GW||cy>=GH?T_WALL:map.grid[cy*GW+cx];
-  // holes: round pits sunk into the ground, lit from the top left
-  for(let c=0;c<NC;c++)if(map.grid[c]===T_HOLE){const x=(c%GW)*CELL+CELL/2,y=((c/GW)|0)*CELL+CELL/2,R=HOLE_R;
-    g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.arc(x+1,y+1,R+4,0,7);g.fill();
-    g.save();g.beginPath();g.arc(x,y,R,0,7);g.clip();
-    const wall=g.createLinearGradient(x-R,y-R,x+R,y+R);wall.addColorStop(0,'#0c0b08');wall.addColorStop(.55,'#2a251b');wall.addColorStop(1,'#5a4d38');g.fillStyle=wall;g.fillRect(x-R,y-R,R*2,R*2);
-    const fl=g.createRadialGradient(x-3,y-3,0,x-3,y-3,R*.72);fl.addColorStop(0,'#030302');fl.addColorStop(.7,'#070605');fl.addColorStop(1,'rgba(7,6,5,0)');g.fillStyle=fl;g.beginPath();g.arc(x-4,y-4,R*.78,0,7);g.fill();
-    g.strokeStyle='rgba(0,0,0,.65)';g.lineWidth=5;g.beginPath();g.arc(x+2,y+2,R+1,Math.PI*.75,Math.PI*1.75);g.stroke();
-    g.restore();
-    g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(x,y,R,Math.PI*.8,Math.PI*1.7);g.stroke();
-    g.strokeStyle='rgba(235,220,170,.3)';g.beginPath();g.arc(x,y,R+.5,-Math.PI*.25,Math.PI*.75);g.stroke()}
+  // holes: four round pits per square, cut into the ground. The camera looks a little from the south (like the block sides),
+  // so you see the north inner wall of each pit as a crescent of earth fading into black.
+  for(let c=0;c<NC;c++)if(map.grid[c]===T_HOLE){const x0=(c%GW)*CELL,y0=((c/GW)|0)*CELL;
+    g.fillStyle='rgba(20,18,12,.35)';rr(g,x0+3,y0+3,CELL-6,CELL-6,10);g.fill();
+    for(const [hx,hy] of [[.26,.26],[.74,.26],[.26,.74],[.74,.74]])drawPit(g,x0+CELL*hx,y0+CELL*hy,11)}
   g.fillStyle='rgba(0,0,0,.38)';for(const c of map.blocks){const x=(c%GW)*CELL,y=((c/GW)|0)*CELL;g.fillRect(x+6,y+9,CELL-4,CELL-4)}
   for(const c of map.blocks)drawBlock(g,c,map.bf[c],map.bhp[c],map.bhp0[c]);
+}
+function drawPit(g,x,y,R){
+  // a round hole: darkest under the north rim (its own shadow), the bottom of the pit faintly visible, sunlit lip on the south edge
+  const gr=g.createRadialGradient(x,y+R*.45,0,x,y+R*.2,R*1.05);gr.addColorStop(0,'#2b251c');gr.addColorStop(.55,'#120f0b');gr.addColorStop(1,'#040403');
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,7);g.fill();
+  g.save();g.beginPath();g.arc(x,y,R,0,7);g.clip();g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4;g.beginPath();g.arc(x,y+1.5,R,Math.PI*1.05,Math.PI*1.95);g.stroke();g.restore();
+  g.lineWidth=1.4;g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();g.arc(x,y,R+.7,Math.PI*1.05,Math.PI*1.95);g.stroke();
+  g.strokeStyle='rgba(235,220,170,.42)';g.beginPath();g.arc(x,y,R+.6,Math.PI*.12,Math.PI*.88);g.stroke();
 }
 function drawBlock(g,c,f,hp,hp0=BLOCK_HP,ox,oy){
   const x=ox!=null?ox:(c%GW)*CELL+2,y=oy!=null?oy:((c/GW)|0)*CELL+2,w=CELL-4,LIFT=7,th=w-LIFT;seed=c*31+7;
@@ -587,25 +590,25 @@ function drawBlock(g,c,f,hp,hp0=BLOCK_HP,ox,oy){
     g.strokeStyle='rgba(255,220,160,.25)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,th-1);
     g.fillStyle='#3a2a18';[[4,4],[w-5,4],[4,th-5],[w-5,th-5]].forEach(p=>{g.beginPath();g.arc(x+p[0],y+p[1],1.4,0,7);g.fill()});
   }else{
-    // cork: speckled, soft, in a dark wooden frame
-    g.fillStyle='#5a3d22';g.fillRect(x,y+th,w,LIFT);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x,y+th,w,2);
-    g.fillStyle='#4a3119';g.fillRect(x,y,w,th);
-    g.fillStyle='#c0915a';g.fillRect(x+3,y+3,w-6,th-6);
-    for(let i=0;i<150;i++){const r=srnd();g.fillStyle=r<.45?'rgba(110,70,30,.55)':r<.8?'rgba(80,48,20,.5)':'rgba(240,205,150,.55)';const sz=srnd()*2.2+.6;g.fillRect(x+3+srnd()*(w-7),y+3+srnd()*(th-7),sz,sz)}
-    g.fillStyle='rgba(255,230,190,.18)';g.fillRect(x+3,y+3,w-6,1.5);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+3,y+th-4.5,w-6,1.5);
-    if(f&B_HOLE){// three holes punched in the top: it's hollow underneath
-      for(const [hx,hy] of [[.5,.3],[.3,.66],[.7,.66]]){const px=x+w*hx,py=y+th*hy;g.fillStyle='#1a1008';g.beginPath();g.arc(px,py,4.2,0,7);g.fill();g.strokeStyle='rgba(255,225,180,.35)';g.lineWidth=1;g.beginPath();g.arc(px,py,4.6,-Math.PI*.25,Math.PI*.75);g.stroke()}}
+    // cork: a clean cork panel set in a varnished wooden frame
+    const fg=g.createLinearGradient(0,y+th,0,y+w);fg.addColorStop(0,'#7a5531');fg.addColorStop(1,'#4c3219');g.fillStyle=fg;g.fillRect(x,y+th,w,LIFT);
+    g.fillStyle='rgba(255,220,170,.22)';g.fillRect(x,y+th,w,1);g.fillStyle='rgba(0,0,0,.18)';for(let i=1;i<3;i++)g.fillRect(x+i*w/3,y+th+1,1,LIFT-1);
+    const fr=g.createLinearGradient(x,y,x+w,y+th);fr.addColorStop(0,'#94683c');fr.addColorStop(1,'#6e4a27');g.fillStyle=fr;g.fillRect(x,y,w,th);
+    const ck=g.createLinearGradient(x,y,x+w*.6,y+th);ck.addColorStop(0,'#d7ad74');ck.addColorStop(1,'#c2935a');g.fillStyle=ck;g.fillRect(x+4,y+4,w-8,th-8);
+    for(let i=0;i<70;i++){const r=srnd();g.fillStyle=r<.6?'rgba(130,85,40,.35)':r<.85?'rgba(100,62,28,.3)':'rgba(255,235,200,.35)';const sz=srnd()*1.3+.6;g.fillRect(x+5+srnd()*(w-11),y+5+srnd()*(th-11),sz,sz)}
+    g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x+4,y+4,w-8,1.5);g.fillRect(x+4,y+4,1.5,th-8);
+    g.fillStyle='rgba(255,230,190,.28)';g.fillRect(x,y,w,1.2);g.fillRect(x,y,1.2,th);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+w-1.2,y,1.2,th);
   }
   if(f&B_EXP){// explosive: thin red strip round the edge and a red chalk X
     g.strokeStyle='#d8322a';g.lineWidth=2.5;g.strokeRect(x+1.25,y+1.25,w-2.5,th-2.5);
-    if(f&B_ONE){g.lineWidth=1.2;g.strokeRect(x+5,y+5,w-10,th-10)}
-    g.lineCap='round';for(let pass=0;pass<3;pass++){g.strokeStyle=`rgba(236,${60+pass*20},${50+pass*10},${.75-pass*.18})`;g.lineWidth=3.4-pass;
-      const j=()=>(srnd()-.5)*2.2;g.beginPath();g.moveTo(x+10+j(),y+8+j());g.lineTo(x+w-10+j(),y+th-8+j());g.moveTo(x+w-10+j(),y+8+j());g.lineTo(x+10+j(),y+th-8+j());g.stroke()}
+    g.lineCap='round';const m=13;for(let pass=0;pass<3;pass++){g.strokeStyle=`rgba(236,${60+pass*20},${50+pass*10},${.75-pass*.18})`;g.lineWidth=3-pass*.8;
+      const j=()=>(srnd()-.5)*1.8;g.beginPath();g.moveTo(x+m+j(),y+m-2+j());g.lineTo(x+w-m+j(),y+th-m+2+j());g.moveTo(x+w-m+j(),y+m-2+j());g.lineTo(x+m+j(),y+th-m+2+j());g.stroke()}
     g.lineCap='butt'}
   if(f&B_HOLE){g.fillStyle='#e8b02a';[[0,0,1,1],[w,0,-1,1],[0,th,1,-1],[w,th,-1,-1]].forEach(([ox,oy,sx,sy])=>{g.beginPath();g.moveTo(x+ox,y+oy);g.lineTo(x+ox+sx*9,y+oy);g.lineTo(x+ox,y+oy+sy*9);g.fill()})}
   // damage: cracks and darkening as it wears down
-  const dmg=Math.min(2,hp0-hp);if(dmg>0){g.fillStyle=`rgba(0,0,0,${.12*dmg})`;g.fillRect(x,y,w,th);
-    g.strokeStyle=f&B_CORK?'rgba(40,22,8,.85)':'rgba(30,15,5,.85)';g.lineWidth=1.6;g.lineJoin='round';
+  const dmg=f&B_ONE?2:Math.min(2,hp0-hp);if(dmg>0){// 1-hit explosives come pre-cracked
+    g.fillStyle=`rgba(0,0,0,${f&B_ONE?.08:.12*dmg})`;g.fillRect(x,y,w,th);
+    g.strokeStyle=f&B_ONE?'rgba(35,18,6,.6)':f&B_CORK?'rgba(40,22,8,.85)':'rgba(30,15,5,.85)';g.lineWidth=f&B_ONE?1.1:1.6;g.lineJoin='round';
     for(let k=0;k<dmg*2;k++){let px=x+w*(.2+srnd()*.6),py=y+th*(.2+srnd()*.6),a=srnd()*6.28;g.beginPath();g.moveTo(px,py);for(let n=0;n<4;n++){a+=srnd()-.5;px=clamp(px+Math.cos(a)*(5+srnd()*7),x+2,x+w-2);py=clamp(py+Math.sin(a)*(5+srnd()*7),y+2,y+th-2);g.lineTo(px,py)}g.stroke()}}
 }
 function drawGround(){
@@ -664,14 +667,15 @@ function pushRect(o,r,w){
     if(d2>1e-6){const d=Math.sqrt(d2);const p=r-d;dx/=d;dy/=d;o.x+=dx*p;o.y+=dy*p;const vn=o.vx*dx+o.vy*dy;if(vn<0){o.vx-=vn*dx;o.vy-=vn*dy}}
     else{const l=o.x-w.x,ri=w.x+w.w-o.x,t=o.y-w.y,b=w.y+w.h-o.y;const m=Math.min(l,ri,t,b);if(m===l)o.x=w.x-r;else if(m===ri)o.x=w.x+w.w+r;else if(m===t)o.y=w.y-r;else o.y=w.y+w.h+r}
 }
-const HOLE_R=21;
+const HOLE_CUT=12;// hole squares have slightly rounded corners, so you can slide round them
+function pushRound(o,r,x0,y0){const k=HOLE_CUT,cx=clamp(o.x,x0+k,x0+CELL-k),cy=clamp(o.y,y0+k,y0+CELL-k);pushCircle(o,r,cx,cy,k)}
 function pushCircle(o,r,hx,hy,R){let dx=o.x-hx,dy=o.y-hy;const d=Math.hypot(dx,dy),m=r+R;if(d>=m)return;if(d<1e-6){dx=1;dy=0}else{dx/=d;dy/=d}
   o.x=hx+dx*m;o.y=hy+dy*m;const vn=o.vx*dx+o.vy*dy;if(vn<0){o.vx-=vn*dx;o.vy-=vn*dy}}
 function pushOut(o,r){
   for(const w of map.walls)pushRect(o,r,w);
   // blocks and holes, cell by cell
   const x0=Math.floor((o.x-r)/CELL),x1=Math.floor((o.x+r)/CELL),y0=Math.floor((o.y-r)/CELL),y1=Math.floor((o.y+r)/CELL);
-  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK)pushRect(o,r,{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL});else if(v===T_HOLE)pushCircle(o,r,cx*CELL+CELL/2,cy*CELL+CELL/2,HOLE_R)}
+  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK)pushRect(o,r,{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL});else if(v===T_HOLE)pushRound(o,r,cx*CELL,cy*CELL)}
 }
 function segRect(x1,y1,x2,y2,w,pad=0){
   const dx=x2-x1,dy=y2-y1;let t0=0,t1=1;
@@ -727,11 +731,11 @@ function hitBlock(c,s){
   map.bver++;drawBlocks();
 }
 // explosive blocks: the blast covers the 8 cells around, hurts tanks, chips other blocks and lights other explosives (one link every BLAST_GAP seconds)
-const BLAST_GAP=.34;
-function blast(c,by,vx=0,vy=0){
+const BLAST_GAP=.34,BLAST_MIN=.07;// chain: .34s, then half, a third, a quarter...
+function blast(c,by,vx=0,vy=0,depth=0){
   const f=map.bf[c],cx=c%GW,cy=(c/GW)|0,x=cx*CELL+CELL/2,y=cy*CELL+CELL/2;
   map.bhp[c]=0;map.fuse[c]=0;map.grid[c]=f&B_HOLE?T_HOLE:0;syncBlocks();
-  blockFx(c,f,0,x,y,vx,vy);
+  blockFx(c,f,0,x,y,vx,vy,depth);
   const area={x:(cx-1)*CELL,y:(cy-1)*CELL,w:CELL*3,h:CELL*3};
   for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,TUNE.radius-2,area))continue;
     if(by&&by!==t&&cfg&&cfg.teams&&cfg.ff===false&&by.team===t.team)continue;
@@ -739,13 +743,13 @@ function blast(c,by,vx=0,vy=0){
     const fake={x:t.x-dx/d*TUNE.radius,y:t.y-dy/d*TUNE.radius,vx:dx/d*TUNE.shellSpeed,vy:dy/d*TUNE.shellSpeed,owner:by||t,b:0,age:0};
     damage(t,fake,by||t);t.vx+=dx/d*420;t.vy+=dy/d*420}
   for(let ny=cy-1;ny<=cy+1;ny++)for(let nx=cx-1;nx<=cx+1;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(k===c||map.grid[k]!==T_BLOCK)continue;
-    if(map.bf[k]&B_EXP){if(!(map.fuse[k]>0)){map.fuse[k]=BLAST_GAP;map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by}}
+    if(map.bf[k]&B_EXP){if(!(map.fuse[k]>0)){map.fuse[k]=Math.max(BLAST_MIN,BLAST_GAP/(1+depth));map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=depth+1}}
     else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}
   map.bver++;drawBlocks();
 }
-function updateFuses(dt){if(!map||!map.fuse)return;for(const c of map.blocks){if(map.fuse[c]>0){map.fuse[c]-=dt;if(map.fuse[c]<=0){map.fuse[c]=0;blast(c,map.fuseBy&&map.fuseBy[c])}}}}
+function updateFuses(dt){if(!map||!map.fuse)return;for(const c of map.blocks){if(map.fuse[c]>0){map.fuse[c]-=dt;if(map.fuse[c]<=0){map.fuse[c]=0;blast(c,map.fuseBy&&map.fuseBy[c],0,0,map.fuseD&&map.fuseD[c]||0)}}}}
 const BLOCK_COL={0:['#a8733a','#7a4f25','#d9a565'],1:['#b98a55','#8a5f33','#d9b07a','#6b4a2a']};
-function blockFx(c,f,hp,hx,hy,vx=0,vy=0){
+function blockFx(c,f,hp,hx,hy,vx=0,vy=0,depth=0){
   const x=(c%GW)*CELL+CELL/2,y=((c/GW)|0)*CELL+CELL/2,cork=f&B_CORK,C=BLOCK_COL[cork?1:0],sp=Math.hypot(vx,vy)||1;
   if(hp>0){sparkBurst(hx,hy,cork?4:8,cork?'#e8c48c':'#ffd9a0',cork?160:260);
     for(let i=0;i<(cork?9:6);i++)parts.push({k:'debris',x:hx,y:hy,vx:rnd(-160,160)-vx/sp*80,vy:rnd(-160,160)-vy/sp*80,life:rnd(.3,.6),age:0,rot:rnd(0,6),vr:rnd(-14,14),w:rnd(2,cork?4:7),h:rnd(2,4),c:pick(C)});
@@ -755,10 +759,10 @@ function blockFx(c,f,hp,hx,hy,vx=0,vy=0){
     for(let i=0;i<10;i++)parts.push({k:'smoke',x:x+rnd(-18,18),y:y+rnd(-18,18),vx:rnd(-50,50),vy:rnd(-50,50),life:rnd(.7,1.3),age:0,r:rnd(10,18),g:26,dark:!!(f&B_HOLE)});
     parts.push({k:'ring',x,y,r:10,R:60,life:.3,age:0});
     addShake(.35);SFX.crate(x,!cork,true);
-    if(f&B_EXP)blastFx(x,y)}
+    if(f&B_EXP)blastFx(x,y,depth)}
 }
-function blastFx(x,y){
-  SFX.blast(x);addShake(1);hitStop=Math.max(hitStop,.07);punch=Math.max(punch,.07);punchX=x;punchY=y;screenFlash=Math.max(screenFlash,.45);
+function blastFx(x,y,depth=0){
+  SFX.blast(x);addShake(1);hitStop=Math.max(hitStop,depth?.025:.07);punch=Math.max(punch,.07);punchX=x;punchY=y;screenFlash=Math.max(screenFlash,.45);
   dctx.globalAlpha=1;dctx.drawImage(SPR.scorch,x-95,y-95,190,190);
   parts.push({k:'light',x,y,life:.5,age:0,r:260});
   parts.push({k:'ring',x,y,r:20,R:130,life:.42,age:0});parts.push({k:'flash',x,y,life:.14,age:0,r:120});
@@ -1363,8 +1367,7 @@ function edFill(){const sel=$('edLoad');const ul=userLevels();
   $('edTools').innerHTML=ED_TOOLS.map(([k,n,c],i)=>`<button data-t="${k}" class="${ED.tool===k?'on':''}" title="${n} (${i+1})"><span class="swt" style="background:${c}"></span>${n}</button>`).join('')
     +`<button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)"><span class="swt" style="background:#e8b02a"></span>Hole under: ${ED.under?'On':'Off'}</button>`
     +`<button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)"><span class="swt" style="background:#d8322a"></span>Explosive: ${ED_EXP[ED.exp]}</button>`;
-  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edName').value=ED.name;$('edDel').textContent='Delete';ED.delArm=0;
-  $('edDel').disabled=!ul.some(l=>l.n===ED.name);$('edDel').style.opacity=$('edDel').disabled?.4:1}
+  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
 function edLoadLevel(l,name){ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];edFill();edRebuild()}
 function openEditor(keep){
   if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:''}else{ED.rows=blankRows();ED.name=''}}
@@ -1424,9 +1427,25 @@ $('edImport').addEventListener('click',()=>$('edFile').click());
 $('edFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>20000){edMsg('That file is too big to be a level.','bad');return}
   f.text().then(t=>{const l=parseLevel(t);if(!l){edMsg('That file isn\'t a WW0 level.','bad');return}ED.hist.push(ED.rows.slice());edLoadLevel(l,l.n);edMsg(`Opened "${l.n}". Save it to add it to your arenas.`,'good')})});
 addEventListener('paste',e=>{if(state!=='edit'||(e.target&&e.target.tagName==='INPUT'))return;const l=parseLevel(e.clipboardData&&e.clipboardData.getData('text'));if(!l)return;e.preventDefault();ED.hist.push(ED.rows.slice());edLoadLevel(l,l.n);edMsg(`Loaded "${l.n}" from the clipboard. Save it to add it to your arenas.`,'good')});
-$('edDel').addEventListener('click',()=>{const ls=userLevels();const i=ls.findIndex(l=>l.n===ED.name);if(i<0)return;
-  if(!ED.delArm||performance.now()-ED.delArm>3000){ED.delArm=performance.now();$('edDel').textContent='Sure? Delete';return}
-  ls.splice(i,1);store.set('levels',ls);if(mapIdx>=allMaps().length)mapIdx=-1;saveLobby();edMsg(`Deleted "${ED.name}".`);edFill()});
+$('edDel').addEventListener('click',()=>{const ls=userLevels();const i=ls.findIndex(l=>l.n===ED.name);if(i<0){edMsg(ls.length?'Pick one of your saved levels (★) in "Load a level" first, then press Delete level.':'You have no saved levels yet.','bad');return}
+  if(!ED.delArm||performance.now()-ED.delArm>3000){ED.delArm=performance.now();$('edDel').textContent=`Delete "${ED.name}"?`;edMsg('Press again to delete it for good.','bad');return}
+  ls.splice(i,1);store.set('levels',ls);if(mapIdx>=allMaps().length)mapIdx=-1;saveLobby();edMsg(`Deleted "${ED.name}". The level stays open here until you load another one.`);ED.name=ED.name+' copy';edFill()});
+// share links: the whole level packed into the link (run-length coded), so no server is needed
+const SITE='https://0vler.github.io/WW0/';
+function packLevel(name,rows){const inner=rows.slice(1,GH-1).map(r=>r.slice(1,GW-1)).join('').replace(/#/g,'W').replace(/\./g,'-');
+  let out='';for(let i=0;i<inner.length;){let j=i;while(j<inner.length&&inner[j]===inner[i])j++;const n=j-i;out+=inner[i]+(n>1?n:'');i=j}
+  return 'L='+encodeURIComponent(name.slice(0,20))+'~'+out}
+function unpackLevel(h){const m=/^L=([^~]*)~([A-Za-z\-0-9]+)$/.exec(h);if(!m)return null;let inner='';const re=/([A-Za-z\-])(\d*)/g;let t;
+  while((t=re.exec(m[2]))){inner+=t[1].repeat(t[2]?Math.min(+t[2],480):1);if(inner.length>480)return null}
+  if(inner.length!==(GW-2)*(GH-2))return null;inner=inner.replace(/W/g,'#').replace(/-/g,'.');
+  const rows=[];for(let y=0;y<GH;y++){if(y===0||y===GH-1){rows.push('#'.repeat(GW));continue}rows.push('#'+inner.slice((y-1)*(GW-2),y*(GW-2))+'#')}
+  let n='Shared level';try{n=decodeURIComponent(m[1]).slice(0,20)||n}catch(e){}
+  return okRows(rows)?{n:n.replace(/[^\w .'!?-]/g,''),rows}:null}
+$('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(p,'bad');return}
+  const base=/^https?:/.test(location.protocol)&&!window.claude?location.href.split('#')[0]:SITE;const link=base+'#'+packLevel((ED.name||'My level').trim(),ED.rows);let ok=false;
+  try{await navigator.clipboard.writeText(link);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=link;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  edMsg(ok?'Link copied! Anyone who opens it gets this level in their editor, ready to save and play.':'Could not copy the link here. Try Copy code instead.',ok?'good':'bad')});
 
 // ================= flow =================
 function hud(){
@@ -1714,7 +1733,8 @@ async function netInit(){
     if(/^https?:/.test(location.protocol)){NET.lobby=p2pLobby();NET.ok=true;NET.p2p=true}else NET.ok=false;
   }else try{const r=await window.claude.use('room');NET.lobby=r;NET.ok=!!r}catch(e){NET.ok=false}
   renderOnline();
-  const h=(location.hash||'').slice(1).toLowerCase();
+  const raw=(location.hash||'').slice(1);if(raw.startsWith('L=')){const l=unpackLevel(raw);if(l){history.replaceState(null,'',location.href.split('#')[0]);openEditor(false);ED.hist=[];edLoadLevel(l,l.n);edMsg(`Someone shared "${l.n}" with you. Press Save to add it to your arenas, or Test play to try it.`,'good');return}}
+  const h=raw.toLowerCase();
   if(NET.ok&&/^ww0-[a-z0-9]{4}$/.test(h)&&!NET.mode)joinGame(h);
 }
 function cleanCode(v){v=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(v.startsWith('ww0'))v=v.slice(3);return /^[a-z0-9]{4}$/.test(v)?'ww0-'+v:null}
