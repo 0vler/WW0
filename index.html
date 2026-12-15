@@ -81,7 +81,7 @@ kbd{font:700 12px "Chakra Petch",monospace;border:1px solid var(--line);border-b
 .pips{display:flex;gap:3px}
 .pips i{width:calc(8px * var(--k,1));height:calc(8px * var(--k,1));border-radius:50%;background:rgba(255,255,255,.15)}
 .pips i.on{background:currentColor;box-shadow:0 0 6px currentColor}
-#feed{position:absolute;right:calc(var(--vx,0px) + 12px * var(--k,1));top:calc(var(--vy,0px) + 58px * var(--k,1));display:grid;justify-items:end;gap:calc(6px * var(--k,1));pointer-events:none}
+#feed{position:absolute;right:10px;top:8px;display:grid;justify-items:end;gap:calc(6px * var(--k,1));pointer-events:none}
 #feed div{display:flex;align-items:center;gap:.45em;background:rgba(10,12,8,.8);border:1px solid rgba(255,255,255,.08);padding:.3em .7em;border-radius:10px;font-weight:700;font-size:calc(18px * var(--k,1));animation:kfin .25s ease-out;transition:opacity .4s,transform .4s}
 #feed div.old{opacity:0;transform:translateX(20px)}
 @keyframes kfin{from{transform:translateX(30px) scale(1.15);opacity:0}to{transform:none;opacity:1}}
@@ -94,7 +94,8 @@ kbd{font:700 12px "Chakra Petch",monospace;border:1px solid var(--line);border-b
 #banner{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 calc(72px * var(--k,1))/1 "Saira Stencil One",sans-serif;letter-spacing:.02em;text-shadow:0 6px 30px rgba(0,0,0,.7);pointer-events:none;transition:opacity .25s,transform .25s}
 #banner small{display:block;font:700 calc(20px * var(--k,1)) "Chakra Petch";color:var(--ink);margin-top:10px;opacity:.85}
 #banner.off{opacity:0;transform:scale(.92)}
-#tools{position:absolute;right:10px;top:8px;display:flex;gap:6px;pointer-events:auto}
+#tools{position:absolute;left:10px;top:8px;display:flex;gap:6px;pointer-events:auto}
+body.touch #tools{left:60px}
 #tools button{width:calc(40px * var(--k,1));height:calc(40px * var(--k,1));border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(10,12,8,.6);font-size:calc(13px * var(--k,1));font-weight:700}
 #tools button.muted{opacity:.4;text-decoration:line-through}
 .center{text-align:center}
@@ -113,14 +114,14 @@ kbd{font:700 12px "Chakra Petch",monospace;border:1px solid var(--line);border-b
 #tPause{position:absolute;left:10px;top:8px;width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(10,12,8,.6);font-weight:700;pointer-events:auto}
 .touch .keys{display:none}
 @media (max-height:520px){h1{font-size:46px}.sub{margin:4px 0 10px;font-size:14px}.slot{padding:8px;gap:6px}.box{padding:14px}.keys{display:none}}
-body.tl #hud{left:6px;top:52px;transform:none;flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:calc(var(--side) - 12px);max-width:none;gap:5px}
+body.tl #hud{left:6px;top:46px;transform:none;flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:calc(var(--side) - 12px);max-width:none;gap:5px}
 body.tl .chip{flex-direction:column;align-items:flex-start;gap:2px;padding:3px 7px;border-radius:9px;font-size:11px;white-space:nowrap;overflow:hidden}
 body.tl .chip>span:first-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 body.tl .chip small{display:none}
 body.tl .pips{flex-wrap:wrap;gap:2px}body.tl .pips i{width:5px;height:5px}
-body.tl #tools{right:6px;top:6px}body.tl #tools button{width:40px;height:40px;font-size:12px}
-body.tl #tPause{left:6px;top:6px;width:40px;height:40px}
-body.tl #feed{right:calc(var(--vx) + 8px);top:calc(var(--vy) + 6px)}
+body.tl #tools{left:44px;top:6px;gap:4px}body.tl #tools button{width:34px;height:34px;font-size:11px}
+body.tl #tPause{left:6px;top:6px;width:34px;height:34px}
+body.tl #feed{right:6px;top:6px}
 body.tl #feed div{font-size:13px}
 body.tl #banner{font-size:clamp(34px,7vh,72px)}body.tl #banner small{font-size:clamp(14px,3vh,22px)}
 body.tl #hint{display:none}
@@ -129,7 +130,7 @@ body.tlb .chip{font-size:13px;padding:4px 10px;gap:6px}body.tlb .chip small{disp
 body.tlb #tools{top:auto;right:auto;left:50%;bottom:10px;transform:translateX(-50%)}body.tlb #tools button{width:42px;height:42px;font-size:12px}
 body.tlb #tPause{left:calc(50% - 74px);top:auto;bottom:10px;width:42px;height:42px}
 body.tlb #tools{margin-left:24px}
-body.tlb #feed{right:calc(var(--vx) + 8px);top:calc(var(--vy) + 8px)}body.tlb #feed div{font-size:15px}
+body.tlb #feed{right:8px;top:8px}body.tlb #feed div{font-size:15px}
 body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
 @media (prefers-reduced-motion:reduce){#banner,#feed div{transition:none;animation:none}.cdn{animation:none}.chip.bump,.chip.hurt{animation:none}}
 </style>
@@ -661,12 +662,19 @@ function tEnd(e){const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];
 function stick(s,base,R){if(!s)return null;let x=(s.x-base.x)/(R*.8),y=(s.y-base.y)/(R*.8);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return {x,y,m:Math.min(1,m)}}
 // the fire button is a stick too: press to shoot, hold to keep shooting, drag it to aim while you shoot
 function fireStick(G){const s=TS.F;if(!s)return null;return stick(s,{x:s.bx,y:s.by},G.F.r*1.5)}
+// Aiming off on touch: arrow buttons. Hold forward or back and two diagonal arrows appear beside it; slide onto one to turn while driving.
+function dpad(s,G){if(!s)return null;const cs=G.R*.62;const dx=(s.x-G.L.x)/cs,dy=(s.y-G.L.y)/cs;
+  let cx=Math.abs(dx)>.5?Math.sign(dx):0,cy=Math.abs(dy)>.5?Math.sign(dy):0;
+  if(cx&&!cy)s.fb=0;if(cy&&!cx)s.fb=cy;
+  if(cx&&cy&&s.fb!==cy){if(Math.abs(dx)>Math.abs(dy))cy=0;else cx=0}
+  return {mx:cx,my:cy,fb:s.fb||0}}
 let ftapSeen=0;
-function touchInput(I){const G=touchGeo(),L=stick(TS.L,G.L,G.R),A=G.A?stick(TS.R,G.A,G.R):null,F=fireStick(G);
-  if(L&&L.m>.12){const k=Math.min(1,(L.m-.12)/.7)/L.m;I.mx=L.x*k;I.my=L.y*k}
+function touchInput(I){const G=touchGeo(),A=G.A?stick(TS.R,G.A,G.R):null,F=fireStick(G);
+  if(!aimOn()){const d=dpad(TS.L,G);if(d){I.mx=d.mx;I.my=d.my}}
+  else{const L=stick(TS.L,G.L,G.R);if(L&&L.m>.12){const k=Math.min(1,(L.m-.12)/.7)/L.m;I.mx=L.x*k;I.my=L.y*k}}
   if(F&&F.m>.45)I.aim=Math.atan2(F.y,F.x);else if(A&&A.m>.2)I.aim=Math.atan2(A.y,A.x);
   I.fire=!!TS.F;if(TS.ftap!==ftapSeen){ftapSeen=TS.ftap;I.fire=true}
-  I.lock=TS.aimed;return I}
+  I.lock=TS.aimed&&aimOn();return I}
 cv.addEventListener('pointerdown',e=>{initAudio();if(e.pointerType==='touch'){e.preventDefault();tStart(e)}else{mouse.down=true}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')tMove(e);else{mouse.x=(e.clientX-view.x)/view.s;mouse.y=(e.clientY-view.y)/view.s}});
 addEventListener('pointerup',e=>{if(e.pointerType==='touch')tEnd(e);else mouse.down=false});
@@ -688,6 +696,7 @@ function readInput(t){
   else if(c==='Online')return netInput(t);
   else if(c==='Gamepad'){const gp=t.pad!=null?pads()[t.pad]:null;if(gp)padInput(gp,I)}
   else if(t.bot)return botThink(t);
+  if(!aimOn()){I.aim=null;if(c==='Touch')I.lock=false}
   return I;
 }
 const padPrev={};
@@ -982,7 +991,7 @@ function drawTank(g,t){
   g.restore();
   if(t.flash>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=t.flash;g.drawImage(SPR.glow,t.x-40,t.y-40,80,80);g.globalAlpha=t.flash*.6;g.drawImage(SPR.glow,t.x-40,t.y-40,80,80);g.restore()}
 }
-function tagOf(t){return pname(t.slot)}
+function tagOf(t){return t.bot?t.label:pname(t.slot)}
 function drawSpawn(g,t){// a beam of light drops the tank in, and a ring closes on it
   const p=clamp(t.spawnT/1.1,0,1),e=1-Math.pow(1-p,3),a=1-p;
   const bw=46*(1-e*.7),top=t.y-320*(1-e*.4);
@@ -1528,6 +1537,14 @@ function drawAimGuide(t){// while the aim stick is held: where the shot will go 
   const a=ok?Math.atan2(v.y,v.x):t.tur,ca=Math.cos(a),sa=Math.sin(a);
   const pts=tracePath(t.x+ca*34,t.y+sa*34,ca*TUNE.shellSpeed,sa*TUNE.shellSpeed,0,TUNE.bounces,.9,1/60);
   ctx.save();ctx.strokeStyle=t.col.c;ctx.globalAlpha=ok?.55:.18;ctx.lineWidth=3;ctx.setLineDash([10,9]);ctx.beginPath();ctx.moveTo(t.x+ca*34,t.y+sa*34);for(const p of pts)ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore()}
+function drawDpad(g,G,col){const cs=G.R*.62,bw=cs*.92,d=dpad(TS.L,G);
+  const btn=(cx,cy,on,ghost)=>{const x=G.L.x+cx*cs,y=G.L.y+cy*cs;g.globalAlpha=ghost?.55:on?1:.75;
+    g.fillStyle=on?col.c:'rgba(10,12,8,.5)';rr(g,x-bw/2,y-bw/2,bw,bw,bw*.22);g.fill();g.lineWidth=2;g.strokeStyle=on?col.l:'rgba(255,255,255,.25)';g.stroke();
+    g.save();g.translate(x,y);g.rotate(Math.atan2(cy,cx));const a=bw*.26;g.fillStyle=on?'#15120a':'rgba(239,233,214,.85)';g.beginPath();g.moveTo(a*1.1,0);g.lineTo(-a*.5,-a*.62);g.lineTo(-a*.5,a*.62);g.closePath();g.fill();g.restore();g.globalAlpha=1};
+  const act=(cx,cy)=>!!d&&d.mx===cx&&d.my===cy;
+  for(const [cx,cy] of [[0,-1],[0,1],[-1,0],[1,0]])btn(cx,cy,act(cx,cy));
+  if(d&&d.fb)for(const cx of [-1,1])btn(cx,d.fb,act(cx,d.fb),!act(cx,d.fb));
+  g.font=`700 ${Math.round(clamp(G.R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';if(innerHeight>480)g.fillText('DRIVE',G.L.x,G.L.y-cs*1.5-14)}
 function drawSticks(col,tank){
   const g=ctx,G=touchGeo(),R=G.R;
   const base=(s,b,label)=>{const v=stick(s,b,R);
@@ -1541,7 +1558,7 @@ function drawSticks(col,tank){
     g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;g.stroke();
     g.font=`700 ${Math.round(clamp(R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';if(innerHeight>480||label==='DRIVE')g.fillText(label,b.x,b.y-R-16);
     g.globalAlpha=1};
-  base(TS.L,G.L,'DRIVE');if(G.A)base(TS.R,G.A,'AIM');
+  if(aimOn())base(TS.L,G.L,'DRIVE');else drawDpad(g,G,col);if(G.A)base(TS.R,G.A,'AIM');
   // fire button: a shell icon, with the reload shown around the rim
   const F0=G.F,down=!!TS.F,cd=tank&&tank.cd>0?clamp(tank.cd/TUNE.cooldown,0,1):0;const fv0=fireStick(G),fv=fv0&&fv0.m>.45?fv0:null;
   if(down){g.globalAlpha=.6;g.fillStyle='rgba(10,12,8,.38)';g.beginPath();g.arc(F0.x,F0.y,F0.r*1.5+6,0,7);g.fill();g.strokeStyle=col.c;g.lineWidth=2;g.stroke();g.globalAlpha=1}
