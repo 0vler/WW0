@@ -299,11 +299,16 @@ const MAPS=[
  {n:'Pillars',q:["################","#........#......","#.S......#......","#........#..##..","#####.......##..","#...............","#...##....#.....","#...##....#.....","#.............##"]},
  {n:'Corridors',q:["################","#....#..........","#.S..#....####..","#....#..........","###.##....#.....","#.........#.....","#...##..........","#...##....###...","#.......#.....##"]},
  {n:'Crates',q:["################","#.....x.........","#.S...x.........","#.....x...xx....","##x.......xx....","#.........p.....","#....##.........","#....##.........","#..........x...o"]},
- {n:'Craters',q:["################","#.....#.........","#.S...#....oo...","#.....p....oo...","###p......x.....","#.......x.......","#..oo...........","#..oo.....##....","#.........##...x"]}
+ {n:'Craters',q:["################","#.....#.........","#.S...#....oo...","#.....p....oo...","###p......x.....","#.......e.......","#..oo...........","#..oo.....##....","#.........##...x"]}
 ];
 // Level chars: # wall, x crate (breaks after 3 shots), p pit block (breaks into a hole), o hole (shells fly over, tanks can't cross), S spawn, . floor
-const T_WALL=1,T_CRATE=2,T_PIT=3,T_HOLE=4,BLOCK_HP=3,LV_CH={'#':1,x:2,p:3,o:4};
-function okLevel(l){return !!l&&typeof l.n==='string'&&Array.isArray(l.rows)&&l.rows.length===18&&l.rows.every(r=>typeof r==='string'&&r.length===32&&/^[#.xpoS]+$/.test(r))&&l.rows.join('').split('S').length===5}
+const T_WALL=1,T_BLOCK=2,T_HOLE=4,BLOCK_HP=3;
+// breakable blocks: wood crate (shells ricochet) or cork (soaks shells up), optionally with a hole underneath and/or explosive (3 hits or 1 hit)
+const B_CORK=1,B_HOLE=2,B_EXP=4,B_ONE=8;
+const BLK_CH={x:0,h:2,e:4,E:12,f:6,F:14,c:1,p:3,b:5,B:13,d:7,D:15};
+const CH_OF={};for(const k in BLK_CH)CH_OF[BLK_CH[k]]=k;
+const LV_RE=/^[#.oSxhefEFcpbBdD]+$/;
+function okLevel(l){return !!l&&typeof l.n==='string'&&Array.isArray(l.rows)&&l.rows.length===18&&l.rows.every(r=>typeof r==='string'&&r.length===32&&LV_RE.test(r))&&l.rows.join('').split('S').length===5}
 function userLevels(){const a=store.get('levels',[]);return Array.isArray(a)?a.filter(okLevel):[]}
 function allMaps(){return [...MAPS,...userLevels().map(l=>({n:l.n,rows:l.rows,user:true}))]}
 function levelRows(m){if(m.rows)return m.rows.slice();const rows=m.q.map(r=>(r+'................').slice(0,16)).map(r=>r+[...r].reverse().join(''));return [...rows,...rows.slice().reverse()]}
@@ -369,9 +374,13 @@ const SFX={
     samp('rumble',t+.02,o,1,.9);samp('metal',t+.04,o,.6,.5,0,1.2);
     noise(t,1.3,'lowpass',3200,90,.8,o,.7);noise(t,.12,'highpass',2500,800,.5,AU.drive);
     for(let i=0;i<6;i++)noise(t+.15+Math.random()*.6,.05,'bandpass',rnd(1500,4000),900,.18,o,4)},
+  blast(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,1);
+    if(!samp('boom',t,o,rnd(.72,.82),1.2))tone(t,'sine',80,24,.9,1,o);samp('slambig',t,o,rnd(.7,.8),.9);samp('deep',t,o,.85,1);samp('rumble',t+.03,o,.8,1);samp('crash',t+.01,o,.55,.8);
+    tone(t,'sine',62,22,1.1,1,o);noise(t,1.6,'lowpass',2400,70,.9,o,.6);noise(t,.15,'highpass',2200,700,.6,AU.drive);
+    for(let i=0;i<8;i++)noise(t+.2+Math.random()*.9,.05,'bandpass',rnd(1200,3500),800,.16,o,4)},
   crate(x,wood,brk){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,brk?.8:.55);
     if(wood){samp('wood',t,o,rnd(.7,.9),1);samp('thud',t,o,rnd(1.1,1.3),.5);if(brk){samp('crash',t,o,rnd(.9,1.05),.9);samp('woodslide',t+.02,o,rnd(1.2,1.5),.6);noise(t,.35,'bandpass',2200,900,.3,o,1.5)}}
-    else{samp('thud',t,o,rnd(.75,.9),.9);samp('clack',t,o,rnd(.55,.65),.45);if(brk){samp('crash',t,o,rnd(.6,.7),1);samp('rumble',t+.02,o,1.15,.7);noise(t,.8,'lowpass',1500,110,.5,o,.8)}}},
+    else{samp('thud',t,o,rnd(1.05,1.2),.75);noise(t,.08,'lowpass',900,300,.35,o,1);if(brk){samp('crash',t,o,rnd(.85,.95),.6);samp('woodslide',t+.02,o,rnd(1.6,1.9),.35);noise(t,.5,'lowpass',1300,140,.4,o,.8)}}},
   pop(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.5);samp('tink3',t,o,1.6,.7);noise(t,.07,'highpass',2500,1500,.3,o)},
   fizz(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x);samp('body',t,o,1.2,.5);noise(t,.15,'bandpass',2000,600,.25,o,1.5)},
   blip(h=1){if(!AU.ac)return;const t=AU.ac.currentTime;if(t-(SFX.lastBlip||0)<.04)return;SFX.lastBlip=t;if(!samp('click',t,AU.sfx,h,.7))tone(t,'sine',660*h,660*h,.08,.18,AU.sfx)},
@@ -501,9 +510,11 @@ COLORS.forEach(c=>{c.glow=sprite(32,[[0,'#fff'],[.18,c.l],[.45,c.c+'88'],[1,c.c+
 let map=null;
 function buildMap(idx,lvl,noVis){
   const m=lvl||allMaps()[idx]||MAPS[0];const full=levelRows(m);const key=full.join('');
-  if(map&&map.key===key&&(map.vis||noVis)){map.idx=idx;map.n=m.n;map.user=!!(m.user||lvl);map.grid.set(map.grid0);map.bhp.fill(BLOCK_HP);map.bver=0;syncBlocks();return}
-  const grid=new Uint8Array(NC);const spawns=[];
-  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=full[y][x];grid[y*GW+x]=LV_CH[ch]||0;if(ch==='S')spawns.push({x:x*CELL+CELL/2,y:y*CELL+CELL/2})}
+  if(map&&map.key===key&&(map.vis||noVis)){map.idx=idx;map.n=m.n;map.user=!!(m.user||lvl);map.grid.set(map.grid0);map.bhp.set(map.bhp0);map.fuse.fill(0);map.bver=0;syncBlocks();return}
+  const grid=new Uint8Array(NC),bf=new Uint8Array(NC),bhp0=new Uint8Array(NC);const spawns=[];
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=full[y][x],c=y*GW+x;
+    if(ch==='#')grid[c]=T_WALL;else if(ch==='o')grid[c]=T_HOLE;else if(ch in BLK_CH){grid[c]=T_BLOCK;bf[c]=BLK_CH[ch];bhp0[c]=bf[c]&B_ONE?1:BLOCK_HP}
+    if(ch==='S')spawns.push({x:x*CELL+CELL/2,y:y*CELL+CELL/2})}
   spawns.sort((a,b)=>(a.y-b.y)||(a.x-b.x));
   // first two spawns are the farthest apart, so a 1v1 starts across the arena
   const sp=spawns.slice(0,1);if(spawns.length>1){const rest=spawns.slice(1).sort((a,b)=>Math.hypot(b.x-sp[0].x,b.y-sp[0].y)-Math.hypot(a.x-sp[0].x,a.y-sp[0].y));sp.push(rest.shift());rest.sort((a,b)=>(a.y-b.y)||(a.x-b.x));sp.push(...rest)}
@@ -511,7 +522,7 @@ function buildMap(idx,lvl,noVis){
   const runs=[];for(let y=0;y<GH;y++){let x=0;while(x<GW){if(grid[y*GW+x]===T_WALL){let x2=x;while(x2<GW&&grid[y*GW+x2]===T_WALL)x2++;runs.push({x,y,w:x2-x,h:1});x=x2}else x++}}
   const rects=[];runs.forEach(r=>{const up=rects.find(q=>q.x===r.x&&q.w===r.w&&q.y+q.h===r.y);if(up)up.h++;else rects.push({...r})});
   const walls=rects.map(r=>({x:r.x*CELL,y:r.y*CELL,w:r.w*CELL,h:r.h*CELL,border:r.x===0||r.y===0||r.x+r.w===GW||r.y+r.h===GH}));
-  map={idx,n:m.n,key,user:!!(m.user||lvl),grid,grid0:grid.slice(),bhp:new Uint8Array(NC).fill(BLOCK_HP),bver:0,walls,spawns:sp,vis:null};
+  map={idx,n:m.n,key,user:!!(m.user||lvl),grid,grid0:grid.slice(),bf,bhp0,bhp:bhp0.slice(),fuse:new Float32Array(NC),bver:0,walls,spawns:sp,vis:null};
   syncBlocks();
   if(noVis)return;
   // cell-to-cell line of sight table (for bot cover and flanking). Only real walls count: crates break, and shells fly over holes.
@@ -521,7 +532,7 @@ function buildMap(idx,lvl,noVis){
   map.vis=vis;
 }
 // breakable blocks currently standing, as rectangles for line-of-sight checks
-function syncBlocks(){const b=[],r=[];for(let c=0;c<NC;c++){const v=map.grid[c];if(v===T_CRATE||v===T_PIT){b.push(c);r.push({x:(c%GW)*CELL,y:((c/GW)|0)*CELL,w:CELL,h:CELL})}}map.blocks=b;map.brects=r}
+function syncBlocks(){const b=[],r=[];for(let c=0;c<NC;c++){const v=map.grid[c];if(v===T_BLOCK){b.push(c);r.push({x:(c%GW)*CELL,y:((c/GW)|0)*CELL,w:CELL,h:CELL})}}map.blocks=b;map.brects=r}
 const cellOf=(x,y)=>clamp((y/CELL)|0,0,GH-1)*GW+clamp((x/CELL)|0,0,GW-1);
 // tanks can't enter walls, blocks or holes
 function solidAt(cx,cy){return cx<0||cy<0||cx>=GW||cy>=GH||map.grid[cy*GW+cx]!==0}
@@ -551,41 +562,50 @@ function buildStatic(keepDecals){
 function drawBlocks(){
   const g=bctx;g.setTransform(RS,0,0,RS,0,0);g.clearRect(0,0,W,H);if(!map)return;
   const at=(cx,cy)=>cx<0||cy<0||cx>=GW||cy>=GH?T_WALL:map.grid[cy*GW+cx];
-  for(let c=0;c<NC;c++)if(map.grid[c]===T_HOLE){const cx=c%GW,cy=(c/GW)|0,x=cx*CELL,y=cy*CELL,H_=k=>at(cx+k[0],cy+k[1])===T_HOLE;
-    const up=H_([0,-1]),dn=H_([0,1]),lf=H_([-1,0]),rt=H_([1,0]);
-    g.fillStyle='#060705';g.fillRect(x,y,CELL,CELL);
-    if(!up){const gr=g.createLinearGradient(0,y,0,y+22);gr.addColorStop(0,'#4a4334');gr.addColorStop(.35,'#26221a');gr.addColorStop(1,'rgba(6,7,5,0)');g.fillStyle=gr;g.fillRect(x,y,CELL,22)}
-    if(!lf){const gr=g.createLinearGradient(x,0,x+10,0);gr.addColorStop(0,'rgba(40,36,28,.9)');gr.addColorStop(1,'rgba(6,7,5,0)');g.fillStyle=gr;g.fillRect(x,y,10,CELL)}
-    if(!rt){const gr=g.createLinearGradient(x+CELL,0,x+CELL-10,0);gr.addColorStop(0,'rgba(30,27,20,.9)');gr.addColorStop(1,'rgba(6,7,5,0)');g.fillStyle=gr;g.fillRect(x+CELL-10,y,10,CELL)}
-    g.fillStyle='rgba(225,210,160,.28)';if(!up)g.fillRect(x,y,CELL,2);if(!lf)g.fillRect(x,y,2,CELL);if(!rt)g.fillRect(x+CELL-2,y,2,CELL);
-    if(!dn){g.fillStyle='rgba(225,210,160,.4)';g.fillRect(x,y+CELL-3,CELL,3);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,y+CELL,CELL,3)}}
+  // holes: round pits sunk into the ground, lit from the top left
+  for(let c=0;c<NC;c++)if(map.grid[c]===T_HOLE){const x=(c%GW)*CELL+CELL/2,y=((c/GW)|0)*CELL+CELL/2,R=HOLE_R;
+    g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.arc(x+1,y+1,R+4,0,7);g.fill();
+    g.save();g.beginPath();g.arc(x,y,R,0,7);g.clip();
+    const wall=g.createLinearGradient(x-R,y-R,x+R,y+R);wall.addColorStop(0,'#0c0b08');wall.addColorStop(.55,'#2a251b');wall.addColorStop(1,'#5a4d38');g.fillStyle=wall;g.fillRect(x-R,y-R,R*2,R*2);
+    const fl=g.createRadialGradient(x-3,y-3,0,x-3,y-3,R*.72);fl.addColorStop(0,'#030302');fl.addColorStop(.7,'#070605');fl.addColorStop(1,'rgba(7,6,5,0)');g.fillStyle=fl;g.beginPath();g.arc(x-4,y-4,R*.78,0,7);g.fill();
+    g.strokeStyle='rgba(0,0,0,.65)';g.lineWidth=5;g.beginPath();g.arc(x+2,y+2,R+1,Math.PI*.75,Math.PI*1.75);g.stroke();
+    g.restore();
+    g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(x,y,R,Math.PI*.8,Math.PI*1.7);g.stroke();
+    g.strokeStyle='rgba(235,220,170,.3)';g.beginPath();g.arc(x,y,R+.5,-Math.PI*.25,Math.PI*.75);g.stroke()}
   g.fillStyle='rgba(0,0,0,.38)';for(const c of map.blocks){const x=(c%GW)*CELL,y=((c/GW)|0)*CELL;g.fillRect(x+6,y+9,CELL-4,CELL-4)}
-  for(const c of map.blocks)drawBlock(g,c,map.grid[c],map.bhp[c]);
+  for(const c of map.blocks)drawBlock(g,c,map.bf[c],map.bhp[c],map.bhp0[c]);
 }
-function drawBlock(g,c,kind,hp){
-  const x=(c%GW)*CELL+2,y=((c/GW)|0)*CELL+2,w=CELL-4,LIFT=7,th=w-LIFT;seed=c*31+7;
-  if(kind===T_CRATE){
+function drawBlock(g,c,f,hp,hp0=BLOCK_HP,ox,oy){
+  const x=ox!=null?ox:(c%GW)*CELL+2,y=oy!=null?oy:((c/GW)|0)*CELL+2,w=CELL-4,LIFT=7,th=w-LIFT;seed=c*31+7;
+  if(!(f&B_CORK)){
     g.fillStyle='#4e3218';g.fillRect(x,y+th,w,LIFT);g.fillStyle='rgba(0,0,0,.25)';for(let i=1;i<4;i++)g.fillRect(x+i*w/4,y+th,1.5,LIFT);
     g.fillStyle='#a8733a';g.fillRect(x,y,w,th);
     g.fillStyle='rgba(0,0,0,.18)';for(let i=1;i<4;i++)g.fillRect(x+3,y+i*th/4,w-6,1.5);
     for(let i=0;i<40;i++){g.fillStyle=srnd()<.5?'rgba(60,35,10,.25)':'rgba(255,220,160,.12)';g.fillRect(x+srnd()*w,y+srnd()*th,srnd()*6+1,1)}
     g.strokeStyle='#6b4420';g.lineWidth=5;g.strokeRect(x+2.5,y+2.5,w-5,th-5);
-    g.lineWidth=5;g.beginPath();g.moveTo(x+5,y+th-5);g.lineTo(x+w-5,y+5);g.stroke();
+    if(!(f&B_EXP)){g.lineWidth=5;g.beginPath();g.moveTo(x+5,y+th-5);g.lineTo(x+w-5,y+5);g.stroke()}
     g.strokeStyle='rgba(255,220,160,.25)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,th-1);
     g.fillStyle='#3a2a18';[[4,4],[w-5,4],[4,th-5],[w-5,th-5]].forEach(p=>{g.beginPath();g.arc(x+p[0],y+p[1],1.4,0,7);g.fill()});
   }else{
-    g.fillStyle='#3d3b35';g.fillRect(x,y+th,w,LIFT);
-    const gr=g.createLinearGradient(x,y,x+w*.4,y+th);gr.addColorStop(0,'#a29d8e');gr.addColorStop(1,'#7d786b');g.fillStyle=gr;g.fillRect(x,y,w,th);
-    g.fillStyle='rgba(255,255,240,.25)';g.fillRect(x,y,w,2);g.fillRect(x,y,2,th);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+w-2,y,2,th);
-    for(let i=0;i<30;i++){g.fillStyle=srnd()<.5?'rgba(0,0,0,.15)':'rgba(255,255,240,.12)';g.fillRect(x+srnd()*w,y+srnd()*th,1.5,1.5)}
-    // a hollow underneath: grate and warning corners
-    const cx=x+w/2,cy=y+th/2;g.fillStyle='#2b2924';g.beginPath();g.arc(cx,cy,11,0,7);g.fill();
-    g.strokeStyle='#58554c';g.lineWidth=2;g.stroke();g.strokeStyle='#6d695d';g.lineWidth=1.5;for(let k=-6;k<=6;k+=4){g.beginPath();g.moveTo(cx+k,cy-Math.sqrt(100-k*k));g.lineTo(cx+k,cy+Math.sqrt(100-k*k));g.stroke()}
-    g.fillStyle='#e8b02a';[[0,0,1,1],[w,0,-1,1],[0,th,1,-1],[w,th,-1,-1]].forEach(([ox,oy,sx,sy])=>{g.beginPath();g.moveTo(x+ox,y+oy);g.lineTo(x+ox+sx*9,y+oy);g.lineTo(x+ox,y+oy+sy*9);g.fill()});
+    // cork: speckled, soft, in a dark wooden frame
+    g.fillStyle='#5a3d22';g.fillRect(x,y+th,w,LIFT);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x,y+th,w,2);
+    g.fillStyle='#4a3119';g.fillRect(x,y,w,th);
+    g.fillStyle='#c0915a';g.fillRect(x+3,y+3,w-6,th-6);
+    for(let i=0;i<150;i++){const r=srnd();g.fillStyle=r<.45?'rgba(110,70,30,.55)':r<.8?'rgba(80,48,20,.5)':'rgba(240,205,150,.55)';const sz=srnd()*2.2+.6;g.fillRect(x+3+srnd()*(w-7),y+3+srnd()*(th-7),sz,sz)}
+    g.fillStyle='rgba(255,230,190,.18)';g.fillRect(x+3,y+3,w-6,1.5);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+3,y+th-4.5,w-6,1.5);
+    if(f&B_HOLE){// three holes punched in the top: it's hollow underneath
+      for(const [hx,hy] of [[.5,.3],[.3,.66],[.7,.66]]){const px=x+w*hx,py=y+th*hy;g.fillStyle='#1a1008';g.beginPath();g.arc(px,py,4.2,0,7);g.fill();g.strokeStyle='rgba(255,225,180,.35)';g.lineWidth=1;g.beginPath();g.arc(px,py,4.6,-Math.PI*.25,Math.PI*.75);g.stroke()}}
   }
+  if(f&B_EXP){// explosive: thin red strip round the edge and a red chalk X
+    g.strokeStyle='#d8322a';g.lineWidth=2.5;g.strokeRect(x+1.25,y+1.25,w-2.5,th-2.5);
+    if(f&B_ONE){g.lineWidth=1.2;g.strokeRect(x+5,y+5,w-10,th-10)}
+    g.lineCap='round';for(let pass=0;pass<3;pass++){g.strokeStyle=`rgba(236,${60+pass*20},${50+pass*10},${.75-pass*.18})`;g.lineWidth=3.4-pass;
+      const j=()=>(srnd()-.5)*2.2;g.beginPath();g.moveTo(x+10+j(),y+8+j());g.lineTo(x+w-10+j(),y+th-8+j());g.moveTo(x+w-10+j(),y+8+j());g.lineTo(x+10+j(),y+th-8+j());g.stroke()}
+    g.lineCap='butt'}
+  if(f&B_HOLE){g.fillStyle='#e8b02a';[[0,0,1,1],[w,0,-1,1],[0,th,1,-1],[w,th,-1,-1]].forEach(([ox,oy,sx,sy])=>{g.beginPath();g.moveTo(x+ox,y+oy);g.lineTo(x+ox+sx*9,y+oy);g.lineTo(x+ox,y+oy+sy*9);g.fill()})}
   // damage: cracks and darkening as it wears down
-  const dmg=BLOCK_HP-hp;if(dmg>0){g.fillStyle=`rgba(0,0,0,${.12*dmg})`;g.fillRect(x,y,w,th);
-    g.strokeStyle=kind===T_CRATE?'rgba(30,15,5,.85)':'rgba(20,20,18,.85)';g.lineWidth=1.6;g.lineJoin='round';
+  const dmg=Math.min(2,hp0-hp);if(dmg>0){g.fillStyle=`rgba(0,0,0,${.12*dmg})`;g.fillRect(x,y,w,th);
+    g.strokeStyle=f&B_CORK?'rgba(40,22,8,.85)':'rgba(30,15,5,.85)';g.lineWidth=1.6;g.lineJoin='round';
     for(let k=0;k<dmg*2;k++){let px=x+w*(.2+srnd()*.6),py=y+th*(.2+srnd()*.6),a=srnd()*6.28;g.beginPath();g.moveTo(px,py);for(let n=0;n<4;n++){a+=srnd()-.5;px=clamp(px+Math.cos(a)*(5+srnd()*7),x+2,x+w-2);py=clamp(py+Math.sin(a)*(5+srnd()*7),y+2,y+th-2);g.lineTo(px,py)}g.stroke()}}
 }
 function drawGround(){
@@ -644,11 +664,14 @@ function pushRect(o,r,w){
     if(d2>1e-6){const d=Math.sqrt(d2);const p=r-d;dx/=d;dy/=d;o.x+=dx*p;o.y+=dy*p;const vn=o.vx*dx+o.vy*dy;if(vn<0){o.vx-=vn*dx;o.vy-=vn*dy}}
     else{const l=o.x-w.x,ri=w.x+w.w-o.x,t=o.y-w.y,b=w.y+w.h-o.y;const m=Math.min(l,ri,t,b);if(m===l)o.x=w.x-r;else if(m===ri)o.x=w.x+w.w+r;else if(m===t)o.y=w.y-r;else o.y=w.y+w.h+r}
 }
+const HOLE_R=21;
+function pushCircle(o,r,hx,hy,R){let dx=o.x-hx,dy=o.y-hy;const d=Math.hypot(dx,dy),m=r+R;if(d>=m)return;if(d<1e-6){dx=1;dy=0}else{dx/=d;dy/=d}
+  o.x=hx+dx*m;o.y=hy+dy*m;const vn=o.vx*dx+o.vy*dy;if(vn<0){o.vx-=vn*dx;o.vy-=vn*dy}}
 function pushOut(o,r){
   for(const w of map.walls)pushRect(o,r,w);
   // blocks and holes, cell by cell
   const x0=Math.floor((o.x-r)/CELL),x1=Math.floor((o.x+r)/CELL),y0=Math.floor((o.y-r)/CELL),y1=Math.floor((o.y+r)/CELL);
-  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v>=T_CRATE)pushRect(o,r,{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL})}
+  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK)pushRect(o,r,{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL});else if(v===T_HOLE)pushCircle(o,r,cx*CELL+CELL/2,cy*CELL+CELL/2,HOLE_R)}
 }
 function segRect(x1,y1,x2,y2,w,pad=0){
   const dx=x2-x1,dy=y2-y1;let t0=0,t1=1;
@@ -661,7 +684,7 @@ function los(x1,y1,x2,y2,pad=0){if(!losWalls(x1,y1,x2,y2,pad))return false;for(c
 // shell path prediction, shared by bot dodging and bank shots
 function tracePath(x,y,vx,vy,b,maxB,T,dt=1/30){
   const pts=[];const sub=4,sd=dt/sub;let t=0;
-  while(t<T){for(let k=0;k<sub;k++){const nx=x+vx*sd;let h=hitsShell(nx,y,TUNE.shellR);if(h>=0)return pts;if(h===-2){vx=-vx;b++}else x=nx;const ny=y+vy*sd;h=hitsShell(x,ny,TUNE.shellR);if(h>=0)return pts;if(h===-2){vy=-vy;b++}else y=ny;if(b>maxB)return pts}t+=dt;pts.push({x,y,t,b})}
+  while(t<T){for(let k=0;k<sub;k++){const nx=x+vx*sd;let h=hitsShell(nx,y,TUNE.shellR);if(h>=0){if(map.bf[h]&B_CORK)return pts;h=-2}if(h===-2){vx=-vx;b++}else x=nx;const ny=y+vy*sd;h=hitsShell(x,ny,TUNE.shellR);if(h>=0){if(map.bf[h]&B_CORK)return pts;h=-2}if(h===-2){vy=-vy;b++}else y=ny;if(b>maxB)return pts}t+=dt;pts.push({x,y,t,b})}
   return pts;
 }
 
@@ -696,34 +719,63 @@ function fxShot(t){
   for(let i=0;i<5;i++){const a=t.tur+rnd(-.5,.5),s=rnd(200,420);parts.push({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.08,.18),age:0,c:'#ffd27a'})}
 }
 function hitBlock(c,s){
-  const kind=map.grid[c];if(kind!==T_CRATE&&kind!==T_PIT)return;
-  map.bhp[c]=Math.max(0,map.bhp[c]-1);
-  blockFx(c,kind,map.bhp[c],s.x,s.y,s.vx,s.vy);
-  if(map.bhp[c]===0){map.grid[c]=kind===T_PIT?T_HOLE:0;syncBlocks()}
+  if(map.grid[c]!==T_BLOCK||map.bhp[c]===0)return;
+  const f=map.bf[c];map.bhp[c]--;
+  if(map.bhp[c]===0&&f&B_EXP){blast(c,s.owner||s.by,s.vx,s.vy);return}
+  blockFx(c,f,map.bhp[c],s.x,s.y,s.vx,s.vy);
+  if(map.bhp[c]===0){map.grid[c]=f&B_HOLE?T_HOLE:0;syncBlocks()}
   map.bver++;drawBlocks();
 }
-const BLOCK_COL={2:['#a8733a','#7a4f25','#d9a565'],3:['#8b877a','#55524a','#c9c3b0']};
-function blockFx(c,kind,hp,hx,hy,vx=0,vy=0){
-  const x=(c%GW)*CELL+CELL/2,y=((c/GW)|0)*CELL+CELL/2,C=BLOCK_COL[kind]||BLOCK_COL[2],sp=Math.hypot(vx,vy)||1;
-  if(hp>0){sparkBurst(hx,hy,7,kind===T_CRATE?'#ffd9a0':'#eee',240);
-    for(let i=0;i<6;i++)parts.push({k:'debris',x:hx,y:hy,vx:rnd(-160,160)-vx/sp*80,vy:rnd(-160,160)-vy/sp*80,life:rnd(.3,.6),age:0,rot:rnd(0,6),vr:rnd(-14,14),w:rnd(3,7),h:rnd(2,4),c:pick(C)});
+// explosive blocks: the blast covers the 8 cells around, hurts tanks, chips other blocks and lights other explosives (one link every BLAST_GAP seconds)
+const BLAST_GAP=.34;
+function blast(c,by,vx=0,vy=0){
+  const f=map.bf[c],cx=c%GW,cy=(c/GW)|0,x=cx*CELL+CELL/2,y=cy*CELL+CELL/2;
+  map.bhp[c]=0;map.fuse[c]=0;map.grid[c]=f&B_HOLE?T_HOLE:0;syncBlocks();
+  blockFx(c,f,0,x,y,vx,vy);
+  const area={x:(cx-1)*CELL,y:(cy-1)*CELL,w:CELL*3,h:CELL*3};
+  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,TUNE.radius-2,area))continue;
+    if(by&&by!==t&&cfg&&cfg.teams&&cfg.ff===false&&by.team===t.team)continue;
+    const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
+    const fake={x:t.x-dx/d*TUNE.radius,y:t.y-dy/d*TUNE.radius,vx:dx/d*TUNE.shellSpeed,vy:dy/d*TUNE.shellSpeed,owner:by||t,b:0,age:0};
+    damage(t,fake,by||t);t.vx+=dx/d*420;t.vy+=dy/d*420}
+  for(let ny=cy-1;ny<=cy+1;ny++)for(let nx=cx-1;nx<=cx+1;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(k===c||map.grid[k]!==T_BLOCK)continue;
+    if(map.bf[k]&B_EXP){if(!(map.fuse[k]>0)){map.fuse[k]=BLAST_GAP;map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by}}
+    else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}
+  map.bver++;drawBlocks();
+}
+function updateFuses(dt){if(!map||!map.fuse)return;for(const c of map.blocks){if(map.fuse[c]>0){map.fuse[c]-=dt;if(map.fuse[c]<=0){map.fuse[c]=0;blast(c,map.fuseBy&&map.fuseBy[c])}}}}
+const BLOCK_COL={0:['#a8733a','#7a4f25','#d9a565'],1:['#b98a55','#8a5f33','#d9b07a','#6b4a2a']};
+function blockFx(c,f,hp,hx,hy,vx=0,vy=0){
+  const x=(c%GW)*CELL+CELL/2,y=((c/GW)|0)*CELL+CELL/2,cork=f&B_CORK,C=BLOCK_COL[cork?1:0],sp=Math.hypot(vx,vy)||1;
+  if(hp>0){sparkBurst(hx,hy,cork?4:8,cork?'#e8c48c':'#ffd9a0',cork?160:260);
+    for(let i=0;i<(cork?9:6);i++)parts.push({k:'debris',x:hx,y:hy,vx:rnd(-160,160)-vx/sp*80,vy:rnd(-160,160)-vy/sp*80,life:rnd(.3,.6),age:0,rot:rnd(0,6),vr:rnd(-14,14),w:rnd(2,cork?4:7),h:rnd(2,4),c:pick(C)});
     for(let i=0;i<3;i++)parts.push({k:'smoke',x:hx,y:hy,vx:rnd(-30,30),vy:rnd(-30,30),life:rnd(.4,.7),age:0,r:rnd(5,9),g:20});
-    addShake(.12);SFX.crate(x,kind===T_CRATE,false)}
+    addShake(.12);SFX.crate(x,!cork,false)}
   else{for(let i=0;i<20;i++){const a=rnd(0,6.28),v=rnd(80,380);parts.push({k:'debris',x:x+rnd(-15,15),y:y+rnd(-15,15),vx:Math.cos(a)*v+vx/sp*120,vy:Math.sin(a)*v+vy/sp*120,life:rnd(.5,1.1),age:0,rot:rnd(0,6),vr:rnd(-16,16),w:rnd(5,14),h:rnd(3,6),c:pick(C)})}
-    for(let i=0;i<10;i++)parts.push({k:'smoke',x:x+rnd(-18,18),y:y+rnd(-18,18),vx:rnd(-50,50),vy:rnd(-50,50),life:rnd(.7,1.3),age:0,r:rnd(10,18),g:26,dark:kind===T_PIT});
+    for(let i=0;i<10;i++)parts.push({k:'smoke',x:x+rnd(-18,18),y:y+rnd(-18,18),vx:rnd(-50,50),vy:rnd(-50,50),life:rnd(.7,1.3),age:0,r:rnd(10,18),g:26,dark:!!(f&B_HOLE)});
     parts.push({k:'ring',x,y,r:10,R:60,life:.3,age:0});
-    addShake(.35);SFX.crate(x,kind===T_CRATE,true)}
+    addShake(.35);SFX.crate(x,!cork,true);
+    if(f&B_EXP)blastFx(x,y)}
+}
+function blastFx(x,y){
+  SFX.blast(x);addShake(1);hitStop=Math.max(hitStop,.07);punch=Math.max(punch,.07);punchX=x;punchY=y;screenFlash=Math.max(screenFlash,.45);
+  dctx.globalAlpha=1;dctx.drawImage(SPR.scorch,x-95,y-95,190,190);
+  parts.push({k:'light',x,y,life:.5,age:0,r:260});
+  parts.push({k:'ring',x,y,r:20,R:130,life:.42,age:0});parts.push({k:'flash',x,y,life:.14,age:0,r:120});
+  for(let i=0;i<30;i++){const a=rnd(0,6.28),v=rnd(40,300);parts.push({k:'fire',x:x+Math.cos(a)*rnd(0,30),y:y+Math.sin(a)*rnd(0,30),vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.25,.6),age:0,r:rnd(12,26)})}
+  for(let i=0;i<16;i++){const a=rnd(0,6.28),v=rnd(30,160);parts.push({k:'smoke',x:x+rnd(-30,30),y:y+rnd(-30,30),vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(1.2,2.2),age:0,r:rnd(16,30),g:30,dark:true})}
+  sparkBurst(x,y,26,'#ffd27a',620);sparkBurst(x,y,12,'#fff',420);
 }
 function sparkBurst(x,y,n,c,sp=300){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(sp*.3,sp);parts.push({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.12,.3),age:0,c})}}
 function addShake(v){shake=Math.min(1,shake+v)}
 function rumble(t,dur,weak,strong){if(t.ctrl!=='Gamepad'||t.pad==null)return;const gp=pads()[t.pad];try{gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect('dual-rumble',{duration:dur*1000,weakMagnitude:weak,strongMagnitude:strong})}catch(e){}}
 function chipFx(slot,cls){const el=document.querySelector(`#hud .chip[data-s="${slot}"]`);if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
-function damage(t,s){
+function damage(t,s,by){
   t.hp--;const lethal=t.hp<=0;
   const sp=Math.hypot(s.vx,s.vy)||1;t.vx+=s.vx/sp*TUNE.knock;t.vy+=s.vy/sp*TUNE.knock;
   fxHit(t,s.x,s.y,s.vx,s.vy,lethal);rumble(t,.25,.8,1);
   if(t.bot)t.bot.hurtT=1.5;
-  if(lethal)kill(t,s.owner,s);
+  if(lethal)kill(t,by||s.owner,s);
 }
 function fxHit(t,sx,sy,svx,svy,lethal){
   const s={x:sx,y:sy,vx:svx,vy:svy};
@@ -858,7 +910,7 @@ function newBrain(level,style){
   const j=v=>v*rnd(.85,1.15);// small per-bot variety
   return {level:SKILL[level]?level:'Normal',style,S,St:{aggro:j(St.aggro),keep:j(St.keep),cover:St.cover,bankLove:St.bankLove,strafe:St.strafe,patience:St.patience},
     t:rnd(0,.3),I:{mx:0,my:0,aim:null,fire:false,lock:false},mode:'hunt',modeT:0,goal:-1,goalT:0,path:null,target:null,
-    idle:0,breach:-1,thruT:0,strafe:Math.random()<.5?1:-1,strafeT:0,aimOff:0,aimOffT:0,dodge:null,dodgeT:0,seen:new WeakMap(),bankT:rnd(0,S.bankEvery),bankAim:null,bankHold:0,hurtT:0,lastSeen:null};
+    idle:0,breach:-1,thruT:0,boom:-1,boomT:0,flee:-1,strafe:Math.random()<.5?1:-1,strafeT:0,aimOff:0,aimOffT:0,dodge:null,dodgeT:0,seen:new WeakMap(),bankT:rnd(0,S.bankEvery),bankAim:null,bankHold:0,hurtT:0,lastSeen:null};
 }
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 // Danger map: every tank remembers which cells its shells have been flying through lately (fades in a few seconds).
@@ -878,8 +930,8 @@ function bfsField(start,danger){
   while(hp.length){const [c,k]=pop();if(done[k])continue;done[k]=1;const x=k%GW,y=(k/GW)|0;
     for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx,v=map.grid[nk];
       // crates can be shot open, so a route through one is allowed, just expensive
-      if(v!==0&&!(v===T_CRATE&&!dx!==!dy))continue;if(dx&&dy&&(solidAt(x+dx,y)||solidAt(x,y+dy)))continue;if(done[nk])continue;
-      const nc=c+1+(v===T_CRATE?6:0)+(danger?danger[nk]:0);if(d[nk]<0||nc<d[nk]){d[nk]=nc;prev[nk]=k;push([nc,nk])}}}
+      if(v!==0&&!(v===T_BLOCK&&!(map.bf[nk]&(B_HOLE|B_EXP))&&!dx!==!dy))continue;if(dx&&dy&&(solidAt(x+dx,y)||solidAt(x,y+dy)))continue;if(done[nk])continue;
+      const nc=c+1+(v===T_BLOCK?6:0)+(danger?danger[nk]:0);if(d[nk]<0||nc<d[nk]){d[nk]=nc;prev[nk]=k;push([nc,nk])}}}
   d.prev=prev;return d;
 }
 function pathTo(field,goal){
@@ -1016,8 +1068,8 @@ function botThink(t){
       while(B.path.length>1&&los(t.x,t.y,B.path[1].x,B.path[1].y,TUNE.radius-2))B.path.shift();
       const wp=B.path[0];const dx=wp.x-t.x,dy=wp.y-t.y,d=Math.hypot(dx,dy);if(d<18&&B.path.length>1)B.path.shift();
       if(d>8){mx=dx/d;my=dy/d}
-      const wc=cellOf(wp.x,wp.y);B.breach=map.grid[wc]===T_CRATE?wc:-1;
-      if(B.breach>=0&&d<95){mx*=.1;my*=.1}// wait in front of the crate and shoot it open
+      const wc=cellOf(wp.x,wp.y);B.breach=map.grid[wc]===T_BLOCK?wc:-1;
+      if(B.breach>=0&&d<64){mx*=.1;my*=.1}// wait in front of the crate and shoot it open
     }
     if(B.mode==='cover'&&ready&&B.modeT<=0){B.mode='hunt';B.goal=-1}// reloaded: peek out again
   }
@@ -1027,7 +1079,16 @@ function botThink(t){
   B.thruT=(B.thruT||0)-S.react;B.thruOn=(B.thruOn||0)-S.react;
   const thru=!vis&&dist<750&&B.bankHold<=0&&losWalls(t.x,t.y,f.x,f.y,TUNE.shellR);
   if(thru&&B.thruOn<=0&&B.thruT<=0){if(Math.random()<S.choke*.6+.15)B.thruOn=1.4;else B.thruT=1.5}
-  if(B.breach>=0&&!vis&&B.bankHold<=0&&map.grid[B.breach]===T_CRATE){
+  // explosive block next to an enemy (and not next to me or a teammate)? set it off
+  B.boomT=(B.boomT||0)-S.react;if(B.boom>=0&&map.grid[B.boom]!==T_BLOCK)B.boom=-1;
+  if(B.boomT<=0){B.boomT=rnd(.5,.9);B.boom=-1;
+    if(Math.random()<S.choke*.8+.1){const near=(o,bx,by,m)=>Math.abs(o.x-bx)<CELL*1.5+m&&Math.abs(o.y-by)<CELL*1.5+m;
+      for(const c of map.blocks){if(!(map.bf[c]&B_EXP))continue;const bx=(c%GW)*CELL+25,by=((c/GW)|0)*CELL+25,bd=Math.hypot(bx-t.x,by-t.y);if(bd<160||bd>800)continue;
+        if(!foes.some(o=>near(o,bx,by,4)))continue;if(tanks.some(o=>o!==t&&o.alive&&!isFoe(t,o)&&near(o,bx,by,40)))continue;
+        if(!losWalls(t.x,t.y,bx,by)||map.brects.some((r,i)=>map.blocks[i]!==c&&segRect(t.x,t.y,bx,by,r,TUNE.shellR)))continue;B.boom=c;break}}}
+  if(B.boom>=0){const bx=(B.boom%GW)*CELL+25,by=((B.boom/GW)|0)*CELL+25;I.aim=Math.atan2(by-t.y,bx-t.x);
+    if(ready&&Math.abs(angDiff(t.tur,I.aim))<.06)I.fire=true;
+  }else if(B.breach>=0&&!vis&&B.bankHold<=0&&map.grid[B.breach]===T_BLOCK){
     const bx=(B.breach%GW)*CELL+25,by=((B.breach/GW)|0)*CELL+25;I.aim=Math.atan2(by-t.y,bx-t.x);
     if(ready&&Math.abs(angDiff(t.tur,I.aim))<.12&&losWalls(t.x,t.y,bx,by,0))I.fire=true;
   }else if(thru&&B.thruOn>0){const p=predict(f,t.x,t.y,S.lead*.5);I.aim=Math.atan2(p.y-t.y,p.x-t.x)+B.aimOff*S.aimErr;
@@ -1046,6 +1107,8 @@ function botThink(t){
   }else if(S.preaim&&B.lastSeen){I.aim=Math.atan2(f.y-t.y,f.x-t.x)}// aim where the target will come from
   else I.aim=null;
   if(B.dodgeT>0&&B.dodge){mx=B.dodge.x;my=B.dodge.y}
+  // a lit explosive nearby: get away (if this bot noticed)
+  for(const c of map.blocks){if(!(map.fuse[c]>0))continue;const dx=t.x-((c%GW)*CELL+25),dy=t.y-(((c/GW)|0)*CELL+25),d=Math.hypot(dx,dy)||1;if(d<140&&(B.flee===c||Math.random()<S.dodge)){B.flee=c;mx=dx/d;my=dy/d;break}}
   I.mx=mx;I.my=my;
   return I;
 }
@@ -1113,17 +1176,20 @@ function treadFx(t,moved){
   if(t.lastMark>7){t.lastMark=0;const ca=Math.cos(t.ang),sa=Math.sin(t.ang);dctx.fillStyle='rgba(10,12,6,.16)';for(const side of [-1,1]){const px=t.x-sa*side*14,py=t.y+ca*side*14;dctx.save();dctx.translate(px,py);dctx.rotate(t.ang);dctx.fillRect(-4,-3.5,8,7);dctx.restore()}}
   if(moved>2&&Math.random()<.25){const ca=Math.cos(t.ang),sa=Math.sin(t.ang);const sg=Math.sign(t.vx*ca+t.vy*sa||1);parts.push({k:'smoke',x:t.x-ca*20*sg,y:t.y-sa*20*sg,vx:rnd(-15,15),vy:rnd(-15,15),life:rnd(.4,.7),age:0,r:rnd(4,7),g:14,dust:true})}
 }
+// a shell meets a block: true = the shell is used up (cork, or a point-blank shot), false = it ricochets
+function shellBlock(s,c){const used=!!(map.bf[c]&B_CORK)||(s.b===0&&s.age*TUNE.shellSpeed<30);
+  if(s.hitC!==c||s.age-s.hitAge>.06){s.hitC=c;s.hitAge=s.age;hitBlock(c,s)}return used}
 function updateShells(dt){
-  const SUB=3,sd=dt/SUB;coolHeat(dt);
+  const SUB=3,sd=dt/SUB;coolHeat(dt);updateFuses(dt);
   for(const s of shells){
     let dead=false;s.age+=dt;addHeat(s);
     s.trail.push({x:s.x,y:s.y});if(s.trail.length>7)s.trail.shift();
     for(let k=0;k<SUB&&!dead;k++){
       const nx=s.x+s.vx*sd;let bx=false,by=false;
-      let hb=hitsShell(nx,s.y,TUNE.shellR);if(hb>=0){s.x=nx;hitBlock(hb,s);dead=true;break}
+      let hb=hitsShell(nx,s.y,TUNE.shellR);if(hb>=0){if(shellBlock(s,hb)){s.x=nx;dead=true;break}hb=-2}
       if(hb===-2){s.vx=-s.vx;bx=true}else s.x=nx;
       const ny=s.y+s.vy*sd;
-      hb=hitsShell(s.x,ny,TUNE.shellR);if(hb>=0){s.y=ny;hitBlock(hb,s);dead=true;break}
+      hb=hitsShell(s.x,ny,TUNE.shellR);if(hb>=0){if(shellBlock(s,hb)){s.y=ny;dead=true;break}hb=-2}
       if(hb===-2){s.vy=-s.vy;by=true}else s.y=ny;
       if(bx||by){s.b++;if(s.b>TUNE.bounces){dead=true;sparkBurst(s.x,s.y,10,'#ffd27a');SFX.pop(s.x);break}SFX.bounce(s.x);sparkBurst(s.x,s.y,7,s.owner.col.l,240);s.fut=tracePath(s.x,s.y,s.vx,s.vy,s.b,TUNE.bounces,1);s.fut.forEach(p=>p.t+=s.age)}
       for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(TUNE.radius+TUNE.shellR-2)**2){if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
@@ -1218,6 +1284,7 @@ function render(){
   ctx.drawImage(groundL,0,0,W,H);
   ctx.drawImage(decalL,0,0,W,H);
   ctx.drawImage(blkL,0,0,W,H);
+  if(map.fuse)for(const c of map.blocks)if(map.fuse[c]>0){const x=(c%GW)*CELL+2,y=((c/GW)|0)*CELL+2,k=.5+.5*Math.sin(performance.now()/40);ctx.globalAlpha=.25+.45*k;ctx.fillStyle='#ff5a2a';ctx.fillRect(x,y,CELL-4,CELL-11);ctx.globalAlpha=1}
   tanks.forEach(t=>{if(!t.alive)drawTank(ctx,t)});
   for(const p of parts)if(p.dust){const a=1-p.age/p.life;ctx.globalAlpha=a*.35;const r=p.r+p.g*p.age;ctx.drawImage(SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   ctx.globalAlpha=1;
@@ -1263,8 +1330,10 @@ function render(){
 }
 
 // ================= level editor =================
-const ED={rows:null,name:'',mirror:3,tool:'#',hist:[],testing:false,down:false,paint:null,last:-1,hover:-1,delArm:0};
-const ED_TOOLS=[['#','Wall','#b7ab8c'],['x','Crate','#a8733a'],['p','Pit block','#8b877a'],['o','Hole','#060705'],['S','Spawn','#ffb020'],['.','Erase','#2d3326']];
+const ED={rows:null,name:'',mirror:3,tool:'#',under:false,exp:0,hist:[],testing:false,down:false,paint:null,last:-1,hover:-1,delArm:0};
+const ED_TOOLS=[['#','Wall','#b7ab8c'],['x','Crate','#a8733a'],['c','Cork','#c0915a'],['o','Hole','#060705'],['S','Spawn','#ffb020'],['.','Erase','#2d3326']];
+const ED_EXP=['Off','3 hits','1 hit'];
+function edBrush(){if(ED.tool!=='x'&&ED.tool!=='c')return ED.tool;return CH_OF[(ED.tool==='c'?B_CORK:0)|(ED.under?B_HOLE:0)|(ED.exp?B_EXP:0)|(ED.exp===2?B_ONE:0)]}
 const MIRRORS=['Off','Left-right','Top-bottom','Both'];
 function blankRows(){const r=[];for(let y=0;y<GH;y++){let row='';for(let x=0;x<GW;x++)row+=(x===0||y===0||x===GW-1||y===GH-1)?'#':'.';r.push(row)}
   for(const [x,y] of [[2,2],[GW-3,2],[2,GH-3],[GW-3,GH-3]])r[y]=r[y].slice(0,x)+'S'+r[y].slice(x+1);return r}
@@ -1275,7 +1344,7 @@ function edPaint(x,y){let ch=false;for(const [px,py] of edMirrors(x,y))ch=edSetC
 function edCell(e){const x=Math.floor((e.clientX-view.x)/view.s/CELL),y=Math.floor((e.clientY-view.y)/view.s/CELL);return x<0||y<0||x>=GW||y>=GH?null:{x,y}}
 function edDown(e){e.preventDefault();const c=edCell(e);if(!c)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ED.hist.push(ED.rows.slice());if(ED.hist.length>60)ED.hist.shift();
-  const cur=ED.rows[c.y][c.x];ED.paint=ED.tool==='S'?(cur==='S'?'.':'S'):cur===ED.tool&&ED.tool!=='.'?'.':ED.tool;
+  const cur=ED.rows[c.y][c.x],br=edBrush();ED.paint=e.button===2?'.':ED.tool==='S'?(cur==='S'?'.':'S'):cur===br&&br!=='.'?'.':br;
   ED.down=true;ED.last=c.y*GW+c.x;if(!edPaint(c.x,c.y))ED.hist.pop();SFX.blip(ED.paint==='.'?.8:1.1)}
 function edMove(e){const c=edCell(e);ED.hover=c?c.y*GW+c.x:-1;if(!ED.down||!c||ED.paint==='S')return;const k=c.y*GW+c.x;if(k===ED.last)return;
   // fill the gap if the pointer skipped cells
@@ -1285,13 +1354,15 @@ function edRebuild(){buildMap(-1,{n:ED.name||'Untitled',rows:ED.rows},true);buil
 // is the level playable? 4 spawns, and every spawn can reach the others (crates count as open, they can be shot)
 function edProblem(rows=ED.rows){const sp=[];rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='S')sp.push(y*GW+x)}));
   if(sp.length!==4)return `A level needs exactly 4 spawns (it has ${sp.length}).`;
-  const seen=new Uint8Array(NC),q=[sp[0]];seen[sp[0]]=1;while(q.length){const k=q.pop(),x=k%GW,y=(k/GW)|0;for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx;if(seen[nk]||!'.Sx'.includes(rows[ny][nx]))continue;seen[nk]=1;q.push(nk)}}
-  const cut=sp.findIndex(c=>!seen[c]);if(cut>0)return `Spawn ${cut+1} is walled off from spawn 1 (walls, holes and pit blocks block tanks; crates can be shot open).`;
+  const seen=new Uint8Array(NC),q=[sp[0]];seen[sp[0]]=1;while(q.length){const k=q.pop(),x=k%GW,y=(k/GW)|0;for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx;const ch=rows[ny][nx];if(seen[nk]||!(ch==='.'||ch==='S'||(ch in BLK_CH&&!(BLK_CH[ch]&B_HOLE))))continue;seen[nk]=1;q.push(nk)}}
+  const cut=sp.findIndex(c=>!seen[c]);if(cut>0)return `Spawn ${cut+1} is walled off from spawn 1 (walls, holes and hole blocks block tanks; other blocks can be shot open).`;
   return null}
-function edCheck(){const p=edProblem();if(p)edMsg(p,'bad');else edMsg('Click or drag to paint. Clicking a cell with the same tool clears it. Ready to test play.')}
+function edCheck(){const p=edProblem();if(p)edMsg(p,'bad');else edMsg('Click or drag to paint, right-click to delete. Ready to test play.')}
 function edFill(){const sel=$('edLoad');const ul=userLevels();
   sel.innerHTML='<option value="">Load a level…</option><option value="new">New empty level</option>'+MAPS.map((m,i)=>`<option value="b${i}">${esc(m.n)} (built-in)</option>`).join('')+ul.map((l,i)=>`<option value="u${i}">★ ${esc(l.n)}</option>`).join('');
-  $('edTools').innerHTML=ED_TOOLS.map(([k,n,c],i)=>`<button data-t="${k}" class="${ED.tool===k?'on':''}" title="${n} (${i+1})"><span class="swt" style="background:${c}"></span>${n}</button>`).join('');
+  $('edTools').innerHTML=ED_TOOLS.map(([k,n,c],i)=>`<button data-t="${k}" class="${ED.tool===k?'on':''}" title="${n} (${i+1})"><span class="swt" style="background:${c}"></span>${n}</button>`).join('')
+    +`<button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)"><span class="swt" style="background:#e8b02a"></span>Hole under: ${ED.under?'On':'Off'}</button>`
+    +`<button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)"><span class="swt" style="background:#d8322a"></span>Explosive: ${ED_EXP[ED.exp]}</button>`;
   $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edName').value=ED.name;$('edDel').textContent='Delete';ED.delArm=0;
   $('edDel').disabled=!ul.some(l=>l.n===ED.name);$('edDel').style.opacity=$('edDel').disabled?.4:1}
 function edLoadLevel(l,name){ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];edFill();edRebuild()}
@@ -1300,7 +1371,7 @@ function openEditor(keep){
   state='edit';['menu','over','pause'].forEach(id=>$(id).classList.add('hide'));$('editor').classList.remove('hide');document.body.classList.add('editing');
   edFill();resize();edRebuild()}
 function closeEditor(){$('editor').classList.add('hide');document.body.classList.remove('editing');state='menu';$('menu').classList.remove('hide');map=null;renderLobby();resize()}
-function okRows(r){return Array.isArray(r)&&r.length===GH&&r.every(x=>typeof x==='string'&&x.length===GW&&/^[#.xpoS]+$/.test(x))}
+function okRows(r){return Array.isArray(r)&&r.length===GH&&r.every(x=>typeof x==='string'&&x.length===GW&&LV_RE.test(x))}
 function edSave(){const p=edProblem();if(p){edMsg(p,'bad');return false}
   const n=(ED.name||'').trim()||'My level';ED.name=n;const ls=userLevels();const i=ls.findIndex(l=>l.n===n);const lv={n,rows:ED.rows.slice()};if(i>=0)ls[i]=lv;else ls.push(lv);store.set('levels',ls);edFill();return true}
 function parseLevel(txt){txt=String(txt||'').trim();let o=null;try{o=JSON.parse(txt)}catch(e){}
@@ -1311,12 +1382,15 @@ function edKey(e){
   if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();edUndo();return}
   const n=+e.key;if(n>=1&&n<=ED_TOOLS.length){ED.tool=ED_TOOLS[n-1][0];edFill()}
+  if(e.code==='KeyH'){ED.under=!ED.under;edFill()}if(e.code==='KeyX'){ED.exp=(ED.exp+1)%3;edFill()}
   if(e.code==='KeyM')setMus(!AU.musOn);
 }
 function edUndo(){const r=ED.hist.pop();if(!r){edMsg('Nothing to undo.');return}ED.rows=r;edRebuild();SFX.blip(.9)}
 function drawEdOverlay(g){
-  const key=map?map.key:'';const tile={'#':'#b7ab8c',x:'#a8733a',p:'#8b877a',o:'#060705','.':'#2d3326',S:'#2d3326'};
-  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=ED.rows[y][x];if(key[y*GW+x]===ch)continue;g.fillStyle=tile[ch];g.fillRect(x*CELL+1,y*CELL+1,CELL-2,CELL-2)}
+  const key=map?map.key:'';const tile={'#':'#b7ab8c',o:'#060705','.':'#2d3326',S:'#2d3326'};
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=ED.rows[y][x];if(key[y*GW+x]===ch)continue;
+    if(ch in BLK_CH){g.fillStyle='#2d3326';g.fillRect(x*CELL,y*CELL,CELL,CELL);const sd=seed;drawBlock(g,y*GW+x,BLK_CH[ch],3,3,x*CELL+2,y*CELL+2);seed=sd}
+    else{g.fillStyle=tile[ch];g.fillRect(x*CELL+1,y*CELL+1,CELL-2,CELL-2)}}
   g.strokeStyle='rgba(255,255,230,.07)';g.lineWidth=1;g.beginPath();for(let x=1;x<GW;x++){g.moveTo(x*CELL,CELL);g.lineTo(x*CELL,H-CELL)}for(let y=1;y<GH;y++){g.moveTo(CELL,y*CELL);g.lineTo(W-CELL,y*CELL)}g.stroke();
   if(ED.mirror){g.strokeStyle='rgba(255,176,32,.25)';g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();if(ED.mirror!==2){g.moveTo(W/2,0);g.lineTo(W/2,H)}if(ED.mirror>=2){g.moveTo(0,H/2);g.lineTo(W,H/2)}g.stroke();g.setLineDash([])}
   let k=0;g.font='700 20px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
@@ -1326,7 +1400,8 @@ function drawEdOverlay(g){
 }
 $('edOpen').addEventListener('click',()=>openEditor(false));
 $('edBack').addEventListener('click',closeEditor);
-$('edTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ED.tool=b.dataset.t;edFill()});
+$('edTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()});
+cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});
 $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
 $('edUndo').addEventListener('click',edUndo);
 $('edClear').addEventListener('click',()=>{ED.hist.push(ED.rows.slice());ED.rows=blankRows();edRebuild()});
@@ -1683,12 +1758,14 @@ function netInput(t){
 }
 const STC={countdown:'c',play:'p',slowmo:'s',roundEnd:'r',matchEnd:'e',over:'o',paused:'z',menu:'l'};
 // blocks that differ from the level's start: [cell, type*10+hp]
-function blockDiff(){const d=[];if(!map)return d;for(let c=0;c<NC;c++){const v=map.grid[c],v0=map.grid0[c];if(v0<T_CRATE||v0===T_HOLE)continue;if(v!==v0||map.bhp[c]<BLOCK_HP)d.push([c,v*10+map.bhp[c]])}return d}
+function blockDiff(){const d=[];if(!map)return d;for(let c=0;c<NC;c++){const v=map.grid[c];if(map.grid0[c]!==T_BLOCK)continue;const fz=map.fuse[c]>0;if(v!==T_BLOCK||map.bhp[c]<map.bhp0[c]||fz)d.push([c,v*10+(fz?9:map.bhp[c])])}return d}
 function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map();for(const e of bk){if(!Array.isArray(e))continue;const c=e[0]|0;if(c<0||c>=NC)continue;want.set(c,e[1]|0)}
-  let ch=false;for(let c=0;c<NC;c++){const v0=map.grid0[c];if(v0!==T_CRATE&&v0!==T_PIT)continue;const w=want.get(c);let v=v0,hp=BLOCK_HP;if(w!=null){v=clamp((w/10)|0,0,4);hp=clamp(w%10,0,BLOCK_HP)}
+  let ch=false;for(let c=0;c<NC;c++){if(map.grid0[c]!==T_BLOCK)continue;const w=want.get(c);let v=T_BLOCK,hp=map.bhp0[c],fz=false;
+    if(w!=null){v=clamp((w/10)|0,0,4);hp=w%10;if(hp===9){fz=true;hp=map.bhp[c]||1}hp=clamp(hp,0,BLOCK_HP)}
+    map.fuse[c]=fz?1:0;
     if(v===map.grid[c]&&hp===map.bhp[c])continue;
-    if(hp<map.bhp[c]||v!==map.grid[c])blockFx(c,map.grid[c]===T_CRATE||map.grid[c]===T_PIT?map.grid[c]:v0,v===T_CRATE||v===T_PIT?hp:0,(c%GW)*CELL+25,((c/GW)|0)*CELL+25);
-    map.grid[c]=v;map.bhp[c]=hp;ch=true}
+    if(map.grid[c]===T_BLOCK&&(hp<map.bhp[c]||v!==T_BLOCK))blockFx(c,map.bf[c],v===T_BLOCK?hp:0,(c%GW)*CELL+25,((c/GW)|0)*CELL+25);
+    map.grid[c]=v;map.bhp[c]=v===T_BLOCK?hp:0;ch=true}
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
@@ -1767,7 +1844,7 @@ function guestSend(now){
 const INTERP=110;
 function applySnap(g){
   const P=NET.prev;
-  const lvl=typeof g.lv==='string'&&g.lv.length===NC&&/^[#.xpoS]+$/.test(g.lv)&&g.lv.split('S').length===5?{n:'Custom',rows:Array.from({length:GH},(_,y)=>g.lv.slice(y*GW,y*GW+GW))}:null;
+  const lvl=typeof g.lv==='string'&&g.lv.length===NC&&LV_RE.test(g.lv)&&g.lv.split('S').length===5?{n:'Custom',rows:Array.from({length:GH},(_,y)=>g.lv.slice(y*GW,y*GW+GW))}:null;
   const mi=lvl?(g.m|0):MAPS[g.m|0]?g.m|0:0;
   const newRound=!P||P.r!==g.r||P.m!==g.m;
   cfg={hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1};
@@ -1948,7 +2025,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf};
+window.__ww0={geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf};
 }
 </script>
 </body>
