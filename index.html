@@ -123,6 +123,23 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 #banner{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 calc(72px * var(--k,1))/1 "Saira Stencil One",sans-serif;letter-spacing:.02em;text-shadow:0 6px 30px rgba(0,0,0,.7);pointer-events:none;transition:opacity .25s,transform .25s}
 #banner small{display:block;font:700 calc(20px * var(--k,1)) "Chakra Petch";color:var(--ink);margin-top:10px;opacity:.85}
 #banner.off{opacity:0;transform:scale(.92)}
+#toasts{position:absolute;left:50%;top:calc(54px * var(--k,1));transform:translateX(-50%);display:grid;justify-items:center;gap:6px;pointer-events:none;z-index:60;width:min(92%,560px)}
+#toasts div{background:rgba(10,12,8,.9);border:1px solid rgba(255,255,255,.12);border-left:5px solid #ccc;border-radius:9px;padding:7px 14px;font:700 calc(15px * var(--k,1)) "Chakra Petch",sans-serif;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.5);animation:tin .25s ease-out;transition:opacity .5s,transform .5s;text-align:center}
+#toasts div.out{opacity:0;transform:translateY(-8px)}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}}
+.slot .swp{margin-left:4px;padding:2px 8px;font-size:14px;line-height:1.2;border-radius:7px;background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.slot .cname{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px 2px 0;margin:0;color:var(--pc);font:inherit;cursor:pointer;border-radius:6px}.slot .cname i{font-style:normal;font-size:12px;opacity:.55}.slot .cname:hover i,.slot .cname.hot i{opacity:1}.slot .cname.hot b{text-decoration:underline}
+.slot .swpto{border:1px dashed var(--pc);color:var(--pc)}
+.slot.swapping{outline:2px dashed var(--pc);outline-offset:3px}
+.slot .swp.hot{background:var(--pc);color:#111;border-color:var(--pc)}
+.kask{display:grid;gap:6px;font-size:14px;color:var(--ink)}.kask div{display:flex;gap:6px}
+.plist{display:grid;gap:6px;margin:14px 0 4px;text-align:left}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.04);border-left:4px solid var(--pc)}
+.prow b{color:var(--pc)}.prow small{color:var(--dim);flex:1;min-width:90px}
+.prow .pacts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.prow button{padding:4px 9px;font-size:13px;border-radius:7px}
+.prow .cyc{margin:0}
+.olist{display:grid;gap:3px;margin-top:6px;font-size:14px}
 #tools{position:absolute;left:10px;top:8px;display:flex;gap:6px;pointer-events:auto}
 body.touch #tools{left:60px}
 #tools button{width:calc(40px * var(--k,1));height:calc(40px * var(--k,1));border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(10,12,8,.6);font-size:calc(13px * var(--k,1));font-weight:700}
@@ -170,6 +187,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   <div id="hud"></div>
   <div id="feed"></div>
   <div id="banner" class="off"></div>
+  <div id="toasts" aria-live="polite"></div>
   <div id="hint" class="hide">Esc or Start to pause</div>
   <div id="tools">
     <button id="bMus" title="Music (M)">♪</button>
@@ -218,7 +236,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <p class="sub" style="margin-top:12px;font-size:14px">The host picks the arena and rules and starts the match.</p>
     </div>
   </section>
-  <div id="gleave" class="hide"><p class="big">Leave this online game?</p><div class="row"><button class="go" id="gStay" style="margin:0">Keep playing</button><button class="ghost" id="gQuit">Leave</button></div><div class="row tmove"><button class="ghost" data-tmove="1">Move touch controls</button></div></div>
+  <div id="gleave" class="hide"><p class="big">Leave this online game?</p><div class="plist" id="gPlayers" style="min-width:min(420px,90vw)"></div><div class="row"><button class="go" id="gStay" style="margin:0">Keep playing</button><button class="ghost" id="gQuit">Leave</button></div><div class="row tmove"><button class="ghost" data-tmove="1">Move touch controls</button></div></div>
   <div id="rotate" class="hide"><b>Turn sideways</b><span id="rotSub">WW0 plays in landscape.</span></div>
   <button id="tPause" class="hide" aria-label="Pause">II</button>
   <section id="editor" class="hide">
@@ -232,9 +250,10 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   </section>
   <div id="tlay" class="hide"><span>Drag the controls where you like them</span><button class="ghost" id="tlReset">Reset</button><button class="go" id="tlDone">Done</button></div>
   <section id="pause" class="screen hide">
-    <div class="box center" style="max-width:420px">
+    <div class="box center" style="max-width:560px">
       <h1 style="font-size:64px">Paused</h1>
       <div class="row"><button class="go" id="resume" style="margin:0">Resume</button><button class="ghost" id="quit">Quit to menu</button></div>
+      <div class="plist" id="pList"></div>
       <div class="row tmove"><button class="ghost" data-tmove="1">Move touch controls</button></div>
     </div>
   </section>
@@ -1466,7 +1485,7 @@ $('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(
 
 // ================= flow =================
 function hud(){
-  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;box-shadow:inset 4px 0 0 ${TEAM_C[t.team].c}`:''}"><span>${esc(pname(t.slot))}${t.bot||t.isBot?` <small>${esc(t.label)}</small>`:''}</span><span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
+  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;box-shadow:inset 4px 0 0 ${TEAM_C[t.team].c}`:''}"><span>${esc(pname(t.slot))}${t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span><span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
 }
 let bannerT=null;
 function banner(html,ms){const b=$('banner');b.innerHTML=html;b.classList.remove('off');clearTimeout(bannerT);if(ms)bannerT=setTimeout(()=>b.classList.add('off'),ms)}
@@ -1506,7 +1525,7 @@ function startRound(){
     const left=sp.slice();active.forEach((o,k)=>{const want=side[o.s.team]||[];const j=want.find(x=>left.includes(x))??left[0];order[k]=j;left.splice(left.indexOf(j),1)})}
   active.forEach((o,k)=>{const t=makeTank(o.i,o.s,map.spawns[order[k]]);
     if(t.bot){if(styleLock[o.i])t.bot=newBrain(t.bot.level,styleLock[o.i]);styleLock[o.i]=t.bot.style;t.label=t.bot.style}// a random style stays for the whole match
-    if(o.s.c==='Online')t.peer=o.s.peer;else if(o.s.was)t.lostKey=o.s.was.peer;
+    if(o.s.c==='Online')t.peer=o.s.peer;else if(o.s.back)t.back=o.s.back;
     tanks.push(t)});
   state='countdown';stTimer=CD_LEN;timeScale=1;setMusicMode('game');
   tanks.forEach((t,i)=>SFX.spawn(t.x,i));
@@ -1536,12 +1555,28 @@ function showOver(guest){
   $('overNote').innerHTML=guest?'Waiting for the host to start a rematch…':'Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu';
   $('over').classList.remove('hide');
 }
-let state0='play';
+let state0='play',pAsk=-1;
+function renderPausePlayers(){const el=$('pList');if(!el)return;if(!tanks.length){el.innerHTML='';return}
+  const live=NET.mode==='host'?NET.presentNow||new Set():new Set();
+  const watchers=[...live].filter(k=>!tankOfKey(k)&&!NET.kicked.has(k));
+  let h=tanks.slice().sort((a,b)=>a.slot-b.slot).map(t=>{const C=COLORS[t.slot];let who=esc(pname(t.slot)),d='',acts='';
+    if(t.ctrl==='Online'){d='🌐 Online'+(t.gctl?' · '+esc(t.gctl):'');
+      acts=pAsk===t.slot?`<span>Remove ${who}?</span><button class="ghost" data-pa="kick" data-s="${t.slot}">Remove</button><button class="ghost" data-pa="nok" data-s="${t.slot}">Cancel</button>`
+        :`<button class="ghost" data-pa="ai" data-s="${t.slot}">AI takes over</button><button class="ghost" data-pa="ask" data-s="${t.slot}">Remove</button>`}
+    else if(t.bot){d='🤖 AI '+esc(t.bot.level)+' · '+esc(t.label);if(t.back&&t.back.key)d+=` <i>(${t.back.auto?'holding for':'benched:'} ${esc(gName(t.back.key))})</i>`;else if(t.back)d+=' <i>(filling in for the player)</i>';
+      acts=cyc(t.slot,'lvl',esc(t.bot.level),true).replace(/data-a="lvl"/g,'data-pa="lvl"');
+      if(t.back&&(!t.back.key||live.has(t.back.key)))acts+=`<button class="ghost" data-pa="back" data-s="${t.slot}">Give back${t.back.key?' to '+esc(gName(t.back.key)):''}</button>`;
+      for(const k of watchers)acts+=`<button class="ghost" data-pa="give" data-k="${esc(k)}" data-s="${t.slot}">Give to ${esc(gName(k))}</button>`}
+    else{d=esc(t.ctrl)+(t.ctrl==='Gamepad'?'':'')+' · this device';acts=`<button class="ghost" data-pa="ai" data-s="${t.slot}">AI takes over</button>`}
+    return `<div class="prow" style="--pc:${C.c}"><b>${who}</b><small>${d}</small><span class="pacts">${acts}</span></div>`}).join('');
+  for(const k of watchers)h+=`<div class="prow" style="--pc:#888"><b>${esc(gName(k))}</b><small>🌐 Watching${gCtl(k)?' · '+esc(gCtl(k)):''}. Give them an AI tank above.</small><span class="pacts">${pAsk===k?`<button class="ghost" data-pa="kickw" data-k="${esc(k)}">Remove</button><button class="ghost" data-pa="nok">Cancel</button>`:`<button class="ghost" data-pa="askw" data-k="${esc(k)}">Remove</button>`}</span></div>`;
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
+
 function pause(on){
-  if(on&&state!=='paused'){state0=state;state='paused';$('pause').classList.remove('hide')}else if(!on&&state==='paused'){state=state0;$('pause').classList.add('hide')}
+  if(on&&state!=='paused'){state0=state;state='paused';pAsk=-1;renderPausePlayers();$('pause').classList.remove('hide')}else if(!on&&state==='paused'){state=state0;$('pause').classList.add('hide')}
 }
 function togglePause(){
-  if(NET.mode==='guest'){if(state==='net')$('gleave').classList.toggle('hide');return}
+  if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');renderGuestPlayers()}return}
   if(state==='paused')pause(false);else if(['play','countdown','roundEnd','slowmo','matchEnd'].includes(state))pause(true)}
 function toMenu(){state='menu';NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
 
@@ -1576,14 +1611,17 @@ function padLabel(s){const gp=s.pad!=null?pads()[s.pad]:null;return gp?`🎮 ${e
 function cyc(i,a,label,small){return `<div class="cyc${small?' small':''}"><button data-s="${i}" data-a="${a}" data-d="-1" aria-label="Previous">‹</button><span>${label}</span><button data-s="${i}" data-a="${a}" data-d="1" aria-label="Next">›</button></div>`}
 function slotHTML(s,i){
   const C=COLORS[i],on=s.c!=='Off',bot=isBotC(s.c),online=s.c==='Online';
-  let h=`<div class="slot ${on?'':'off'}" style="--pc:${C.c}"><div class="top"><span class="sw"></span><b>${C.n}</b>`;
+  let h=`<div class="slot ${on?'':'off'}${swapSel===i?' swapping':''}" style="--pc:${C.c}"><div class="top">${on?`<button class="cname${swapSel===i?' hot':''}" data-s="${i}" data-a="swap" title="${swapSel===i?'Cancel swap':'Swap colors with another tank'}"><span class="sw"></span><b>${C.n}</b><i>⇄</i></button>`:`<span class="sw"></span><b>${C.n}</b>`}`;
   if(on){h+=`<span class="acts"><button class="x" data-s="${i}" data-a="x" aria-label="Turn off ${C.n}" title="${online?'Remove this friend':'Turn off this tank'}">✕</button>`;
     if(!online)h+=`<span class="seg" role="group" aria-label="Player or AI"><button data-s="${i}" data-a="p" class="${bot?'':'on'}" aria-pressed="${!bot}">Player</button><button data-s="${i}" data-a="b" class="${bot?'on':''}" aria-pressed="${bot}">AI</button></span>`;
     h+='</span>'}
   h+='</div>';
+  if(swapSel>=0&&swapSel!==i)h+=`<button class="ghost sm swpto" data-s="${i}" data-a="swap" style="--pc:${C.c}">⇄ Swap with ${COLORS[swapSel].n}</button>`;
+  else if(swapSel===i)h+=`<div class="note">Pick the color to swap with.</div>`;
   if(on&&MODES[modeIdx].v){const T=TEAM_C[s.team]||TEAM_C[0];h+=`<button class="tmb" data-s="${i}" data-a="team" style="--tc:${T.c}" title="Switch team"><span></span>${T.n} team</button>`}
   if(!on)h+=`<div class="add"><button data-s="${i}" data-a="p">+ Player</button><button data-s="${i}" data-a="b">+ AI</button></div>`;
-  else if(online)h+=`<div class="info"><b>${esc(s.name||'Online friend')}</b><small>Playing online${s.ctl?` with ${esc(s.ctl)}`:''}</small></div>`;
+  else if(online){h+=`<div class="info"><b>${esc(s.name||'Online friend')}</b><small>🌐 Online · ${esc(s.ctl?s.ctl+(isKeysOnly(s.ctl)&&AIMS[aimIdx].v?' + mouse':''):'joining…')}</small></div>`;
+    if(kickAsk===i)h+=`<div class="kask">Remove ${esc(s.name||'this friend')} from the game?<div><button class="ghost sm" data-s="${i}" data-a="kick">Remove</button><button class="ghost sm" data-s="${i}" data-a="nokick">Cancel</button></div></div>`}
   else if(bot){h+=cyc(i,'lvl',s.c.slice(5));
     h+=cyc(i,'st',`<span title="${esc(s.style==='Copycat'?(learnedStyle()?'Plays like the people who play WW0 on this device':'Still learning: play a few more rounds yourself first'):STYLES[s.style]?STYLES[s.style].d:'A different style each match')}">Style: ${s.style}</span>`,true)}
   else{h+=cyc(i,'ctl',s.c+(isKeysOnly(s.c)&&AIMS[aimIdx].v?' + mouse':''));
@@ -1608,7 +1646,7 @@ function renderPads(){
   $('pads').innerHTML=ps.length?`<b>Controllers:</b> ${ps.map(i=>{const k=slotCfg.findIndex(s=>s.c==='Gamepad'&&s.pad===i);return k>=0?`<span class="pad" style="color:${COLORS[k].c}">🎮 ${esc(padName(pads()[i]))} → ${COLORS[k].n}</span>`:`<span class="pad idle">🎮 ${esc(padName(pads()[i]))}: press <kbd>A</kbd> to join</span>`}).join('')} <span><kbd>B</kbd> leaves, <kbd>Start</kbd> begins.</span>`
     :`<b>Controllers:</b> <span>none found yet. Plug one in (or pair it), then press any button on it so the browser can see it.</span>`;
 }
-let padSig='',binding=null;
+let padSig='',binding=null,kickAsk=-1,swapSel=-1;
 document.addEventListener('click',e=>{if(binding&&!(e.target.closest&&e.target.closest('[data-a="bind"]'))){binding=null;setTimeout(()=>{if(state==='menu')renderLobby()},0)}},true);
 function bindKey(code){const b=binding;if(!b)return;
   if(code==='Escape'){binding=null;renderLobby();return}
@@ -1617,7 +1655,14 @@ function bindKey(code){const b=binding;if(!b)return;
   if(b.k>=KEY_ACTS.length){slotCfg[b.i].keys=cleanKeys(b.keys);binding=null;saveLobby()}
   renderLobby()}
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;initAudio();const i=+b.dataset.s,a=b.dataset.a,d=+b.dataset.d||0,s=slotCfg[i];if(!s)return;
-  if(a==='x'){if(s.c==='Online')NET.kicked.add(s.peer);slotCfg[i]=Object.assign(normSlot({c:'Off'}),{name:s.c==='Online'?'':s.name,lp:s.lp,lb:s.lb,style:s.style});SFX.blip(.8)}
+  if(a==='x'&&s.c==='Online'){kickAsk=i;renderLobby();return}
+  if(a==='kick'){kickAsk=-1;kickKey(s.peer);return}
+  if(a==='nokick'){kickAsk=-1;renderLobby();return}
+  if(a==='swap'){if(swapSel<0||swapSel===i){swapSel=swapSel===i?-1:i;renderLobby();return}
+    const j=swapSel;swapSel=-1;const A=slotCfg[j],B=slotCfg[i];slotCfg[j]=B;slotCfg[i]=A;if(MODES[modeIdx].v){const ta=A.team;A.team=B.team;B.team=ta}
+    if(A.c==='Online')notice(`${A.name||'A friend'} is now ${COLORS[i].n}`,i);if(B.c==='Online')notice(`${B.name||'A friend'} is now ${COLORS[j].n}`,j);
+    SFX.blip(1.3);saveLobby();renderLobby();hostSend(performance.now(),true);return}
+  if(a==='x'){slotCfg[i]=Object.assign(normSlot({c:'Off'}),{name:s.c==='Online'?'':s.name,lp:s.lp,lb:s.lb,style:s.style});SFX.blip(.8)}
   else if(a==='p'){if(isBotC(s.c)||s.c==='Off'){s.c=defaultPlayerCtl(i);s.pad=null}SFX.blip(1.2)}
   else if(a==='b'){if(!isBotC(s.c)){s.c='Bot: '+s.lb;s.pad=null}SFX.blip(1.2)}
   else if(a==='ctl'){binding=null;const L=playerCtls();s.c=L[(L.indexOf(s.c)+d+L.length)%L.length];s.lp=s.c;if(s.c!=='Gamepad')s.pad=null;SFX.blip(1.2)}
@@ -1654,6 +1699,15 @@ $('reset').addEventListener('click',()=>{// settings back to default; players to
   saveLobby();renderLobby()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')){initAudio();SFX.blip(1.15)}},true);
 $('resume').addEventListener('click',()=>pause(false));
+$('pList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.pa,sl=+b.dataset.s,k=b.dataset.k,d=+b.dataset.d||0;const t=tanks.find(q=>q.slot===sl);
+  if(a==='ask'){pAsk=sl}else if(a==='askw'){pAsk=k}else if(a==='nok'){pAsk=-1}
+  else if(a==='kick'&&t&&t.ctrl==='Online'){pAsk=-1;kickKey(t.peer)}
+  else if(a==='kickw'&&k){pAsk=-1;kickKey(k)}
+  else if(a==='ai'&&t&&!t.bot){const was=t.ctrl==='Online'?gName(t.peer):NAMES[t.slot];aiTakeover(t,false);notice(`AI took over ${COLORS[t.slot].n}${was?' from '+was:''}`,t.slot)}
+  else if(a==='back'&&t&&t.back){const k2=t.back.key;giveBack(t);notice(`${k2?gName(k2):pname(t.slot)} is driving ${COLORS[t.slot].n} again`,t.slot)}
+  else if(a==='give'&&t&&k)giveTo(t,k);
+  else if(a==='lvl'&&t&&t.bot){const L=LEVELS,j=(L.indexOf(t.bot.level)+d+L.length)%L.length;t.bot=newBrain(L[j],t.bot.style);t.label=t.bot.style;t.ctrl='Bot: '+L[j];if(cfg.slots[t.slot]){cfg.slots[t.slot].c='Bot: '+L[j];cfg.slots[t.slot].style=t.bot.style}hud()}
+  renderPausePlayers()});
 document.body.classList.toggle('istouch',isTouchDev);
 function touchMoveMode(on){TS.edit=on;TS.drag=null;TS.L=TS.R=TS.F=null;$('tlay').classList.toggle('hide',!on);
   const box=NET.mode==='guest'?'gleave':'pause';$(box).classList.toggle('hide',on);if(on&&!touchLayout){touchLayout=true}}
@@ -1700,18 +1754,25 @@ const GAME_URL='https://claude.ai/artifact/SgK4zMRzj1F6io3AYmvWBU';
 const gameLink=()=>(NET.p2p?location.origin+location.pathname:GAME_URL)+'#'+NET.code;
 const CODECH='abcdefghjkmnpqrstuvwxyz23456789';
 const GUEST_CTL=isTouchDev?['Touch','Gamepad','WASD','Arrows']:['WASD','Arrows','Gamepad'];
-const NET={gid:(()=>{let g='';try{g=sessionStorage.getItem('ww0.gid')||''}catch(_){}if(!/^[a-z0-9]{10}$/.test(g)){g='';for(let i=0;i<10;i++)g+='abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0];try{sessionStorage.setItem('ww0.gid',g)}catch(_){}}return g})(),keyPeer:new Map(),lobby:null,room:null,mode:null,code:null,ok:null,bn:[0],bnSeq:0,kf:[],kfSeq:0,snaps:[],prev:null,hostPeer:null,mySlot:-1,myPeer:null,
+const NET={gid:(()=>{const ok=g=>/^[a-z0-9]{10}$/.test(g||'');let g='';
+    try{g=sessionStorage.getItem('ww0.gid')||''}catch(_){}
+    if(!ok(g))try{g=localStorage.getItem('ww0.gid')||''}catch(_){}
+    if(!ok(g)){g='';for(let i=0;i<10;i++)g+='abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]}
+    try{sessionStorage.setItem('ww0.gid',g)}catch(_){}try{localStorage.setItem('ww0.gid',g)}catch(_){}return g})(),peerKey:new Map(),info:new Map(),present:new Set(),nt:[],ntSeq:0,ntShown:-1,keyPeer:new Map(),lobby:null,room:null,mode:null,code:null,ok:null,bn:[0],bnSeq:0,kf:[],kfSeq:0,snaps:[],prev:null,hostPeer:null,mySlot:-1,myPeer:null,
   ctlIdx:0,gpad:null,fc:0,lastFire:false,sendT:0,kicked:new Set(),unsub:[],gcount:-1,lbSig:'',shellObjs:new Map(),bnShown:0,kfShown:0,joinedAt:0,myAim:null,lastHP:null};
 function netErr(e){const c=e&&e.code;if(['revoked','not_granted','capability_disabled','capability_removed','transform_error','not_permitted'].includes(c)){NET.ok=false}
   const msg=c==='not_permitted'||c==='not_granted'?'Online play is not available for this account here.':c==='limit_reached'?'Too many games open right now. Try again in a moment.':'Lost the connection. Try again.';
   if(NET.mode)leaveGame(msg);else{$('err').textContent=msg;renderOnline()}}
+function friendList(){const P=NET.presentNow||new Set();if(!P.size)return '';
+  return `<div class="olist">${[...P].map(k=>{const t=tankOfKey(k),i=slotOfKey(k);const sl=t?t.slot:state==='menu'?i:-1;
+    return `<span>🌐 <b style="color:${sl>=0?COLORS[sl].c:'var(--ink)'}">${esc(gName(k))}</b> <small style="color:var(--dim)">${sl>=0?COLORS[sl].n:'watching'}${gCtl(k)?' · '+esc(gCtl(k)):''}</small></span>`}).join('')}</div>`}
 function renderOnline(){
   const el=$('online');let h='<b>Play online</b>';
   if(NET.ok===null)h+='<span class="note">Connecting…</span>';
   else if(!NET.ok)h+='<span class="note">Online play works when WW0 is open on claude.ai or on its website.</span>';
-  else if(NET.mode==='host'){const n=guestPeers().length;const link=gameLink();
+  else if(NET.mode==='host'){const n=NET.presentNow?NET.presentNow.size:0;const link=gameLink();
     h+=`<span>Game code</span><span class="code">${esc(NET.code.slice(4).toUpperCase())}</span><button class="ghost" data-a="link">Copy link</button><button class="ghost" data-a="stop">Stop hosting</button>
-      <span class="note">${n?`${n} friend${n>1?'s':''} connected.`:'Waiting for friends.'} They open WW0 and enter the code, or open <span style="user-select:text;-webkit-user-select:text;color:var(--ink)">${esc(link)}</span>.${NET.p2p?' Anyone with the link can join, no account needed.':' Share WW0 with them first (Share menu at the top of the page on claude.ai).'}</span>`}
+      ${friendList()}<span class="note">${n?`${n} friend${n>1?'s':''} connected.`:'Waiting for friends.'} They open WW0 and enter the code, or open <span style="user-select:text;-webkit-user-select:text;color:var(--ink)">${esc(link)}</span>.${NET.p2p?' Anyone with the link can join, no account needed.':' Share WW0 with them first (Share menu at the top of the page on claude.ai).'}</span>`}
   else h+=`<button class="ghost" data-a="host">Host a game</button><span>or join:</span><input id="jcode" maxlength="8" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Game code"><button class="ghost" data-a="join">Join</button>`;
   el.innerHTML=h;
 }
@@ -1771,39 +1832,94 @@ async function hostGame(){
   if(!NET.lobby||NET.mode)return;
   const code='ww0-'+Array.from({length:4},()=>CODECH[Math.random()*CODECH.length|0]).join('');
   let room;try{room=await NET.lobby.join(code,'host')}catch(e){netErr(e);return}
-  NET.room=room;NET.mode='host';NET.code=code;NET.kicked.clear();
+  NET.room=room;NET.mode='host';NET.code=code;NET.kicked.clear();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
   NET.unsub.push(room.onPeers(()=>hostPeers(),e=>netErr(e)));
   {const iv=setInterval(()=>{if(NET.mode==='host')hostPeers()},1000);NET.unsub.push(()=>clearInterval(iv))}
   hostSend(performance.now(),true);renderOnline();
 }
 const NET_GRACE=30000;// how long a dropped friend keeps their tank and slot while they reconnect
-const keyOf=p=>{const g=p&&p.presence&&p.presence.gid;return typeof g==='string'&&/^[a-z0-9]{10}$/.test(g)?'g:'+g:p.peer};
-function liveGuests(){const now=Date.now(),seen=NET.seenAt||(NET.seenAt=new Map());const live=new Set();
-  for(const p of guestPeers()){const k=keyOf(p);NET.keyPeer.set(k,p.peer);if(NET.p2p&&now-(p.updatedAt||now)>2500)continue;seen.set(k,now);live.add(k)}// silent for a while: counts as dropped
+const rawKey=p=>{const g=p&&p.presence&&p.presence.gid;return typeof g==='string'&&/^[a-z0-9]{10}$/.test(g)?'g:'+g:p.peer};
+const keyOf=p=>NET.peerKey.get(p.peer)||rawKey(p);
+const freshP=p=>!NET.p2p||Date.now()-(p.updatedAt||0)<2500;
+const myKeys=()=>['g:'+NET.gid,NET.myPeer].filter(Boolean);
+// each friend is known by their own id (kept across reloads), not by their connection: a second tab with the same id is treated as someone new
+function refreshKeys(){const gp=guestPeers(),m=new Map(),used=new Set();
+  for(const p of gp){const rk=rawKey(p);if(freshP(p)&&NET.peerKey.get(p.peer)===rk&&!used.has(rk)){m.set(p.peer,rk);used.add(rk)}}
+  for(const p of gp){if(m.has(p.peer))continue;const rk=rawKey(p);if(!freshP(p)){m.set(p.peer,NET.peerKey.get(p.peer)||rk);continue}
+    const k=used.has(rk)?p.peer:rk;m.set(p.peer,k);used.add(k)}
+  NET.peerKey=m}
+function liveGuests(){refreshKeys();const now=Date.now(),seen=NET.seenAt||(NET.seenAt=new Map());const live=new Set(),pres=new Set();NET.keyPeer=NET.keyPeer||new Map();
+  for(const p of guestPeers()){const k=keyOf(p);if(!freshP(p))continue;NET.keyPeer.set(k,p.peer);if(NET.kicked.has(k))continue;seen.set(k,now);live.add(k);pres.add(k);
+    const nm=cleanName(p.presence.nm),ctl=GUEST_CTL.includes(p.presence.ctl)?p.presence.ctl:'';NET.info.set(k,{nm,ctl})}
   for(const [k,t] of seen){if(live.has(k))continue;const gone=NET.room&&NET.room.gone&&NET.room.gone(NET.keyPeer.get(k));if(!gone&&now-t<NET_GRACE)live.add(k);else seen.delete(k)}
-  return live}
+  NET.presentNow=pres;return live}
 function guestPeers(){return NET.room?NET.room.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.role==="guest"):[]}
+const gName=k=>{const i=NET.info.get(k);return i&&i.nm?i.nm:'A friend'};
+const gCtl=k=>{const i=NET.info.get(k);return i&&i.ctl?i.ctl:''};
+// short messages for everyone: who joined, left, came back, moved
+function notice(txt,col){if(NET.mode==='host'){NET.nt.push([++NET.ntSeq,String(txt).slice(0,120),col==null?-1:col]);if(NET.nt.length>8)NET.nt.shift();hostSend(performance.now(),true)}showNotice(txt,col)}
+function showNotice(txt,col){const box=$('toasts');const el=document.createElement('div');el.textContent=txt;if(COLORS[col])el.style.borderLeftColor=COLORS[col].c;box.appendChild(el);
+  setTimeout(()=>el.classList.add('out'),4600);setTimeout(()=>el.remove(),5200);while(box.children.length>4)box.firstChild.remove()}
+const tankOfKey=k=>tanks.find(t=>t.ctrl==='Online'&&t.peer===k);
+const slotOfKey=k=>slotCfg.findIndex(s=>s.c==='Online'&&s.peer===k);
+// move everything that belongs to one friend id over to another (they came back with a new id but the same name)
+function rekey(a,b){if(a===b)return;slotCfg.forEach(s=>{if(s.peer===a)s.peer=b});tanks.forEach(t=>{if(t.peer===a)t.peer=b;if(t.back&&t.back.key===a){t.back.key=b;t.back.s.peer=b}});
+  cfg&&cfg.slots&&cfg.slots.forEach(s=>{if(s.peer===a)s.peer=b;if(s.back&&s.back.key===a){s.back.key=b;s.back.s.peer=b}});
+  if(NET.seenAt&&NET.seenAt.has(a)){NET.seenAt.delete(a)}}
+function aiTakeover(t,auto){const st=pick(Object.keys(STYLES));const key=t.ctrl==='Online'?t.peer:null;
+  t.back=key?{key,auto,s:{c:'Online',peer:key,name:NAMES[t.slot]||gName(key),ctl:t.gctl||gCtl(key),team:t.team}}:{local:1,s:Object.assign({},cfg.slots[t.slot]),pad:t.pad,keys:t.keys};
+  t.ctrl='Bot: Normal';t.human=false;t.bot=newBrain('Normal',st);t.label=st;
+  if(cfg&&cfg.slots)cfg.slots[t.slot]={c:'Bot: Normal',style:st,team:cfg.slots[t.slot]&&cfg.slots[t.slot].team,back:t.back};hud()}
+function giveBack(t){const b=t.back;if(!b)return;
+  if(b.key){t.ctrl='Online';t.peer=b.key;t.gctl=gCtl(b.key)||b.s.ctl||'';if(NET.info.get(b.key)&&NET.info.get(b.key).nm)NAMES[t.slot]=NET.info.get(b.key).nm}
+  else{t.ctrl=b.s.c;t.pad=b.pad;t.keys=b.keys}
+  t.human=true;t.bot=null;delete t.label;t.back=null;t.fcSeen=null;if(cfg&&cfg.slots)cfg.slots[t.slot]=Object.assign({},b.s,b.key?{peer:b.key,ctl:t.gctl}:{});hud()}
+function giveTo(t,k){// a friend who is watching takes over this AI tank
+  const old=tankOfKey(k);if(old)return;t.ctrl='Online';t.peer=k;t.gctl=gCtl(k);t.human=true;t.bot=null;delete t.label;t.back=null;t.fcSeen=null;NAMES[t.slot]=gName(k)==='A friend'?'':gName(k);
+  if(cfg&&cfg.slots)cfg.slots[t.slot]={c:'Online',peer:k,name:NAMES[t.slot],ctl:t.gctl,team:t.team};
+  const j=slotOfKey(k);if(j<0&&!isOnlineC(slotCfg[t.slot]))slotCfg[t.slot]=Object.assign(normSlot({c:'Off',lb:slotCfg[t.slot].lb}),{c:'Online',peer:k,name:NAMES[t.slot],ctl:t.gctl,team:t.team});
+  hud();notice(`${gName(k)} took over ${COLORS[t.slot].n}${t.gctl?' · '+t.gctl:''}`,t.slot)}
+const isOnlineC=s=>s&&s.c==='Online';
 function hostPeers(){
-  const live=liveGuests();
-  // a friend left in the middle of a match: a bot takes over their tank (and hands it back if they return)
-  tanks.forEach(t=>{if(t.ctrl==='Online'&&!live.has(t.peer)){const st=pick(Object.keys(STYLES));t.lostKey=t.peer;t.ctrl='Bot: Normal';t.human=false;t.bot=newBrain('Normal',st);t.label=st;hud()}});
-  tanks.forEach(t=>{if(t.lostKey&&t.ctrl!=='Online'&&live.has(t.lostKey)&&!tanks.some(o=>o.ctrl==='Online'&&o.peer===t.lostKey)){t.ctrl='Online';t.human=true;t.bot=null;delete t.label;t.peer=t.lostKey;t.lostKey=null;hud()}});
-  cfg&&cfg.slots&&cfg.slots.forEach((s,i)=>{if(s.c==='Online'&&!live.has(s.peer))cfg.slots[i]={c:'Bot: Normal',style:'Random',was:s};else if(s.was&&live.has(s.was.peer)&&!cfg.slots.some(o=>o.c==='Online'&&o.peer===s.was.peer))cfg.slots[i]=s.was});
+  const live=liveGuests(),pres=NET.presentNow,prev=NET.present;const known=k=>tankOfKey(k)||slotOfKey(k)>=0||tanks.some(t=>t.back&&t.back.key===k);
+  // came back with a new id but the same name: give them their old place
+  for(const k of pres){if(known(k)||prev.has(k))continue;const nm=(NET.info.get(k)||{}).nm;if(!nm)continue;
+    const t=tanks.find(t=>t.back&&t.back.key&&!pres.has(t.back.key)&&(t.back.s.name||'').toLowerCase()===nm.toLowerCase());
+    if(t){rekey(t.back.key,k);continue}
+    const i=slotCfg.findIndex(s=>s.c==='Online'&&!pres.has(s.peer)&&(s.name||'').toLowerCase()===nm.toLowerCase());if(i>=0)rekey(slotCfg[i].peer,k)}
+  for(const k of prev){if(pres.has(k)||NET.kicked.has(k))continue;const gone=!live.has(k);const t=tankOfKey(k),i=slotOfKey(k);const where=t?t.slot:i;
+    if(gone){if(!t)notice(`${gName(k)} left the game`,where)}else if(where>=0)notice(`${gName(k)} lost connection. Holding ${COLORS[where].n} for them…`,where)}
+  for(const k of pres){if(prev.has(k))continue;const t=tankOfKey(k),i=slotOfKey(k);
+    if(t||i>=0){if(NET.seenOnce&&NET.seenOnce.has(k)&&!tanks.some(q=>q.back&&q.back.key===k&&q.ctrl!=='Online'))notice(`${gName(k)} is back on ${COLORS[t?t.slot:i].n}`,t?t.slot:i)}
+    else if(state!=='menu'&&!tanks.some(q=>q.back&&q.back.key===k))notice(`${gName(k)} joined and is watching. Pause to give them a tank.`)}
+  NET.present=new Set(pres);NET.seenOnce=NET.seenOnce||new Set();pres.forEach(k=>NET.seenOnce.add(k));
+  // a friend dropped in the middle of a match: a bot takes over their tank until they come back
+  tanks.forEach(t=>{if(t.ctrl==='Online'&&!live.has(t.peer)){const k=t.peer;aiTakeover(t,true);notice(pres.has(k)||NET.seenAt.has(k)?`AI is driving ${COLORS[t.slot].n} until ${gName(k)} reconnects`:`${gName(k)} left. AI is driving ${COLORS[t.slot].n} until they're back`,t.slot)}});
+  tanks.forEach(t=>{if(t.back&&t.back.key&&t.back.auto&&t.ctrl!=='Online'&&pres.has(t.back.key)&&!tankOfKey(t.back.key)){giveBack(t);notice(`${gName(t.peer)} is driving ${COLORS[t.slot].n} again`,t.slot)}});
+  cfg&&cfg.slots&&cfg.slots.forEach((s,i)=>{if(s.c==='Online'&&!live.has(s.peer)&&!tanks.length)cfg.slots[i]={c:'Bot: Normal',style:'Random',team:s.team,back:{key:s.peer,auto:true,s}}});
   assignGuests();
-  const n=guestPeers().length;if(n!==NET.gcount){NET.gcount=n;renderOnline()}
+  if(state==='paused')renderPausePlayers();
+  const sig=[...live].map(k=>k+gName(k)+gCtl(k)+slotOfKey(k)).join()+'|'+NET.kicked.size;if(sig!==NET.gsig){NET.gsig=sig;renderOnline()}
 }
 function assignGuests(){
   if(NET.mode!=='host'||state!=='menu')return;
-  let changed=false;const gp=guestPeers();const live=liveGuests();
-  slotCfg.forEach((s,i)=>{if(s.c==='Online'&&!live.has(s.peer)){slotCfg[i]=normSlot({c:'Off',lb:s.lb});changed=true}});
-  for(const p of gp){const nm=cleanName(p.presence.nm),ctl=GUEST_CTL.includes(p.presence.ctl)?p.presence.ctl:'';const k=keyOf(p);
+  let changed=false;const live=liveGuests();
+  slotCfg.forEach((s,i)=>{if(s.c==='Online'&&!live.has(s.peer)){slotCfg[i]=normSlot({c:'Off',lb:s.lb,team:s.team});changed=true}});
+  for(const k of NET.presentNow){const nm=gName(k)==='A friend'?'':gName(k),ctl=gCtl(k);
     const cur=slotCfg.find(s=>s.c==='Online'&&s.peer===k);
     if(cur){if(cur.name!==nm||cur.ctl!==ctl){cur.name=nm;cur.ctl=ctl;changed=true}continue}
-    if(NET.kicked.has(k))continue;
-    let i=slotCfg.findIndex(s=>s.c==='Off');if(i<0)i=slotCfg.findIndex(s=>isBotC(s.c));if(i<0)break;
-    slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb}),{c:'Online',peer:k,name:nm,ctl,team:slotCfg[i].team??i%2});changed=true;SFX.join()}
+    if(NET.kicked.has(k)||(NET.watchOnly&&NET.watchOnly.has(k)))continue;
+    let i=slotCfg.findIndex(s=>s.c==='Off');if(i<0)i=slotCfg.findIndex(s=>isBotC(s.c));
+    if(i<0){if(!(NET.toldFull||(NET.toldFull=new Set())).has(k)){NET.toldFull.add(k);notice(`${gName(k)} joined. All 4 tanks are taken, so they are watching.`)}continue}
+    slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb}),{c:'Online',peer:k,name:nm,ctl,team:slotCfg[i].team??i%2});changed=true;SFX.join();
+    notice(`${gName(k)} joined as ${COLORS[i].n}${ctl?' · '+ctl:''}`,i)}
   if(changed)renderLobby();
 }
+function kickKey(k){if(!k)return;const nm=gName(k);NET.kicked.add(k);if(NET.watchOnly)NET.watchOnly.delete(k);
+  const i=slotOfKey(k);if(i>=0)slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb,team:slotCfg[i].team}));
+  const t=tankOfKey(k);if(t){aiTakeover(t,false);t.back=null;if(cfg&&cfg.slots)cfg.slots[t.slot].back=null}
+  tanks.forEach(q=>{if(q.back&&q.back.key===k){q.back=null;if(cfg&&cfg.slots)cfg.slots[q.slot].back=null}});
+  notice(`${nm} was removed by the host`,t?t.slot:i);if(state==='menu')renderLobby();renderOnline();hostSend(performance.now(),true)}
 const num=(x,a,b)=>typeof x==='number'&&isFinite(x)?clamp(x,a,b):0;
 function netInput(t){
   const I={mx:0,my:0,aim:null,fire:false,lock:false};
@@ -1827,10 +1943,10 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team]:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kick:[...NET.kicked].slice(-20),nt:NET.nt,sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
-    tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(t.ang*100),Math.round(t.tur*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.peer||'',t.team]),
+    tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(t.ang*100),Math.round(t.tur*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team]),
     sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b]),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff()};
   if(g&&map.user)g.lv=map.key;
   NET.room.presence({role:'host',lb,g}).catch(()=>{});
@@ -1864,12 +1980,21 @@ function guestPeersChange(){
   if(h.presence===NET.lastHP)return;NET.lastHP=h.presence;
   const lb=h.presence.lb,g=h.presence.g;
   {const av=g&&g.aim!=null?g.aim:lb&&lb.aim!=null?lb.aim:1;const was=NET.aim;NET.aim=av!==0;if(was!==NET.aim)renderGuestCtl()}
-  if(lb&&Array.isArray(lb.sl))NET.mySlot=lb.sl.findIndex(x=>Array.isArray(x)&&x[0]==='Online'&&(x[1]==='g:'+NET.gid||x[1]===NET.myPeer));
+  const mk=myKeys();
+  if(lb&&Array.isArray(lb.kick)&&lb.kick.some(k=>mk.includes(k))){leaveGame('The host removed you from this game.');return}
+  if(lb&&Array.isArray(lb.nt)){const top=lb.nt.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
+    if(NET.ntShown<0)NET.ntShown=top;else for(const e of lb.nt)if(Array.isArray(e)&&(e[0]|0)>NET.ntShown){NET.ntShown=e[0]|0;showNotice(String(e[1]||'').slice(0,120),e[2]|0)}}
+  if(g&&Array.isArray(g.tk)){const me=g.tk.find(x=>Array.isArray(x)&&mk.includes(x[11]));NET.mySlot=me?me[0]|0:-1}
+  else if(lb&&Array.isArray(lb.sl))NET.mySlot=lb.sl.findIndex(x=>Array.isArray(x)&&x[0]==='Online'&&mk.includes(x[1]));
   if(g&&typeof g==='object'&&Array.isArray(g.tk)&&Array.isArray(g.sh)){
     NET.snaps.push({t:performance.now(),g});if(NET.snaps.length>40)NET.snaps.shift();
     if(state==='gwait'){state='net';$('guest').classList.add('hide');$('hint').classList.remove('hide')}
   }else{if(state!=='gwait')guestToWait();renderGuest(lb)}
 }
+addEventListener('pagehide',()=>{if(NET.room&&NET.p2p&&NET.mode==='guest')try{NET.room.leave()}catch(_){}});// closing the tab says goodbye right away
+function renderGuestPlayers(){const g=NET.prev;const el=$('gPlayers');if(!el)return;if(!g||!Array.isArray(g.tk)){el.innerHTML='';return}const mk=myKeys();
+  el.innerHTML=g.tk.filter(Array.isArray).slice().sort((a,b)=>a[0]-b[0]).map(x=>{const C=COLORS[x[0]]||COLORS[0];const nm=Array.isArray(g.nm)&&g.nm[x[0]]?cleanName(g.nm[x[0]]):C.n;const d=String(x[10]||'').slice(0,40);
+    return `<div class="prow" style="--pc:${C.c}"><b>${esc(nm)}${mk.includes(x[11])?' (you)':''}</b><small>${esc(/^(Easy|Normal|Hard|Brutal)/.test(d)?'AI '+d:d.replace(/^Online/,'🌐 Online'))}</small></div>`}).join('')}
 function guestToWait(){state='gwait';tanks=[];shells=[];parts=[];NET.snaps=[];NET.prev=null;NET.shellObjs=new Map();setMusicMode('menu');
   $('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');
   ['menu','over','pause','gleave'].forEach(id=>$(id).classList.add('hide'));$('guest').classList.remove('hide')}
@@ -1877,7 +2002,7 @@ function renderGuest(lb){
   if(!lb||!Array.isArray(lb.sl))return;const sig=JSON.stringify(lb)+NET.myPeer;if(sig===NET.lbSig)return;NET.lbSig=sig;
   const mine=NET.mySlot;
   $('gStatus').innerHTML=mine>=0?`Connected. You are ${cspan(mine)}. Waiting for the host to start…`:'Connected. All 4 tanks are taken, so you are watching. You will get a tank when a slot opens.';
-  $('gSlots').innerHTML=lb.sl.slice(0,4).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const tmn=lb.tms===1&&TEAM_C[c[3]]?' · '+TEAM_C[c[3]].n:'';const lab0=c[0]==='Online'?(c[1]==='g:'+NET.gid||c[1]===NET.myPeer?'You':nm||'Online friend'):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');const lab=c[0]==='Off'?lab0:lab0+tmn;return `<div style="color:${COLORS[i].c}"><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}</small></div>`}).join('')+
+  $('gSlots').innerHTML=lb.sl.slice(0,4).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const tmn=lb.tms===1&&TEAM_C[c[3]]?' · '+TEAM_C[c[3]].n:'';const lab0=c[0]==='Online'?(myKeys().includes(c[1])?'You':nm||'Online friend')+' · online'+(c[4]?' · '+String(c[4]).slice(0,12):''):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');const lab=c[0]==='Off'?lab0:lab0+tmn;return `<div style="color:${COLORS[i].c}"><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}</small></div>`}).join('')+
     `<div><span>Rules</span><small style="color:var(--dim)">${lb.tms===1?'Teams'+(lb.ff===1?' (no friendly fire)':'')+', ':''}${lb.aim===0?'Aiming off, ':''}${num(lb.bnc,0,3)} ricochet${lb.bnc===1?'':'s'}, ${lb.self===1?'no self-hits, ':''}First to ${num(lb.w,1,10)}, ${esc(String(lb.hp||''))}, ${esc(String(lb.sp||''))} speed, ${esc(String(lb.m||''))}</small></div>`;
 }
 function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)&&NET.aim!==false?' + mouse':'')}
@@ -1892,7 +2017,7 @@ function leaveGame(msg){
   NET.unsub.forEach(u=>{try{u()}catch(_){}});NET.unsub=[];
   if(NET.room)NET.room.leave().catch(()=>{});
   const wasHost=NET.mode==='host';
-  NET.room=null;NET.mode=null;NET.code=null;NET.hostPeer=null;NET.lostAt=0;NET.seenAt=new Map();NET.gcount=-1;NET.snaps=[];NET.prev=null;
+  NET.room=null;NET.mode=null;NET.code=null;NET.hostPeer=null;NET.lostAt=0;NET.seenAt=new Map();NET.present=new Set();NET.presentNow=new Set();NET.seenOnce=new Set();NET.toldFull=new Set();NET.nt=[];NET.ntShown=-1;NET.gsig='';NET.gcount=-1;NET.snaps=[];NET.prev=null;
   slotCfg.forEach((s,i)=>{if(s.c==='Online')slotCfg[i]=normSlot({c:'Off',lb:s.lb})});
   tanks.forEach(t=>{if(t.ctrl==='Online'){const st=pick(Object.keys(STYLES));t.ctrl='Bot: Normal';t.human=false;t.bot=newBrain('Normal',st);t.label=st}});
   if(!wasHost||state==='menu'){toMenu()}
