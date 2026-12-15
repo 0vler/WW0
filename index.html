@@ -1338,6 +1338,9 @@ $('edTest').addEventListener('click',()=>{if(!edSave())return;const i=allMaps().
   const prevMap=mapIdx;mapIdx=i;saveLobby();ED.testing=true;$('editor').classList.add('hide');document.body.classList.remove('editing');state='menu';$('err').textContent='';tryStart();resize();
   if(state==='menu'){ED.testing=false;mapIdx=prevMap;state='edit';$('editor').classList.remove('hide');document.body.classList.add('editing');$('menu').classList.add('hide');edMsg('Can\'t test yet: '+($('err').textContent||'set up players in the lobby first.'),'bad');resize()}});
 $('edExport').addEventListener('click',()=>{if(edProblem()){edMsg(edProblem(),'bad');return}const n=(ED.name||'my-level').trim().replace(/[^\w-]+/g,'-').toLowerCase()||'level';
+  if(window.claude&&typeof window.claude.use==='function'){(async()=>{let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
+    if(!dl){edMsg('Download isn\'t available here. Use Copy code instead.','bad');return}
+    try{await dl.save({filename:n+'.ww0.json',data:levelCode()});edMsg(`Saved ${n}.ww0.json.`,'good')}catch(e){edMsg('Download was cancelled or blocked. Use Copy code instead.','bad')}})();return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([levelCode()],{type:'application/json'}));a.download=n+'.ww0.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);edMsg(`Downloaded ${n}.ww0.json. If nothing downloaded, use Copy code instead.`,'good')}catch(e){edMsg('Download is blocked here. Use Copy code instead.','bad')}});
 $('edCopy').addEventListener('click',async()=>{const t=levelCode();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
   if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
