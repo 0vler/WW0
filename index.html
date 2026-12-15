@@ -86,6 +86,9 @@ kbd{font:700 12px "Chakra Petch",monospace;border:1px solid var(--line);border-b
 #edMsg{flex-basis:100%;font-size:13px;color:var(--dim);min-height:1.3em;padding:0 2px 2px}
 #edMsg.bad{color:#ff7a6a}#edMsg.good{color:#9fe08a}
 body.editing #tools,body.editing #hud,body.editing #hint{display:none}
+.tmove{display:none}body.istouch .tmove{display:flex}
+#tlay{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(14,16,11,.92);border:1px solid var(--line);pointer-events:auto;z-index:6;white-space:nowrap;font-weight:700;font-size:14px}
+#tlay button{height:40px;padding:0 16px;font-size:15px}#tlay .go{margin:0;box-shadow:none}
 @media (max-height:520px){.edbar{gap:4px 8px;padding:4px 6px 2px}#editor button,#edName,#edLoad{height:28px;font-size:12px;padding:0 7px}#edName{width:110px}#edMsg{font-size:11px;min-height:1.1em}#editor .swt{margin-right:4px}}
 .rulesBox{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
 .rulesBox summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:17px}
@@ -215,7 +218,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <p class="sub" style="margin-top:12px;font-size:14px">The host picks the arena and rules and starts the match.</p>
     </div>
   </section>
-  <div id="gleave" class="hide"><p class="big">Leave this online game?</p><div class="row"><button class="go" id="gStay" style="margin:0">Keep playing</button><button class="ghost" id="gQuit">Leave</button></div></div>
+  <div id="gleave" class="hide"><p class="big">Leave this online game?</p><div class="row"><button class="go" id="gStay" style="margin:0">Keep playing</button><button class="ghost" id="gQuit">Leave</button></div><div class="row tmove"><button class="ghost" data-tmove="1">Move touch controls</button></div></div>
   <div id="rotate" class="hide"><b>Turn sideways</b><span id="rotSub">WW0 plays in landscape.</span></div>
   <button id="tPause" class="hide" aria-label="Pause">II</button>
   <section id="editor" class="hide">
@@ -227,10 +230,12 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <div id="edMsg"></div>
     </div>
   </section>
+  <div id="tlay" class="hide"><span>Drag the controls where you like them</span><button class="ghost" id="tlReset">Reset</button><button class="go" id="tlDone">Done</button></div>
   <section id="pause" class="screen hide">
     <div class="box center" style="max-width:420px">
       <h1 style="font-size:64px">Paused</h1>
       <div class="row"><button class="go" id="resume" style="margin:0">Resume</button><button class="ghost" id="quit">Quit to menu</button></div>
+      <div class="row tmove"><button class="ghost" data-tmove="1">Move touch controls</button></div>
     </div>
   </section>
   <section id="over" class="screen hide">
@@ -846,21 +851,32 @@ addEventListener('blur',()=>{keys.clear();mouse.down=false;TS.L=TS.R=TS.F=null;i
 const TS={L:null,R:null,F:null,ftap:0,aimed:false,seen:false};
 const isTouchDev=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 if(isTouchDev)document.body.classList.add('touch');
-function touchGeo(){const g=touchGeo0();if(!aimOn()){g.F={x:g.A.x,y:g.A.y,r:g.R*.8};g.A=null;
+function touchGeo(){return applyTPos(touchGeoBase())}
+function touchGeoBase(){const g=touchGeo0();if(!aimOn()){g.F={x:g.A.x,y:g.A.y,r:g.R*.8};g.A=null;
   // arrow pad: a bigger round pad than the drive stick
   const r=g.R*1.1+8;g.D={x:Math.max(g.L.x,r+8),y:Math.min(g.L.y,innerHeight-r-6),r}}return g}
+// touch players can drag the controls where they like (saved per device, separately for Aiming on and off)
+const TPOS=store.get('touchPos',{});const tKey=()=>aimOn()?'on':'off';
+function applyTPos(g){const p=TPOS[tKey()];if(!p)return g;for(const k of ['L','A','F','D'])if(p[k]&&g[k]){g[k].x=clamp(p[k][0]*innerWidth,24,innerWidth-24);g[k].y=clamp(p[k][1]*innerHeight,24,innerHeight-24)}return g}
+function tControls(G){const c=[[G.D?'D':'L',G.D||G.L,G.D?G.D.r:G.R],['F',G.F,G.F.r]];if(G.A)c.push(['A',G.A,G.R]);return c}
+function tNearest(G,x,y,lim){let best=null,bd=lim;for(const [k,c,r] of tControls(G)){const d=Math.hypot(x-c.x,y-c.y)/Math.max(r,30);if(d<bd){bd=d;best={k,c}}}return best}
 function touchGeo0(){
   if(view.mode==='bottom'){const R=clamp(view.band*.4,48,72),by=innerHeight-view.band/2+4,fr=R*.6,m=R+24;
     return {R,L:{x:m,y:by},A:{x:innerWidth-m,y:by},F:{x:innerWidth-m*2-fr-4,y:by+R*.25,r:fr}}}
   const side=view.side||clamp(innerWidth*.14,96,180),R=clamp(Math.min(innerHeight*.17,side*.56),50,72),by=innerHeight-R-14,cx=Math.max(R+14,side*.5+R*.2);
   const fr=R*.6;return {R,L:{x:cx,y:by},A:{x:innerWidth-cx,y:by},F:{x:innerWidth-Math.max(fr+12,side*.5),y:by-R-20-fr,r:fr}}}
 function tStart(e){const G=touchGeo(),x=e.clientX,y=e.clientY,o={id:e.pointerId,x,y,t0:performance.now(),far:0};TS.seen=true;
+  if(TS.edit){const n=tNearest(G,x,y,2.5);if(n)TS.drag={id:e.pointerId,k:n.k,dx:n.c.x-x,dy:n.c.y-y};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+  if(TPOS[tKey()]){// moved controls: grab whichever one is nearest
+    const n=tNearest(G,x,y,1e9);const k=n.k==='D'?'L':n.k;
+    if(k==='L'){if(TS.L)return;TS.L=o}else if(k==='F'){if(TS.F)return;o.bx=x;o.by=y;TS.F=o;TS.ftap++}else{if(TS.R)return;TS.R=o;TS.aimed=true}
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
   if(x<innerWidth/2){if(TS.L)return;TS.L=o}
   else if(!G.A||Math.hypot(x-G.F.x,y-G.F.y)<G.F.r*1.4||(view.mode==='side'&&y<G.F.y+G.F.r*.6&&x>innerWidth-view.side)||(view.mode==='bottom'&&y>innerHeight-view.band&&x<G.F.x+G.F.r*1.2)){if(TS.F)return;o.bx=x;o.by=y;TS.F=o;TS.ftap++}
   else{if(TS.R)return;TS.R=o;TS.aimed=true}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}}
-function tMove(e){const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY;if(k==='R'&&G.A){const v=stick(s,G.A,G.R);s.far=Math.max(s.far,v.m)}}}}
-function tEnd(e){const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(!s||s.id!==e.pointerId)continue;
+function tMove(e){if(TS.edit){const d=TS.drag;if(d&&d.id===e.pointerId){const p=TPOS[tKey()]||(TPOS[tKey()]={});const G=touchGeoBase();if(!p.F)for(const [k,c] of tControls(G))p[k]=[c.x/innerWidth,c.y/innerHeight];p[d.k]=[(e.clientX+d.dx)/innerWidth,(e.clientY+d.dy)/innerHeight]}return}const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY;if(k==='R'&&G.A){const v=stick(s,G.A,G.R);s.far=Math.max(s.far,v.m)}}}}
+function tEnd(e){if(TS.edit){if(TS.drag&&TS.drag.id===e.pointerId){TS.drag=null;store.set('touchPos',TPOS)}return}const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(!s||s.id!==e.pointerId)continue;
   if(k==='R'&&performance.now()-s.t0<250&&s.far<.35)TS.ftap++;// a quick tap on the aim stick fires too
   TS[k]=null}}
 function stick(s,base,R){if(!s)return null;let x=(s.x-base.x)/(R*.8),y=(s.y-base.y)/(R*.8);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return {x,y,m:Math.min(1,m)}}
@@ -1329,7 +1345,8 @@ function render(){
   const allOut=locals.length>0&&locals.every(t=>!t.alive)&&['play','slowmo','net'].includes(state);
   const hurt=Math.max(allOut?.32:0,locals.reduce((m,t)=>Math.max(m,t.hurtV*(t.alive||allOut?1:.6)),0));
   const tt=NET.mode==='guest'?(GUEST_CTL[NET.ctlIdx]==='Touch'?(tanks.find(t=>t.slot===NET.mySlot)||{col:COLORS[Math.max(0,NET.mySlot)]}):null):tanks.find(t=>t.ctrl==='Touch'&&t.alive);
-  if(tt&&INGAME.includes(state)&&touchLayout)drawSticks(tt.col,tt.slot!=null?tt:null);
+  if(TS.edit){drawSticks(tt?tt.col:COLORS[Math.max(0,NET.mySlot|0)],null);const G=touchGeo();ctx.setLineDash([6,6]);ctx.lineWidth=2;for(const [k,c,r] of tControls(G)){ctx.strokeStyle=TS.drag&&TS.drag.k===k?'#ffb020':'rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(c.x,c.y,r+18,0,7);ctx.stroke()}ctx.setLineDash([])}
+  else if(tt&&INGAME.includes(state)&&touchLayout)drawSticks(tt.col,tt.slot!=null?tt:null);
   if(hurt>0){const g=ctx.createRadialGradient(innerWidth/2,innerHeight/2,Math.min(innerWidth,innerHeight)*.35,innerWidth/2,innerHeight/2,Math.max(innerWidth,innerHeight)*.7);g.addColorStop(0,'rgba(255,30,20,0)');g.addColorStop(1,`rgba(255,30,20,${hurt*.45})`);ctx.fillStyle=g;ctx.fillRect(0,0,innerWidth,innerHeight)}
 }
 
@@ -1637,6 +1654,12 @@ $('reset').addEventListener('click',()=>{// settings back to default; players to
   saveLobby();renderLobby()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')){initAudio();SFX.blip(1.15)}},true);
 $('resume').addEventListener('click',()=>pause(false));
+document.body.classList.toggle('istouch',isTouchDev);
+function touchMoveMode(on){TS.edit=on;TS.drag=null;TS.L=TS.R=TS.F=null;$('tlay').classList.toggle('hide',!on);
+  const box=NET.mode==='guest'?'gleave':'pause';$(box).classList.toggle('hide',on);if(on&&!touchLayout){touchLayout=true}}
+document.querySelectorAll('[data-tmove]').forEach(b=>b.addEventListener('click',()=>touchMoveMode(true)));
+$('tlDone').addEventListener('click',()=>{store.set('touchPos',TPOS);touchMoveMode(false)});
+$('tlReset').addEventListener('click',()=>{delete TPOS[tKey()];store.set('touchPos',TPOS)});
 $('quit').addEventListener('click',toMenu);
 $('again').addEventListener('click',()=>{initAudio();startMatch()});
 $('toMenu').addEventListener('click',toMenu);
