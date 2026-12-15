@@ -72,6 +72,15 @@ input.nm:focus{outline:2px solid var(--pc,var(--acc));outline-offset:0}
 .keys b{color:var(--ink)}
 kbd{font:700 12px "Chakra Petch",monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 6px;color:var(--ink);background:#2a3121}
 .err{color:#ff7a6a;min-height:1.4em;font-size:14px}
+.rulesBox{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.rulesBox summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:17px}
+.rulesBox summary::-webkit-details-marker{display:none}
+.rulesBox summary::before{content:'▸';color:var(--acc);transition:transform .15s}.rulesBox[open] summary::before{transform:rotate(90deg)}
+#rulesSum{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;padding:0 12px 12px}
+.playRow{justify-content:flex-end}.playRow #reset{margin-left:0}.playRow .go{margin-left:0}
+.err.shake{animation:hurt .35s}
+.playRow+.err{text-align:right;margin-top:6px;font-size:16px;font-weight:700}
 #hud{position:absolute;top:calc(var(--vy,0px) + 8px * var(--k,1));left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 120px)}
 .chip{white-space:nowrap;display:flex;align-items:center;gap:calc(8px * var(--k,1));padding:calc(5px * var(--k,1)) calc(12px * var(--k,1));border-radius:30px;background:rgba(10,12,8,.72);border:1px solid rgba(255,255,255,.08);font-weight:700;font-size:calc(14px * var(--k,1));transition:transform .15s}
 .chip small{opacity:.6;font-weight:500}
@@ -154,20 +163,21 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <p class="sub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
       <div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
-      <div class="row">
+      <details class="rulesBox" id="rulesBox"><summary><b>Game rules</b><span id="rulesSum"></span></summary>
+      <div class="rgrid">
+        <div class="opt"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
+        <div class="opt" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
         <div class="opt"><label>First to</label><button data-o="wins" data-d="-1">‹</button><span id="o-wins"></span><button data-o="wins" data-d="1">›</button></div>
         <div class="opt"><label>Health</label><button data-o="hp" data-d="-1">‹</button><span id="o-hp"></span><button data-o="hp" data-d="1">›</button></div>
         <div class="opt"><label>Tank speed</label><button data-o="spd" data-d="-1">‹</button><span id="o-spd"></span><button data-o="spd" data-d="1">›</button></div>
         <div class="opt"><label>Aiming</label><button data-o="aim" data-d="-1">‹</button><span id="o-aim"></span><button data-o="aim" data-d="1">›</button></div>
-        <div class="opt"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
-        <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
-        <button class="go" id="start">Start</button>
-      </div>
-      <div class="row rules">
-        <div class="opt"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
         <div class="opt"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
         <div class="opt"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
-        <div class="opt" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
+        <div class="opt"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
+      </div></details>
+      <div class="row playRow">
+        <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
+        <button class="go" id="start">Play</button>
       </div>
       <div class="err" id="err"></div>
       <div class="online" id="online"><b>Play online</b><span class="note">Connecting…</span></div>
@@ -175,7 +185,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div><b>WASD</b>: move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, fire <kbd>Space</kbd> or click, aim with the mouse</div>
         <div><b>Arrows</b>: move <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>, fire <kbd>Enter</kbd> or click, aim with the mouse</div>
         <div><b>Aiming off</b>: nobody aims, turrets follow where you drive (so several people can share a keyboard). Hold the lock key to keep the turret pointed while you back away.</div>
-        <div><b>Gamepad</b>: press <kbd>A</kbd> to join. Left stick moves, right stick aims, <kbd>RT</kbd> fires</div>
+        <div><b>Gamepad</b>: press <kbd>A</kbd> to join, <kbd>Start</kbd> plays. Left stick moves, right stick aims, <kbd>RT</kbd> fires</div>
         <div><b>Touch</b>: left stick drives, right stick aims (a quick tap fires). The fire button shoots, and you can drag it to aim while you shoot</div>
       </div>
     </div>
@@ -242,6 +252,10 @@ const SKILL={
   Normal:{react:.2, aimErr:.08,lead:.8, dodge:.5, fore:.5, bank:.45,bankN:32,bankEvery:.9, fireTol:.11,cover:.75,safe:true, preaim:false},
   Hard:  {react:.11,aimErr:.03,lead:1,  dodge:.85,fore:.7, bank:.8, bankN:64,bankEvery:.5, fireTol:.07,cover:1,  safe:true, preaim:true},
   Brutal:{react:.06,aimErr:.012,lead:1, dodge:.97,fore:.9, bank:1,  bankN:96,bankEvery:.3, fireTol:.05,cover:1,  safe:true, preaim:true}};
+// Aiming off: people drive tank-style and swing the whole hull to shoot, which is slow and clumsy.
+// Bots get the same kind of handicap (slower to react, sloppier aim, slower to turn), most of all on the easier levels.
+const AIMOFF_NERF={Easy:[1.8,.13,.35,.55,.55],Normal:[1.6,.07,.5,.7,.7],Hard:[1.3,.035,.75,.85,.88],Brutal:[1.12,.015,.9,.95,1]};
+function aimOffSkill(S,level){const [r,e,d,l,tk]=AIMOFF_NERF[level];return {...S,react:S.react*r,aimErr:S.aimErr+e,dodge:S.dodge*d,lead:S.lead*l,turnK:tk}}
 const STYLES={
   Hunter:   {aggro:.9, keep:190,cover:.25,bankLove:.5,strafe:.6,patience:.2,d:'Rushes in and keeps pressure on'},
   Sniper:   {aggro:.3, keep:470,cover:.6, bankLove:.6,strafe:.3,patience:.9,d:'Hangs back and lines up clean shots'},
@@ -658,7 +672,9 @@ addEventListener('blur',()=>{keys.clear();mouse.down=false;TS.L=TS.R=TS.F=null;i
 const TS={L:null,R:null,F:null,ftap:0,aimed:false,seen:false};
 const isTouchDev=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 if(isTouchDev)document.body.classList.add('touch');
-function touchGeo(){const g=touchGeo0();if(!aimOn()){g.F={x:g.A.x,y:g.A.y,r:g.R*.8};g.A=null}return g}
+function touchGeo(){const g=touchGeo0();if(!aimOn()){g.F={x:g.A.x,y:g.A.y,r:g.R*.8};g.A=null;
+  // arrow pad: a bigger round pad than the drive stick
+  const r=g.R*1.1+8;g.D={x:Math.max(g.L.x,r+8),y:Math.min(g.L.y,innerHeight-r-6),r}}return g}
 function touchGeo0(){
   if(view.mode==='bottom'){const R=clamp(view.band*.4,48,72),by=innerHeight-view.band/2+4,fr=R*.6,m=R+24;
     return {R,L:{x:m,y:by},A:{x:innerWidth-m,y:by},F:{x:innerWidth-m*2-fr-4,y:by+R*.25,r:fr}}}
@@ -677,7 +693,7 @@ function stick(s,base,R){if(!s)return null;let x=(s.x-base.x)/(R*.8),y=(s.y-base
 // the fire button is a stick too: press to shoot, hold to keep shooting, drag it to aim while you shoot
 function fireStick(G){const s=TS.F;if(!s)return null;return stick(s,{x:s.bx,y:s.by},G.F.r*1.5)}
 // Aiming off on touch: arrow buttons. Hold forward or back and two diagonal arrows appear beside it; slide onto one to turn while driving.
-function dpad(s,G){if(!s)return null;const cs=G.R*.62;const dx=(s.x-G.L.x)/cs,dy=(s.y-G.L.y)/cs;
+function dpad(s,G){if(!s)return null;const D=G.D||{x:G.L.x,y:G.L.y,r:G.R};const cs=D.r*.5;const dx=(s.x-D.x)/cs,dy=(s.y-D.y)/cs;
   let cx=Math.abs(dx)>.5?Math.sign(dx):0,cy=Math.abs(dy)>.5?Math.sign(dy):0;
   if(cx&&!cy)s.fb=0;if(cy&&!cx)s.fb=cy;
   if(cx&&cy&&s.fb!==cy){if(Math.abs(dx)>Math.abs(dy))cy=0;else cx=0}
@@ -720,7 +736,7 @@ function padEdges(){
 
 // ================= bots =================
 function newBrain(level,style){
-  const S=SKILL[level]||SKILL.Normal,St=style==='Copycat'?(learnedStyle()||STYLES.Duelist):STYLES[style];
+  const S0=SKILL[level]||SKILL.Normal,S=aimOn()?S0:aimOffSkill(S0,SKILL[level]?level:'Normal'),St=style==='Copycat'?(learnedStyle()||STYLES.Duelist):STYLES[style];
   const j=v=>v*rnd(.85,1.15);// small per-bot variety
   return {level:SKILL[level]?level:'Normal',style,S,St:{aggro:j(St.aggro),keep:j(St.keep),cover:St.cover,bankLove:St.bankLove,strafe:St.strafe,patience:St.patience},
     t:rnd(0,.3),I:{mx:0,my:0,aim:null,fire:false,lock:false},mode:'hunt',modeT:0,goal:-1,goalT:0,path:null,target:null,
@@ -924,7 +940,7 @@ function tankDrive(t,I,dt){
     const shoot=I.aim!=null&&(t.bot.mode==='fight'||t.bot.bankHold>0||mv<.3);
     let face=shoot?I.aim:mv>.1?md:t.ang;
     if(!shoot&&mv>.1&&Math.abs(angDiff(t.ang,md))>2.2)face=md+Math.PI;// back up instead of turning all the way round
-    const d=angDiff(t.ang,face);turn=clamp(d*4,-1,1);
+    const d=angDiff(t.ang,face);turn=clamp(d*4,-1,1)*(t.bot.S.turnK||1);
     thr=mv>.1?mv*Math.cos(angDiff(t.ang,md)):0;if(!shoot)thr*=Math.max(0,Math.cos(d));
   }else{thr=clamp(-I.my,-1,1);turn=clamp(I.mx,-1,1)}
   t.ang+=turn*TUNE.turn*.42*dt;
@@ -1232,7 +1248,7 @@ function renderLobby(){
   const ae=document.activeElement,focusName=ae&&ae.classList&&ae.classList.contains('nm')?+ae.dataset.s:-1;
   $('slots').innerHTML=slotCfg.map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':MAPS[mapIdx].n;$('o-hp').textContent=HPS[hpIdx].n;$('o-spd').textContent=SPEEDS[spdIdx].n;
+  $('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':MAPS[mapIdx].n;$('o-hp').textContent=HPS[hpIdx].n;$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':MAPS[mapIdx].n].join(' · ');
   const pm=mapIdx<0?0:mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();$('err').textContent='';
 }
@@ -1267,9 +1283,9 @@ document.querySelectorAll('.opt button[data-o]').forEach(b=>b.addEventListener('
 function tryStart(){
   initAudio();
   const on=slotCfg.map((s,i)=>({s,i})).filter(o=>o.s.c!=='Off');
-  const err=m=>{$('err').textContent=m;SFX.blip(.6)};
+  const err=m=>{const e=$('err');e.textContent=m;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');e.scrollIntoView({block:'nearest',behavior:'smooth'});SFX.blip(.6)};
   if(on.length<2)return err('Turn on at least two tanks.');
-  if(AIMS[aimIdx].v&&on.filter(o=>isKeysOnly(o.s.c)).length>1)return err('More than one player is on the keyboard, so there is only one mouse to aim with. Turn Aiming off (next to Start) or give someone a gamepad.');
+  if(AIMS[aimIdx].v&&on.filter(o=>isKeysOnly(o.s.c)).length>1){$('rulesBox').open=true;return err('More than one player is on the keyboard, so there is only one mouse to aim with. Turn Aiming off in Game rules or give someone a gamepad.')}
   if(on.filter(o=>o.s.c==='Touch').length>1)return err('Only one tank can use touch on this device.');
   if(MODES[modeIdx].v&&new Set(on.map(o=>o.s.team)).size<2)return err('Teams mode needs at least one tank on each team.');
   const used=new Map();
@@ -1279,6 +1295,7 @@ function tryStart(){
   $('err').textContent='';startMatch();
 }
 $('start').addEventListener('click',tryStart);
+{const rb=$('rulesBox');if(localStorage.getItem('ww0.rulesOpen')==='1')rb.open=true;rb.addEventListener('toggle',()=>{localStorage.setItem('ww0.rulesOpen',rb.open?'1':'0');SFX.blip&&SFX.blip(.5)})}
 $('reset').addEventListener('click',()=>{// settings back to default; players too, except friends who are connected online
   aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;binding=null;
   const def=[isTouchDev?'Touch':'WASD','Bot: Normal','Bot: Normal','Off'];
@@ -1570,14 +1587,21 @@ function drawAimGuide(t){// while the aim stick is held: where the shot will go 
   const a=ok?Math.atan2(v.y,v.x):t.tur,ca=Math.cos(a),sa=Math.sin(a);
   const pts=tracePath(t.x+ca*34,t.y+sa*34,ca*TUNE.shellSpeed,sa*TUNE.shellSpeed,0,TUNE.bounces,.9,1/60);
   ctx.save();ctx.strokeStyle=t.col.c;ctx.globalAlpha=ok?.55:.18;ctx.lineWidth=3;ctx.setLineDash([10,9]);ctx.beginPath();ctx.moveTo(t.x+ca*34,t.y+sa*34);for(const p of pts)ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore()}
-function drawDpad(g,G,col){const cs=G.R*.62,bw=cs*.92,d=dpad(TS.L,G);
-  const btn=(cx,cy,on,ghost)=>{const x=G.L.x+cx*cs,y=G.L.y+cy*cs;g.globalAlpha=ghost?.55:on?1:.75;
-    g.fillStyle=on?col.c:'rgba(10,12,8,.5)';rr(g,x-bw/2,y-bw/2,bw,bw,bw*.22);g.fill();g.lineWidth=2;g.strokeStyle=on?col.l:'rgba(255,255,255,.25)';g.stroke();
-    g.save();g.translate(x,y);g.rotate(Math.atan2(cy,cx));const a=bw*.26;g.fillStyle=on?'#15120a':'rgba(239,233,214,.85)';g.beginPath();g.moveTo(a*1.1,0);g.lineTo(-a*.5,-a*.62);g.lineTo(-a*.5,a*.62);g.closePath();g.fill();g.restore();g.globalAlpha=1};
+function drawDpad(g,G,col){const D=G.D,d=dpad(TS.L,G),r=D.r;
+  g.globalAlpha=TS.L?1:.8;g.fillStyle='rgba(10,12,8,.42)';g.beginPath();g.arc(D.x,D.y,r,0,7);g.fill();
+  g.lineWidth=2;g.strokeStyle=TS.L?col.c:'rgba(255,255,255,.2)';g.stroke();
+  // faint dividers between the four arrows
+  g.strokeStyle='rgba(255,255,255,.08)';g.beginPath();for(let k=0;k<4;k++){const a=Math.PI/4+k*Math.PI/2;g.moveTo(D.x+Math.cos(a)*r*.22,D.y+Math.sin(a)*r*.22);g.lineTo(D.x+Math.cos(a)*r*.96,D.y+Math.sin(a)*r*.96)}g.stroke();
+  const arrow=(cx,cy,on,ghost)=>{const a0=Math.atan2(cy,cx),diag=cx&&cy;
+    if(on){g.fillStyle=col.c;g.globalAlpha=.55;g.beginPath();g.moveTo(D.x,D.y);g.arc(D.x,D.y,r-3,a0-(diag?Math.PI/8:Math.PI/4),a0+(diag?Math.PI/8:Math.PI/4));g.closePath();g.fill()}
+    g.globalAlpha=ghost?.6:1;const dist=r*(diag?.66:.62),x=D.x+Math.cos(a0)*dist,y=D.y+Math.sin(a0)*dist,a=r*(diag?.16:.21);
+    g.save();g.translate(x,y);g.rotate(a0);g.fillStyle=on?'#fff6dc':'rgba(239,233,214,.9)';g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;g.lineJoin='round';
+    g.beginPath();g.moveTo(a*1.1,0);g.lineTo(-a*.55,-a*.8);g.lineTo(-a*.55,a*.8);g.closePath();g.stroke();g.fill();g.restore();g.globalAlpha=1};
   const act=(cx,cy)=>!!d&&d.mx===cx&&d.my===cy;
-  for(const [cx,cy] of [[0,-1],[0,1],[-1,0],[1,0]])btn(cx,cy,act(cx,cy));
-  if(d&&d.fb)for(const cx of [-1,1])btn(cx,d.fb,act(cx,d.fb),!act(cx,d.fb));
-  g.font=`700 ${Math.round(clamp(G.R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';if(innerHeight>480)g.fillText('DRIVE',G.L.x,G.L.y-cs*1.5-14)}
+  for(const [cx,cy] of [[0,-1],[0,1],[-1,0],[1,0]])arrow(cx,cy,act(cx,cy));
+  if(d&&d.fb)for(const cx of [-1,1])arrow(cx,d.fb,act(cx,d.fb),!act(cx,d.fb));
+  g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(D.x,D.y,r*.13,0,7);g.fill();
+  g.font=`700 ${Math.round(clamp(G.R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';if(innerHeight>480)g.fillText('DRIVE',D.x,D.y-r-10)}
 function drawSticks(col,tank){
   const g=ctx,G=touchGeo(),R=G.R;
   const base=(s,b,label)=>{const v=stick(s,b,R);
