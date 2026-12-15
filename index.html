@@ -34,6 +34,8 @@ h1{font:400 clamp(56px,10vw,110px)/.9 "Saira Stencil One",sans-serif;margin:0;co
 .slot .add{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .slot .add button{height:44px;border:1px dashed var(--line);border-radius:8px;background:transparent;font-weight:700;color:var(--ink)}
 .slot .add button:hover{border-color:var(--pc);color:var(--pc)}
+.tmb{display:flex;align-items:center;gap:8px;height:32px;border:1px solid var(--line);border-left:6px solid var(--tc);border-radius:8px;background:#20261a;font-weight:700;font-size:13px;padding:0 10px;color:var(--tc)}
+.tmb span{width:10px;height:10px;border-radius:50%;background:var(--tc)}
 .slot .info{display:grid;gap:2px;padding:4px 2px}.slot .info small{color:var(--dim)}
 .padst{font-size:13px;padding:6px 8px;border-radius:8px;background:#171b12;color:var(--dim)}
 .padst.ok{color:var(--ink)}.padst.wait{color:var(--acc);animation:blink 1.4s infinite}
@@ -149,7 +151,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   <section id="menu" class="screen">
     <div class="box">
       <h1>WW0</h1>
-      <p class="sub">Tank party. Last one rolling takes the round. Shells bounce once, so use the walls (and watch your own shots).</p>
+      <p class="sub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
       <div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
       <div class="row">
@@ -160,6 +162,12 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div class="opt"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
         <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
         <button class="go" id="start">Start</button>
+      </div>
+      <div class="row rules">
+        <div class="opt"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
+        <div class="opt"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
+        <div class="opt"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
+        <div class="opt" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
       </div>
       <div class="err" id="err"></div>
       <div class="online" id="online"><b>Play online</b><span class="note">Connecting…</span></div>
@@ -216,6 +224,12 @@ const KEY_ACTS=[['up','Up'],['down','Down'],['left','Left'],['right','Right'],['
 const DEF_KEYS={up:'KeyI',down:'KeyK',left:'KeyJ',right:'KeyL',fire:'KeyO',hold:'KeyU'};
 const isKeysOnly=c=>c==='WASD'||c==='Arrows'||c==='Custom keys';
 const AIMS=[{n:'On',v:true},{n:'Off',v:false}];
+const MODES=[{n:'Free for all',v:false},{n:'Teams',v:true}],BOUNCES=[0,1,2,3],ONOFF=[{n:'On',v:true},{n:'Off',v:false}];
+const TEAM_C=[{n:'Red',c:'#ff4d3d',l:'#ff9a8f'},{n:'Blue',c:'#3d8bff',l:'#9cc4ff'}];
+const isFoe=(a,b)=>a!==b&&!(cfg&&cfg.teams&&a.team===b.team);
+// can this shell hurt this tank? (self-hits and friendly fire can be switched off: the shell just disappears)
+function canHurt(s,t){if(!cfg)return true;if(s.owner===t)return cfg.self!==false;if(cfg.teams&&cfg.ff===false&&s.owner.team===t.team)return false;return true}
+const tspan=k=>TEAM_C[k]?`<span style="color:${TEAM_C[k].c}">${TEAM_C[k].n} team</span>`:'';
 function aimOn(){return NET.mode==='guest'?NET.aim!==false:cfg&&state!=='menu'?cfg.aim!==false:AIMS[aimIdx].v}
 function keyName(code){code=String(code||'');return {ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Space',Enter:'Enter',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',Backspace:'Bksp',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'='}[code]||code.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ')}
 function keysOf(c,custom){return c==='Custom keys'?Object.assign({},DEF_KEYS,custom||{}):KEYSETS[c]||null}
@@ -545,7 +559,7 @@ function tracePath(x,y,vx,vy,b,maxB,T,dt=1/30){
 let shellId=0,tanks=[],shells=[],parts=[],state='menu',round=0,scores=[],cfg=null,stTimer=0,timeScale=1,hitStop=0,shake=0,punch=0,punchX=W/2,punchY=H/2,screenFlash=0;
 function makeTank(slot,sc,sp){
   const a=Math.atan2(H/2-sp.y,W/2-sp.x);
-  const t={slot,ctrl:sc.c,col:COLORS[slot],x:sp.x,y:sp.y,vx:0,vy:0,ang:a,tur:a,hp:cfg.hp,alive:true,cd:.5,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:!sc.c.startsWith('Bot'),kills:0,spawnT:0,gctl:sc.ctl||'',pad:sc.c==='Gamepad'?sc.pad:null,keys:sc.c==='Custom keys'?keysOf('Custom keys',sc.keys):null};
+  const t={slot,ctrl:sc.c,col:COLORS[slot],x:sp.x,y:sp.y,vx:0,vy:0,ang:a,tur:a,hp:cfg.hp,alive:true,cd:.5,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:!sc.c.startsWith('Bot'),kills:0,spawnT:0,team:cfg.teams?(sc.team??slot%2):-1,gctl:sc.ctl||'',pad:sc.c==='Gamepad'?sc.pad:null,keys:sc.c==='Custom keys'?keysOf('Custom keys',sc.keys):null};
   if(!t.human){const lvl=sc.c.slice(5);const style=sc.style==='Random'||!(STYLES[sc.style]||sc.style==='Copycat')?pick(stylePool()):sc.style;t.bot=newBrain(lvl,style);t.label=style}
   return t;
 }
@@ -733,7 +747,9 @@ function predict(f,ox,oy,lead){
 }
 function shotSafe(t,a){// would this shot bounce back into me?
   const ca=Math.cos(a),sa=Math.sin(a);const pts=tracePath(t.x+ca*34,t.y+sa*34,ca*TUNE.shellSpeed,sa*TUNE.shellSpeed,0,TUNE.bounces,1.4,1/40);
-  for(const p of pts){if(p.b>0&&p.t<1.1&&(p.x-t.x)**2+(p.y-t.y)**2<(TUNE.radius+26)**2)return false}
+  const self=!cfg||cfg.self!==false,mates=cfg&&cfg.teams&&cfg.ff!==false?tanks.filter(o=>o!==t&&o.alive&&o.team===t.team):[];
+  for(const p of pts){if(self&&p.b>0&&p.t<1.1&&(p.x-t.x)**2+(p.y-t.y)**2<(TUNE.radius+26)**2)return false;
+    for(const m of mates)if((p.x-m.x)**2+(p.y-m.y)**2<(TUNE.radius+10)**2)return false}
   return true;
 }
 function findBank(t,f,B){
@@ -742,7 +758,7 @@ function findBank(t,f,B){
     const pts=tracePath(t.x+ca*34,t.y+sa*34,ca*TUNE.shellSpeed,sa*TUNE.shellSpeed,0,TUNE.bounces,1.6,1/40);
     let ok=false,bad=false;
     for(const p of pts){const tt=p.t+.1;const fx=f.x+f.vx*tt*S.lead*.9,fy=f.y+f.vy*tt*S.lead*.9;
-      if(p.b>0&&p.t<1.2&&(p.x-t.x)**2+(p.y-t.y)**2<(TUNE.radius+18)**2){bad=true;break}
+      if((!cfg||cfg.self!==false)&&p.b>0&&p.t<1.2&&(p.x-t.x)**2+(p.y-t.y)**2<(TUNE.radius+18)**2){bad=true;break}
       if((p.x-fx)**2+(p.y-fy)**2<(TUNE.radius*.75)**2){ok=p.b>0;break}
       if(tanks.some(o=>o!==t&&o!==f&&o.alive&&(p.x-o.x)**2+(p.y-o.y)**2<TUNE.radius**2))break}
     if(ok&&!bad){const turn=Math.abs(angDiff(t.tur,a));if(!best||turn<best.turn)best={a,turn}}}
@@ -759,6 +775,7 @@ function botDodge(t,B){
   const S=B.S;let threat=null;
   for(const s of shells){
     if(s.owner===t&&s.b===0&&s.age<.3)continue;
+    if(!canHurt(s,t))continue;
     // one roll per shell (and per bounce): does this bot notice it?
     const key=s.b;let seen=B.seen.get(s);if(!seen||seen.b!==key){seen={b:key,ok:Math.random()<S.dodge};B.seen.set(s,seen)}
     if(!seen.ok||!s.fut)continue;
@@ -775,7 +792,7 @@ function botDodge(t,B){
 function botThink(t){
   const B=t.bot,S=B.S,St=B.St,dt=DT;
   B.t-=dt;B.dodgeT-=dt;B.bankT-=dt;B.hurtT-=dt;B.modeT-=dt;B.goalT-=dt;B.bankHold-=dt;
-  const foes=tanks.filter(o=>o.alive&&o!==t);
+  const foes=tanks.filter(o=>o.alive&&isFoe(t,o));
   const I=B.I;
   if(!foes.length){I.fire=false;I.mx=I.my=0;return I}
   if(B.dodgeT<=0)botDodge(t,B);
@@ -797,6 +814,8 @@ function botThink(t){
   const low=cfg.hp>1&&t.hp<=Math.ceil(cfg.hp/3);
   B.aimOffT-=S.react;if(B.aimOffT<0){B.aimOffT=rnd(.3,.8);B.aimOff=rnd(-1,1)}
   if(vis)B.lastSeen={x:f.x,y:f.y};
+  B.badT=(B.badT||0)-S.react;
+  if(!vis&&B.mode==='hunt'&&myCell===B.goal){B.stuckT=(B.stuckT||0)+S.react;if(B.stuckT>1.2){B.bad=myCell;B.badT=4;B.stuckT=0;B.goal=-1}}else B.stuckT=0;
   // ---- pick a mode ----
   // restlessness: the longer nothing happens, the more the bot pushes in (no more stand-offs)
   if(vis&&ready)B.idle=Math.max(0,B.idle-S.react*2);else B.idle+=S.react;
@@ -836,7 +855,9 @@ function botThink(t){
         }else{
           // hunting: reach a spot that sees the target at our favourite range, avoiding other enemies
           const keep=lerp(St.keep,130,bored),ag=lerp(St.aggro,1,bored);
-          s+=map.vis[c*NC+fc]?0:6;s+=Math.abs(ed-keep)/CELL*(1.2-ag*.6);
+          s*=.35;// travel is cheap when hunting: a good spot matters more than a short drive
+          s+=map.vis[c*NC+fc]?(los(cx*CELL+CELL/2,cy*CELL+CELL/2,f.x,f.y,TUNE.shellR)?0:3):6;s+=Math.abs(ed-keep)/CELL*(1.2-ag*.6);
+          if(c===B.bad&&B.badT>0)s+=12;// spot that didn't work: try somewhere else
           s+=others.filter(o=>map.vis[c*NC+o]).length*2*(1-ag*.5);
         }
         s+=Math.random()*.8;
@@ -943,7 +964,7 @@ function updateShells(dt){
       const ny=s.y+s.vy*sd;
       if(hitsWall(s.x,ny,TUNE.shellR)){s.vy=-s.vy;by=true}else s.y=ny;
       if(bx||by){s.b++;if(s.b>TUNE.bounces){dead=true;sparkBurst(s.x,s.y,10,'#ffd27a');SFX.pop(s.x);break}SFX.bounce(s.x);sparkBurst(s.x,s.y,7,s.owner.col.l,240);s.fut=tracePath(s.x,s.y,s.vx,s.vy,s.b,TUNE.bounces,1);s.fut.forEach(p=>p.t+=s.age)}
-      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(TUNE.radius+TUNE.shellR-2)**2){damage(t,s);dead=true;break}}
+      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(TUNE.radius+TUNE.shellR-2)**2){if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
     }
     if(!dead&&s.age>TUNE.shellLife){dead=true;parts.push({k:'flash',x:s.x,y:s.y,life:.1,age:0,r:16})}
     s.dead=dead;
@@ -1037,6 +1058,7 @@ function render(){
   tanks.forEach(t=>{if(!t.alive)drawTank(ctx,t)});
   for(const p of parts)if(p.dust){const a=1-p.age/p.life;ctx.globalAlpha=a*.35;const r=p.r+p.g*p.age;ctx.drawImage(SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   ctx.globalAlpha=1;
+  if(cfg&&cfg.teams)tanks.forEach(t=>{if(t.alive&&TEAM_C[t.team]){ctx.globalAlpha=.85;ctx.strokeStyle=TEAM_C[t.team].c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t.x,t.y,31,0,7);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=TEAM_C[t.team].c;ctx.fill();ctx.globalAlpha=1}});
   tanks.forEach(t=>{if(t.alive)drawTank(ctx,t)});
   ctx.globalCompositeOperation='lighter';tanks.forEach(t=>{if(t.alive&&t.spawnT<1.1)drawSpawn(ctx,t)});ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   ctx.drawImage(wallL,0,0,W,H);
@@ -1078,7 +1100,7 @@ function render(){
 
 // ================= flow =================
 function hud(){
-  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}"><span>${esc(pname(t.slot))}${t.bot||t.isBot?` <small>${esc(t.label)}</small>`:''}</span><span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
+  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;box-shadow:inset 4px 0 0 ${TEAM_C[t.team].c}`:''}"><span>${esc(pname(t.slot))}${t.bot||t.isBot?` <small>${esc(t.label)}</small>`:''}</span><span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
 }
 let bannerT=null;
 function banner(html,ms){const b=$('banner');b.innerHTML=html;b.classList.remove('off');clearTimeout(bannerT);if(ms)bannerT=setTimeout(()=>b.classList.add('off'),ms)}
@@ -1092,11 +1114,14 @@ function showAnnounce(k,a,b){
   else if(k==='rwin'){banner(`${cspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
   else if(k==='mwin'){banner(`${cspan(a|0)} wins it all`,2400);SFX.matchWin()}
   else if(k==='draw'){banner('Draw',2000);SFX.draw()}
+  else if(k==='twin'){banner(`${tspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
+  else if(k==='tmwin'){banner(`${tspan(a|0)} wins it all`,2400);SFX.matchWin()}
 }
 let styleLock={};
 const CD_LEN=3.4;// round title, then 3, 2, 1, Go
 function startMatch(){
-  cfg={slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v};
+  cfg={slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v};
+  TUNE.bounces=cfg.bounces;
   cfg.slots.forEach((s,i)=>{NAMES[i]=s.c!=='Off'&&!isBotC(s.c)?cleanName(s.name).trim():''});
   TUNE.speed=SPEEDS[spdIdx].v;
   scores=[0,0,0,0];round=0;styleLock={};
@@ -1110,7 +1135,9 @@ function startRound(){
   buildStatic(false);
   tanks=[];shells=[];parts=[];$('feed').innerHTML='';
   const active=cfg.slots.map((s,i)=>({s,i})).filter(o=>o.s.c!=='Off');
-  const order=[0,1,2,3].slice(0,Math.max(active.length,2));if(active.length>2)order.sort(()=>Math.random()-.5);else if(Math.random()<.5)order.reverse();
+  const order=[0,1,2,3].slice(0,Math.max(active.length,2));while(order.length<active.length)order.push(order.length);if(active.length>2)order.sort(()=>Math.random()-.5);else if(Math.random()<.5)order.reverse();
+  if(cfg.teams){const sp=map.spawns.map((p,j)=>j).sort((a,b)=>map.spawns[a].x-map.spawns[b].x);const side=[sp.slice(0,2),sp.slice(2)];if(Math.random()<.5)side.reverse();
+    const left=sp.slice();active.forEach((o,k)=>{const want=side[o.s.team]||[];const j=want.find(x=>left.includes(x))??left[0];order[k]=j;left.splice(left.indexOf(j),1)})}
   active.forEach((o,k)=>{const t=makeTank(o.i,o.s,map.spawns[order[k]]);
     if(t.bot){if(styleLock[o.i])t.bot=newBrain(t.bot.level,styleLock[o.i]);styleLock[o.i]=t.bot.style;t.label=t.bot.style}// a random style stays for the whole match
     if(o.s.c==='Online')t.peer=o.s.peer;
@@ -1120,10 +1147,13 @@ function startRound(){
   hud();announce('round',round,map.idx);
   $('hint').classList.toggle('hide',isTouchDev);
 }
+function roundOver(){const al=tanks.filter(t=>t.alive);if(!cfg||!cfg.teams)return al.length<=1;return new Set(al.map(t=>t.team)).size<=1}
 function endRound(){store.set('learn',LEARN);
   const alive=tanks.filter(t=>t.alive);
   state='roundEnd';stTimer=2.6;
-  if(alive.length===1){const w=alive[0];scores[w.slot]++;hud();chipFx(w.slot,'bump');
+  if(cfg.teams&&alive.length){const tm=alive[0].team;const mem=tanks.filter(t=>t.team===tm);mem.forEach(t=>{scores[t.slot]++;chipFx(t.slot,'bump')});hud();
+    if(mem.some(t=>scores[t.slot]>=cfg.wins)){announce('tmwin',tm,0);stTimer=2.8;state='matchEnd'}else announce('twin',tm,round)}
+  else if(alive.length===1){const w=alive[0];scores[w.slot]++;hud();chipFx(w.slot,'bump');
     if(scores[w.slot]>=cfg.wins){announce('mwin',w.slot,0);stTimer=2.8;state='matchEnd'}
     else announce('rwin',w.slot,round);
   }else announce('draw',0,0);
@@ -1134,7 +1164,7 @@ function showOver(guest){
   setMusicMode('menu');$('hint').classList.add('hide');
   if(!tanks.length)return;
   const w=tanks.reduce((a,t)=>(scores[t.slot]|0)>(scores[a.slot]|0)?t:a,tanks[0]);
-  $('ovT').innerHTML=`${cspan(w.slot)} wins`;
+  $('ovT').innerHTML=cfg&&cfg.teams&&w.team>=0?`${tspan(w.team)} wins`:`${cspan(w.slot)} wins`;
   $('stand').innerHTML=tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)).map(t=>`<div style="color:${t.col.c}"><span>${esc(pname(t.slot))} <small style="color:var(--dim)">${esc(descOf(t))}</small></span><span>${scores[t.slot]|0}</span></div>`).join('');
   $('overBtns').classList.toggle('hide',!!guest);
   $('overNote').innerHTML=guest?'Waiting for the host to start a rematch…':'Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu';
@@ -1154,15 +1184,15 @@ function toMenu(){state='menu';NAMES.fill('');setMusicMode('menu');tanks=[];shel
 function normSlot(s){s=s&&typeof s==='object'?s:{c:String(s||'Off')};let c=s.c;
   if(/WASD/.test(c||''))c='WASD';else if(/Arrow/.test(c||''))c='Arrows';else if(/^Gamepad/.test(c||''))c='Gamepad';
   if(!CTRL.includes(c)||(c==='Touch'&&!isTouchDev))c=c==='Touch'?'WASD':'Off';
-  return {c,style:STYLE_NAMES.includes(s.style)?s.style:'Random',name:cleanName(s.name),pad:null,keys:cleanKeys(s.keys),lp:PLAYER_CTL.includes(s.lp)?s.lp:/WASD/.test(s.lp||'')?'WASD':/Arrow/.test(s.lp||'')?'Arrows':null,lb:LEVELS.includes(s.lb)?s.lb:c.startsWith('Bot')?c.slice(5):'Normal'}}
+  return {c,style:STYLE_NAMES.includes(s.style)?s.style:'Random',name:cleanName(s.name),pad:null,team:s.team===0||s.team===1?s.team:null,keys:cleanKeys(s.keys),lp:PLAYER_CTL.includes(s.lp)?s.lp:/WASD/.test(s.lp||'')?'WASD':/Arrow/.test(s.lp||'')?'Arrows':null,lb:LEVELS.includes(s.lb)?s.lb:c.startsWith('Bot')?c.slice(5):'Normal'}}
 function cleanKeys(k){const o={};if(k&&typeof k==='object')for(const [a] of KEY_ACTS)if(typeof k[a]==='string'&&/^[A-Za-z0-9]{1,24}$/.test(k[a]))o[a]=k[a];return Object.assign({},DEF_KEYS,o)}
 function cleanName(v){return typeof v==='string'?v.replace(/[\u0000-\u001f\u007f<>]/g,'').slice(0,12):''}
 let slotCfg=store.get('slots3',null);
 if(!Array.isArray(slotCfg)||slotCfg.length!==4){const old=store.get('slots2',null);slotCfg=Array.isArray(old)&&old.length===4?old:['WASD','Bot: Normal','Bot: Normal','Off']}
-slotCfg=slotCfg.map(normSlot);
+slotCfg=slotCfg.map(normSlot);slotCfg.forEach((s,i)=>{if(s.team==null)s.team=i%2});
 if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>isKeysOnly(s.c));if(i>=0)slotCfg[i].c='Touch'}
-let aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=store.get('map',-1),hpIdx=store.get('hp',2),spdIdx=store.get('spd',1);
-function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb,keys:s.keys}));store.set('wins',winIdx);store.set('aim',aimIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx)}
+let modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=store.get('map',-1),hpIdx=store.get('hp',2),spdIdx=store.get('spd',1);
+function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb,keys:s.keys,team:s.team}));store.set('wins',winIdx);store.set('aim',aimIdx);store.set('mode',modeIdx);store.set('bnc',bncIdx);store.set('self',selfIdx);store.set('ff',ffIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx)}
 const isBotC=c=>c.startsWith('Bot');
 const usesMouse=c=>isKeysOnly(c);
 function playerCtls(){return isTouchDev?['Touch','Gamepad','WASD','Arrows','Custom keys']:['WASD','Arrows','Custom keys','Gamepad']}
@@ -1185,6 +1215,7 @@ function slotHTML(s,i){
     if(!online)h+=`<span class="seg" role="group" aria-label="Player or AI"><button data-s="${i}" data-a="p" class="${bot?'':'on'}" aria-pressed="${!bot}">Player</button><button data-s="${i}" data-a="b" class="${bot?'on':''}" aria-pressed="${bot}">AI</button></span>`;
     h+='</span>'}
   h+='</div>';
+  if(on&&MODES[modeIdx].v){const T=TEAM_C[s.team]||TEAM_C[0];h+=`<button class="tmb" data-s="${i}" data-a="team" style="--tc:${T.c}" title="Switch team"><span></span>${T.n} team</button>`}
   if(!on)h+=`<div class="add"><button data-s="${i}" data-a="p">+ Player</button><button data-s="${i}" data-a="b">+ AI</button></div>`;
   else if(online)h+=`<div class="info"><b>${esc(s.name||'Online friend')}</b><small>Playing online${s.ctl?` with ${esc(s.ctl)}`:''}</small></div>`;
   else if(bot){h+=cyc(i,'lvl',s.c.slice(5));
@@ -1201,7 +1232,7 @@ function renderLobby(){
   const ae=document.activeElement,focusName=ae&&ae.classList&&ae.classList.contains('nm')?+ae.dataset.s:-1;
   $('slots').innerHTML=slotCfg.map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-map').textContent=mapIdx<0?'Random':MAPS[mapIdx].n;$('o-hp').textContent=HPS[hpIdx].n;$('o-spd').textContent=SPEEDS[spdIdx].n;
+  $('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':MAPS[mapIdx].n;$('o-hp').textContent=HPS[hpIdx].n;$('o-spd').textContent=SPEEDS[spdIdx].n;
   const pm=mapIdx<0?0:mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();$('err').textContent='';
 }
@@ -1224,11 +1255,12 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='b'){if(!isBotC(s.c)){s.c='Bot: '+s.lb;s.pad=null}SFX.blip(1.2)}
   else if(a==='ctl'){binding=null;const L=playerCtls();s.c=L[(L.indexOf(s.c)+d+L.length)%L.length];s.lp=s.c;if(s.c!=='Gamepad')s.pad=null;SFX.blip(1.2)}
   else if(a==='lvl'){const k=LEVELS.indexOf(s.c.slice(5));s.lb=LEVELS[(k+d+LEVELS.length)%LEVELS.length];s.c='Bot: '+s.lb;SFX.blip(1.2)}
+  else if(a==='team'){s.team=s.team===0?1:0}
   else if(a==='bind'){binding={i,k:0,keys:{}};SFX.blip(1.2)}
   else if(a==='st'){const k=STYLE_NAMES.indexOf(s.style);s.style=STYLE_NAMES[(k+d+STYLE_NAMES.length)%STYLE_NAMES.length];SFX.blip(1.2)}
   saveLobby();renderLobby()});
 $('slots').addEventListener('input',e=>{const el=e.target;if(!el.classList.contains('nm'))return;const s=slotCfg[+el.dataset.s];if(!s)return;const v=cleanName(el.value);if(v!==el.value)el.value=v;s.name=v;saveLobby()});
-const OPTS={aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
+const OPTS={mode:[()=>modeIdx,v=>modeIdx=v,MODES.length],bnc:[()=>bncIdx,v=>bncIdx=v,BOUNCES.length],self:[()=>selfIdx,v=>selfIdx=v,2],ff:[()=>ffIdx,v=>ffIdx=v,2],aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
 document.querySelectorAll('.opt button[data-o]').forEach(b=>b.addEventListener('click',()=>{initAudio();SFX.blip(1.2);const d=+b.dataset.d,o=b.dataset.o;
   if(o==='map')mapIdx=((mapIdx+1+d+MAPS.length+1)%(MAPS.length+1))-1;else{const [g,s,n]=OPTS[o];s((g()+d+n)%n)}
   saveLobby();renderLobby()}));
@@ -1239,6 +1271,7 @@ function tryStart(){
   if(on.length<2)return err('Turn on at least two tanks.');
   if(AIMS[aimIdx].v&&on.filter(o=>isKeysOnly(o.s.c)).length>1)return err('More than one player is on the keyboard, so there is only one mouse to aim with. Turn Aiming off (next to Start) or give someone a gamepad.');
   if(on.filter(o=>o.s.c==='Touch').length>1)return err('Only one tank can use touch on this device.');
+  if(MODES[modeIdx].v&&new Set(on.map(o=>o.s.team)).size<2)return err('Teams mode needs at least one tank on each team.');
   const used=new Map();
   for(const o of on){const c=o.s.c;const k=keysOf(c,o.s.keys);if(!k)continue;
     for(const code of Object.values(k)){if(used.has(code)&&used.get(code)!==o.i)return err(`${COLORS[o.i].n} and ${COLORS[used.get(code)].n} use the same key (${keyName(code)}). Pick different controls or set custom keys.`);used.set(code,o.i)}}
@@ -1247,7 +1280,7 @@ function tryStart(){
 }
 $('start').addEventListener('click',tryStart);
 $('reset').addEventListener('click',()=>{// settings back to default; players too, except friends who are connected online
-  aimIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;binding=null;
+  aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;binding=null;
   const def=[isTouchDev?'Touch':'WASD','Bot: Normal','Bot: Normal','Off'];
   slotCfg=slotCfg.map((s,i)=>s.c==='Online'?s:normSlot({c:def[i]}));
   saveLobby();renderLobby()});
@@ -1268,7 +1301,7 @@ function claimPad(pad){// press A: this controller takes a tank
   if(i<0)i=slotCfg.findIndex(s=>s.c==='Off');
   if(i<0)i=slotCfg.findIndex(s=>isBotC(s.c));
   if(i<0)return;
-  const s=slotCfg[i];s.c='Gamepad';s.lp='Gamepad';s.pad=pad;saveLobby();renderLobby();SFX.join();
+  const s=slotCfg[i];s.c='Gamepad';s.lp='Gamepad';s.pad=pad;if(s.team==null)s.team=i%2;saveLobby();renderLobby();SFX.join();
 }
 function handlePads(){
   const ev=padEdges();
@@ -1379,7 +1412,7 @@ function assignGuests(){
     if(cur){if(cur.name!==nm||cur.ctl!==ctl){cur.name=nm;cur.ctl=ctl;changed=true}continue}
     if(NET.kicked.has(p.peer))continue;
     let i=slotCfg.findIndex(s=>s.c==='Off');if(i<0)i=slotCfg.findIndex(s=>isBotC(s.c));if(i<0)break;
-    slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb}),{c:'Online',peer:p.peer,name:nm,ctl});changed=true;SFX.join()}
+    slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb}),{c:'Online',peer:p.peer,name:nm,ctl,team:slotCfg[i].team??i%2});changed=true;SFX.join()}
   if(changed)renderLobby();
 }
 const num=(x,a,b)=>typeof x==='number'&&isFinite(x)?clamp(x,a,b):0;
@@ -1394,11 +1427,11 @@ function netInput(t){
 const STC={countdown:'c',play:'p',slowmo:'s',roundEnd:'r',matchEnd:'e',over:'o',paused:'z',menu:'l'};
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={aim:AIMS[aimIdx].v?1:0,sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name]:[s.c,s.style,isBotC(s.c)?'':s.name]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0?'Random':MAPS[mapIdx].n};
+  const lb={tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team]:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0?'Random':MAPS[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
-    tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(t.ang*100),Math.round(t.tur*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.peer||'']),
-    sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b]),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),aim:cfg.aim===false?0:1};
+    tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(t.ang*100),Math.round(t.tur*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.peer||'',t.team]),
+    sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b]),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),tms:cfg.teams?1:0,aim:cfg.aim===false?0:1};
   NET.room.presence({role:'host',lb,g}).catch(()=>{});
 }
 async function joinGame(raw){
@@ -1432,8 +1465,8 @@ function renderGuest(lb){
   if(!lb||!Array.isArray(lb.sl))return;const sig=JSON.stringify(lb)+NET.myPeer;if(sig===NET.lbSig)return;NET.lbSig=sig;
   const mine=NET.mySlot;
   $('gStatus').innerHTML=mine>=0?`Connected. You are ${cspan(mine)}. Waiting for the host to start…`:'Connected. All 4 tanks are taken, so you are watching. You will get a tank when a slot opens.';
-  $('gSlots').innerHTML=lb.sl.slice(0,4).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const lab=c[0]==='Online'?(c[1]===NET.myPeer?'You':nm||'Online friend'):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');return `<div style="color:${COLORS[i].c}"><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}</small></div>`}).join('')+
-    `<div><span>Rules</span><small style="color:var(--dim)">${lb.aim===0?'Aiming off, ':''}First to ${num(lb.w,1,10)}, ${esc(String(lb.hp||''))}, ${esc(String(lb.sp||''))} speed, ${esc(String(lb.m||''))}</small></div>`;
+  $('gSlots').innerHTML=lb.sl.slice(0,4).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const tmn=lb.tms===1&&TEAM_C[c[3]]?' · '+TEAM_C[c[3]].n:'';const lab0=c[0]==='Online'?(c[1]===NET.myPeer?'You':nm||'Online friend'):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');const lab=c[0]==='Off'?lab0:lab0+tmn;return `<div style="color:${COLORS[i].c}"><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}</small></div>`}).join('')+
+    `<div><span>Rules</span><small style="color:var(--dim)">${lb.tms===1?'Teams'+(lb.ff===1?' (no friendly fire)':'')+', ':''}${lb.aim===0?'Aiming off, ':''}${num(lb.bnc,0,3)} ricochet${lb.bnc===1?'':'s'}, ${lb.self===1?'no self-hits, ':''}First to ${num(lb.w,1,10)}, ${esc(String(lb.hp||''))}, ${esc(String(lb.sp||''))} speed, ${esc(String(lb.m||''))}</small></div>`;
 }
 function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)&&NET.aim!==false?' + mouse':'')}
 const myName=()=>cleanName($('gName').value).trim();
@@ -1470,7 +1503,7 @@ function applySnap(g){
   const P=NET.prev;
   const mi=MAPS[g.m|0]?g.m|0:0;
   const newRound=!P||P.r!==g.r||P.m!==g.m;
-  cfg={hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10)};
+  cfg={hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1};
   if(Array.isArray(g.nm))for(let i=0;i<4;i++)NAMES[i]=cleanName(g.nm[i]);scores=Array.isArray(g.sc)?g.sc.slice(0,4).map(v=>v|0):[0,0,0,0];
   if(newRound){
     if(!map||map.idx!==mi)buildMap(mi);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();
@@ -1480,7 +1513,7 @@ function applySnap(g){
   }
   let dirty=newRound;
   for(const x of g.tk){if(!Array.isArray(x))continue;const t=tanks.find(q=>q.slot===x[0]);if(!t)continue;
-    t.tag=String(x[9]||'').slice(0,20);t.desc=String(x[10]||'').slice(0,30);t.label=t.tag;t.isBot=/^(Easy|Normal|Hard|Brutal) /.test(t.desc);
+    t.team=x[12]===0||x[12]===1?x[12]:-1;t.tag=String(x[9]||'').slice(0,20);t.desc=String(x[10]||'').slice(0,30);t.label=t.tag;t.isBot=/^(Easy|Normal|Hard|Brutal) /.test(t.desc);
     const hp=x[5]|0,alive=!!x[6];
     if(!newRound){
       if(alive&&hp<t.hp){fxHit(t,num(x[1],0,W),num(x[2],0,H),0,0,false);dirty=true}
@@ -1581,7 +1614,7 @@ function step(dt){
   if(state==='play'){learnT-=dt;if(learnT<=0){learnT=.25;learnSample()}}
   if(state==='play'||state==='countdown'||state==='roundEnd'||state==='matchEnd'){
     tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);
-    if(state==='play'){if(tanks.filter(t=>t.alive).length<=1){timeScale=.3;state='slowmo';stTimer=.8;hud()}}
+    if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;hud()}}
     else if(state==='roundEnd'||state==='matchEnd'){stTimer-=dt;if(stTimer<=0){if(state==='matchEnd')showOver();else startRound()}}
   }
   else if(state==='slowmo'){tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);stTimer-=dt/timeScale;if(stTimer<=0){timeScale=1;endRound()}}
@@ -1589,7 +1622,7 @@ function step(dt){
   engineSound();
 }
 let learnT=0,learnSaveT=0;
-function nearestFoe(t){let f=null,bd=1e9;for(const o of tanks){if(o===t||!o.alive)continue;const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<bd){bd=d;f=o}}return f}
+function nearestFoe(t){let f=null,bd=1e9;for(const o of tanks){if(!isFoe(t,o)||!o.alive)continue;const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<bd){bd=d;f=o}}return f}
 function learnSample(){
   const L=LEARN;
   for(const t of tanks){if(!t.human||!t.alive)continue;const f=nearestFoe(t);if(!f)continue;
