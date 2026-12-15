@@ -42,6 +42,10 @@ input.nm{font:700 15px "Chakra Petch",sans-serif;height:38px;border-radius:8px;b
 input.nm::placeholder{color:#6f6e5e;font-weight:500}
 input.nm:focus{outline:2px solid var(--pc,var(--acc));outline-offset:0}
 .pad.idle{color:var(--dim)}
+.keyset{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:11px}
+.keyset span{display:grid;justify-items:center;gap:1px}.keyset small{color:var(--dim);font-size:10px}
+.ghost.sm{height:30px;padding:0 10px;font-size:13px;margin-left:auto}
+.slot .note{font-size:12px;color:var(--dim);line-height:1.3}
 .cyc{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:4px}
 .cyc button{height:40px;border:1px solid var(--line);background:#2a3121;border-radius:8px;font-size:20px}
 .cyc button:hover{background:#36402a}
@@ -101,11 +105,11 @@ kbd{font:700 12px "Chakra Petch",monospace;border:1px solid var(--line);border-b
 #tPause{position:absolute;left:10px;top:8px;width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(10,12,8,.6);font-weight:700;pointer-events:auto}
 .touch .keys{display:none}
 @media (max-height:520px){h1{font-size:46px}.sub{margin:4px 0 10px;font-size:14px}.slot{padding:8px;gap:6px}.box{padding:14px}.keys{display:none}}
-body.tl #hud{left:6px;top:58px;transform:none;flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:calc(var(--side) - 12px);max-width:none;gap:5px}
-body.tl .chip{flex-direction:column;align-items:flex-start;gap:3px;padding:4px 8px;border-radius:10px;font-size:12px;white-space:nowrap;overflow:hidden}
+body.tl #hud{left:6px;top:52px;transform:none;flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:calc(var(--side) - 12px);max-width:none;gap:5px}
+body.tl .chip{flex-direction:column;align-items:flex-start;gap:2px;padding:3px 7px;border-radius:9px;font-size:11px;white-space:nowrap;overflow:hidden}
 body.tl .chip>span:first-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 body.tl .chip small{display:none}
-body.tl .pips{flex-wrap:wrap;gap:2px}body.tl .pips i{width:6px;height:6px}
+body.tl .pips{flex-wrap:wrap;gap:2px}body.tl .pips i{width:5px;height:5px}
 body.tl #tools{right:6px;top:6px}body.tl #tools button{width:40px;height:40px;font-size:12px}
 body.tl #tPause{left:6px;top:6px;width:40px;height:40px}
 body.tl #feed{left:calc(var(--vx) + 8px);top:calc(var(--vy) + 6px)}
@@ -151,8 +155,9 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <div class="keys">
         <div><b>WASD + mouse</b>: move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, aim with the mouse, click or <kbd>Space</kbd> to fire</div>
         <div><b>Arrows + mouse</b>: move <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>, aim with the mouse, click or <kbd>Enter</kbd> to fire</div>
+        <div><b>Keys only</b> (WASD, arrows or your own keys): no mouse, so the turret follows where you drive. Hold the aim key to strafe.</div>
         <div><b>Gamepad</b>: press <kbd>A</kbd> to join. Left stick moves, right stick aims, <kbd>RT</kbd> fires</div>
-        <div><b>Touch</b>: left stick drives, right stick aims, the round button fires</div>
+        <div><b>Touch</b>: left stick drives. Drag the right stick to aim and let go to fire (slide back to the middle to cancel), or hold the fire button</div>
       </div>
     </div>
   </section>
@@ -193,7 +198,14 @@ const HPS=[{n:'One shot',v:1},{n:'2 hits',v:2},{n:'3 hits',v:3},{n:'5 hits',v:5}
 const WINS=[3,5,7,10];
 const COLORS=[{n:'Orange',c:'#ff7a2f',d:'#a8410f',l:'#ffb27f'},{n:'Cyan',c:'#2fc8ff',d:'#0f6f97',l:'#98e5ff'},{n:'Lime',c:'#a9e83a',d:'#5d8a12',l:'#d6ff8f'},{n:'Pink',c:'#ff4fa3',d:'#9c1d5c',l:'#ffa3cf'}];
 const LEVELS=['Easy','Normal','Hard','Brutal'];
-const PLAYER_CTL=['WASD + mouse','Arrows + mouse','Gamepad','Touch'];
+const PLAYER_CTL=['WASD + mouse','Arrows + mouse','WASD keys','Arrow keys','Custom keys','Gamepad','Touch'];
+// keyboard-only players: the turret follows where you drive; hold the aim key to keep it pointed while you move
+const KEYSETS={'WASD keys':{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:'Space',hold:'ShiftLeft'},'Arrow keys':{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',fire:'Enter',hold:'ShiftRight'}};
+const KEY_ACTS=[['up','Up'],['down','Down'],['left','Left'],['right','Right'],['fire','Fire'],['hold','Hold aim']];
+const DEF_KEYS={up:'KeyI',down:'KeyK',left:'KeyJ',right:'KeyL',fire:'KeyO',hold:'KeyU'};
+const isKeysOnly=c=>c==='WASD keys'||c==='Arrow keys'||c==='Custom keys';
+function keyName(code){code=String(code||'');return {ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Space',Enter:'Enter',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',Backspace:'Bksp',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'='}[code]||code.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ')}
+function keysOf(c,custom){return c==='Custom keys'?Object.assign({},DEF_KEYS,custom||{}):KEYSETS[c]||null}
 const CTRL=['Off',...PLAYER_CTL,...LEVELS.map(l=>'Bot: '+l)];
 const NAMES=['','','',''];// player names for the current match
 const pname=slot=>NAMES[slot]||(COLORS[slot]?COLORS[slot].n:'');
@@ -494,7 +506,7 @@ function tracePath(x,y,vx,vy,b,maxB,T,dt=1/30){
 let shellId=0,tanks=[],shells=[],parts=[],state='menu',round=0,scores=[],cfg=null,stTimer=0,timeScale=1,hitStop=0,shake=0,punch=0,punchX=W/2,punchY=H/2,screenFlash=0;
 function makeTank(slot,sc,sp){
   const a=Math.atan2(H/2-sp.y,W/2-sp.x);
-  const t={slot,ctrl:sc.c,col:COLORS[slot],x:sp.x,y:sp.y,vx:0,vy:0,ang:a,tur:a,hp:cfg.hp,alive:true,cd:.5,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:!sc.c.startsWith('Bot'),kills:0,pad:sc.c==='Gamepad'?sc.pad:null};
+  const t={slot,ctrl:sc.c,col:COLORS[slot],x:sp.x,y:sp.y,vx:0,vy:0,ang:a,tur:a,hp:cfg.hp,alive:true,cd:.5,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:!sc.c.startsWith('Bot'),kills:0,pad:sc.c==='Gamepad'?sc.pad:null,keys:sc.c==='Custom keys'?keysOf('Custom keys',sc.keys):null};
   if(!t.human){const lvl=sc.c.slice(5);const style=sc.style==='Random'||!(STYLES[sc.style]||sc.style==='Copycat')?pick(stylePool()):sc.style;t.bot=newBrain(lvl,style);t.label=style}
   return t;
 }
@@ -573,7 +585,9 @@ const keys=new Set();let mouse={x:W/2,y:H/2,down:false};
 const GAMEKEYS=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','ShiftLeft','ShiftRight','ControlRight','KeyW','KeyA','KeyS','KeyD']);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT'){if(e.code==='Escape')e.target.blur();return}
-  if(GAMEKEYS.has(e.code)&&state!=='menu')e.preventDefault();
+  if(binding){e.preventDefault();bindKey(e.code);return}
+  if(state!=='menu'&&!e.metaKey&&!e.ctrlKey&&!/^F\d/.test(e.code)&&e.code!=='Tab')e.preventDefault();
+  else if(GAMEKEYS.has(e.code)&&state!=='menu')e.preventDefault();
   keys.add(e.code);initAudio();
   if(e.code==='Escape')togglePause();
   if(e.code==='KeyM')setMus(!AU.musOn);
@@ -585,22 +599,25 @@ const TS={L:null,R:null,F:null,ftap:0,aimed:false,seen:false};
 const isTouchDev=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 if(isTouchDev)document.body.classList.add('touch');
 function touchGeo(){
-  if(view.mode==='bottom'){const R=clamp(view.band*.36,40,64),by=innerHeight-view.band/2+6,fr=R*.78,m=R+28;
-    return {R,L:{x:m,y:by},A:{x:innerWidth-m,y:by},F:{x:innerWidth-m*2-fr-6,y:by,r:fr}}}
-  const side=view.side||clamp(innerWidth*.14,96,180),R=clamp(side*.36,40,64),by=innerHeight-R-Math.max(14,innerHeight*.04);
-  const fr=R*.78;return {R,L:{x:side/2,y:by},A:{x:innerWidth-side/2,y:by},F:{x:innerWidth-side/2,y:by-R-16-fr,r:fr}}}
+  if(view.mode==='bottom'){const R=clamp(view.band*.4,48,72),by=innerHeight-view.band/2+4,fr=R*.6,m=R+24;
+    return {R,L:{x:m,y:by},A:{x:innerWidth-m,y:by},F:{x:innerWidth-m*2-fr-4,y:by+R*.25,r:fr}}}
+  const side=view.side||clamp(innerWidth*.14,96,180),R=clamp(Math.min(innerHeight*.17,side*.56),50,72),by=innerHeight-R-14,cx=Math.max(R+14,side*.5+R*.2);
+  const fr=R*.6;return {R,L:{x:cx,y:by},A:{x:innerWidth-cx,y:by},F:{x:innerWidth-Math.max(fr+12,side*.5),y:by-R-20-fr,r:fr}}}
 function tStart(e){const G=touchGeo(),x=e.clientX,y=e.clientY,o={id:e.pointerId,x,y};TS.seen=true;
   if(x<innerWidth/2){if(TS.L)return;TS.L=o}
   else if(Math.hypot(x-G.F.x,y-G.F.y)<G.F.r*1.4||(view.mode==='side'&&y<G.F.y+G.F.r*.6&&x>innerWidth-view.side)||(view.mode==='bottom'&&y>innerHeight-view.band&&x<G.F.x+G.F.r*1.2)){if(TS.F)return;TS.F=o;TS.ftap++}
-  else{if(TS.R)return;TS.R=o;TS.aimed=true}
+  else{if(TS.R)return;o.t0=performance.now();o.far=0;TS.R=o;TS.aimed=true}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}}
-function tMove(e){for(const k of ['L','R','F']){const s=TS[k];if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY}}}
-function tEnd(e){for(const k of ['L','R','F']){const s=TS[k];if(s&&s.id===e.pointerId)TS[k]=null}}
+function tMove(e){const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY;if(k==='R'){const v=stick(s,G.A,G.R);s.far=Math.max(s.far,v.m)}}}}
+function tEnd(e){const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(!s||s.id!==e.pointerId)continue;
+  if(k==='R'){const v=stick(s,G.A,G.R);const tap=performance.now()-s.t0<250&&s.far<.35;
+    if(v.m>=.3||tap){TS.ftap++;if(v.m>=.3)TS.relAim=Math.atan2(v.y,v.x)}}// let go to fire; slide back to the middle to cancel
+  TS[k]=null}}
 function stick(s,base,R){if(!s)return null;let x=(s.x-base.x)/(R*.8),y=(s.y-base.y)/(R*.8);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return {x,y,m:Math.min(1,m)}}
 let ftapSeen=0;
 function touchInput(I){const G=touchGeo(),L=stick(TS.L,G.L,G.R),A=stick(TS.R,G.A,G.R);
   if(L&&L.m>.12){const k=Math.min(1,(L.m-.12)/.7)/L.m;I.mx=L.x*k;I.my=L.y*k}
-  if(A&&A.m>.2)I.aim=Math.atan2(A.y,A.x);
+  if(A&&A.m>.2)I.aim=Math.atan2(A.y,A.x);else if(TS.relAim!=null){I.aim=TS.relAim;TS.relAim=null}
   I.fire=!!TS.F;if(TS.ftap!==ftapSeen){ftapSeen=TS.ftap;I.fire=true}
   I.lock=TS.aimed;return I}
 cv.addEventListener('pointerdown',e=>{initAudio();if(e.pointerType==='touch'){e.preventDefault();tStart(e)}else{mouse.down=true}});
@@ -620,6 +637,7 @@ function readInput(t){
   const c=t.ctrl;const I={mx:0,my:0,aim:null,fire:false,lock:false};
   if(c==='WASD + mouse'){const m=kb('KeyW','KeyS','KeyA','KeyD');I.mx=m.x;I.my=m.y;I.fire=keys.has('Space')||mouse.down;I.lock=keys.has('ShiftLeft');I.aim=Math.atan2(mouse.y-t.y,mouse.x-t.x)}
   else if(c==='Arrows + mouse'){const m=kb('ArrowUp','ArrowDown','ArrowLeft','ArrowRight');I.mx=m.x;I.my=m.y;I.fire=mouse.down||keys.has('Enter')||keys.has('NumpadEnter')||keys.has('ControlRight')||keys.has('Numpad0');I.lock=keys.has('ShiftRight');I.aim=Math.atan2(mouse.y-t.y,mouse.x-t.x)}
+  else if(isKeysOnly(c)){const k=keysOf(c,t.keys);const m=kb(k.up,k.down,k.left,k.right);I.mx=m.x;I.my=m.y;I.fire=keys.has(k.fire)||(c==='Arrow keys'&&(keys.has('NumpadEnter')||keys.has('ControlRight')));I.lock=keys.has(k.hold)}
   else if(c==='Touch')touchInput(I);
   else if(c==='Online')return netInput(t);
   else if(c==='Gamepad'){const gp=t.pad!=null?pads()[t.pad]:null;if(gp)padInput(gp,I)}
@@ -895,7 +913,7 @@ function drawTank(g,t){
   g.restore();
   if(t.flash>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=t.flash;g.drawImage(SPR.glow,t.x-40,t.y-40,80,80);g.globalAlpha=t.flash*.6;g.drawImage(SPR.glow,t.x-40,t.y-40,80,80);g.restore()}
 }
-function tagOf(t){const c=t.ctrl;return NAMES[t.slot]?NAMES[t.slot]:!t.human?t.label:c==='Gamepad'?'Gamepad':c==='Arrows + mouse'?'Arrows':c==='Touch'?'Touch':c==='Online'?'Online':'WASD'}
+function tagOf(t){const c=t.ctrl;return NAMES[t.slot]?NAMES[t.slot]:!t.human?t.label:c==='Gamepad'?'Gamepad':c==='Arrows + mouse'?'Arrows':isKeysOnly(c)?'Keys':c==='Touch'?'Touch':c==='Online'?'Online':'WASD'}
 const TAG_MAXW=5*9+4*3+8;// a name is never wider than the biggest health bar
 const fitCache=new Map();
 function fitText(g,str,w){str=String(str||'');const k=str+'|'+w;let r=fitCache.get(k);if(r!=null)return r;r=str;
@@ -951,6 +969,7 @@ function render(){
   ctx.globalAlpha=1;
   const mt=NET.mode==='guest'?(/mouse/.test(GUEST_CTL[NET.ctlIdx])?tanks.find(t=>t.slot===NET.mySlot&&t.alive):null):tanks.find(t=>(t.ctrl==='WASD + mouse'||t.ctrl==='Arrows + mouse')&&t.alive);
   if(mt&&(state==='play'||state==='net')){ctx.strokeStyle=mt.col.c;ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,9,0,7);ctx.moveTo(mouse.x-14,mouse.y);ctx.lineTo(mouse.x-5,mouse.y);ctx.moveTo(mouse.x+5,mouse.y);ctx.lineTo(mouse.x+14,mouse.y);ctx.moveTo(mouse.x,mouse.y-14);ctx.lineTo(mouse.x,mouse.y-5);ctx.moveTo(mouse.x,mouse.y+5);ctx.lineTo(mouse.x,mouse.y+14);ctx.stroke();ctx.globalAlpha=1}
+  if(touchLayout&&TS.R){const me=NET.mode==='guest'?tanks.find(t=>t.slot===NET.mySlot):tanks.find(t=>t.ctrl==='Touch');if(me){if(NET.mode==='guest'&&NET.myAim!=null)me.tur=NET.myAim;drawAimGuide(me)}}
   ctx.drawImage(vigL,0,0,W,H);
   ctx.setTransform(v.dpr,0,0,v.dpr,0,0);
   if(screenFlash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=screenFlash*.5;ctx.fillStyle='#ffd9a0';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
@@ -1035,17 +1054,18 @@ function toMenu(){state='menu';NAMES.fill('');setMusicMode('menu');tanks=[];shel
 function normSlot(s){s=s&&typeof s==='object'?s:{c:String(s||'Off')};let c=s.c;
   if(c==='Keys: WASD')c='WASD + mouse';else if(c==='Keys: Arrows')c='Arrows + mouse';else if(/^Gamepad/.test(c||''))c='Gamepad';
   if(!CTRL.includes(c)||(c==='Touch'&&!isTouchDev))c=c==='Touch'?'WASD + mouse':'Off';
-  return {c,style:STYLE_NAMES.includes(s.style)?s.style:'Random',name:cleanName(s.name),pad:null,lp:PLAYER_CTL.includes(s.lp)?s.lp:null,lb:LEVELS.includes(s.lb)?s.lb:c.startsWith('Bot')?c.slice(5):'Normal'}}
+  return {c,style:STYLE_NAMES.includes(s.style)?s.style:'Random',name:cleanName(s.name),pad:null,keys:cleanKeys(s.keys),lp:PLAYER_CTL.includes(s.lp)?s.lp:null,lb:LEVELS.includes(s.lb)?s.lb:c.startsWith('Bot')?c.slice(5):'Normal'}}
+function cleanKeys(k){const o={};if(k&&typeof k==='object')for(const [a] of KEY_ACTS)if(typeof k[a]==='string'&&/^[A-Za-z0-9]{1,24}$/.test(k[a]))o[a]=k[a];return Object.assign({},DEF_KEYS,o)}
 function cleanName(v){return typeof v==='string'?v.replace(/[\u0000-\u001f\u007f<>]/g,'').slice(0,12):''}
 let slotCfg=store.get('slots3',null);
 if(!Array.isArray(slotCfg)||slotCfg.length!==4){const old=store.get('slots2',null);slotCfg=Array.isArray(old)&&old.length===4?old:['WASD + mouse','Bot: Normal','Bot: Normal','Off']}
 slotCfg=slotCfg.map(normSlot);
 if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>/mouse/.test(s.c));if(i>=0)slotCfg[i].c='Touch'}
 let winIdx=store.get('wins',1),mapIdx=store.get('map',-1),hpIdx=store.get('hp',2),spdIdx=store.get('spd',1);
-function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb}));store.set('wins',winIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx)}
+function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb,keys:s.keys}));store.set('wins',winIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx)}
 const isBotC=c=>c.startsWith('Bot');
 const usesMouse=c=>c==='WASD + mouse'||c==='Arrows + mouse';
-function playerCtls(){return isTouchDev?['Touch','Gamepad','WASD + mouse','Arrows + mouse']:['WASD + mouse','Arrows + mouse','Gamepad']}
+function playerCtls(){return isTouchDev?['Touch','Gamepad','WASD + mouse','Arrows + mouse','WASD keys','Arrow keys','Custom keys']:['WASD + mouse','Arrows + mouse','WASD keys','Arrow keys','Custom keys','Gamepad']}
 function defaultPlayerCtl(i){const s=slotCfg[i];if(s.lp&&playerCtls().includes(s.lp)&&!(s.lp==='Touch'&&slotCfg.some((o,j)=>j!==i&&o.c==='Touch'))&&!(usesMouse(s.lp)&&slotCfg.some((o,j)=>j!==i&&usesMouse(o.c))))return s.lp;
   if(isTouchDev&&!slotCfg.some(o=>o.c==='Touch'))return 'Touch';
   if(!isTouchDev&&!slotCfg.some((o,j)=>j!==i&&usesMouse(o.c)))return 'WASD + mouse';
@@ -1070,6 +1090,10 @@ function slotHTML(s,i){
     h+=cyc(i,'st',`<span title="${esc(s.style==='Copycat'?(learnedStyle()?'Plays like the people who play WW0 on this device':'Still learning: play a few more rounds yourself first'):STYLES[s.style]?STYLES[s.style].d:'A different style each match')}">Style: ${s.style}</span>`,true)}
   else{h+=cyc(i,'ctl',s.c);
     if(s.c==='Gamepad')h+=`<div class="padst ${s.pad!=null&&pads()[s.pad]?'ok':'wait'}">${padLabel(s)}</div>`;
+    if(isKeysOnly(s.c)){const k=keysOf(s.c,s.keys);
+      if(binding&&binding.i===i)h+=`<div class="padst wait">Press the key for <b>${KEY_ACTS[binding.k][1]}</b> <small>(Esc cancels)</small></div>`;
+      else h+=`<div class="keyset">${KEY_ACTS.map(([a,n])=>`<span title="${n}"><kbd>${esc(keyName(k[a]))}</kbd><small>${n}</small></span>`).join('')}${s.c==='Custom keys'?`<button class="ghost sm" data-s="${i}" data-a="bind">Set keys</button>`:''}</div>`;
+      h+=`<div class="note">No aiming: the turret follows where you drive.</div>`}
     h+=`<input class="nm" data-s="${i}" maxlength="12" placeholder="Name (optional)" value="${esc(s.name)}" autocomplete="off" spellcheck="false" aria-label="${C.n} player name">`}
   return h+'</div>'}
 function renderLobby(){
@@ -1085,13 +1109,20 @@ function renderPads(){
   $('pads').innerHTML=ps.length?`<b>Controllers:</b> ${ps.map(i=>{const k=slotCfg.findIndex(s=>s.c==='Gamepad'&&s.pad===i);return k>=0?`<span class="pad" style="color:${COLORS[k].c}">🎮 ${esc(padName(pads()[i]))} → ${COLORS[k].n}</span>`:`<span class="pad idle">🎮 ${esc(padName(pads()[i]))}: press <kbd>A</kbd> to join</span>`}).join('')} <span><kbd>B</kbd> leaves, <kbd>Start</kbd> begins.</span>`
     :`<b>Controllers:</b> <span>none found yet. Plug one in (or pair it), then press any button on it so the browser can see it.</span>`;
 }
-let padSig='';
+let padSig='',binding=null;
+function bindKey(code){const b=binding;if(!b)return;
+  if(code==='Escape'){binding=null;renderLobby();return}
+  const taken=Object.values(b.keys);if(taken.includes(code)){SFX.blip(.6);return}
+  b.keys[KEY_ACTS[b.k][0]]=code;b.k++;SFX.blip(1.3);
+  if(b.k>=KEY_ACTS.length){slotCfg[b.i].keys=cleanKeys(b.keys);binding=null;saveLobby()}
+  renderLobby()}
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;initAudio();const i=+b.dataset.s,a=b.dataset.a,d=+b.dataset.d||0,s=slotCfg[i];if(!s)return;
   if(a==='x'){if(s.c==='Online')NET.kicked.add(s.peer);slotCfg[i]=Object.assign(normSlot({c:'Off'}),{name:s.c==='Online'?'':s.name,lp:s.lp,lb:s.lb,style:s.style});SFX.blip(.8)}
   else if(a==='p'){if(isBotC(s.c)||s.c==='Off'){s.c=defaultPlayerCtl(i);s.pad=null}SFX.blip(1.2)}
   else if(a==='b'){if(!isBotC(s.c)){s.c='Bot: '+s.lb;s.pad=null}SFX.blip(1.2)}
   else if(a==='ctl'){const L=playerCtls();s.c=L[(L.indexOf(s.c)+d+L.length)%L.length];s.lp=s.c;if(s.c!=='Gamepad')s.pad=null;SFX.blip(1.2)}
   else if(a==='lvl'){const k=LEVELS.indexOf(s.c.slice(5));s.lb=LEVELS[(k+d+LEVELS.length)%LEVELS.length];s.c='Bot: '+s.lb;SFX.blip(1.2)}
+  else if(a==='bind'){binding={i,k:0,keys:{}};SFX.blip(1.2)}
   else if(a==='st'){const k=STYLE_NAMES.indexOf(s.style);s.style=STYLE_NAMES[(k+d+STYLE_NAMES.length)%STYLE_NAMES.length];SFX.blip(1.2)}
   saveLobby();renderLobby()});
 $('slots').addEventListener('input',e=>{const el=e.target;if(!el.classList.contains('nm'))return;const s=slotCfg[+el.dataset.s];if(!s)return;const v=cleanName(el.value);if(v!==el.value)el.value=v;s.name=v;saveLobby()});
@@ -1106,6 +1137,9 @@ function tryStart(){
   if(on.length<2)return err('Turn on at least two tanks.');
   if(on.filter(o=>usesMouse(o.s.c)).length>1)return err('Only one tank can use the mouse. Give the other player a gamepad.');
   if(on.filter(o=>o.s.c==='Touch').length>1)return err('Only one tank can use touch on this device.');
+  const used=new Map();
+  for(const o of on){const c=o.s.c;const k=usesMouse(c)?(c==='WASD + mouse'?KEYSETS['WASD keys']:KEYSETS['Arrow keys']):keysOf(c,o.s.keys);if(!k)continue;
+    for(const code of Object.values(k)){if(used.has(code)&&used.get(code)!==o.i)return err(`${COLORS[o.i].n} and ${COLORS[used.get(code)].n} use the same key (${keyName(code)}). Pick different controls or set custom keys.`);used.set(code,o.i)}}
   const wp=on.find(o=>o.s.c==='Gamepad'&&(o.s.pad==null||!pads()[o.s.pad]));if(wp)return err(`Press A on the controller for ${COLORS[wp.i].n}.`);
   $('err').textContent='';startMatch();
 }
@@ -1150,7 +1184,7 @@ function handlePads(){
 const GAME_URL='https://claude.ai/artifact/SgK4zMRzj1F6io3AYmvWBU';
 const gameLink=()=>(NET.p2p?location.origin+location.pathname:GAME_URL)+'#'+NET.code;
 const CODECH='abcdefghjkmnpqrstuvwxyz23456789';
-const GUEST_CTL=isTouchDev?['Touch','Gamepad','WASD + mouse','Arrows + mouse']:['WASD + mouse','Arrows + mouse','Gamepad'];
+const GUEST_CTL=isTouchDev?['Touch','Gamepad','WASD + mouse','Arrows + mouse','WASD keys','Arrow keys']:['WASD + mouse','Arrows + mouse','WASD keys','Arrow keys','Gamepad'];
 const NET={lobby:null,room:null,mode:null,code:null,ok:null,bn:[0],bnSeq:0,kf:[],kfSeq:0,snaps:[],prev:null,hostPeer:null,mySlot:-1,myPeer:null,
   ctlIdx:0,gpad:null,fc:0,lastFire:false,sendT:0,kicked:new Set(),unsub:[],gcount:-1,lbSig:'',shellObjs:new Map(),bnShown:0,kfShown:0,joinedAt:0,myAim:null,lastHP:null};
 function netErr(e){const c=e&&e.code;if(['revoked','not_granted','capability_disabled','capability_removed','transform_error','not_permitted'].includes(c)){NET.ok=false}
@@ -1292,7 +1326,7 @@ function renderGuest(lb){
   $('gSlots').innerHTML=lb.sl.slice(0,4).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const lab=c[0]==='Online'?(c[1]===NET.myPeer?'You':nm||'Online friend'):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');return `<div style="color:${COLORS[i].c}"><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}</small></div>`}).join('')+
     `<div><span>Rules</span><small style="color:var(--dim)">First to ${num(lb.w,1,10)}, ${esc(String(lb.hp||''))}, ${esc(String(lb.sp||''))} speed, ${esc(String(lb.m||''))}</small></div>`;
 }
-function renderGuestCtl(){$('gCtl').textContent=GUEST_CTL[NET.ctlIdx]}
+function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)?' (no aiming)':'')}
 const myName=()=>cleanName($('gName').value).trim();
 $('gName').value=cleanName(store.get('myName',''));
 $('gName').addEventListener('input',e=>{const v=cleanName(e.target.value);if(v!==e.target.value)e.target.value=v;store.set('myName',v)});
@@ -1388,18 +1422,23 @@ function clientStep(dt){
     o.trail.push({x:o.x,y:o.y});if(o.trail.length>7)o.trail.shift();return o});
 }
 // ---- touch controls drawing ----
+function drawAimGuide(t){// while the aim stick is held: where the shot will go (first bounce included)
+  const G=touchGeo(),v=stick(TS.R,G.A,G.R);if(!v||!t||!t.alive)return;const ok=v.m>=.3;
+  const a=ok?Math.atan2(v.y,v.x):t.tur,ca=Math.cos(a),sa=Math.sin(a);
+  const pts=tracePath(t.x+ca*34,t.y+sa*34,ca*TUNE.shellSpeed,sa*TUNE.shellSpeed,0,TUNE.bounces,.9,1/60);
+  ctx.save();ctx.strokeStyle=t.col.c;ctx.globalAlpha=ok?.55:.18;ctx.lineWidth=3;ctx.setLineDash([10,9]);ctx.beginPath();ctx.moveTo(t.x+ca*34,t.y+sa*34);for(const p of pts)ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore()}
 function drawSticks(col,tank){
   const g=ctx,G=touchGeo(),R=G.R;
   const base=(s,b,label)=>{const v=stick(s,b,R);
     g.globalAlpha=s?1:.7;
-    g.fillStyle='rgba(10,12,8,.6)';g.beginPath();g.arc(b.x,b.y,R+10,0,7);g.fill();
+    g.fillStyle='rgba(10,12,8,.38)';g.beginPath();g.arc(b.x,b.y,R+10,0,7);g.fill();
     g.lineWidth=2;g.strokeStyle=s?col.c:'rgba(255,255,255,.18)';g.stroke();
     g.setLineDash([3,6]);g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(b.x,b.y,R*.8,0,7);g.stroke();g.setLineDash([]);
     const kr=R*.46,kx=b.x+(v?v.x*R*.8:0),ky=b.y+(v?v.y*R*.8:0);
     g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(kx+2,ky+4,kr,0,7);g.fill();
     const gr=g.createRadialGradient(kx-kr*.3,ky-kr*.35,2,kx,ky,kr);gr.addColorStop(0,col.l);gr.addColorStop(1,col.d);g.fillStyle=gr;g.beginPath();g.arc(kx,ky,kr,0,7);g.fill();
     g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;g.stroke();
-    g.font=`700 ${Math.round(clamp(R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';g.fillText(label,b.x,b.y-R-16);
+    g.font=`700 ${Math.round(clamp(R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';if(innerHeight>480||label==='DRIVE')g.fillText(label,b.x,b.y-R-16);
     g.globalAlpha=1};
   base(TS.L,G.L,'DRIVE');base(TS.R,G.A,'AIM');
   // fire button: a shell icon, with the reload shown around the rim
@@ -1411,7 +1450,7 @@ function drawSticks(col,tank){
   g.save();g.translate(F.x,fy);g.rotate(-Math.PI/4);const u=F.r/26;g.fillStyle='rgba(20,16,8,.8)';
   g.beginPath();g.moveTo(-11*u,-5*u);g.lineTo(5*u,-5*u);g.quadraticCurveTo(13*u,-5*u,15*u,0);g.quadraticCurveTo(13*u,5*u,5*u,5*u);g.lineTo(-11*u,5*u);g.closePath();g.fill();
   g.fillRect(-15*u,-5*u,3*u,10*u);g.restore();
-  g.font=`700 ${Math.round(clamp(R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';g.fillText('FIRE',F.x,F.y-F.r-10);
+  g.font=`700 ${Math.round(clamp(R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';if(innerHeight>480)g.fillText('FIRE',F.x,F.y-F.r-10);
 }
 
 // ================= main loop =================
@@ -1479,7 +1518,7 @@ addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(!AU.ac)return;if(document.hidden)AU.ac.suspend();else AU.ac.resume()});
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,los};
+window.__ww0={geo:()=>touchGeo(),TS,get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,los};
 }
 </script>
 </body>
