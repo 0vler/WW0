@@ -168,6 +168,11 @@ body.tl #chatLog{left:calc(var(--side) + 8px)}
 .setgrid{display:grid;gap:10px;text-align:left;margin:14px 0}
 .setgrid label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
 .setgrid input[type=range]{width:min(240px,50vw);accent-color:var(--acc,#ffb020)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px;text-align:left;font-size:13px;margin:8px 0}.rules span{color:var(--dim)}.rules b{color:var(--ink);font-weight:700}
+#pause .box,#gleave{overflow-y:auto}#gleave{justify-content:safe center}
+@media (max-height:520px){#pause h1{font-size:34px!important;margin:0 0 4px}#pause .box{padding:10px 14px}#pause .row{margin:6px 0}.prow{padding:4px 8px}.prow button{padding:3px 7px}#gleave{gap:6px;padding:10px}#gleave .big{margin:0;font-size:20px}}
+#hud .sc{display:none}body.tl #hud.many{gap:2px;top:42px}body.tl #hud.many .chip{flex-direction:row;justify-content:space-between;align-items:center;font-size:10px;padding:1px 6px;gap:4px;border-radius:6px}body.tl #hud.many .pips{display:none}body.tl #hud.many .sc{display:inline;color:var(--ink)}
+@media (min-width:900px){#chatBox{width:min(760px,70%);padding:14px;gap:10px}#chatIn{font-size:18px;padding:12px 14px}#chatBox .qc button{font-size:15px;padding:7px 12px}}
 .rdy{font-size:12px;font-weight:700;margin-left:6px}.rdy.on{color:#8be36a}.rdy.off{color:var(--dim)}
 .stand div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--panel);font-weight:700}
 #hint{position:absolute;bottom:calc(var(--vy,0px) + 8px);left:50%;transform:translateX(-50%);font-size:calc(13px * var(--k,1));color:var(--dim);background:rgba(10,12,8,.6);padding:4px 12px;border-radius:20px;white-space:nowrap}
@@ -256,11 +261,12 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <h1 style="font-size:clamp(44px,8vw,72px)">WW0</h1>
       <p class="big" id="gStatus">Joining…</p>
       <div class="stand" id="gSlots"></div>
-      <div class="row"><input id="gName" class="nm" maxlength="12" placeholder="Your name (optional)" autocomplete="off" spellcheck="false" aria-label="Your name" style="flex:1 1 160px"><div class="opt"><label>Your controls</label><button data-g="-1">‹</button><span id="gCtl"></span><button data-g="1">›</button></div><button class="ghost" id="gReady">I'm ready</button><button class="ghost" data-set="1">Settings</button><button class="ghost" id="gLeave">Leave game</button></div>
+      <div class="rules" id="gRules"></div>
+      <div class="row"><input id="gName" class="nm" maxlength="12" placeholder="Your name (optional)" autocomplete="off" spellcheck="false" aria-label="Your name" style="flex:1 1 160px"><div class="opt"><label>Your controls</label><button data-g="-1">‹</button><span id="gCtl"></span><button data-g="1">›</button></div><button class="ghost" id="gReady">I'm ready</button><button class="ghost" data-set="1">Settings</button><button class="ghost" data-how="1">How to play</button><button class="ghost" id="gLeave">Leave game</button></div>
       <p class="sub" style="margin-top:12px;font-size:14px">The host picks the arena and rules and starts the match.</p>
     </div>
   </section>
-  <div id="gleave" class="hide"><p class="big">Menu</p><div class="plist" id="gPlayers" style="min-width:min(420px,90vw)"></div><div class="row"><button class="go" id="gStay" style="margin:0">Keep playing</button><button class="ghost" id="gPause">Ask host to pause</button><button class="ghost" data-set="1">Settings</button><button class="ghost" id="gQuit">Leave game</button></div><p class="sub" id="gPing" style="margin:0;font-size:13px"></p><div class="row tmove"><button class="ghost" data-tmove="1">Move touch controls</button></div></div>
+  <div id="gleave" class="hide"><p class="big">Menu</p><div class="plist" id="gPlayers" style="min-width:min(420px,90vw)"></div><div class="row"><button class="go" id="gStay" style="margin:0">Keep playing</button><button class="ghost" id="gPause">Ask host to pause</button><button class="ghost" id="gQuit">Leave game</button></div><div class="row"><button class="ghost" data-set="1">Settings</button><button class="ghost" data-how="1">How to play</button><button class="ghost tmove" data-tmove="1">Move touch controls</button></div><div class="rules" id="gRules2" style="max-width:560px"></div><p class="sub" id="gPing" style="margin:0;font-size:13px"></p></div>
   <div id="rotate" class="hide"><b>Turn sideways</b><span id="rotSub">WW0 plays in landscape.</span></div>
   <button id="tPause" class="hide" aria-label="Pause">II</button>
   <section id="editor" class="hide">
@@ -277,10 +283,9 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
     <div class="box center" style="max-width:560px">
       <h1 style="font-size:64px">Paused</h1>
       <div class="row"><button class="go" id="resume" style="margin:0">Resume</button><button class="ghost" id="quit">Quit to menu</button></div>
-      <div class="plist" id="pList"></div>
+      <div class="row"><button class="ghost" data-set="1">Settings</button><button class="ghost" data-how="1">How to play</button><button class="ghost tmove" data-tmove="1">Move touch controls</button></div>
       <div class="row" id="pCode"></div>
-      <div class="row"><button class="ghost" data-set="1">Settings</button></div>
-      <div class="row tmove"><button class="ghost" data-tmove="1">Move touch controls</button></div>
+      <div class="plist" id="pList"></div>
     </div>
   </section>
   <section id="rres" class="screen hide">
@@ -580,7 +585,7 @@ function camTarget(){const live=tanks.filter(t=>t.alive);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const t of live){x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x);y1=Math.max(y1,t.y)}
   const pad=260,zmax=W>1600?1.32:1.14;const z=clamp(Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2)),1,zmax);
   const hw=W/2/z,hh=H/2/z;return {z,x:clamp((x0+x1)/2,hw,W-hw),y:clamp((y0+y1)/2,hh,H-hh)}}
-function updateCam(dt){const T=camTarget();if(cam.W!==W){cam.W=W;cam.z=1;cam.x=W/2;cam.y=H/2}const k=state==='edit'||state==='menu'?1:Math.min(1,dt*1.4);cam.z+=(T.z-cam.z)*k;
+function updateCam(dt){const T=camTarget();if(cam.W!==W||cam.snap){cam.W=W;cam.snap=false;cam.z=1;cam.x=W/2;cam.y=H/2}const k=state==='edit'||state==='menu'?1:Math.min(1,dt*(T.z<cam.z?5:1.2));cam.z+=(T.z-cam.z)*k;
   const hw=W/2/cam.z,hh=H/2/cam.z;cam.x=clamp(cam.x+(T.x-cam.x)*k,hw,W-hw);cam.y=clamp(cam.y+(T.y-cam.y)*k,hh,H-hh);
   if(lastPtr&&state!=='edit'){const p=scr2w(lastPtr.x,lastPtr.y);mouse.x=p.x;mouse.y=p.y}}
 // screen point -> arena point (with the camera)
@@ -1587,7 +1592,8 @@ $('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(
 // ================= flow =================
 function hud(){
   $('hud').classList.toggle('many',tanks.length>4);
-  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;box-shadow:inset 4px 0 0 ${TEAM_C[t.team].c}`:''}"><span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span><span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
+  const many=tanks.length>4;
+  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;box-shadow:inset 4px 0 0 ${TEAM_C[t.team].c}`:''}"><span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span>${many?`<b class="sc">${scores[t.slot]|0}</b>`:''}<span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
 }
 let bannerT=null;
 function banner(html,ms){const b=$('banner');b.innerHTML=html;b.classList.remove('off');clearTimeout(bannerT);if(ms)bannerT=setTimeout(()=>b.classList.add('off'),ms)}
@@ -1649,7 +1655,7 @@ function startRound(){
     if(t.bot){if(styleLock[o.i])t.bot=newBrain(t.bot.level,styleLock[o.i]);styleLock[o.i]=t.bot.style;t.label=t.bot.style}// a random style stays for the whole match
     if(o.s.c==='Online')t.peer=o.s.peer;else if(o.s.back)t.back=o.s.back;
     tanks.push(t)});
-  state='countdown';stTimer=CD_LEN;timeScale=1;setMusicMode('game');
+  state='countdown';stTimer=CD_LEN;timeScale=1;setMusicMode('game');cam.snap=true;
   tanks.forEach((t,i)=>SFX.spawn(t.x,i));
   hud();announce('round',round,map.n);
   $('hint').classList.toggle('hide',isTouchDev);
@@ -1680,7 +1686,7 @@ function showOver(guest){
   $('overNote').innerHTML=guest?'Waiting for the host to start a rematch…':'Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu';
   $('over').classList.remove('hide');
 }
-let state0='play',pAsk=-1;
+let state0='play',pAsk=-1;const RES={to:'play',t:0,n:0};
 function renderPausePlayers(){const el=$('pList');if(!el)return;if(!tanks.length){el.innerHTML='';return}
   const live=NET.mode==='host'?NET.presentNow||new Set():new Set();
   const watchers=[...live].filter(k=>!tankOfKey(k)&&!NET.kicked.has(k));
@@ -1698,13 +1704,16 @@ function renderPausePlayers(){const el=$('pList');if(!el)return;if(!tanks.length
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
 
 function pause(on){
-  if(on&&state!=='paused'){state0=state;state='paused';pAsk=-1;renderPausePlayers();
+  if(on&&state!=='paused'){state0=state;state='paused';pAsk=-1;renderPausePlayers();if(NET.mode==='host'&&!NET.pausedByKey)notice(`${myChatName()} paused the game`);
     $('pCode').innerHTML=NET.mode==='host'?`<span>Game code <b style="letter-spacing:.08em">${esc(NET.code.slice(4).toUpperCase())}</b></span><button class="ghost" id="pCopy">Copy invite link</button>`:'';const pc=$('pCopy');if(pc)pc.onclick=()=>copyLink(pc);
-    $('rres').classList.add('hide');$('pause').classList.remove('hide')}else if(!on&&state==='paused'){state=state0;NET.pausedBy='';$('pause').classList.add('hide');if(state==='rwait')$('rres').classList.remove('hide')}
+    $('rres').classList.add('hide');$('pause').classList.remove('hide')}else if(!on&&state==='paused'){NET.pausedBy='';NET.pausedByKey='';$('pause').classList.add('hide');
+    if(state0==='rwait'){state='rwait';$('rres').classList.remove('hide')}
+    else if(state0==='play'||state0==='slowmo'||state0==='countdown'){state='resuming';RES.to=state0;RES.t=3;RES.n=0}// 3, 2, 1 before the action starts again
+    else state=state0}
 }
 function togglePause(){
-  if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');renderGuestPlayers();$('gPause').textContent=NET.pz?'Pause game':'Ask host to pause';$('gPing').textContent=NET.rtt?`Connection to the host: ${Math.round(NET.rtt)} ms`:''}return}
-  if(state==='paused')pause(false);else if(['play','countdown','roundEnd','slowmo','matchEnd','rwait'].includes(state))pause(true)}
+  if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');renderGuestPlayers();$('gRules2').innerHTML=rulesHTML(NET.lastLb);const g=NET.prev,mineP=g&&g.st==='z'&&typeof g.pk==='string'&&myKeys().includes(g.pk);$('gPause').textContent=mineP?'Resume game':g&&g.st==='z'?'Paused':NET.pz?'Pause game':'Ask host to pause';$('gPause').dataset.r=mineP?'1':'';$('gPing').textContent=NET.rtt?`Connection to the host: ${Math.round(NET.rtt)} ms`:''}return}
+  if(state==='paused')pause(false);else if(state==='resuming'){state=RES.to;pause(true)}else if(['play','countdown','roundEnd','slowmo','matchEnd','rwait'].includes(state))pause(true)}
 function toMenu(){state='menu';NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
 
 // ================= lobby =================
@@ -1838,8 +1847,10 @@ function openSettings(){const from=['menu','pause','gleave','guest'].find(id=>!$
 function renderSettings(){$('sShake').textContent=SHAKE_ON?'On':'Off';$('sCam').textContent=cam.on?'On':'Off';$('sFlash').textContent=FLASH_LOW?'On':'Off';$('sSym').textContent=SYM_ON?'On':'Off'}
 $('sFlash').addEventListener('click',()=>{FLASH_LOW=!FLASH_LOW;localStorage.setItem('ww0.flash',FLASH_LOW?'1':'0');renderSettings()});
 $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0.sym',SYM_ON?'1':'0');renderSettings();if(tanks.length)hud()});
-$('howOpen').addEventListener('click',()=>{$('menu').classList.add('hide');$('howto').classList.remove('hide')});
-$('hDone').addEventListener('click',()=>{$('howto').classList.add('hide');$('menu').classList.remove('hide')});
+let howFrom=null;
+function openHow(){howFrom=['menu','pause','gleave','guest'].find(id=>!$(id).classList.contains('hide'))||null;if(howFrom)$(howFrom).classList.add('hide');$('howto').classList.remove('hide')}
+$('howOpen').addEventListener('click',openHow);document.querySelectorAll('[data-how]').forEach(b=>b.addEventListener('click',openHow));
+$('hDone').addEventListener('click',()=>{$('howto').classList.add('hide');if(howFrom)$(howFrom).classList.remove('hide');howFrom=null});
 function closeSettings(){$('settings').classList.add('hide');if(setFrom)$(setFrom).classList.remove('hide');setFrom=null}
 document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{initAudio();openSettings()}));
 $('setOpen').addEventListener('click',()=>{initAudio();openSettings()});
@@ -2011,6 +2022,7 @@ function liveGuests(){refreshKeys();const now=Date.now(),seen=NET.seenAt||(NET.s
     NET.info.set(k,{nm,ctl,rd:P.rd===1,rt:typeof P.rt==='number'&&isFinite(P.rt)?clamp(P.rt|0,0,9999):(old?old.rt:0),pt:typeof P.pt==='number'&&isFinite(P.pt)?P.pt:0});
     if(Array.isArray(P.ch)){const first=!NET.chSeen.has(k);let last=NET.chSeen.get(k)||0;for(const e of P.ch){if(!Array.isArray(e))continue;const q=e[0]|0;if(q>last){last=q;if(!first){const t=tankOfKey(k);hostChat(gName(k)==='A friend'?'Friend':gName(k),t?t.slot:slotOfKey(k),cleanChat(e[1]))}}}NET.chSeen.set(k,last)}
     if(typeof P.pr==='number'){const first=!NET.prSeen.has(k),q=P.pr|0;if(!first&&q>NET.prSeen.get(k))pauseReq(k);NET.prSeen.set(k,q)}
+    if(typeof P.ur==='number'){const sk='u'+k,first=!NET.prSeen.has(sk),q=P.ur|0;if(!first&&q>NET.prSeen.get(sk)&&state==='paused'&&NET.pausedByKey===k){notice(`${gName(k)} resumed the game`);pause(false)}NET.prSeen.set(sk,q)}
     if(old&&!old.rd&&P.rd===1&&state==='menu')notice(`${gName(k)} is ready`,slotOfKey(k))}
   for(const [k,t] of seen){if(live.has(k))continue;const gone=NET.room&&NET.room.gone&&NET.room.gone(NET.keyPeer.get(k));if(!gone&&now-t<NET_GRACE)live.add(k);else seen.delete(k)}
   NET.presentNow=pres;return live}
@@ -2077,7 +2089,7 @@ function assignGuests(){
   if(changed)renderLobby();
 }
 function pauseReq(k){const nm=gName(k);
-  if(PZS[pzIdx].v&&['play','countdown','slowmo','roundEnd','matchEnd'].includes(state)){pause(true);NET.pausedBy=nm;notice(`${nm} paused the game. Only the host can resume.`)}
+  if(PZS[pzIdx].v&&['play','countdown','slowmo','roundEnd','matchEnd'].includes(state)){NET.pausedBy=nm;NET.pausedByKey=k;pause(true);notice(`${nm} paused the game`)}
   else if(state==='paused')notice(`${nm} wants to stay paused`);else notice(`${nm} asks to pause`)}
 const pingC=ms=>!ms?'#777':ms<90?'#6fdc5a':ms<200?'#ffcc33':'#ff5a4a';
 function pingHTML(k){const i=NET.info.get(k);const ms=i&&i.rt;return `<i class="png" style="background:${pingC(ms)}" title="Connection"></i><small>${ms?ms+' ms':''}</small>`}
@@ -2096,7 +2108,7 @@ function netInput(t){
   const fc=num(v[5],0,1e9);if(t.fcSeen!=null&&fc>t.fcSeen)I.fire=true;t.fcSeen=fc;
   return I;
 }
-const STC={countdown:'c',play:'p',slowmo:'s',roundEnd:'r',matchEnd:'e',over:'o',paused:'z',menu:'l',rwait:'w'};
+const STC={resuming:'u',countdown:'c',play:'p',slowmo:'s',roundEnd:'r',matchEnd:'e',over:'o',paused:'z',menu:'l',rwait:'w'};
 // blocks that differ from the level's start: [cell, type*10+hp]
 function blockDiff(){const d=[];if(!map)return d;for(let c=0;c<NC;c++){const v=map.grid[c];if(map.grid0[c]!==T_BLOCK)continue;const fz=map.fuse[c]>0;if(v!==T_BLOCK||map.bhp[c]<map.bhp0[c]||fz)d.push([c,v*10+(fz?9:map.bhp[c])])}return d}
 function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map();for(const e of bk){if(!Array.isArray(e))continue;const c=e[0]|0;if(c<0||c>=NC)continue;want.set(c,e[1]|0)}
@@ -2117,7 +2129,7 @@ function hostSend(now,force){
   if(g&&map.user)g.lv=map.key;
   if(g&&state==='rwait'){g.rs=rRows();g.rt=RR.k}
   if(g&&state==='over')g.ms=mRows();
-  if(g&&state==='paused'&&NET.pausedBy)g.pb=NET.pausedBy;
+  if(g&&state==='paused'){g.pb=NET.pausedBy||myChatName();if(NET.pausedByKey)g.pk=NET.pausedByKey}
   NET.room.presence({role:'host',lb,g}).catch(()=>{});
 }
 async function joinGame(raw){
@@ -2159,7 +2171,7 @@ function guestPeersChange(){
   if(lb&&Array.isArray(lb.kick)&&lb.kick.some(k=>mk.includes(k))){forgetGame();leaveGame('The host removed you from this game.');return}
   if(lb&&Array.isArray(lb.ch)){const top=lb.ch.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
     if(NET.chShown<0)NET.chShown=top;else for(const e of lb.ch)if(Array.isArray(e)&&(e[0]|0)>NET.chShown){NET.chShown=e[0]|0;const mine=(NET.chMine||0)>0&&cleanName(e[1])===cleanName(myChatName());if(mine)NET.chMine--;else showChat(cleanName(e[1])||'Friend',e[2]|0,cleanChat(e[3]))}}
-  if(lb){NET.pz=!!lb.pz;const pe=lb.pe&&typeof lb.pe==='object'?lb.pe['g:'+NET.gid]:null;if(typeof pe==='number'&&pe>0&&pe!==NET.lastPe){NET.lastPe=pe;const r=performance.now()-pe;if(r>=0&&r<10000)NET.rtt=NET.rtt?NET.rtt*.8+r*.2:r}}
+  if(lb){NET.pz=!!lb.pz;NET.lastLb=lb;const pe=lb.pe&&typeof lb.pe==='object'?lb.pe['g:'+NET.gid]:null;if(typeof pe==='number'&&pe>0&&pe!==NET.lastPe){NET.lastPe=pe;const r=performance.now()-pe;if(r>=0&&r<10000)NET.rtt=NET.rtt?NET.rtt*.8+r*.2:r}}
   if(lb&&Array.isArray(lb.nt)){const top=lb.nt.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
     if(NET.ntShown<0)NET.ntShown=top;else for(const e of lb.nt)if(Array.isArray(e)&&(e[0]|0)>NET.ntShown){NET.ntShown=e[0]|0;showNotice(String(e[1]||'').slice(0,120),e[2]|0)}}
   if(g&&Array.isArray(g.tk)){const me=g.tk.find(x=>Array.isArray(x)&&mk.includes(x[11]));NET.mySlot=me?me[0]|0:-1}
@@ -2181,8 +2193,11 @@ function renderGuest(lb){
   const mine=NET.mySlot;
   $('gStatus').innerHTML=mine>=0?`Connected. You are <span style="color:${COLORS[mine].c}">${COLORS[mine].n}</span>. Waiting for the host to start…`:'Connected. All 8 tanks are taken, so you are watching. You will get a tank when a slot opens.';
   $('gSlots').innerHTML=lb.sl.slice(0,MAXP).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];if(i>=4&&c[0]==='Off')return '';const nm=cleanName(c[2]);const tmn=lb.tms===1&&TEAM_C[c[3]]?' · '+TEAM_C[c[3]].n:'';const lab0=c[0]==='Online'?(myKeys().includes(c[1])?'You':nm||'Online friend')+' · online'+(c[4]?' · '+String(c[4]).slice(0,12):''):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');const lab=c[0]==='Off'?lab0:lab0+tmn;return `<div style="color:${COLORS[i].c}"><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}</small></div>`}).join('')+
-    `<div><span>Rules</span><small style="color:var(--dim)">${lb.tms===1?'Teams'+(lb.ff===1?' (no friendly fire)':'')+', ':''}${lb.aim===0?'Aiming off, ':''}${num(lb.bnc,0,3)} ricochet${lb.bnc===1?'':'s'}, ${lb.self===1?'no self-hits, ':''}First to ${num(lb.w,1,10)}, ${esc(String(lb.hp||''))}, ${esc(String(lb.sp||''))} speed, ${esc(String(lb.m||''))}</small></div>`;
+''; $('gRules').innerHTML=rulesHTML(lb);
 }
+function rulesHTML(lb){if(!lb)return '';const r=[['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
+  r.push(['First to',num(lb.w,1,10)],['Health',String(lb.hp||'')],['Tank speed',String(lb.sp||'')],['Aiming',lb.aim===0?'Off':'On'],['Ricochets',num(lb.bnc,0,3)],['Self-hits',lb.self===1?'Off':'On'],['Arena',String(lb.m||'')],['Online pause',lb.pz?'Anyone':'Host only']);
+  return r.map(([a,b])=>`<div><span>${esc(a)}:</span> <b>${esc(String(b))}</b></div>`).join('')}
 function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)&&NET.aim!==false?' + mouse':'')}
 const myName=()=>cleanName($('gName').value).trim();
 $('gName').value=cleanName(store.get('myName',''));
@@ -2191,7 +2206,7 @@ document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>
 function forgetGame(){store.set('lastGame',null);try{if(location.hash)history.replaceState(null,'',location.href.split('#')[0])}catch(_){}}
 $('gLeave').addEventListener('click',()=>{forgetGame();leaveGame()});
 $('gQuit').addEventListener('click',()=>{forgetGame();leaveGame()});
-$('gPause').addEventListener('click',()=>{NET.pReq++;NET.sendT=0;$('gleave').classList.add('hide');showNotice(NET.pz?'Pausing…':'Asked the host to pause')});
+$('gPause').addEventListener('click',()=>{const b=$('gPause');if(b.dataset.r){NET.uReq=(NET.uReq||0)+1}else{if(NET.prev&&NET.prev.st==='z')return;NET.pReq++;showNotice(NET.pz?'Pausing…':'Asked the host to pause')}NET.sendT=0;$('gleave').classList.add('hide')});
 $('gReady').addEventListener('click',()=>{NET.ready=!NET.ready;NET.sendT=0;renderReady()});
 function renderReady(){$('gReady').textContent=NET.ready?'Ready ✓':"I'm ready";$('gReady').classList.toggle('go',!!NET.ready)}
 $('gStay').addEventListener('click',()=>$('gleave').classList.add('hide'));
@@ -2215,7 +2230,7 @@ function guestInputTick(){
 }
 function guestSend(now){
   if(NET.mode!=='guest'||!NET.room||now-NET.sendT<33||!NET.in)return;NET.sendT=now;const I=NET.in;
-  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,ch:NET.chOut,pr:NET.pReq,rd:NET.ready?1:0,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
+  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,rd:NET.ready?1:0,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
 }
 const INTERP=110;
 function applySnap(g){
@@ -2225,7 +2240,7 @@ function applySnap(g){
   const newRound=!P||P.r!==g.r||P.m!==g.m;
   cfg={hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1};
   if(Array.isArray(g.nm))for(let i=0;i<MAXP;i++)NAMES[i]=cleanName(g.nm[i]);scores=Array.isArray(g.sc)?g.sc.slice(0,MAXP).map(v=>v|0):Array(MAXP).fill(0);
-  if(newRound){
+  if(newRound){cam.snap=true;
     buildMap(mi,lvl);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();
     tanks=g.tk.filter(x=>Array.isArray(x)&&COLORS[x[0]]).map(x=>({slot:x[0],col:COLORS[x[0]],x:num(x[1],0,W),y:num(x[2],0,H),ang:num(x[3],-2e3,2e3)/100,tur:num(x[4],-2e3,2e3)/100,hp:x[5]|0,alive:!!x[6],vx:0,vy:0,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:true,ctrl:'',kills:0,spawnT:0}));
     setMusicMode('game');tanks.forEach((t,i)=>SFX.spawn(t.x,i));
@@ -2345,6 +2360,7 @@ function step(dt){
     tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);
     if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;hud()}}
     else if(state==='roundEnd'||state==='matchEnd'){stTimer-=dt;if(stTimer<=0){if(state==='matchEnd')showOver();else showRoundStats()}}
+  }else if(state==='resuming'){const n=Math.ceil(RES.t);if(n!==RES.n&&n>0){RES.n=n;announce('cd',n)}RES.t-=dt;if(RES.t<=0){state=RES.to;announce('go',0,0)}
   }else if(state==='rwait'){updateParts(dt);if(RR.auto>0&&(RR.auto-=dt)<=0)continueRound()}
   else if(state==='slowmo'){tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);stTimer-=dt/timeScale;if(stTimer<=0){timeScale=1;endRound()}}
   else if(state==='menu'||state==='over')updateParts(dt);
@@ -2363,7 +2379,7 @@ function learnSample(){
 }
 function learnShot(t){const L=LEARN;L.shots++;const f=nearestFoe(t);if(f&&los(t.x,t.y,f.x,f.y,TUNE.shellR))L.visShots++;else if(!tanks.some(o=>o!==t&&o.alive&&los(t.x,t.y,o.x,o.y,TUNE.shellR)))L.blind++}
 function engineSound(){if(AU.ac&&AU.eng){const sp=tanks.reduce((a,t)=>a+(t.alive?Math.hypot(t.vx,t.vy):0),0);const n=sp/TUNE.speed;AU.eng.gain.setTargetAtTime(Math.min(.16,n*.06),AU.ac.currentTime,.1);AU.engOsc.frequency.setTargetAtTime(34+Math.min(26,n*12),AU.ac.currentTime,.2);AU.engF.frequency.setTargetAtTime(110+Math.min(160,n*70),AU.ac.currentTime,.2)}}
-const INGAME=['play','countdown','roundEnd','slowmo','matchEnd','net'];
+const INGAME=['play','countdown','roundEnd','slowmo','matchEnd','net','resuming'];
 function overlays(){
   const ing=INGAME.includes(state);
   if(wantTouchLayout()!==touchLayout)resize();
