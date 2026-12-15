@@ -173,6 +173,12 @@ body.tl #chatLog{left:calc(var(--side) + 8px)}
 @media (max-height:520px){#pause h1{font-size:34px!important;margin:0 0 4px}#pause .box{padding:10px 14px}#pause .row{margin:6px 0}.prow{padding:4px 8px}.prow button{padding:3px 7px}#gleave{gap:6px;padding:10px}#gleave .big{margin:0;font-size:20px}}
 #hud .sc{display:none}body.tl #hud.many{gap:2px;top:42px}body.tl #hud.many .chip{flex-direction:row;justify-content:space-between;align-items:center;font-size:10px;padding:1px 6px;gap:4px;border-radius:6px}body.tl #hud.many .pips{display:none}body.tl #hud.many .sc{display:inline;color:var(--ink)}
 @media (min-width:900px){#chatBox{width:min(760px,70%);padding:14px;gap:10px}#chatIn{font-size:18px;padding:12px 14px}#chatBox .qc button{font-size:15px;padding:7px 12px}}
+.gp{display:none;align-items:center;justify-content:center;min-width:1.55em;height:1.55em;padding:0 .32em;margin-right:.45em;border-radius:1em;font:800 .78em/1 system-ui,sans-serif;color:#fff;background:#1b1e17;border:2px solid var(--gc,#bbb);vertical-align:middle;box-sizing:border-box}
+body.padmode .gp{display:inline-flex}
+.gp[data-k=s]{--gc:#6bd35a}.gp[data-k=e]{--gc:#ff5a4a}.gp[data-k=w]{--gc:#3d9bff}.gp[data-k=n]{--gc:#ffd23a}.gp[data-k=st],.gp[data-k=sel]{--gc:#ddd;border-radius:6px}
+body[data-pad=ps] .gp[data-k=s]{--gc:#7fa7ff}body[data-pad=ps] .gp[data-k=e]{--gc:#ff6f7f}body[data-pad=ps] .gp[data-k=w]{--gc:#ff8fd0}body[data-pad=ps] .gp[data-k=n]{--gc:#4fe0b0}
+body.padmode :focus{outline:3px solid #ffb020!important;outline-offset:3px}
+body.padmode .hint-kb{display:none}body:not(.padmode) .hint-pad{display:none}
 .rdy{font-size:12px;font-weight:700;margin-left:6px}.rdy.on{color:#8be36a}.rdy.off{color:var(--dim)}
 .stand div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--panel);font-weight:700}
 #hint{position:absolute;bottom:calc(var(--vy,0px) + 8px);left:50%;transform:translateX(-50%);font-size:calc(13px * var(--k,1));color:var(--dim);background:rgba(10,12,8,.6);padding:4px 12px;border-radius:20px;white-space:nowrap}
@@ -215,11 +221,11 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   <div id="feed"></div>
   <div id="banner" class="off"></div>
   <div id="toasts" aria-live="polite"></div>
-  <div id="hint" class="hide">Esc or Start to pause</div>
+  <div id="hint" class="hide"><span class="hint-kb">Esc or Start to pause</span><span class="hint-pad"><span class="gp" data-k="st"></span>pause · <span class="gp" data-k="sel"></span>chat</span></div>
   <div id="tools">
     <button id="bMus" title="Music (M)">♪</button>
     <button id="bSfx" title="Sound effects">SFX</button>
-    <button id="bChat" class="hide" title="Chat (T)">💬</button>
+    <button id="bChat" class="hide" title="Chat (T, or View/Select on a gamepad)">💬</button>
   </div>
   <div id="codeTag" class="hide" title="Copy the invite link"></div>
   <div id="chatLog"></div>
@@ -266,7 +272,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <p class="sub" style="margin-top:12px;font-size:14px">The host picks the arena and rules and starts the match.</p>
     </div>
   </section>
-  <div id="gleave" class="hide"><p class="big">Menu</p><div class="plist" id="gPlayers" style="min-width:min(420px,90vw)"></div><div class="row"><button class="go" id="gStay" style="margin:0">Keep playing</button><button class="ghost" id="gPause">Ask host to pause</button><button class="ghost" id="gQuit">Leave game</button></div><div class="row"><button class="ghost" data-set="1">Settings</button><button class="ghost" data-how="1">How to play</button><button class="ghost tmove" data-tmove="1">Move touch controls</button></div><div class="rules" id="gRules2" style="max-width:560px"></div><p class="sub" id="gPing" style="margin:0;font-size:13px"></p></div>
+  <div id="gleave" class="hide"><p class="big">Menu</p><div class="plist" id="gPlayers" style="min-width:min(420px,90vw)"></div><div class="row"><button class="go" id="gStay" style="margin:0"><span class="gp" data-k="e"></span>Keep playing</button><button class="ghost" id="gPause">Ask host to pause</button><button class="ghost" id="gQuit">Leave game</button></div><div class="row"><button class="ghost" data-set="1">Settings</button><button class="ghost" data-how="1">How to play</button><button class="ghost tmove" data-tmove="1">Move touch controls</button></div><div class="rules" id="gRules2" style="max-width:560px"></div><p class="sub" id="gPing" style="margin:0;font-size:13px"></p></div>
   <div id="rotate" class="hide"><b>Turn sideways</b><span id="rotSub">WW0 plays in landscape.</span></div>
   <button id="tPause" class="hide" aria-label="Pause">II</button>
   <section id="editor" class="hide">
@@ -282,7 +288,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   <section id="pause" class="screen hide">
     <div class="box center" style="max-width:560px">
       <h1 style="font-size:64px">Paused</h1>
-      <div class="row"><button class="go" id="resume" style="margin:0">Resume</button><button class="ghost" id="quit">Quit to menu</button></div>
+      <div class="row"><button class="go" id="resume" style="margin:0"><span class="gp" data-k="st"></span>Resume</button><button class="ghost" id="quit">Quit to menu</button></div>
       <div class="row"><button class="ghost" data-set="1">Settings</button><button class="ghost" data-how="1">How to play</button><button class="ghost tmove" data-tmove="1">Move touch controls</button></div>
       <div class="row" id="pCode"></div>
       <div class="plist" id="pList"></div>
@@ -292,7 +298,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
     <div class="box center" style="max-width:620px">
       <h1 id="rrT" style="font-size:clamp(32px,6vw,54px)"></h1>
       <table class="rtab" id="rrTab"></table>
-      <div class="row" id="rrBtns"><button class="go" id="rcont" style="margin:0">Continue</button></div>
+      <div class="row" id="rrBtns"><button class="go" id="rcont" style="margin:0"><span class="gp" data-k="s"></span>Continue</button></div>
       <p class="wait hide" id="rrWait">Waiting for host…</p>
       <p class="sub" id="rrNote" style="margin:8px 0 0;font-size:13px"></p>
     </div>
@@ -310,7 +316,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div><b>Touch</b>: left stick drives, right stick aims (a quick tap fires). The fire button shoots, and you can drag it to aim while you shoot</div>
       </div>
       <p class="sub" style="margin-top:12px"><b>Online:</b> Host a game and share the code or link. Friends can chat with <kbd>T</kbd> or 💬, ask to pause, and rejoin their own tank if they drop. <kbd>Esc</kbd> pauses (the host sees every player there).</p>
-      <div class="row"><button class="go" id="hDone" style="margin:0">Got it</button></div>
+      <div class="row"><button class="go" id="hDone" style="margin:0"><span class="gp" data-k="e"></span>Got it</button></div>
     </div>
   </section>
   <section id="settings" class="screen hide" style="z-index:80">
@@ -325,7 +331,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
         <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
       </div>
-      <div class="row"><button class="go" id="sDone" style="margin:0">Done</button></div>
+      <div class="row"><button class="go" id="sDone" style="margin:0"><span class="gp" data-k="e"></span>Done</button></div>
     </div>
   </section>
   <section id="over" class="screen hide">
@@ -333,7 +339,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <h1 id="ovT" style="font-size:clamp(44px,8vw,76px)"></h1>
       <div class="stand" id="stand"></div>
       <table class="rtab" id="mstats"></table>
-      <div class="row" id="overBtns"><button class="go" id="again" style="margin:0">Rematch</button><button class="ghost" id="toMenu">Menu</button></div>
+      <div class="row" id="overBtns"><button class="go" id="again" style="margin:0"><span class="gp" data-k="st"></span>Rematch</button><button class="ghost" id="toMenu"><span class="gp" data-k="e"></span>Menu</button></div>
       <p class="sub" id="overNote" style="margin:12px 0 0;font-size:14px">Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu</p>
     </div>
   </section>
@@ -1038,6 +1044,39 @@ function readInput(t){
   return I;
 }
 const padPrev={};
+// which input you're using right now: gamepad glyphs only show while a pad is in use
+const GLY={xbox:{s:'A',e:'B',w:'X',n:'Y',st:'☰',sel:'⧉'},ps:{s:'✕',e:'○',w:'□',n:'△',st:'Options',sel:'Share'},nin:{s:'B',e:'A',w:'Y',n:'X',st:'+',sel:'−'}};
+let inMode='kbm',padKind='';
+function padKindOf(gp){const id=String(gp&&gp.id||'');return /054c|playstation|dualsense|dualshock|wireless controller/i.test(id)?'ps':/057e|pro controller|joy-con|switch/i.test(id)?'nin':'xbox'}
+function setInMode(m,gp){if(m==='pad'&&gp){const k=padKindOf(gp);if(k!==padKind){padKind=k;document.body.dataset.pad=k;const G=GLY[k];document.querySelectorAll('.gp').forEach(el=>el.textContent=G[el.dataset.k]||'')}}
+  if(m===inMode)return;inMode=m;document.body.classList.toggle('padmode',m==='pad');if(m==='pad')fillGlyphs()}
+function fillGlyphs(){const G=GLY[padKind||'xbox'];document.querySelectorAll('.gp').forEach(el=>{if(!el.textContent)el.textContent=G[el.dataset.k]||''})}
+new MutationObserver(()=>{if(inMode==='pad')fillGlyphs()}).observe(document.body,{childList:true,subtree:true});
+addEventListener('keydown',()=>setInMode('kbm'),true);
+addEventListener('pointerdown',e=>setInMode(e.pointerType==='touch'?'touch':'kbm'),true);
+{let mx=0,my=0;addEventListener('mousemove',e=>{if(Math.abs(e.clientX-mx)+Math.abs(e.clientY-my)>6&&inMode==='pad')setInMode('kbm');mx=e.clientX;my=e.clientY},true)}
+// the screen a gamepad is pointing at (null while you're driving)
+const UI_ORDER=['chatBox','settings','howto','tlay','pause','rres','over','gleave','guest','menu'];
+function uiScreen(){if(state==='edit')return null;for(const id of UI_ORDER){const el=$(id);if(el&&!el.classList.contains('hide')&&(id!=='menu'||state==='menu'))return el}return null}
+function uiItems(scr){return [...scr.querySelectorAll('button,input,select,summary,[data-nav]')].filter(el=>{if(el.disabled)return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;const d=el.closest('details');if(d&&!d.open&&el.tagName!=='SUMMARY')return false;return getComputedStyle(el).visibility!=='hidden'})}
+function uiFocus(el){if(!el)return;try{el.focus({preventScroll:true})}catch(_){}el.scrollIntoView({block:'nearest',inline:'nearest'})}
+function uiStart(scr){const it=uiItems(scr);uiFocus(it.find(e=>e.classList.contains('go'))||it[0])}
+function uiMove(scr,dir){const it=uiItems(scr);const cur=document.activeElement;if(!it.includes(cur)){uiStart(scr);return}
+  if(cur.type==='range'&&(dir==='l'||dir==='r')){const st=+cur.step||1;cur.value=clamp(+cur.value+(dir==='r'?st:-st),+cur.min,+cur.max);cur.dispatchEvent(new Event('input',{bubbles:true}));cur.dispatchEvent(new Event('change',{bubbles:true}));return}
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const el of it){if(el===cur)continue;const b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,dx=bx-ax,dy=by-ay;
+    let m,c;if(dir==='r'){m=dx;c=dy}else if(dir==='l'){m=-dx;c=dy}else if(dir==='d'){m=dy;c=dx}else{m=-dy;c=dx}
+    if(m<4)continue;const sc=m+Math.abs(c)*2.2;if(sc<bs){bs=sc;best=el}}
+  if(best){uiFocus(best);SFX.blip&&SFX.blip(1.5)}}
+function uiPress(scr){const cur=document.activeElement;if(!uiItems(scr).includes(cur)){uiStart(scr);if(scr.id==='rres'||scr.id==='over'){const f=document.activeElement;if(f&&f.classList.contains('go'))f.click()}return}
+  if(cur.tagName==='INPUT'&&cur.type!=='range'){cur.focus();return}cur.click()}
+function uiBack(scr){const id=scr.id;
+  if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
+  else if(id==='pause')pause(false);else if(id==='over')toMenu();else if(id==='gleave')$('gleave').classList.add('hide');else return false;return true}
+const NAVR={};
+function padNav(){const out=[],now=performance.now();pads().forEach((gp,i)=>{if(!gp)return;const B=k=>gp.buttons[k]&&gp.buttons[k].pressed,ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+  const d=B(12)||ay<-.6?'u':B(13)||ay>.6?'d':B(14)||ax<-.6?'l':B(15)||ax>.6?'r':'';const S=NAVR[i]||(NAVR[i]={d:'',t:0});
+  if(!d){S.d='';return}if(d!==S.d){S.d=d;S.t=now+380;out.push({pad:i,dir:d})}else if(now>=S.t){S.t=now+130;out.push({pad:i,dir:d})}});return out}
 function padEdges(){
   const res=[];pads().forEach((gp,i)=>{if(!gp)return;const p=padPrev[i]||[];gp.buttons.forEach((b,k)=>{const d=b.pressed;if(d&&!p[k])res.push({pad:i,btn:k});p[k]=d});padPrev[i]=p});return res;
 }
@@ -1622,7 +1661,7 @@ function statTable(rows,match){const R=Array.isArray(rows)?rows.filter(r=>Array.
 function showRoundStats(){state='rwait';$('rrT').innerHTML=rTitle(RR.k);$('rrTab').innerHTML=statTable(rRows());
   const anyHuman=tanks.some(t=>t.human);RR.auto=anyHuman?0:6;
   $('rrBtns').classList.remove('hide');$('rrWait').classList.add('hide');
-  $('rrNote').innerHTML=anyHuman?(NET.mode==='host'?'Everyone waits for you. ':'')+'<kbd>Enter</kbd> or gamepad <kbd>A</kbd> continues':'Only AI tanks: next round starts by itself.';
+  $('rrNote').innerHTML=anyHuman?(NET.mode==='host'?'Everyone waits for you. ':'')+'<span class="hint-kb"><kbd>Enter</kbd> continues</span>':'Only AI tanks: next round starts by itself.';
   $('rres').classList.remove('hide');hostSend(performance.now(),true)}
 function continueRound(){if(state!=='rwait')return;$('rres').classList.add('hide');SFX.blip(1.2);startRound()}
 function guestRoundStats(g){$('rrT').innerHTML=rTitle(g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.remove('hide');$('rrNote').textContent='';$('rres').classList.remove('hide')}
@@ -1683,7 +1722,7 @@ function showOver(guest){
   $('stand').innerHTML=tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)).map(t=>`<div style="color:${t.col.c}"><span>${esc(pname(t.slot))} <small style="color:var(--dim)">${esc(descOf(t))}</small></span><span>${scores[t.slot]|0}</span></div>`).join('');
   $('mstats').innerHTML=guest?(Array.isArray(guest.ms)?statTable(guest.ms,true):''):statTable(mRows(),true);
   $('overBtns').classList.toggle('hide',!!guest);
-  $('overNote').innerHTML=guest?'Waiting for the host to start a rematch…':'Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu';
+  $('overNote').innerHTML=guest?'Waiting for the host to start a rematch…':'';
   $('over').classList.remove('hide');
 }
 let state0='play',pAsk=-1;const RES={to:'play',t:0,n:0};
@@ -1778,11 +1817,11 @@ function renderLobby(){
   $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (8)':'');$('o-hp').textContent=HPS[hpIdx].n;$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n].join(' · ');
   const pm=mapIdx<0?0:mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();$('err').textContent='';
-  {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').textContent=NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play'}
+  {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
 }
 function renderPads(){
   const ps=pads().map((g,i)=>g?i:-1).filter(i=>i>=0);
-  $('pads').innerHTML=ps.length?`<b>Controllers:</b> ${ps.map(i=>{const k=slotCfg.findIndex(s=>s.c==='Gamepad'&&s.pad===i);return k>=0?`<span class="pad" style="color:${COLORS[k].c}">🎮 ${esc(padName(pads()[i]))} → ${COLORS[k].n}</span>`:`<span class="pad idle">🎮 ${esc(padName(pads()[i]))}: press <kbd>A</kbd> to join</span>`}).join('')} <span><kbd>B</kbd> leaves, <kbd>Start</kbd> begins.</span>`
+  $('pads').innerHTML=ps.length?`<b>Controllers:</b> ${ps.map(i=>{const k=slotCfg.findIndex(s=>s.c==='Gamepad'&&s.pad===i);return k>=0?`<span class="pad" style="color:${COLORS[k].c}">🎮 ${esc(padName(pads()[i]))} → ${COLORS[k].n}</span>`:`<span class="pad idle">🎮 ${esc(padName(pads()[i]))}: press <span class="gp" data-k="s"></span><kbd class="hint-kb">A</kbd> to join</span>`}).join('')} <span><span class="gp" data-k="e"></span><kbd class="hint-kb">B</kbd> leaves, <span class="gp" data-k="st"></span><kbd class="hint-kb">Start</kbd> begins.</span>`
     :`<b>Controllers:</b> <span>none found yet. Plug one in (or pair it), then press any button on it so the browser can see it.</span>`;
 }
 let padSig='',binding=null,kickAsk=-1,swapSel=-1;
@@ -1897,18 +1936,30 @@ function claimPad(pad){// press A: this controller takes a tank
 }
 function handlePads(){
   const ev=padEdges();
+  const scr=uiScreen(),nav=padNav();if(scr!==handlePads.last){handlePads.last=scr;if(scr&&inMode==='pad'&&scr.id!=='menu')setTimeout(()=>uiStart(scr),30)}
+  if(ev.length||nav.length){const gp=pads()[(ev[0]||nav[0]).pad];setInMode('pad',gp)}
+  if(scr){if(binding&&ev.length){}else for(const n of nav)uiMove(scr,n.dir)}
+  if(scr&&ev.length){const rest=[];for(const e of ev){initAudio();
+      const claimed=slotCfg.some(s=>s.c==='Gamepad'&&s.pad===e.pad)||NET.mode==='guest';
+      if(e.btn===0&&!(scr.id==='menu'&&!claimed)){uiPress(scr);continue}
+      if(e.btn===1&&scr.id!=='menu'&&uiBack(scr))continue;
+      if(e.btn===8&&NET.mode){chatOpen($('chatBox').classList.contains('hide'));continue}
+      if(scr.id==='chatBox'||scr.id==='settings'||scr.id==='howto'||scr.id==='tlay')continue;
+      rest.push(e)}
+    ev.length=0;ev.push(...rest)}
+  if(!scr)for(const e of ev)if(e.btn===8&&NET.mode){chatOpen(true);setTimeout(()=>{const b=$('chatQ').querySelector('button');if(b)uiFocus(b)},30)}
   const sig=pads().map(g=>g?1:0).join('');if(sig!==padSig){padSig=sig;if(state==='menu')renderLobby()}
   for(const e of ev){
     initAudio();
-    if(NET.mode==='guest'){NET.gpad=e.pad;if(e.btn===9)togglePause();continue}
+    if(NET.mode==='guest'){NET.gpad=e.pad;if(e.btn===9){if(state==='net')togglePause()}continue}
     if(state==='menu'){
       if(e.btn===0)claimPad(e.pad);
       else if(e.btn===9)tryStart();
       else if(e.btn===1){const i=slotCfg.findIndex(s=>s.c==='Gamepad'&&s.pad===e.pad);if(i>=0){slotCfg[i].c='Off';slotCfg[i].pad=null;saveLobby();renderLobby();SFX.blip(.8)}}
-    }else if(state==='over'){if(e.btn===0)$('again').click();if(e.btn===1)toMenu()}
+    }else if(state==='over'){if(e.btn===9)$('again').click();if(e.btn===1)toMenu()}
     else if(state==='rwait'){if(e.btn===0||e.btn===9)continueRound()}
     else if(e.btn===9)togglePause();
-    else if(state==='paused'&&e.btn===1)toMenu();
+    else if(state==='paused'&&e.btn===1)pause(false);
   }
 }
 
@@ -2403,7 +2454,7 @@ function hostChat(name,slot,text){if(!text)return;NET.chLog.push([++NET.chId,cle
 function chatSend(v){const text=cleanChat(v);if(!text||!NET.mode)return;const now=performance.now();if(now-(NET.chT||0)<600)return;NET.chT=now;
   if(NET.mode==='host'){const t=tanks.find(t=>t.human&&t.ctrl!=='Online');const i=slotCfg.findIndex(s=>s.c!=='Off'&&s.c!=='Online'&&!isBotC(s.c));hostChat(myChatName(),t?t.slot:i,text)}
   else{NET.chOut.push([++NET.chSeq,text]);if(NET.chOut.length>5)NET.chOut.shift();NET.sendT=0;showChat(myChatName(),NET.mySlot,text);NET.chMine=(NET.chMine||0)+1}}
-function chatOpen(on){$('chatBox').classList.toggle('hide',!on);if(on){$('chatQ').innerHTML=QUICK.map(q=>`<button class="ghost" data-q="${esc(q)}">${esc(q)}</button>`).join('');keys.clear();setTimeout(()=>$('chatIn').focus(),0)}else{$('chatIn').value='';$('chatIn').blur()}}
+function chatOpen(on){$('chatBox').classList.toggle('hide',!on);if(on){$('chatQ').innerHTML=QUICK.map(q=>`<button class="ghost" data-q="${esc(q)}">${esc(q)}</button>`).join('');keys.clear();if(inMode!=='pad')setTimeout(()=>$('chatIn').focus(),0);else setTimeout(()=>{const b=$('chatQ').querySelector('button');if(b)uiFocus(b)},0)}else{$('chatIn').value='';$('chatIn').blur()}}
 $('bChat').addEventListener('click',()=>chatOpen($('chatBox').classList.contains('hide')));
 $('chatSend').addEventListener('click',()=>{chatSend($('chatIn').value);chatOpen(false)});
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chatSend(e.target.value);chatOpen(false)}else if(e.key==='Escape'){e.preventDefault();chatOpen(false)}e.stopPropagation()});
