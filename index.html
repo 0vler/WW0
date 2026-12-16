@@ -286,7 +286,9 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div class="opt"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
         <div class="opt"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
         <div class="opt"><label>Power ups</label><button data-o="pu" data-d="-1">‹</button><span id="o-pu"></span><button data-o="pu" data-d="1">›</button></div>
+        <div class="opt"><label>Power up spots</label><button data-o="pum" data-d="-1">‹</button><span id="o-pum"></span><button data-o="pum" data-d="1">›</button></div>
         <div class="opt"><label>Crate blast size</label><button data-o="blast" data-d="-1">‹</button><span id="o-blast"></span><button data-o="blast" data-d="1">›</button></div>
+        <div class="opt"><label>Crate chain reach</label><button data-o="chain" data-d="-1">‹</button><span id="o-chain"></span><button data-o="chain" data-d="1">›</button></div>
         <div class="opt"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
         <div class="opt"><label>Online pause</label><button data-o="pz" data-d="-1">‹</button><span id="o-pz"></span><button data-o="pz" data-d="1">›</button></div>
         <div class="puPick" id="puPick"></div>
@@ -384,7 +386,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
     <div class="box" style="max-width:720px">
       <h1 style="font-size:48px">How to play</h1>
       <p class="sub"><b>Goal:</b> be the last tank rolling. Each round you survive scores a win; first to the target wins the match. In Teams mode, the last team standing scores.</p>
-      <p class="sub"><b>Shells</b> bounce off walls and crates (watch your own ricochets). Cork blocks soak shells up. Red X blocks explode and can chain. Yellow corners mean a hole is under the block.</p>
+      <p class="sub"><b>Shells</b> bounce off walls and crates (watch your own ricochets). Cork blocks soak shells up. Red X blocks explode and can chain. Yellow corners mean a hole is under the block. Half and slanted walls bounce shells off their faces, so slants send shots round corners.</p>
       <p class="sub" style="margin-bottom:2px"><b>Power ups</b> appear in pairs at mirrored spots. Drive over one to take it. You hold one at a time, and a new one replaces the old one. The icon over your health shows what you have, with a timer ring or the shots left.</p>
       <div class="pulist" id="puList"></div>
       <div class="keys" style="display:grid">
@@ -495,7 +497,33 @@ const MAPS=[
  {n:'Bunkers',big:1,q:["####################","#.......#...........","#.S.....#.....oo....","#.......p.....oo....","#####.###...........","#.........S....##...","#..oo..........##...","#..oo.....c.........","#.........c....e....","#...##..............","#...##.......#......"]}
 ];
 // Level chars: # wall, x crate (breaks after 3 shots), p pit block (breaks into a hole), o hole (shells fly over, tanks can't cross), S spawn, . floor
-const T_WALL=1,T_BLOCK=2,T_HOLE=4,BLOCK_HP=3;
+const T_WALL=1,T_BLOCK=2,T_HOLE=4,T_SHAPE=5,BLOCK_HP=3;
+// half walls (t r u l = top/right/bottom/left half) and slanted walls (q w z a = the solid corner is top-left/top-right/bottom-right/bottom-left)
+const SHAPE_CH={t:1,r:2,u:3,l:4,q:5,w:6,z:7,a:8},HALF_CH=['t','r','u','l'],SLANT_CH=['q','w','z','a'];
+const SH_FLIPX=[0,1,4,3,2,6,5,8,7],SH_FLIPY=[0,3,2,1,4,8,7,6,5],SH_OF='.trulqwza';
+function shapePts(k,X,Y,C=CELL){const h=C/2;switch(k){
+  case 1:return [[X,Y],[X+C,Y],[X+C,Y+h],[X,Y+h]];case 2:return [[X+h,Y],[X+C,Y],[X+C,Y+C],[X+h,Y+C]];
+  case 3:return [[X,Y+h],[X+C,Y+h],[X+C,Y+C],[X,Y+C]];case 4:return [[X,Y],[X+h,Y],[X+h,Y+C],[X,Y+C]];
+  case 5:return [[X,Y],[X+C,Y],[X,Y+C]];case 6:return [[X,Y],[X+C,Y],[X+C,Y+C]];
+  case 7:return [[X+C,Y],[X+C,Y+C],[X,Y+C]];default:return [[X,Y],[X+C,Y+C],[X,Y+C]]}}
+// circle vs convex polygon (clockwise on screen): null, or the push-out normal and depth
+function polyHit(px,py,r,P){let inside=true,best=1e9,bx=0,by=0,ox=0,oy=0,od=1e9;
+  for(let i=0;i<P.length;i++){const [ax,ay]=P[i],[cx,cy]=P[(i+1)%P.length];const ex=cx-ax,ey=cy-ay,L=Math.hypot(ex,ey),nx=ey/L,ny=-ex/L;// outward normal
+    const sd=(px-ax)*nx+(py-ay)*ny;if(sd>0)inside=false;if(-sd<od){od=-sd;ox=nx;oy=ny}
+    const t=clamp(((px-ax)*ex+(py-ay)*ey)/(L*L),0,1),qx=ax+ex*t,qy=ay+ey*t,d=(px-qx)**2+(py-qy)**2;if(d<best){best=d;bx=qx;by=qy}}
+  if(inside)return {nx:ox,ny:oy,pen:od+r};
+  const d=Math.sqrt(best);if(d>=r)return null;return d<1e-6?null:{nx:(px-bx)/d,ny:(py-by)/d,pen:r-d}}
+function shapeHit(x,y,r){if(!map||!map.nsh)return null;const x0=Math.floor((x-r)/CELL),x1=Math.floor((x+r)/CELL),y0=Math.floor((y-r)/CELL),y1=Math.floor((y+r)/CELL);
+  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const c=cy*GW+cx;if(map.grid[c]!==T_SHAPE)continue;const h=polyHit(x,y,r,shapePts(map.shp[c],cx*CELL,cy*CELL));if(h)return h}
+  return null}
+// shells: bounce off a half/slanted wall (reflect along its face)
+function shapeBounce(o,r){const h=shapeHit(o.x,o.y,r);if(!h)return false;o.x+=h.nx*h.pen;o.y+=h.ny*h.pen;const vn=o.vx*h.nx+o.vy*h.ny;if(vn<0){o.vx-=2*vn*h.nx;o.vy-=2*vn*h.ny;return true}return false}
+function segSeg(ax,ay,bx,by,cx,cy,dx,dy){const r1=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax),r2=(bx-ax)*(dy-ay)-(by-ay)*(dx-ax),r3=(dx-cx)*(ay-cy)-(dy-cy)*(ax-cx),r4=(dx-cx)*(by-cy)-(dy-cy)*(bx-cx);return r1*r2<=0&&r3*r4<=0}
+function ptSeg(px,py,ax,ay,bx,by){const ex=bx-ax,ey=by-ay,L=ex*ex+ey*ey||1,t=clamp(((px-ax)*ex+(py-ay)*ey)/L,0,1);return Math.hypot(px-ax-ex*t,py-ay-ey*t)}
+function segPoly(x1,y1,x2,y2,P,pad){if(polyHit(x1,y1,pad+.01,P)||polyHit(x2,y2,pad+.01,P))return true;
+  for(let i=0;i<P.length;i++){const [ax,ay]=P[i],[bx,by]=P[(i+1)%P.length];if(segSeg(x1,y1,x2,y2,ax,ay,bx,by))return true;
+    if(pad>0&&(ptSeg(ax,ay,x1,y1,x2,y2)<pad||ptSeg(x1,y1,ax,ay,bx,by)<pad||ptSeg(x2,y2,ax,ay,bx,by)<pad))return true}
+  return false}
 // ---- power ups: one held at a time, timed (dur) or a few special shots (ammo) ----
 const PU={
   speed:{n:'Speed',c:'#ffd23a',dur:8,d:'Drive 30% faster for 8 seconds.'},
@@ -509,7 +537,7 @@ const PU={
 const PU_KEYS=Object.keys(PU);
 const PU_RATES=[{n:'Off',v:0},{n:'Few',v:1},{n:'Normal',v:2},{n:'Lots',v:3}];
 const PU_RATE=[null,{every:15,max:2,first:9},{every:9,max:2,first:5},{every:5,max:4,first:3}];
-const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
+const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],CHAINS=[{n:'1 block',v:1},{n:'2 blocks',v:2},{n:'3 blocks',v:3}],PUMODES=[{n:'Fair',v:0},{n:'Random',v:1}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
 // shell kinds: n normal, big, boom (explosive), triple, rapid
 function shellSpec(k){const r=TUNE.shellR,v=TUNE.shellSpeed,b=TUNE.bounces;
   return k==='big'?{r:10,v:v*.72,mb:b,dmg:2}:k==='boom'?{r:8,v:v*.5,mb:0,dmg:1}:k==='triple'?{r,v,mb:0,dmg:1}:k==='rapid'?{r,v,mb:0,dmg:1}:{r,v,mb:b,dmg:1}}
@@ -522,7 +550,7 @@ const maxSh=t=>TUNE.maxShells+(puOf(t)==='rapid'?2:0);
 const B_CORK=1,B_HOLE=2,B_EXP=4,B_ONE=8;
 const BLK_CH={x:0,h:2,e:4,E:12,f:6,F:14,c:1,p:3,b:5,B:13,d:7,D:15};
 const CH_OF={};for(const k in BLK_CH)CH_OF[BLK_CH[k]]=k;
-const LV_RE=/^[#.oSxhefEFcpbBdD]+$/;
+const LV_RE=/^[#.oSxhefEFcpbBdDtrulqwza]+$/;
 function okLevel(l){const z=l&&sizeOf(l.rows);return !!z&&typeof l.n==='string'&&l.rows.every(r=>LV_RE.test(r))&&l.rows.join('').split('S').length===z.sp+1}
 function userLevels(){const a=store.get('levels',[]);return Array.isArray(a)?a.filter(okLevel):[]}
 function allMaps(){return [...MAPS,...userLevels().map(l=>({n:l.n,rows:l.rows,user:true}))]}
@@ -750,9 +778,9 @@ let map=null;
 function buildMap(idx,lvl,noVis){
   const m=lvl||allMaps()[idx]||MAPS[0];const full=levelRows(m);const key=full.join('');const dimCh=setDims(full[0].length,full.length);
   if(map&&map.key===key&&(map.vis||noVis)){map.idx=idx;map.n=m.n;map.user=!!(m.user||lvl);map.grid.set(map.grid0);map.bhp.set(map.bhp0);map.fuse.fill(0);map.fuseD={};map.fuseBy={};map.bver=0;syncBlocks();return}
-  const grid=new Uint8Array(NC),bf=new Uint8Array(NC),bhp0=new Uint8Array(NC);const spawns=[];
+  const grid=new Uint8Array(NC),bf=new Uint8Array(NC),bhp0=new Uint8Array(NC),shp=new Uint8Array(NC);const spawns=[];let nsh=0;
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=full[y][x],c=y*GW+x;
-    if(ch==='#')grid[c]=T_WALL;else if(ch==='o')grid[c]=T_HOLE;else if(ch in BLK_CH){grid[c]=T_BLOCK;bf[c]=BLK_CH[ch];bhp0[c]=bf[c]&B_ONE?1:BLOCK_HP}
+    if(ch==='#')grid[c]=T_WALL;else if(ch in SHAPE_CH){grid[c]=T_SHAPE;shp[c]=SHAPE_CH[ch];nsh++}else if(ch==='o')grid[c]=T_HOLE;else if(ch in BLK_CH){grid[c]=T_BLOCK;bf[c]=BLK_CH[ch];bhp0[c]=bf[c]&B_ONE?1:BLOCK_HP}
     if(ch==='S')spawns.push({x:x*CELL+CELL/2,y:y*CELL+CELL/2})}
   spawns.sort((a,b)=>(a.y-b.y)||(a.x-b.x));
   // first two spawns are the farthest apart, so a 1v1 starts across the arena
@@ -762,7 +790,8 @@ function buildMap(idx,lvl,noVis){
   const rects=[];runs.forEach(r=>{const up=rects.find(q=>q.x===r.x&&q.w===r.w&&q.y+q.h===r.y);if(up)up.h++;else rects.push({...r})});
   const walls=rects.map(r=>({x:r.x*CELL,y:r.y*CELL,w:r.w*CELL,h:r.h*CELL,border:r.x===0||r.y===0||r.x+r.w===GW||r.y+r.h===GH}));
   if(dimCh)setTimeout(resize,0);
-  map={idx,n:m.n,key,big:GW>32,user:!!(m.user||lvl),grid,grid0:grid.slice(),bf,bhp0,bhp:bhp0.slice(),fuse:new Float32Array(NC),bver:0,walls,spawns:sp,vis:null};
+  map={idx,n:m.n,key,big:GW>32,user:!!(m.user||lvl),grid,grid0:grid.slice(),bf,bhp0,bhp:bhp0.slice(),fuse:new Float32Array(NC),bver:0,walls,spawns:sp,vis:null,shp,nsh,shapes:[]};
+  for(let c=0;c<NC;c++)if(shp[c]){const x=(c%GW)*CELL,y=((c/GW)|0)*CELL;map.shapes.push({c,k:shp[c],pts:shapePts(shp[c],x,y),bb:{x,y,w:CELL,h:CELL}})}
   syncBlocks();
   if(noVis)return;
   // cell-to-cell line of sight table (for bot cover and flanking). Only real walls count: crates break, and shells fly over holes.
@@ -779,7 +808,7 @@ function solidAt(cx,cy){return cx<0||cy<0||cx>=GW||cy>=GH||map.grid[cy*GW+cx]!==
 // shells: -1 = free, -2 = wall (bounce), or the cell index of a breakable block they hit (holes don't stop shells)
 function hitsShell(x,y,r){
   const x0=Math.floor((x-r)/CELL),x1=Math.floor((x+r)/CELL),y0=Math.floor((y-r)/CELL),y1=Math.floor((y+r)/CELL);let res=-1;
-  for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const out=cx<0||cy<0||cx>=GW||cy>=GH;const v=out?T_WALL:map.grid[cy*GW+cx];if(v===0||v===T_HOLE)continue;
+  for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const out=cx<0||cy<0||cx>=GW||cy>=GH;const v=out?T_WALL:map.grid[cy*GW+cx];if(v===0||v===T_HOLE||v===T_SHAPE)continue;
     const nx=clamp(x,cx*CELL,cx*CELL+CELL),ny=clamp(y,cy*CELL,cy*CELL+CELL);if((x-nx)**2+(y-ny)**2<r*r){if(v===T_WALL)return -2;res=cy*GW+cx}}
   return res;
 }
@@ -871,6 +900,7 @@ function drawGround(){
   map.walls.forEach(w=>{g.save();g.filter='blur(6px)';g.fillRect(w.x+10,w.y+14,w.w,w.h);g.restore()});
   g.filter='none';
   g.fillStyle='rgba(0,0,0,.25)';map.walls.forEach(w=>g.fillRect(w.x+4,w.y+6,w.w,w.h));
+  if(map.shapes)for(const q of map.shapes){for(const [o,a] of [[[10,14],.42],[[4,6],.25]]){g.fillStyle=`rgba(0,0,0,${a})`;g.beginPath();q.pts.forEach(([x,y],i)=>i?g.lineTo(x+o[0],y+o[1]):g.moveTo(x+o[0],y+o[1]));g.fill()}}
 }
 function drawWalls(){
   const g=wctx;g.setTransform(RS,0,0,RS,0,0);g.clearRect(0,0,W,H);seed=99+map.idx;
@@ -892,7 +922,14 @@ function drawWalls(){
     if(!w.border&&srnd()<.5&&w.w>CELL){g.save();g.beginPath();g.rect(tx+6,ty+th-12,w.w-12,6);g.clip();g.fillStyle='#e8b02a';g.fillRect(tx,ty,w.w,th);g.fillStyle='#22201a';for(let x=tx-20;x<tx+w.w;x+=14){g.beginPath();g.moveTo(x,ty+th);g.lineTo(x+7,ty+th);g.lineTo(x+15,ty+th-14);g.lineTo(x+8,ty+th-14);g.fill()}g.restore()}
     if(!w.border){g.fillStyle='rgba(50,40,25,.5)';[[6,6],[w.w-8,6],[6,th-8],[w.w-8,th-8]].forEach(p=>{g.beginPath();g.arc(tx+p[0]+1,ty+p[1]+1,2,0,7);g.fill()})}
   });
+  if(map.shapes)for(const q of map.shapes)drawShape(g,q.k,q.bb.x,q.bb.y);
 }
+// a half or slanted wall: dark sides, then the light top face lifted up and clipped to the shape
+function drawShape(g,k,X,Y){const P=shapePts(k,X,Y),LIFT=8,path=(dy=0)=>{g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y+dy):g.moveTo(x,y+dy));g.closePath()};
+  g.save();path();g.fillStyle='#3a3629';g.fill();g.clip();
+  const tg=g.createLinearGradient(X,Y,X+CELL*.3,Y+CELL);tg.addColorStop(0,'#b7ab8c');tg.addColorStop(1,'#998d70');path(-LIFT);g.fillStyle=tg;g.fill();
+  g.strokeStyle='rgba(255,255,240,.28)';g.lineWidth=2;path(-LIFT);g.stroke();g.restore();
+  g.save();path();g.strokeStyle='rgba(30,25,15,.45)';g.lineWidth=1.2;g.stroke();g.restore()}
 function drawVig(){
   const g=vigL.getContext('2d');g.setTransform(RS,0,0,RS,0,0);g.clearRect(0,0,W,H);
   const gr=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -915,7 +952,8 @@ function pushOut(o,r){
   for(const w of map.walls)pushRect(o,r,w);
   // blocks and holes, cell by cell
   const x0=Math.floor((o.x-r)/CELL),x1=Math.floor((o.x+r)/CELL),y0=Math.floor((o.y-r)/CELL),y1=Math.floor((o.y+r)/CELL);
-  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK)pushRect(o,r,{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL});else if(v===T_HOLE)pushRound(o,r,cx*CELL,cy*CELL)}
+  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK)pushRect(o,r,{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL});else if(v===T_HOLE)pushRound(o,r,cx*CELL,cy*CELL);
+    else if(v===T_SHAPE){const h=polyHit(o.x,o.y,r,shapePts(map.shp[cy*GW+cx],cx*CELL,cy*CELL));if(h){o.x+=h.nx*h.pen;o.y+=h.ny*h.pen;const vn=o.vx*h.nx+o.vy*h.ny;if(vn<0){o.vx-=vn*h.nx;o.vy-=vn*h.ny}}}}
 }
 function segRect(x1,y1,x2,y2,w,pad=0){
   const dx=x2-x1,dy=y2-y1;let t0=0,t1=1;
@@ -923,12 +961,12 @@ function segRect(x1,y1,x2,y2,w,pad=0){
   for(let i=0;i<4;i++){if(Math.abs(p[i])<1e-9){if(q[i]<0)return false}else{const r=q[i]/p[i];if(p[i]<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}
   return true;
 }
-function losWalls(x1,y1,x2,y2,pad=0){for(const w of map.walls)if(segRect(x1,y1,x2,y2,w,pad))return false;return true}
+function losWalls(x1,y1,x2,y2,pad=0){for(const w of map.walls)if(segRect(x1,y1,x2,y2,w,pad))return false;if(map.shapes)for(const q of map.shapes)if(segRect(x1,y1,x2,y2,q.bb,pad)&&segPoly(x1,y1,x2,y2,q.pts,pad))return false;return true}
 function los(x1,y1,x2,y2,pad=0){if(!losWalls(x1,y1,x2,y2,pad))return false;for(const w of map.brects)if(segRect(x1,y1,x2,y2,w,pad))return false;return true}
 // shell path prediction, shared by bot dodging and bank shots
 function tracePath(x,y,vx,vy,b,maxB,T,dt=1/30){
   const pts=[];const sub=4,sd=dt/sub;let t=0;
-  while(t<T){for(let k=0;k<sub;k++){const nx=x+vx*sd;let h=hitsShell(nx,y,TUNE.shellR);if(h>=0){if(map.bf[h]&B_CORK)return pts;h=-2}if(h===-2){vx=-vx;b++}else x=nx;const ny=y+vy*sd;h=hitsShell(x,ny,TUNE.shellR);if(h>=0){if(map.bf[h]&B_CORK)return pts;h=-2}if(h===-2){vy=-vy;b++}else y=ny;if(b>maxB)return pts}t+=dt;pts.push({x,y,t,b})}
+  while(t<T){for(let k=0;k<sub;k++){const nx=x+vx*sd;let h=hitsShell(nx,y,TUNE.shellR);if(h>=0){if(map.bf[h]&B_CORK)return pts;h=-2}if(h===-2){vx=-vx;b++}else x=nx;const ny=y+vy*sd;h=hitsShell(x,ny,TUNE.shellR);if(h>=0){if(map.bf[h]&B_CORK)return pts;h=-2}if(h===-2){vy=-vy;b++}else y=ny;if(map.nsh){const o={x,y,vx,vy};if(shapeBounce(o,TUNE.shellR))b++;x=o.x;y=o.y;vx=o.vx;vy=o.vy}if(b>maxB)return pts}t+=dt;pts.push({x,y,t,b})}
   return pts;
 }
 
@@ -1004,12 +1042,14 @@ function blast(c,by,vx=0,vy=0,depth=0){
     const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
     const fake={x:t.x-dx/d*TUNE.radius,y:t.y-dy/d*TUNE.radius,vx:dx/d*TUNE.shellSpeed,vy:dy/d*TUNE.shellSpeed,owner:by||t,b:0,age:0};
     damage(t,fake,by||t);t.vx+=dx/d*420;t.vy+=dy/d*420}
-  for(let ny=cy-R;ny<=cy+R;ny++)for(let nx=cx-R;nx<=cx+R;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(k===c||map.grid[k]!==T_BLOCK)continue;
-    if(map.bf[k]&B_EXP){if(!(map.fuse[k]>0)){map.fuse[k]=Math.max(BLAST_MIN,BLAST_GAP/(1+depth));map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=depth+1}}
+  const C=chainR(),M=Math.max(R,C);
+  for(let ny=cy-M;ny<=cy+M;ny++)for(let nx=cx-M;nx<=cx+M;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(k===c||map.grid[k]!==T_BLOCK)continue;
+    const dd=Math.max(Math.abs(nx-cx),Math.abs(ny-cy)),ex=map.bf[k]&B_EXP;if(ex?dd>C:dd>R)continue;
+    if(ex){if(!(map.fuse[k]>0)){map.fuse[k]=Math.max(BLAST_MIN,BLAST_GAP/(1+depth));map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=depth+1}}
     else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}
   map.bver++;drawBlocks();
 }
-const blastR=()=>cfg&&cfg.blastR>1?Math.min(3,cfg.blastR|0):1;
+const blastR=()=>cfg&&cfg.blastR>1?Math.min(3,cfg.blastR|0):1,chainR=()=>cfg&&cfg.chainR>1?Math.min(3,cfg.chainR|0):1;
 function updateFuses(dt){if(!map||!map.fuse)return;for(const c of map.blocks){if(map.fuse[c]>0){map.fuse[c]-=dt;if(map.fuse[c]<=0){map.fuse[c]=0;blast(c,map.fuseBy&&map.fuseBy[c],0,0,map.fuseD&&map.fuseD[c]||0)}}}}
 const BLOCK_COL={0:['#a8733a','#7a4f25','#d9a565'],1:['#b98a55','#8a5f33','#d9b07a','#6b4a2a']};
 function blockFx(c,f,hp,hx,hy,vx=0,vy=0,depth=0){
@@ -1176,6 +1216,8 @@ function padInput(gp,I){
   if(gp.buttons[12]?.pressed)I.my=-1;if(gp.buttons[13]?.pressed)I.my=1;if(gp.buttons[14]?.pressed)I.mx=-1;if(gp.buttons[15]?.pressed)I.mx=1;
   const ax=gp.axes[2]||0,ay=gp.axes[3]||0;if(Math.hypot(ax,ay)>.45)I.aim=Math.atan2(ay,ax);
   const b=i=>gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.4);I.fire=b(7)||b(5)||b(0);I.lock=b(6)||b(4);return I}
+// taps / guest fire presses made while the round isn't running are thrown away, so nobody fires by themselves when it starts
+function drainFire(t){if(t.ctrl==='Touch')ftapSeen=TS.ftap;else if(t.ctrl==='Online'){const I=netInput(t);void I}}
 function readInput(t){
   const c=t.ctrl;const I={mx:0,my:0,aim:null,fire:false,lock:false};
   if(isKeysOnly(c)){const k=keysOf(c,t.keys);const m=kb(k.up,k.down,k.left,k.right);I.mx=m.x;I.my=m.y;I.fire=keys.has(k.fire)||(c==='Arrows'&&(keys.has('NumpadEnter')||keys.has('ControlRight')));I.lock=keys.has(k.hold);
@@ -1466,6 +1508,7 @@ function updateTank(t,dt){
   if(!t.alive){t.hurtV=Math.max(0,t.hurtV-dt*2.2);
     if(t.fireT>0){t.fireT-=dt;if(Math.random()<.5)parts.push({k:'fire',x:t.x+rnd(-12,12),y:t.y+rnd(-12,12),vx:rnd(-10,10),vy:rnd(-30,-10),life:rnd(.25,.5),age:0,r:rnd(8,14)})}
     if(t.wreckSmoke>0){t.wreckSmoke-=dt;t.smokeT-=dt;if(t.smokeT<0){t.smokeT=.09;parts.push({k:'smoke',x:t.x+rnd(-8,8),y:t.y+rnd(-8,8),vx:rnd(-10,10)+12,vy:rnd(-25,-10),life:rnd(1,1.8),age:0,r:rnd(8,14),g:26,dark:true})}}return}
+  if(state!=='play')drainFire(t);
   let I=(state==='play')?readInput(t):{mx:0,my:0,aim:null,fire:false};
   if(t.bot&&t.bot.S.smooth){const k=Math.min(1,dt*t.bot.S.smooth);t.smx=(t.smx||0)+(I.mx-(t.smx||0))*k;t.smy=(t.smy||0)+(I.my-(t.smy||0))*k;I={...I,mx:t.smx,my:t.smy}}
   driveVel(t,I,dt);afterMove(t,I,dt);
@@ -1544,6 +1587,7 @@ function updateShells(dt){
       const ny=s.y+s.vy*sd;
       hb=hitsShell(s.x,ny,s.r);if(hb>=0){if(boom){s.y=ny;dead=true;break}if(shellBlock(s,hb)){s.y=ny;dead=true;break}hb=-2}
       if(hb===-2){s.vy=-s.vy;by=true}else s.y=ny;
+      if(map.nsh&&shapeBounce(s,s.r))bx=true;
       if(bx||by){s.b++;if(s.b>s.mb){dead=true;if(!boom){sparkBurst(s.x,s.y,10,'#ffd27a');SFX.pop(s.x)}break}SFX.bounce(s.x);sparkBurst(s.x,s.y,7,s.owner.col.l,240);s.fut=tracePath(s.x,s.y,s.vx,s.vy,s.b,s.mb,1);s.fut.forEach(p=>p.t+=s.age)}
       for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(TUNE.radius+s.r-2)**2){if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
     }
@@ -1743,21 +1787,26 @@ function render(){
 }
 
 // ================= level editor =================
-const ED={rows:null,name:'',mirror:3,tool:'#',under:false,exp:0,hist:[],testing:false,down:false,paint:null,last:-1,hover:-1,delArm:0};
-const ED_TOOLS=[['#','Wall','#b7ab8c'],['x','Crate','#a8733a'],['c','Cork','#c0915a'],['o','Hole','#060705'],['S','Spawn','#ffb020'],['.','Erase','#2d3326']];
+const ED={rot:0,rows:null,name:'',mirror:3,tool:'#',under:false,exp:0,hist:[],testing:false,down:false,paint:null,last:-1,hover:-1,delArm:0};
+const ED_TOOLS=[['#','Wall','#b7ab8c'],['t','Half','#b7ab8c'],['q','Slant','#b7ab8c'],['x','Crate','#a8733a'],['c','Cork','#c0915a'],['o','Hole','#060705'],['S','Spawn','#ffb020'],['.','Erase','#2d3326']];
 const ED_EXP=['Off','3 hits','1 hit'];
-function edBrush(){if(ED.tool!=='x'&&ED.tool!=='c')return ED.tool;return CH_OF[(ED.tool==='c'?B_CORK:0)|(ED.under?B_HOLE:0)|(ED.exp?B_EXP:0)|(ED.exp===2?B_ONE:0)]}
+const SWT_CLIP={t:['inset(0 0 50% 0)','inset(0 0 0 50%)','inset(50% 0 0 0)','inset(0 50% 0 0)'],q:['polygon(0 0,100% 0,0 100%)','polygon(0 0,100% 0,100% 100%)','polygon(100% 0,100% 100%,0 100%)','polygon(0 0,100% 100%,0 100%)']};
+function edBrush(){if(ED.tool==='t')return HALF_CH[ED.rot&3];if(ED.tool==='q')return SLANT_CH[ED.rot&3];if(ED.tool!=='x'&&ED.tool!=='c')return ED.tool;return CH_OF[(ED.tool==='c'?B_CORK:0)|(ED.under?B_HOLE:0)|(ED.exp?B_EXP:0)|(ED.exp===2?B_ONE:0)]}
 const MIRRORS=['Off','Left-right','Top-bottom','Both'];
 function blankRows(){const r=[];const big=GW>32;for(let y=0;y<GH;y++){let row='';for(let x=0;x<GW;x++)row+=(x===0||y===0||x===GW-1||y===GH-1)?'#':'.';r.push(row)}
   for(const [x,y] of [[2,2],[GW-3,2],[2,GH-3],[GW-3,GH-3],...(big?[[13,6],[GW-14,6],[13,GH-7],[GW-14,GH-7]]:[])])r[y]=r[y].slice(0,x)+'S'+r[y].slice(x+1);return r}
 function edMsg(t,cls){const m=$('edMsg');m.textContent=t;m.className=cls||''}
 function edSetCell(x,y,ch){if(x<=0||y<=0||x>=GW-1||y>=GH-1)return false;const r=ED.rows[y];if(r[x]===ch)return false;ED.rows[y]=r.slice(0,x)+ch+r.slice(x+1);return true}
 function edMirrors(x,y){const pts=[[x,y]],m=ED.mirror;if(m===1||m===3)pts.push([GW-1-x,y]);if(m===2||m===3)pts.push([x,GH-1-y]);if(m===3)pts.push([GW-1-x,GH-1-y]);return pts}
-function edPaint(x,y){let ch=false;for(const [px,py] of edMirrors(x,y))ch=edSetCell(px,py,ED.paint)||ch;return ch}
+// mirrored halves/slants face the mirrored way
+function edMirCh(c,fx,fy){if(!(c in SHAPE_CH))return c;let k=SHAPE_CH[c];if(fx)k=SH_FLIPX[k];if(fy)k=SH_FLIPY[k];return SH_OF[k]}
+function edPaint(x,y){let ch=false;for(const [px,py] of edMirrors(x,y))ch=edSetCell(px,py,edMirCh(ED.paint,px!==x,py!==y))||ch;return ch}
+const edFam=c=>HALF_CH.includes(c)?HALF_CH:SLANT_CH.includes(c)?SLANT_CH:null;
 function edCell(e){const x=Math.floor((e.clientX-view.x)/view.s/CELL),y=Math.floor((e.clientY-view.y)/view.s/CELL);return x<0||y<0||x>=GW||y>=GH?null:{x,y}}
 function edDown(e){e.preventDefault();const c=edCell(e);if(!c)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ED.hist.push(ED.rows.slice());if(ED.hist.length>60)ED.hist.shift();
-  const cur=ED.rows[c.y][c.x],br=edBrush();ED.paint=e.button===2?'.':ED.tool==='S'?(cur==='S'?'.':'S'):cur===br&&br!=='.'?'.':br;
+  const cur=ED.rows[c.y][c.x],br=edBrush();const fam=edFam(br);if(e.button!==2&&fam&&edFam(cur)===fam){ED.rot=(fam.indexOf(cur)+1)%4;ED.paint=fam[ED.rot];edFill()}else
+  ED.paint=e.button===2?'.':ED.tool==='S'?(cur==='S'?'.':'S'):cur===br&&br!=='.'?'.':br;
   ED.down=true;ED.last=c.y*GW+c.x;if(!edPaint(c.x,c.y))ED.hist.pop();SFX.blip(ED.paint==='.'?.8:1.1)}
 function edMove(e){const c=edCell(e);ED.hover=c?c.y*GW+c.x:-1;if(!ED.down||!c||ED.paint==='S')return;const k=c.y*GW+c.x;if(k===ED.last)return;
   // fill the gap if the pointer skipped cells
@@ -1773,7 +1822,8 @@ function edProblem(rows=ED.rows){const sp=[];rows.forEach((r,y)=>[...r].forEach(
 function edCheck(){const p=edProblem();if(p)edMsg(p,'bad');else edMsg('Click or drag to paint, right-click to delete. Ready to test play.')}
 function edFill(){const sel=$('edLoad');const ul=userLevels();
   sel.innerHTML='<option value="">Load a level…</option><option value="new">New empty level</option>'+MAPS.map((m,i)=>`<option value="b${i}">${esc(m.n)} (built-in)</option>`).join('')+ul.map((l,i)=>`<option value="u${i}">★ ${esc(l.n)}</option>`).join('');
-  $('edTools').innerHTML=ED_TOOLS.map(([k,n,c],i)=>`<button data-t="${k}" class="${ED.tool===k?'on':''}" title="${n} (${i+1})"><span class="swt" style="background:${c}"></span>${n}</button>`).join('')
+  $('edTools').innerHTML=ED_TOOLS.map(([k,n,c],i)=>`<button data-t="${k}" class="${ED.tool===k?'on':''}" title="${n} (${i+1})${k==='t'||k==='q'?'. Click one again to turn it':''}"><span class="swt" style="background:${c};${k==='t'||k==='q'?'clip-path:'+SWT_CLIP[k][ED.rot&3]:''}"></span>${n}</button>`).join('')
+    +(ED.tool==='t'||ED.tool==='q'?`<button data-m="rot" title="Turn the half or slant (R)">↻ Turn</button>`:'')
     +`<button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)"><span class="swt" style="background:#e8b02a"></span>Hole under: ${ED.under?'On':'Off'}</button>`
     +`<button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)"><span class="swt" style="background:#d8322a"></span>Explosive: ${ED_EXP[ED.exp]}</button>`;
   $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big (8)':'Size: Normal (4)';$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
@@ -1795,27 +1845,29 @@ function edKey(e){
   if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();edUndo();return}
   const n=+e.key;if(n>=1&&n<=ED_TOOLS.length){ED.tool=ED_TOOLS[n-1][0];edFill()}
-  if(e.code==='KeyH'){ED.under=!ED.under;edFill()}if(e.code==='KeyX'){ED.exp=(ED.exp+1)%3;edFill()}
+  if(e.code==='KeyR'&&(ED.tool==='t'||ED.tool==='q')){ED.rot=(ED.rot+1)%4;edFill()}if(e.code==='KeyH'){ED.under=!ED.under;edFill()}if(e.code==='KeyX'){ED.exp=(ED.exp+1)%3;edFill()}
   if(e.code==='KeyM')setMus(!AU.musOn);
 }
 function edUndo(){const r=ED.hist.pop();if(!r){edMsg('Nothing to undo.');return}ED.rows=r;edRebuild();SFX.blip(.9)}
 function drawEdOverlay(g){
   const key=map?map.key:'';const tile={'#':'#b7ab8c',o:'#060705','.':'#2d3326',S:'#2d3326'};
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=ED.rows[y][x];if(key[y*GW+x]===ch)continue;
-    if(ch in BLK_CH){g.fillStyle='#2d3326';g.fillRect(x*CELL,y*CELL,CELL,CELL);const sd=seed;drawBlock(g,y*GW+x,BLK_CH[ch],3,3,x*CELL+2,y*CELL+2);seed=sd}
+    if(ch in SHAPE_CH){g.fillStyle='#2d3326';g.fillRect(x*CELL,y*CELL,CELL,CELL);drawShape(g,SHAPE_CH[ch],x*CELL,y*CELL)}
+    else if(ch in BLK_CH){g.fillStyle='#2d3326';g.fillRect(x*CELL,y*CELL,CELL,CELL);const sd=seed;drawBlock(g,y*GW+x,BLK_CH[ch],3,3,x*CELL+2,y*CELL+2);seed=sd}
     else{g.fillStyle=tile[ch];g.fillRect(x*CELL+1,y*CELL+1,CELL-2,CELL-2)}}
   g.strokeStyle='rgba(255,255,230,.07)';g.lineWidth=1;g.beginPath();for(let x=1;x<GW;x++){g.moveTo(x*CELL,CELL);g.lineTo(x*CELL,H-CELL)}for(let y=1;y<GH;y++){g.moveTo(CELL,y*CELL);g.lineTo(W-CELL,y*CELL)}g.stroke();
   if(ED.mirror){g.strokeStyle='rgba(255,176,32,.25)';g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();if(ED.mirror!==2){g.moveTo(W/2,0);g.lineTo(W/2,H)}if(ED.mirror>=2){g.moveTo(0,H/2);g.lineTo(W,H/2)}g.stroke();g.setLineDash([])}
   let k=0;g.font='700 20px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(ED.rows[y][x]==='S'){const C=COLORS[k%MAXP];k++;const cx=x*CELL+25,cy=y*CELL+25;g.fillStyle=C.c+'55';g.beginPath();g.arc(cx,cy,20,0,7);g.fill();g.strokeStyle=C.c;g.lineWidth=3;g.stroke();g.fillStyle='#fff';g.fillText(k,cx,cy+1)}
   g.textBaseline='alphabetic';
-  if(ED.hover>=0&&!touchLayout){const hx=ED.hover%GW,hy=(ED.hover/GW)|0;g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;for(const [px,py] of edMirrors(hx,hy)){g.strokeRect(px*CELL+2,py*CELL+2,CELL-4,CELL-4)}}
+  if(ED.hover>=0&&!touchLayout){const hx=ED.hover%GW,hy=(ED.hover/GW)|0;g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;const br=edBrush();for(const [px,py] of edMirrors(hx,hy)){g.strokeRect(px*CELL+2,py*CELL+2,CELL-4,CELL-4);
+    if(br in SHAPE_CH){const P=shapePts(SHAPE_CH[edMirCh(br,px!==hx,py!==hy)],px*CELL,py*CELL);g.fillStyle='rgba(255,255,230,.35)';g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.fill()}}}
 }
 $('edOpen').addEventListener('click',()=>openEditor(false));
 $('edBack').addEventListener('click',closeEditor);
 $('edMore').addEventListener('click',e=>{e.stopPropagation();$('edMenu').classList.toggle('hide')});
 document.addEventListener('click',e=>{const m=$('edMenu');if(!m.classList.contains('hide')&&!(e.target.closest&&e.target.closest('#edMore'))&&!(e.target.id==='edDel'&&ED.delArm))m.classList.add('hide')});
-$('edTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()});
+$('edTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()});
 cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});
 $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
 $('edUndo').addEventListener('click',edUndo);
@@ -1903,7 +1955,7 @@ function guestRoundStats(g){$('rrT').innerHTML=rTitle(g.rt);$('rrTab').innerHTML
 const CD_LEN=3.4;// round title, then 3, 2, 1, Go
 function startMatch(){
   if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
-  cfg={slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,bigAny:BIGRND[bigIdx].v};
+  cfg={slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,puRnd:PUMODES[pumIdx].v===1,bigAny:BIGRND[bigIdx].v};
   TUNE.bounces=cfg.bounces;
   cfg.slots.forEach((s,i)=>{NAMES[i]=s.c!=='Off'&&!isBotC(s.c)?cleanName(s.name).trim():''});
   TUNE.speed=SPEEDS[spdIdx].v;
@@ -2006,8 +2058,8 @@ if(!store.get('lv5',0)){const up=v=>v==='Bot: Hard'?'Bot: Insane':v==='Bot: Norm
   slotCfg=slotCfg.map(x=>typeof x==='string'?up(x):x&&typeof x==='object'?{...x,c:up(x.c),lb:up(x.lb)}:x);store.set('lv5',1);store.set('slots3',slotCfg)}
 slotCfg=slotCfg.map(normSlot);slotCfg.forEach((s,i)=>{if(s.team==null)s.team=i%2});
 if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>isKeysOnly(s.c));if(i>=0)slotCfg[i].c='Touch'}
-pzIdx=store.get('pz',0)===1?1:0;let modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=store.get('map',-1),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);
-function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb,keys:s.keys,team:s.team}));store.set('wins',winIdx);store.set('pz',pzIdx);store.set('aim',aimIdx);store.set('mode',modeIdx);store.set('bnc',bncIdx);store.set('self',selfIdx);store.set('ff',ffIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx);store.set('pu',puIdx);store.set('blast',blastIdx);store.set('bigAny',bigIdx);store.set('puOff',puOff)}
+pzIdx=store.get('pz',0)===1?1:0;let modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=store.get('map',-1),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);
+function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb,keys:s.keys,team:s.team}));store.set('wins',winIdx);store.set('pz',pzIdx);store.set('aim',aimIdx);store.set('mode',modeIdx);store.set('bnc',bncIdx);store.set('self',selfIdx);store.set('ff',ffIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx);store.set('pu',puIdx);store.set('blast',blastIdx);store.set('chain',chainIdx);store.set('pum',pumIdx);store.set('bigAny',bigIdx);store.set('puOff',puOff)}
 const isBotC=c=>c.startsWith('Bot');
 const usesMouse=c=>isKeysOnly(c);
 function playerCtls(){return isTouchDev?['Touch','Gamepad','WASD','Arrows','Custom keys']:['WASD','Arrows','Custom keys','Gamepad']}
@@ -2056,7 +2108,7 @@ function renderLobby(){
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (8)':'');$('o-hp').textContent=HPS[hpIdx].n;$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups'].join(' · ');
+  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (8)':'');$('o-hp').textContent=HPS[hpIdx].n;$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups'].join(' · ');
   const pm=mapIdx<0?0:mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
@@ -2099,7 +2151,7 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='st'){const k=STYLE_NAMES.indexOf(s.style);s.style=STYLE_NAMES[(k+d+STYLE_NAMES.length)%STYLE_NAMES.length];SFX.blip(1.2)}
   saveLobby();renderLobby()});
 $('slots').addEventListener('input',e=>{const el=e.target;if(!el.classList.contains('nm'))return;const s=slotCfg[+el.dataset.s];if(!s)return;const v=cleanName(el.value);if(v!==el.value)el.value=v;s.name=v;saveLobby()});
-const OPTS={pu:[()=>puIdx,v=>puIdx=v,PU_RATES.length],blast:[()=>blastIdx,v=>blastIdx=v,BLASTS.length],big:[()=>bigIdx,v=>bigIdx=v,BIGRND.length],pz:[()=>pzIdx,v=>pzIdx=v,2],mode:[()=>modeIdx,v=>modeIdx=v,MODES.length],bnc:[()=>bncIdx,v=>bncIdx=v,BOUNCES.length],self:[()=>selfIdx,v=>selfIdx=v,2],ff:[()=>ffIdx,v=>ffIdx=v,2],aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
+const OPTS={pu:[()=>puIdx,v=>puIdx=v,PU_RATES.length],blast:[()=>blastIdx,v=>blastIdx=v,BLASTS.length],chain:[()=>chainIdx,v=>chainIdx=v,CHAINS.length],pum:[()=>pumIdx,v=>pumIdx=v,PUMODES.length],big:[()=>bigIdx,v=>bigIdx=v,BIGRND.length],pz:[()=>pzIdx,v=>pzIdx=v,2],mode:[()=>modeIdx,v=>modeIdx=v,MODES.length],bnc:[()=>bncIdx,v=>bncIdx=v,BOUNCES.length],self:[()=>selfIdx,v=>selfIdx=v,2],ff:[()=>ffIdx,v=>ffIdx=v,2],aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
 document.querySelectorAll('.opt button[data-o]').forEach(b=>b.addEventListener('click',()=>{initAudio();SFX.blip(1.2);const d=+b.dataset.d,o=b.dataset.o;
   if(o==='map'){const n=allMaps().length;mapIdx=((mapIdx+1+d+n+1)%(n+1))-1}else{const [g,s,n]=OPTS[o];s((g()+d+n)%n)}
   saveLobby();renderLobby()}));
@@ -2121,7 +2173,7 @@ function tryStart(){
 $('start').addEventListener('click',tryStart);
 {const rb=$('rulesBox');if(localStorage.getItem('ww0.rulesOpen')==='1')rb.open=true;rb.addEventListener('toggle',()=>{localStorage.setItem('ww0.rulesOpen',rb.open?'1':'0');SFX.blip&&SFX.blip(.5)})}
 $('reset').addEventListener('click',()=>{// settings back to default; players too, except friends who are connected online
-  pzIdx=0;aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;puIdx=2;blastIdx=0;bigIdx=0;puOff=[];binding=null;
+  pzIdx=0;aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;puIdx=2;blastIdx=0;chainIdx=0;pumIdx=0;bigIdx=0;puOff=[];binding=null;
   const def=[isTouchDev?'Touch':'WASD','Bot: Normal','Bot: Normal','Off','Off','Off','Off','Off'];
   slotCfg=slotCfg.map((s,i)=>s.c==='Online'?s:normSlot({c:def[i]}));
   saveLobby();renderLobby()});
@@ -2271,7 +2323,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const mi=saveShared(ent);if(mi<0)return;SFX.blip(1.3);if(b.dataset.lvp&&NET.mode==='host'){mapIdx=mi;saveLobby();renderLobby();hostSend(performance.now(),true)}renderShare()});
 // ================= level gallery (website): Firebase Firestore over plain REST; players get an invisible anonymous sign-in so they can delete their own uploads =================
 // admins: gallery IDs (anonymous uids) that may remove ANY level; the Firestore rules hold the same list
-const GAL={admins:[],key:'AIzaSyBJ4C7ktzYWTuoUp1MiHEkFgr6yuCcygN8',pid:'ww0-levels',list:[],next:null,mine:false,busy:false};
+const GAL={admins:['65qnED2667hwZeJHcXCDs5cCqa92','KZdAulZBfHSOGJV47pg0sG8QSWI2'],key:'AIzaSyBJ4C7ktzYWTuoUp1MiHEkFgr6yuCcygN8',pid:'ww0-levels',list:[],next:null,mine:false,busy:false};
 const GAL_DOCS=()=>`https://firestore.googleapis.com/v1/projects/${GAL.pid}/databases/(default)/documents`;
 const BAD_NAMES=['my level','untitled','level','imported','new level','my level copy'];
 const galNameOk=n=>{n=String(n||'').trim();return n.length>=3&&n.length<=20&&!BAD_NAMES.includes(n.toLowerCase())&&!/ copy$/i.test(n)};
@@ -2296,6 +2348,7 @@ function drawMini(cv,rows){const gh=rows.length,gw=rows[0].length;MINI.width=gw*
   g.fillStyle='#3b4430';g.fillRect(0,0,MINI.width,MINI.height);g.fillStyle='rgba(255,255,230,.05)';for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if((x+y)%2)g.fillRect(x*CELL,y*CELL,CELL,CELL);
   let k=0;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const ch=rows[y][x],X=x*CELL,Y=y*CELL;
     if(ch==='#'){g.fillStyle='#8f8670';g.fillRect(X,Y,CELL,CELL);g.fillStyle='#b7ab8c';g.fillRect(X+2,Y+2,CELL-4,CELL-12)}
+    else if(ch in SHAPE_CH){const P=shapePts(SHAPE_CH[ch],X,Y);g.fillStyle='#b7ab8c';g.strokeStyle='#8f8670';g.lineWidth=3;g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fill();g.stroke()}
     else if(ch==='o'){g.fillStyle='#060705';g.beginPath();g.arc(X+25,Y+25,21,0,7);g.fill()}
     else if(ch in BLK_CH){const f=BLK_CH[ch];drawBlock(g,y*gw+x,f,f&B_ONE?1:3,3,X+2,Y+2);if(f&B_EXP){g.strokeStyle='#d8322a';g.lineWidth=5;g.beginPath();g.moveTo(X+10,Y+8);g.lineTo(X+40,Y+34);g.moveTo(X+40,Y+8);g.lineTo(X+10,Y+34);g.stroke()}}
     else if(ch==='S'){const C=COLORS[k++%MAXP];g.fillStyle=C.c;g.beginPath();g.arc(X+25,Y+25,16,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}
@@ -2532,7 +2585,7 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,ba:bigIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kick:[...NET.kicked].slice(-20),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,ba:bigIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kick:[...NET.kicked].slice(-20),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(t.ang*100),Math.round(t.tur*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0]),
@@ -2608,7 +2661,7 @@ function renderGuest(lb){
 ''; $('gRules').innerHTML=rulesHTML(lb);
 }
 function rulesHTML(lb){if(!lb)return '';const r=[['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
-  r.push(['First to',num(lb.w,1,10)],['Health',String(lb.hp||'')],['Tank speed',String(lb.sp||'')],['Aiming',lb.aim===0?'Off':'On'],['Ricochets',num(lb.bnc,0,3)],['Self-hits',lb.self===1?'Off':'On'],['Arena',String(lb.m||'')],['Power ups',(PU_RATES[lb.pu|0]||PU_RATES[2]).n+(Array.isArray(lb.puo)&&lb.puo.length&&lb.pu?' (not '+lb.puo.filter(k=>PU[k]).map(k=>PU[k].n.toLowerCase()).join(', ')+')':'')],['Crate blast size',(BLASTS[lb.br|0]||BLASTS[0]).n],['Online pause',lb.pz?'Anyone':'Host only']);
+  r.push(['First to',num(lb.w,1,10)],['Health',String(lb.hp||'')],['Tank speed',String(lb.sp||'')],['Aiming',lb.aim===0?'Off':'On'],['Ricochets',num(lb.bnc,0,3)],['Self-hits',lb.self===1?'Off':'On'],['Arena',String(lb.m||'')],['Power ups',(PU_RATES[lb.pu|0]||PU_RATES[2]).n+(Array.isArray(lb.puo)&&lb.puo.length&&lb.pu?' (not '+lb.puo.filter(k=>PU[k]).map(k=>PU[k].n.toLowerCase()).join(', ')+')':'')],['Power up spots',(PUMODES[lb.pm|0]||PUMODES[0]).n],['Crate blast size',(BLASTS[lb.br|0]||BLASTS[0]).n],['Crate chain reach',(CHAINS[lb.cr|0]||CHAINS[0]).n],['Online pause',lb.pz?'Anyone':'Host only']);
   return r.map(([a,b])=>`<div><span>${esc(a)}:</span> <b>${esc(String(b))}</b></div>`).join('')}
 function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)&&NET.aim!==false?' + mouse':'')}
 const myName=()=>cleanName($('gName').value).trim();
@@ -2839,6 +2892,8 @@ function spawnPickups(){const on=PU_KEYS.filter(k=>!(cfg.puOff||[]).includes(k))
     if(tanks.some(t=>t.alive&&Math.hypot(t.x-x,t.y-y)<200))return false;if(pickups.some(p=>Math.hypot(p.x-x,p.y-y)<CELL*3))return false;
     if(map.spawns.some(p=>Math.hypot(p.x-x,p.y-y)<CELL*2.5))return false;return true};
   const cand=[];for(let c=0;c<NC;c++){const x=c%GW,y=(c/GW)|0,m=(GH-1-y)*GW+(GW-1-x);if(m<c)continue;if(!ok(c)||!ok(m))continue;if(m!==c&&Math.hypot((GW-1-2*x),(GH-1-2*y))<4)continue;cand.push([c,m])}
+  if(cfg.puRnd){const one=[];for(let c=0;c<NC;c++)if(ok(c))one.push(c);if(!one.length)return;const c=pick(one);// Random: one pickup anywhere, any kind
+    pickups.push({id:++puId,k:pick(on),x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,age:0});SFX.puSpawn((c%GW)*CELL);return}
   if(!cand.length)return;const [a,b]=pick(cand);const k=pick(on);const cells=a===b?[a]:[a,b];if(pickups.length+cells.length>R.max)return;
   for(const c of cells)pickups.push({id:++puId,k,x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,age:0});SFX.puSpawn((a%GW)*CELL)}
 function updatePickups(dt){if(!cfg||!cfg.pu)return;const R=PU_RATE[cfg.pu];
@@ -2919,7 +2974,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS}};
+window.__ww0={geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>
