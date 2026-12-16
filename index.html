@@ -113,6 +113,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .lvshare select{height:36px;border-radius:8px;border:1px solid var(--line);background:#14170f;color:var(--ink);padding:0 8px;font:600 14px "Chakra Petch",sans-serif;max-width:100%}
 .lvshare .lv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lvshare .lv span{flex:1 1 160px;color:var(--dim)}.lvshare .lv b{color:var(--ink)}
 .lvshare button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:13px;font-weight:700}
+.recbox{margin-top:14px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.recbox small{display:block;color:var(--dim);margin-top:6px}#recMsg{font-size:13px;color:#9fe08a;min-height:1em}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;padding:0 12px 12px}
 .playRow{justify-content:flex-end}.playRow #reset{margin-left:0}.playRow .go{margin-left:0}
 .err.shake{animation:hurt .35s}
@@ -374,6 +375,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
         <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
       </div>
+      <div class="recbox"><b>Play recorder</b> <span id="recInfo"></span><div class="row" style="margin:6px 0 0"><button class="ghost" id="recOn"></button><button class="ghost" id="recDl">Download recording</button><button class="ghost" id="recClr">Clear</button></div><small>Records how the people on this device play (movement, aim, shots, no names) so the bots can be tuned to play more like humans. Send the file to Claude.</small><div id="recMsg"></div></div>
       <div class="row"><button class="go" id="sDone" style="margin:0"><span class="gp" data-k="e"></span>Done</button></div>
     </div>
   </section>
@@ -401,7 +403,7 @@ const SPEEDS=[{n:'Slow',v:150},{n:'Normal',v:190},{n:'Fast',v:235}];
 const HPS=[{n:'One shot',v:1},{n:'2 hits',v:2},{n:'3 hits',v:3},{n:'5 hits',v:5}];
 const WINS=[3,5,7,10];
 const COLORS=[{n:'Orange',c:'#ff7a2f',d:'#a8410f',l:'#ffb27f'},{n:'Cyan',c:'#2fc8ff',d:'#0f6f97',l:'#98e5ff'},{n:'Lime',c:'#a9e83a',d:'#5d8a12',l:'#d6ff8f'},{n:'Pink',c:'#ff4fa3',d:'#9c1d5c',l:'#ffa3cf'},{n:'Violet',c:'#a274ff',d:'#5a2fb0',l:'#d2bcff'},{n:'Yellow',c:'#ffdb3a',d:'#a8860c',l:'#fff0a0'},{n:'Mint',c:'#3ae6a6',d:'#11865c',l:'#a6f7d6'},{n:'Silver',c:'#d8dde4',d:'#7d8692',l:'#ffffff'}];
-const LEVELS=['Easy','Normal','Hard','Brutal'];
+const LEVELS=['Easy','Normal','Hard','Insane','Brutal'];
 const PLAYER_CTL=['WASD','Arrows','Custom keys','Gamepad','Touch'];
 // keyboard-only players: the turret follows where you drive; hold the aim key to keep it pointed while you move
 const KEYSETS={'WASD':{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',fire:'Space',hold:'ShiftLeft'},'Arrows':{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',fire:'Enter',hold:'ShiftRight'}};
@@ -424,13 +426,15 @@ const NAMES=Array(MAXP).fill('');// player names for the current match
 const pname=slot=>NAMES[slot]||(COLORS[slot]?COLORS[slot].n:'');
 // skill = how well a bot plays. style = how it plays.
 const SKILL={
-  Easy:  {react:.38,aimErr:.2, lead:.5, dodge:.15,fore:.35,bank:0,  bankN:0, bankEvery:9,  fireTol:.2, cover:.35,safe:false,choke:0.15,preaim:false},
-  Normal:{react:.2, aimErr:.08,lead:.8, dodge:.5, fore:.5, bank:.45,bankN:32,bankEvery:.9, fireTol:.11,cover:.75,safe:true, choke:0.5,preaim:false},
-  Hard:  {react:.11,aimErr:.03,lead:1,  dodge:.85,fore:.7, bank:.8, bankN:64,bankEvery:.5, fireTol:.07,cover:1,  safe:true, choke:0.85,preaim:true},
-  Brutal:{react:.06,aimErr:.012,lead:1, dodge:.97,fore:.9, bank:1,  bankN:96,bankEvery:.3, fireTol:.05,cover:1,  safe:true, choke:1,preaim:true}};
+  // aimV = how fast the turret swings (rad/s), smooth = how quickly driving changes direction: both a bit slower than a perfect machine
+  Easy:  {react:.38,aimErr:.24, lead:.5, dodge:.15,fore:.35,bank:0,  bankN:0, bankEvery:9,  fireTol:.2, cover:.35,safe:false,choke:0.15,preaim:false,aimV:5,smooth:6},
+  Normal:{react:.28,aimErr:.15, lead:.65,dodge:.32,fore:.42,bank:.2, bankN:16,bankEvery:2,  fireTol:.15,cover:.55,safe:true, choke:0.3, preaim:false,aimV:6,smooth:7},
+  Hard:  {react:.2, aimErr:.095,lead:.8, dodge:.5, fore:.5, bank:.45,bankN:32,bankEvery:.9, fireTol:.11,cover:.75,safe:true, choke:0.5, preaim:false,aimV:7.5,smooth:8},
+  Insane:{react:.11,aimErr:.04, lead:1,  dodge:.85,fore:.7, bank:.8, bankN:64,bankEvery:.5, fireTol:.07,cover:1,  safe:true, choke:0.85,preaim:true,aimV:9,smooth:10},
+  Brutal:{react:.06,aimErr:.014,lead:1,  dodge:.97,fore:.9, bank:1,  bankN:96,bankEvery:.3, fireTol:.05,cover:1,  safe:true, choke:1,   preaim:true,aimV:10.5,smooth:13}};
 // Aiming off: people drive tank-style and swing the whole hull to shoot, which is slow and clumsy.
 // Bots get the same kind of handicap (slower to react, sloppier aim, slower to turn), most of all on the easier levels.
-const AIMOFF_NERF={Easy:[1.8,.13,.35,.55,.55],Normal:[1.6,.07,.5,.7,.7],Hard:[1.3,.035,.75,.85,.88],Brutal:[1.12,.015,.9,.95,1]};
+const AIMOFF_NERF={Easy:[1.8,.13,.35,.55,.55],Normal:[1.7,.1,.42,.62,.62],Hard:[1.6,.07,.5,.7,.7],Insane:[1.3,.035,.75,.85,.88],Brutal:[1.12,.015,.9,.95,1]};
 function aimOffSkill(S,level){const [r,e,d,l,tk]=AIMOFF_NERF[level];return {...S,react:S.react*r,aimErr:S.aimErr+e,dodge:S.dodge*d,lead:S.lead*l,turnK:tk}}
 const STYLES={
   Hunter:   {aggro:.9, keep:190,cover:.25,bankLove:.5,strafe:.6,patience:.2,d:'Rushes in and keeps pressure on'},
@@ -1426,7 +1430,8 @@ function updateTank(t,dt){
   if(!t.alive){t.hurtV=Math.max(0,t.hurtV-dt*2.2);
     if(t.fireT>0){t.fireT-=dt;if(Math.random()<.5)parts.push({k:'fire',x:t.x+rnd(-12,12),y:t.y+rnd(-12,12),vx:rnd(-10,10),vy:rnd(-30,-10),life:rnd(.25,.5),age:0,r:rnd(8,14)})}
     if(t.wreckSmoke>0){t.wreckSmoke-=dt;t.smokeT-=dt;if(t.smokeT<0){t.smokeT=.09;parts.push({k:'smoke',x:t.x+rnd(-8,8),y:t.y+rnd(-8,8),vx:rnd(-10,10)+12,vy:rnd(-25,-10),life:rnd(1,1.8),age:0,r:rnd(8,14),g:26,dark:true})}}return}
-  const I=(state==='play')?readInput(t):{mx:0,my:0,aim:null,fire:false};
+  let I=(state==='play')?readInput(t):{mx:0,my:0,aim:null,fire:false};
+  if(t.bot&&t.bot.S.smooth){const k=Math.min(1,dt*t.bot.S.smooth);t.smx=(t.smx||0)+(I.mx-(t.smx||0))*k;t.smy=(t.smy||0)+(I.my-(t.smy||0))*k;I={...I,mx:t.smx,my:t.smy}}
   driveVel(t,I,dt);afterMove(t,I,dt);
 }
 function driveVel(t,I,dt){
@@ -1472,8 +1477,10 @@ function afterMove(t,I,dt){
   const moved=Math.hypot(t.x-ox,t.y-oy);t.tread+=moved;
   if(I.aim!=null)t.aimWant=I.aim;
   else if(t.bot&&aimOn()&&Math.hypot(I.mx,I.my)>.1)t.aimWant=Math.atan2(I.my,I.mx);
-  if(t.aimWant!=null)t.tur=rotTo(t.tur,t.aimWant,TUNE.turretTurn*dt);
-  if(I.fire&&fire(t)&&t.human&&state==='play')learnShot(t);
+  if(t.aimWant!=null){if(t.bot&&t.bot.S.aimV){const d=angDiff(t.tur,t.aimWant),v=clamp(d*9,-t.bot.S.aimV,t.bot.S.aimV);t.tur+=Math.abs(v*dt)>Math.abs(d)?d:v*dt}// bots ease into their aim instead of snapping
+    else t.tur=rotTo(t.tur,t.aimWant,TUNE.turretTurn*dt)}
+  if(t.human)t.lastI=I;
+  if(I.fire&&fire(t)&&t.human&&state==='play'){learnShot(t);recShot(t)}
   t.cd-=dt;t.flash=Math.max(0,t.flash-dt*4);t.recoil=Math.max(0,t.recoil-dt*6);t.hurtV=Math.max(0,t.hurtV-dt*2.2);
   if(t.pu&&t.pu.t!=null&&state==='play'){t.pu.t-=dt;if(t.pu.t<=0){if(t.pu.k==='repair'&&t.hp<cfg.hp){t.hp++;parts.push({k:'text',x:t.x,y:t.y-50,vx:0,vy:-60,life:.9,age:0,s:'+1',c:PU.repair.c});SFX.pick(t.x,1.3);sparkBurst(t.x,t.y,14,PU.repair.c,260);hud()}t.pu=null}}
   if(puOf(t)==='speed'&&Math.hypot(t.vx,t.vy)>120&&Math.random()<.5)parts.push({k:'spark',x:t.x-t.vx*.08+rnd(-8,8),y:t.y-t.vy*.08+rnd(-8,8),vx:-t.vx*.6,vy:-t.vy*.6,life:.15,age:0,c:PU.speed.c});
@@ -1564,8 +1571,8 @@ function drawSpawn(g,t){// a beam of light drops the tank in, and a ring closes 
   g.globalAlpha=a*.7;g.drawImage(t.col.glow,t.x-60,t.y-60,120,120);g.globalAlpha=1}
 const BADGE_T=3.6;
 function badgeOf(t){const d=descOf(t);const on=/^Online/.test(d);const c=d.replace(/^Online( · )?/,'');
-  const ic=/^(Easy|Normal|Hard|Brutal)/.test(c)?'🤖':/Gamepad/.test(c)?'🎮':/mouse/.test(c)?'🖱':/keys/.test(c)?'⌨':/Touch/.test(c)?'👆':'';
-  return (on?'🌐 ':'')+(ic?ic+' ':'')+(/^(Easy|Normal|Hard|Brutal)/.test(c)?'AI '+c:c||'Online')}
+  const ic=/^(Easy|Normal|Hard|Insane|Brutal)/.test(c)?'🤖':/Gamepad/.test(c)?'🎮':/mouse/.test(c)?'🖱':/keys/.test(c)?'⌨':/Touch/.test(c)?'👆':'';
+  return (on?'🌐 ':'')+(ic?ic+' ':'')+(/^(Easy|Normal|Hard|Insane|Brutal)/.test(c)?'AI '+c:c||'Online')}
 function drawBadge(g,t){if(!t.alive||t.spawnT>BADGE_T)return;const a=clamp((BADGE_T-t.spawnT)/.4,0,1)*clamp(t.spawnT/.3,0,1);
   const txt=badgeOf(t);g.save();g.globalAlpha=a;g.font='700 13px "Chakra Petch",sans-serif';const w=g.measureText(txt).width+16,below=t.y<150,y=below?t.y+46:t.y-72;
   g.fillStyle='rgba(10,12,8,.82)';rr(g,t.x-w/2,y-11,w,22,11);g.fill();g.strokeStyle=t.col.c;g.lineWidth=1.5;g.stroke();
@@ -1958,6 +1965,8 @@ function cleanName(v){return typeof v==='string'?v.replace(/[\u0000-\u001f\u007f
 let slotCfg=store.get('slots3',null);
 if(!Array.isArray(slotCfg)||(slotCfg.length!==4&&slotCfg.length!==MAXP)){const old=store.get('slots2',null);slotCfg=Array.isArray(old)&&old.length===4?old:['WASD','Bot: Normal','Bot: Normal','Off']}
 while(slotCfg.length<MAXP)slotCfg.push({c:'Off'});
+if(!store.get('lv5',0)){const up=v=>v==='Bot: Hard'?'Bot: Insane':v==='Bot: Normal'?'Bot: Hard':v==='Hard'?'Insane':v==='Normal'?'Hard':v;// 5 levels now: old Normal is Hard, old Hard is Insane
+  slotCfg=slotCfg.map(x=>typeof x==='string'?up(x):x&&typeof x==='object'?{...x,c:up(x.c),lb:up(x.lb)}:x);store.set('lv5',1);store.set('slots3',slotCfg)}
 slotCfg=slotCfg.map(normSlot);slotCfg.forEach((s,i)=>{if(s.team==null)s.team=i%2});
 if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>isKeysOnly(s.c));if(i>=0)slotCfg[i].c='Touch'}
 pzIdx=store.get('pz',0)===1?1:0;let modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=store.get('map',-1),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);
@@ -2079,7 +2088,7 @@ $('resume').addEventListener('click',()=>pause(false));
 $('rcont').addEventListener('click',continueRound);
 // settings: reachable from the menu, the pause menu and a friend's menu
 let setFrom=null;
-function openSettings(){const from=['menu','pause','gleave','guest'].find(id=>!$(id).classList.contains('hide'));setFrom=from||null;if(from)$(from).classList.add('hide');
+function openSettings(){recUI();const from=['menu','pause','gleave','guest'].find(id=>!$(id).classList.contains('hide'));setFrom=from||null;if(from)$(from).classList.add('hide');
   $('sMus').value=Math.round(VOLM*100);$('sSfx').value=Math.round(VOLS*100);renderSettings();$('settings').classList.remove('hide')}
 function renderSettings(){$('sShake').textContent=SHAKE_ON?'On':'Off';$('sCam').textContent=cam.on?'On':'Off';$('sFlash').textContent=FLASH_LOW?'On':'Off';$('sSym').textContent=SYM_ON?'On':'Off'}
 $('sFlash').addEventListener('click',()=>{FLASH_LOW=!FLASH_LOW;localStorage.setItem('ww0.flash',FLASH_LOW?'1':'0');renderSettings()});
@@ -2472,7 +2481,7 @@ function guestPeersChange(){
 addEventListener('pagehide',()=>{if(NET.room&&NET.p2p&&NET.mode==='guest')try{NET.room.leave()}catch(_){}});// closing the tab says goodbye right away
 function renderGuestPlayers(){const g=NET.prev;const el=$('gPlayers');if(!el)return;if(!g||!Array.isArray(g.tk)){el.innerHTML='';return}const mk=myKeys();
   el.innerHTML=g.tk.filter(Array.isArray).slice().sort((a,b)=>a[0]-b[0]).map(x=>{const C=COLORS[x[0]]||COLORS[0];const nm=Array.isArray(g.nm)&&g.nm[x[0]]?cleanName(g.nm[x[0]]):C.n;const d=String(x[10]||'').slice(0,40);
-    return `<div class="prow" style="--pc:${C.c}"><b>${esc(nm)}${mk.includes(x[11])?' (you)':''}</b><small>${esc(/^(Easy|Normal|Hard|Brutal)/.test(d)?'AI '+d:d.replace(/^Online/,'🌐 Online'))}</small></div>`}).join('')}
+    return `<div class="prow" style="--pc:${C.c}"><b>${esc(nm)}${mk.includes(x[11])?' (you)':''}</b><small>${esc(/^(Easy|Normal|Hard|Insane|Brutal)/.test(d)?'AI '+d:d.replace(/^Online/,'🌐 Online'))}</small></div>`}).join('')}
 function guestToWait(){state='gwait';tanks=[];shells=[];parts=[];NET.snaps=[];NET.prev=null;NET.shellObjs=new Map();setMusicMode('menu');
   $('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');
   ['menu','over','pause','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('guest').classList.remove('hide')}
@@ -2556,7 +2565,7 @@ function applySnap(g){
   applyBlocks(g.bk);
   let dirty=newRound;
   for(const x of g.tk){if(!Array.isArray(x))continue;const t=tanks.find(q=>q.slot===x[0]);if(!t)continue;
-    t.team=x[12]===0||x[12]===1?x[12]:-1;t.tag=String(x[9]||'').slice(0,20);t.desc=String(x[10]||'').slice(0,30);t.label=t.tag;t.isBot=/^(Easy|Normal|Hard|Brutal) /.test(t.desc);
+    t.team=x[12]===0||x[12]===1?x[12]:-1;t.tag=String(x[9]||'').slice(0,20);t.desc=String(x[10]||'').slice(0,30);t.label=t.tag;t.isBot=/^(Easy|Normal|Hard|Insane|Brutal) /.test(t.desc);
     const hp=x[5]|0,alive=!!x[6];
     if(!newRound){
       if(alive&&hp<t.hp){fxHit(t,num(x[1],0,W),num(x[2],0,H),0,0,false,t.hp-hp);dirty=true}
@@ -2673,7 +2682,7 @@ let last=performance.now(),acc=0;
 function step(dt){
   DT=dt;
   if(state==='countdown'){const was=stTimer;stTimer-=dt;for(const n of [3,2,1])if(was>n*.8&&stTimer<=n*.8)announce('cd',n,0);if(stTimer<=0){state='play';announce('go',0,0)}}
-  if(state==='play'){learnT-=dt;if(learnT<=0){learnT=.25;learnSample()}}
+  if(state==='play'){learnT-=dt;if(learnT<=0){learnT=.25;learnSample()}recSample(dt)}
   if(state==='play'||state==='countdown'||state==='roundEnd'||state==='matchEnd'){
     tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);if(state==='play'){updatePickups(dt);musicCheck()}
     if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;hud()}}
@@ -2685,6 +2694,24 @@ function step(dt){
   engineSound();
 }
 let learnT=0,learnSaveT=0;
+// ---- play recorder (developer tool): samples every human tank 20 times a second, plus every shot ----
+const REC={on:store.get('recOn',false),rows:[],shots:[],rounds:0,t:0,acc:0,lastRound:-1};
+const r1=v=>Math.round(v),r2=v=>Math.round(v*100)/100;
+function recSample(dt){if(!REC.on||!cfg)return;REC.acc+=dt;REC.t+=dt;if(REC.acc<.05)return;REC.acc=0;if(REC.rows.length>72000)return;// ~1 hour cap
+  if(round!==REC.lastRound){REC.lastRound=round;REC.rounds++;REC.rows.push(['R',round,map.n||'',tanks.length,cfg.aim===false?0:1])}
+  for(const t of tanks){if(!t.human||!t.alive||t.ctrl==='Online')continue;const I=t.lastI||{};const f=nearestFoe(t);
+    const fv=f?los(t.x,t.y,f.x,f.y,TUNE.shellR):false;let th=0;for(const s of shells){if(s.owner===t)continue;const dx=t.x-s.x,dy=t.y-s.y,d=Math.hypot(dx,dy),sp=Math.hypot(s.vx,s.vy)||1;if(d<400&&(s.vx*dx+s.vy*dy)/(sp*d)>.9){th=1;break}}
+    REC.rows.push([r2(REC.t),t.slot,r1(t.x),r1(t.y),r1(t.vx),r1(t.vy),r2(t.ang),r2(t.tur),r2(I.mx||0),r2(I.my||0),I.aim==null?null:r2(I.aim),I.fire?1:0,f?r1(f.x):null,f?r1(f.y):null,f?r1(f.vx):null,f?r1(f.vy):null,fv?1:0,t.hp,th,t.ctrl])}}
+function recShot(t){if(!REC.on||!t.human||t.ctrl==='Online')return;const f=nearestFoe(t);REC.shots.push([r2(REC.t),t.slot,r2(t.tur),f?r2(Math.atan2(f.y-t.y,f.x-t.x)):null,f?r1(Math.hypot(f.x-t.x,f.y-t.y)):null,f&&los(t.x,t.y,f.x,f.y,TUNE.shellR)?1:0])}
+function recUI(){const min=REC.rows.length/20/60;$('recOn').textContent=REC.on?'⏺ Recording: On':'Recording: Off';$('recOn').classList.toggle('on',REC.on);$('recInfo').textContent=REC.rows.length?`${min.toFixed(1)} min recorded, ${REC.shots.length} shots`:'Nothing recorded yet.'}
+$('recOn').addEventListener('click',()=>{REC.on=!REC.on;store.set('recOn',REC.on);recUI();$('recMsg').textContent=REC.on?'Recording starts with your next round. Play normally, a few matches is plenty.':''});
+$('recClr').addEventListener('click',()=>{REC.rows=[];REC.shots=[];REC.rounds=0;recUI();$('recMsg').textContent='Cleared.'});
+$('recDl').addEventListener('click',async()=>{if(!REC.rows.length){$('recMsg').textContent='Play a round with recording on first.';return}
+  const data=JSON.stringify({ww0rec:1,cols:'t,slot,x,y,vx,vy,ang,tur,mx,my,aim,fire,foeX,foeY,foeVx,foeVy,foeVisible,hp,threat,ctrl',shotCols:'t,slot,tur,foeAngle,foeDist,foeVisible',speed:TUNE.speed,rows:REC.rows,shots:REC.shots});
+  const fn='ww0-recording-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';
+  if(window.claude&&typeof window.claude.use==='function'){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:fn,data});$('recMsg').textContent='Saved '+fn+'. Send it to Claude.'}catch(e){$('recMsg').textContent='Download was cancelled.'}return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('recMsg').textContent='Downloaded '+fn+'. Send it to Claude.'});
+recUI();
 // ---- power up pickups: they appear in pairs at mirrored spots, so no side is closer ----
 function puReach(){if(map.reach)return map.reach;const seen=new Uint8Array(NC),q=map.spawns.map(p=>cellOf(p.x,p.y));q.forEach(c=>seen[c]=1);
   while(q.length){const k=q.pop(),x=k%GW,y=(k/GW)|0;for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx,v=map.grid[nk];if(seen[nk]||!(v===0||(v===T_BLOCK&&!(map.bf[nk]&B_HOLE))))continue;seen[nk]=1;q.push(nk)}}
