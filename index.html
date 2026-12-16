@@ -114,6 +114,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .lvshare .lv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lvshare .lv span{flex:1 1 160px;color:var(--dim)}.lvshare .lv b{color:var(--ink)}
 .lvshare button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:13px;font-weight:700}
 .recbox{margin-top:14px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.recbox small{display:block;color:var(--dim);margin-top:6px}#recMsg{font-size:13px;color:#9fe08a;min-height:1em}
+.nmrow{display:flex;gap:4px;align-items:center}.nmrow .nm{flex:1;min-width:0}.lockb{height:30px;min-width:30px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:14px;margin-left:4px;vertical-align:middle}.lockb.on{border-color:var(--acc);background:#3d3420}.nm:disabled{opacity:.7}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;padding:0 12px 12px}
 .playRow{justify-content:flex-end}.playRow #reset{margin-left:0}.playRow .go{margin-left:0}
 .err.shake{animation:hurt .35s}
@@ -1989,6 +1990,10 @@ function padName(gp){if(!gp)return 'Controller';const id=String(gp.id||'');
   const n=id.replace(/\(.*$/,'').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i,'').trim();return n?n.slice(0,24):'Controller'}
 function padLabel(s){const gp=s.pad!=null?pads()[s.pad]:null;return gp?`🎮 ${esc(padName(gp))}`:'Press <kbd>A</kbd> on the controller for this tank'}
 function cyc(i,a,label,small){return `<div class="cyc${small?' small':''}"><button data-s="${i}" data-a="${a}" data-d="-1" aria-label="Previous">‹</button><span>${label}</span><button data-s="${i}" data-a="${a}" data-d="1" aria-label="Next">›</button></div>`}
+// while recording, the host can lock a name so each person's play stays under one name (only for this session)
+const lockKey=(s,i)=>s.c==='Online'?s.peer:'local:'+i;
+const nameLocked=(s,i)=>!!REC&&REC.on&&REC.locks.has(lockKey(s,i));
+const lockBtn=(s,i)=>!!REC&&REC.on&&NET.mode!=='guest'&&(s.name||nameLocked(s,i))?`<button class="lockb${nameLocked(s,i)?' on':''}" data-s="${i}" data-a="lock" title="${nameLocked(s,i)?'Name locked while recording. Click to unlock.':'Lock this name while recording'}">${nameLocked(s,i)?'🔒':'🔓'}</button>`:'';
 function slotHTML(s,i){
   const C=COLORS[i],on=s.c!=='Off',bot=isBotC(s.c),online=s.c==='Online';
   let h=`<div class="slot ${on?'':'off'}${swapSel===i?' swapping':''}" style="--pc:${C.c}"><div class="top">${on?`<button class="cname${swapSel===i?' hot':''}" data-s="${i}" data-a="swap" title="${swapSel===i?'Cancel swap':'Swap colors with another tank'}"><span class="sw"></span><b>${C.n}</b><i>⇄</i></button>`:`<span class="sw"></span><b>${C.n}</b>`}`;
@@ -2000,7 +2005,7 @@ function slotHTML(s,i){
   else if(swapSel===i)h+=`<div class="note">Pick the color to swap with.</div>`;
   if(on&&MODES[modeIdx].v){const T=TEAM_C[s.team]||TEAM_C[0];h+=`<button class="tmb" data-s="${i}" data-a="team" style="--tc:${T.c}" title="Switch team"><span></span>${T.n} team</button>`}
   if(!on)h+=`<div class="add"><button data-s="${i}" data-a="p">+ Player</button><button data-s="${i}" data-a="b">+ AI</button></div>`;
-  else if(online){h+=`<div class="info"><b>${esc(s.name||'Online friend')}</b><small>🌐 Online · ${esc(s.ctl?s.ctl+(isKeysOnly(s.ctl)&&AIMS[aimIdx].v?' + mouse':''):'joining…')}${pingHTML(s.peer)}<span class="rdy ${(NET.info.get(s.peer)||{}).rd?'on':'off'}">${(NET.info.get(s.peer)||{}).rd?'✓ Ready':'Not ready'}</span></small></div>`;
+  else if(online){h+=`<div class="info"><b>${esc(s.name||'Online friend')}${lockBtn(s,i)}</b><small>🌐 Online · ${esc(s.ctl?s.ctl+(isKeysOnly(s.ctl)&&AIMS[aimIdx].v?' + mouse':''):'joining…')}${pingHTML(s.peer)}<span class="rdy ${(NET.info.get(s.peer)||{}).rd?'on':'off'}">${(NET.info.get(s.peer)||{}).rd?'✓ Ready':'Not ready'}</span></small></div>`;
     if(kickAsk===i)h+=`<div class="kask">Remove ${esc(s.name||'this friend')} from the game?<div><button class="ghost sm" data-s="${i}" data-a="kick">Remove</button><button class="ghost sm" data-s="${i}" data-a="nokick">Cancel</button></div></div>`}
   else if(bot){h+=cyc(i,'lvl',s.c.slice(5));
     h+=cyc(i,'st',`<span title="${esc(s.style==='Copycat'?(learnedStyle()?'Plays like the people who play WW0 on this device':'Still learning: play a few more rounds yourself first'):STYLES[s.style]?STYLES[s.style].d:'A different style each match')}">Style: ${s.style}</span>`,true)}
@@ -2010,7 +2015,7 @@ function slotHTML(s,i){
       if(binding&&binding.i===i&&s.c==='Custom keys')h+=`<div class="padst wait">Press the key for <b>${KEY_ACTS[binding.k][1]}</b> <small>(tap anywhere to cancel)</small></div>`;
       else h+=`<div class="keyset">${KEY_ACTS.map(([a,n])=>`<span title="${n}"><kbd>${esc(keyName(k[a]))}</kbd><small>${n}</small></span>`).join('')}${s.c==='Custom keys'?`<button class="ghost sm" data-s="${i}" data-a="bind">Set keys</button>`:''}</div>`;
       h+=`<div class="note">${AIMS[aimIdx].v?'Aim with the mouse.':'Aiming is off: the turret follows where you drive.'}</div>`}
-    h+=`<input class="nm" data-s="${i}" maxlength="12" placeholder="Name (optional)" value="${esc(s.name)}" autocomplete="off" spellcheck="false" aria-label="${C.n} player name">`}
+    h+=`<div class="nmrow"><input class="nm" data-s="${i}" maxlength="12" placeholder="Name (optional)" value="${esc(s.name)}" autocomplete="off" spellcheck="false" aria-label="${C.n} player name"${nameLocked(s,i)?' disabled':''}>${lockBtn(s,i)}</div>`}
   return h+'</div>'}
 function renderLobby(){
   if(mapIdx>=allMaps().length)mapIdx=-1;
@@ -2055,6 +2060,7 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='b'){if(!isBotC(s.c)){s.c='Bot: '+s.lb;s.pad=null}SFX.blip(1.2)}
   else if(a==='ctl'){binding=null;const L=playerCtls();s.c=L[(L.indexOf(s.c)+d+L.length)%L.length];s.lp=s.c;if(s.c!=='Gamepad')s.pad=null;SFX.blip(1.2)}
   else if(a==='lvl'){const k=LEVELS.indexOf(s.c.slice(5));s.lb=LEVELS[(k+d+LEVELS.length)%LEVELS.length];s.c='Bot: '+s.lb;SFX.blip(1.2)}
+  else if(a==='lock'){const k=lockKey(s,i);if(REC.locks.has(k))REC.locks.delete(k);else if(s.name){REC.locks.set(k,s.name);if(s.c==='Online')notice(`While recording, ${s.name} keeps this name`,i)}}
   else if(a==='team'){s.team=s.team===0?1:0}
   else if(a==='bind'){binding={i,k:0,keys:{}};SFX.blip(1.2)}
   else if(a==='st'){const k=STYLE_NAMES.indexOf(s.style);s.style=STYLE_NAMES[(k+d+STYLE_NAMES.length)%STYLE_NAMES.length];SFX.blip(1.2)}
@@ -2317,7 +2323,7 @@ function refreshKeys(){const gp=guestPeers(),m=new Map(),used=new Set();
   NET.peerKey=m}
 function liveGuests(){refreshKeys();const now=Date.now(),seen=NET.seenAt||(NET.seenAt=new Map());const live=new Set(),pres=new Set();NET.keyPeer=NET.keyPeer||new Map();
   for(const p of guestPeers()){const k=keyOf(p);if(!freshP(p))continue;NET.keyPeer.set(k,p.peer);if(NET.kicked.has(k))continue;seen.set(k,now);live.add(k);pres.add(k);
-    const P=p.presence,nm=cleanName(P.nm),ctl=GUEST_CTL.includes(P.ctl)?P.ctl:'';const old=NET.info.get(k);
+    const P=p.presence,nm=REC.on&&REC.locks.has(k)?REC.locks.get(k):cleanName(P.nm),ctl=GUEST_CTL.includes(P.ctl)?P.ctl:'';const old=NET.info.get(k);
     NET.info.set(k,{nm,ctl,rd:P.rd===1,rt:typeof P.rt==='number'&&isFinite(P.rt)?clamp(P.rt|0,0,9999):(old?old.rt:0),pt:typeof P.pt==='number'&&isFinite(P.pt)?P.pt:0});
     if(Array.isArray(P.ch)){const first=!NET.chSeen.has(k);let last=NET.chSeen.get(k)||0;for(const e of P.ch){if(!Array.isArray(e))continue;const q=e[0]|0;if(q>last){last=q;if(!first){const t=tankOfKey(k);hostChat(gName(k)==='A friend'?'Friend':gName(k),t?t.slot:slotOfKey(k),cleanChat(e[1]))}}}NET.chSeen.set(k,last)}
     if(typeof P.pr==='number'){const first=!NET.prSeen.has(k),q=P.pr|0;if(!first&&q>NET.prSeen.get(k))pauseReq(k);NET.prSeen.set(k,q)}
@@ -2698,7 +2704,7 @@ function step(dt){
 }
 let learnT=0,learnSaveT=0;
 // ---- play recorder (developer tool): samples every human tank 20 times a second, plus every shot ----
-const REC={on:store.get('recOn',false),rows:[],shots:[],rounds:0,t:0,acc:0,lastRound:-1};
+var REC={locks:new Map(),on:store.get('recOn',false),rows:[],shots:[],rounds:0,t:0,acc:0,lastRound:-1};
 const r1=v=>Math.round(v),r2=v=>Math.round(v*100)/100;
 function recSample(dt){if(!REC.on||!cfg)return;REC.acc+=dt;REC.t+=dt;if(REC.acc<.05)return;REC.acc=0;if(REC.rows.length>72000)return;// ~1 hour cap
   const ping=t=>t.ctrl==='Online'?((NET.info.get(t.peer)||{}).rt|0):0;
@@ -2710,7 +2716,7 @@ function recSample(dt){if(!REC.on||!cfg)return;REC.acc+=dt;REC.t+=dt;if(REC.acc<
     REC.rows.push([r2(REC.t),t.slot,r1(t.x),r1(t.y),r1(t.vx),r1(t.vy),r2(t.ang),r2(t.tur),r2(I.mx||0),r2(I.my||0),I.aim==null?null:r2(I.aim),I.fire?1:0,f?r1(f.x):null,f?r1(f.y):null,f?r1(f.vx):null,f?r1(f.vy):null,fv?1:0,t.hp,th,t.ctrl,ping(t)])}}
 function recShot(t){if(!REC.on||!t.human)return;const f=nearestFoe(t);REC.shots.push([r2(REC.t),t.slot,r2(t.tur),f?r2(Math.atan2(f.y-t.y,f.x-t.x)):null,f?r1(Math.hypot(f.x-t.x,f.y-t.y)):null,f&&los(t.x,t.y,f.x,f.y,TUNE.shellR)?1:0])}
 function recUI(){const min=REC.rows.length/20/60;$('recOn').textContent=REC.on?'⏺ Recording: On':'Recording: Off';$('recOn').classList.toggle('on',REC.on);$('recInfo').textContent=REC.rows.length?`${min.toFixed(1)} min recorded, ${REC.shots.length} shots`:'Nothing recorded yet.'}
-$('recOn').addEventListener('click',()=>{REC.on=!REC.on;store.set('recOn',REC.on);recUI();$('recMsg').textContent=REC.on?'Recording starts with your next round. Play normally, a few matches is plenty.':''});
+$('recOn').addEventListener('click',()=>{REC.on=!REC.on;if(!REC.on)REC.locks.clear();store.set('recOn',REC.on);recUI();$('recMsg').textContent=REC.on?'Recording starts with your next round. Play normally, a few matches is plenty.':''});
 $('recClr').addEventListener('click',()=>{REC.rows=[];REC.shots=[];REC.rounds=0;recUI();$('recMsg').textContent='Cleared.'});
 $('recDl').addEventListener('click',async()=>{if(REC.last){REC.rows.push(['S',REC.lastRound,REC.last]);REC.last=null}if(!REC.rows.length){$('recMsg').textContent='Play a round with recording on first.';return}
   const data=JSON.stringify({ww0rec:1,ww0ver:2,note:'R rows = round start [R,round,map,tanks,aim,humans[slot,name,ctrl,pingMs],bots[slot,level,style]]; S rows = round end [S,round,[slot,name,shots,hits,kills,alive,hp]]',cols:'t,slot,x,y,vx,vy,ang,tur,mx,my,aim,fire,foeX,foeY,foeVx,foeVy,foeVisible,hp,threat,ctrl,pingMs',shotCols:'t,slot,tur,foeAngle,foeDist,foeVisible',speed:TUNE.speed,rows:REC.rows,shots:REC.shots});
