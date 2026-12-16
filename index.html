@@ -105,6 +105,8 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .rulesBox{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
 .rulesBox summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:17px}
 .rulesBox summary::-webkit-details-marker{display:none}
+.lmTile button{grid-column:1/-1;height:40px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-weight:700}
+.presets{display:flex;gap:4px;padding:0 12px 8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--dim)}.presets button{height:28px;padding:0 10px;border:1px dashed var(--line);border-radius:14px;background:transparent;font-size:13px;font-weight:700}.presets button.on{border-style:solid;border-color:var(--acc);color:var(--acc)}
 .rtabs{display:flex;gap:4px;padding:0 12px 8px;flex-wrap:wrap}.rtabs button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:#2a3121;font-size:14px;font-weight:700;color:var(--dim)}
 .rtabs button.on{background:#3d3420;border-color:var(--acc);color:var(--acc)}
 #rGrid[data-show=m]>[data-c]:not([data-c=m]),#rGrid[data-show=t]>[data-c]:not([data-c=t]),#rGrid[data-show=a]>[data-c]:not([data-c=a]),#rGrid[data-show=p]>[data-c]:not([data-c=p]){display:none}
@@ -125,13 +127,13 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .gcard{border:1px solid var(--line);border-radius:12px;padding:8px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:6px}
 .gcard canvas,#galUpPrev{position:static;height:auto;display:block;width:100%;aspect-ratio:16/9;border-radius:6px;background:#2d3326}
-.gcard .gt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.gcard .gt b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcard small{color:var(--dim)}
+.gcard .gt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.gcard .gt b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcard small{color:var(--dim)}
 .gcard .gb{display:flex;flex-wrap:wrap;gap:4px}.gcard .gb button{height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:13px;font-weight:700}
 .gcard.sel{border-color:var(--acc)}
 .gcard .gb button.del{margin-left:auto;color:#ff8a7a}.gcard .gb button.done{color:#9fe08a}
 .guck{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:14px;margin:12px 0 4px;color:var(--dim)}.guck input{width:20px;height:20px;flex:none;margin-top:2px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;padding:0 12px 12px}
-.playRow{justify-content:flex-end}.playRow #reset{margin-left:0}.playRow .go{margin-left:0}
+.playRow{justify-content:flex-end}.playRow .tools{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}.playRow .tools button{height:38px!important;min-height:0!important;padding:0 11px!important;font-size:14px!important;margin:0!important}.playRow #reset{margin-left:0}.playRow .go{margin-left:0}
 .err.shake{animation:hurt .35s}
 .hint{color:#e8c46a;font-size:13px;text-align:right;margin-top:-2px;min-height:0}.hint:empty{display:none}
 .playRow+.err{text-align:right;margin-top:6px;font-size:16px;font-weight:700}
@@ -282,7 +284,8 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
       <details class="rulesBox" id="rulesBox"><summary><b>Game rules</b><span id="rulesSum"></span></summary>
-      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t">Tanks &amp; shots</button><button data-rt="a">Arena</button><button data-rt="p">Power ups</button></div>
+      <div class="presets" id="presets"></div>
+      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
       <div class="rgrid" id="rGrid">
         <div class="opt" data-c="m"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
         <div class="opt" data-c="m" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
@@ -293,8 +296,8 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div class="opt" data-c="t"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
+        <div class="opt lmTile" data-c="a"><label>Levels</label><button id="lmOpen2">📁 Manage levels…</button></div>
         <div class="opt" data-c="a"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
-        <div class="puPick" data-c="a"><button id="lmOpen2" style="padding:0 12px">📁 Manage levels…</button></div>
         <div class="opt" data-c="p"><label>Power ups</label><button data-o="pu" data-d="-1">‹</button><span id="o-pu"></span><button data-o="pu" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Power up spots</label><button data-o="pum" data-d="-1">‹</button><span id="o-pum"></span><button data-o="pum" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Crate blast size</label><button data-o="blast" data-d="-1">‹</button><span id="o-blast"></span><button data-o="blast" data-d="1">›</button></div>
@@ -304,11 +307,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div class="puPick" data-c="p" id="puPick"></div>
       </div></details>
       <div class="row playRow">
-        <button class="ghost" id="edOpen" title="Make your own arenas">Level editor</button>
-        <button class="ghost" id="lmOpen" title="All levels on this device: play, edit, shuffle, share">Levels</button>
-        <button class="ghost" id="galOpen" title="Browse and download levels other people made">Level gallery</button>
-        <button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">Settings</button>
-        <button class="ghost" id="howOpen">How to play</button>
+        <div class="tools"><button class="ghost" id="edOpen" title="Make your own arenas">🛠 Editor</button><button class="ghost" id="lmOpen" title="All levels on this device: play, edit, shuffle, share">📁 Levels</button><button class="ghost" id="galOpen" title="Browse and download levels other people made">🌐 Gallery</button><button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">⚙ Settings</button><button class="ghost" id="howOpen" title="How to play">❓ Help</button></div>
         <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
         <button class="go" id="start">Play</button>
       </div>
@@ -378,7 +377,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   </section>
   <section id="gallery" class="screen hide" style="z-index:70">
     <div class="box" style="max-width:1060px">
-      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal (4)</option><option value="40">Big (8)</option></select><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button><button class="go" id="galBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option></select><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button><button class="go" id="galBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
       <p class="sub" id="galMsg" style="margin:6px 0">Loading…</p>
       <div class="galgrid" id="galGrid"></div>
       <div class="row"><button class="ghost hide" id="galMore">Load more</button></div>
@@ -488,11 +487,11 @@ const pname=slot=>NAMES[slot]||(COLORS[slot]?COLORS[slot].n:'');
 // skill = how well a bot plays. style = how it plays.
 const SKILL={
   // aimV = how fast the turret swings (rad/s), smooth = how quickly driving changes direction: both a bit slower than a perfect machine
-  Easy:  {react:.38,aimErr:.24, lead:.5, dodge:.15,fore:.35,bank:0,  bankN:0, bankEvery:9,  fireTol:.2, cover:.35,safe:false,choke:0.15,preaim:false,aimV:5,smooth:6},
+  Easy:  {react:.45,aimErr:.29, lead:.45,dodge:.09,fore:.3, bank:0,  bankN:0, bankEvery:9,  fireTol:.22,cover:.35,safe:false,choke:0.15,preaim:false,aimV:4.3,smooth:5.5},
   Normal:{react:.28,aimErr:.15, lead:.65,dodge:.32,fore:.42,bank:.2, bankN:16,bankEvery:2,  fireTol:.15,cover:.55,safe:true, choke:0.3, preaim:false,aimV:6,smooth:7},
   Hard:  {react:.2, aimErr:.095,lead:.8, dodge:.5, fore:.5, bank:.45,bankN:32,bankEvery:.9, fireTol:.11,cover:.75,safe:true, choke:0.5, preaim:false,aimV:7.5,smooth:8},
-  Insane:{react:.11,aimErr:.04, lead:1,  dodge:.85,fore:.7, bank:.8, bankN:64,bankEvery:.5, fireTol:.07,cover:1,  safe:true, choke:0.85,preaim:true,aimV:9,smooth:10},
-  Brutal:{react:.06,aimErr:.014,lead:1,  dodge:.97,fore:.9, bank:1,  bankN:96,bankEvery:.3, fireTol:.05,cover:1,  safe:true, choke:1,   preaim:true,aimV:10.5,smooth:13}};
+  Insane:{react:.11,aimErr:.04, lead:1,  dodge:.85,fore:.7, bank:.8, bankN:64,bankEvery:.5, fireTol:.07,cover:.85,safe:true, choke:0.7, preaim:true,aimV:9,smooth:10},
+  Brutal:{react:.06,aimErr:.014,lead:1,  dodge:.97,fore:.9, bank:1,  bankN:96,bankEvery:.3, fireTol:.05,cover:.8, safe:true, choke:.8,  preaim:true,aimV:10.5,smooth:13}};
 // Aiming off: people drive tank-style and swing the whole hull to shoot, which is slow and clumsy.
 // Bots get the same kind of handicap (slower to react, sloppier aim, slower to turn), most of all on the easier levels.
 const AIMOFF_NERF={Easy:[1.8,.13,.35,.55,.55],Normal:[1.7,.1,.42,.62,.62],Hard:[1.6,.07,.5,.7,.7],Insane:[1.3,.035,.75,.85,.88],Brutal:[1.12,.015,.9,.95,1]};
@@ -1079,7 +1078,7 @@ function makeTank(slot,sc,sp){
   return t;
 }
 function fire(t){
-  if(t.cd>0||!t.alive)return false;t.firedT=performance.now()/1000;
+  if(t.cd>0||!t.alive)return false;t.firedT=SIMT;
   const P=puOf(t);
   if(shells.filter(s=>s.owner===t).length>=maxSh(t))return false;
   const kind=P==='big'||P==='boom'||P==='triple'||P==='rapid'?P:'n';
@@ -1309,7 +1308,9 @@ addEventListener('pointercancel',e=>{if(e.pointerType==='touch')tEnd(e)});
 document.addEventListener('touchmove',e=>{if(e.target===cv)e.preventDefault()},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function kb(up,dn,lf,rt){return {x:(keys.has(rt)?1:0)-(keys.has(lf)?1:0),y:(keys.has(dn)?1:0)-(keys.has(up)?1:0)}}
-function pads(){try{return navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(e){return []}}
+// headsets and other HID devices can show up as 'gamepads': only keep ones that look like a controller
+const realPad=g=>!!g&&g.connected!==false&&(g.mapping==='standard'||(g.buttons.length>=8&&g.axes.length>=2));
+function pads(){try{return navigator.getGamepads?[...navigator.getGamepads()].map(g=>realPad(g)?g:null):[]}catch(e){return []}}
 function padInput(gp,I){
   const dz=v=>Math.abs(v)<.2?0:v;I.mx=dz(gp.axes[0]||0);I.my=dz(gp.axes[1]||0);
   if(gp.buttons[12]?.pressed)I.my=-1;if(gp.buttons[13]?.pressed)I.my=1;if(gp.buttons[14]?.pressed)I.mx=-1;if(gp.buttons[15]?.pressed)I.mx=1;
@@ -1318,6 +1319,7 @@ function padInput(gp,I){
 // taps / guest fire presses made while the round isn't running are thrown away, so nobody fires by themselves when it starts
 function drainFire(t){if(t.ctrl==='Touch')ftapSeen=TS.ftap;else if(t.ctrl==='Online'){const I=netInput(t);void I}}
 function readInput(t){
+  if(t.dummy)return t.dummy(t);// test bench only
   const c=t.ctrl;const I={mx:0,my:0,aim:null,fire:false,lock:false};
   if(isKeysOnly(c)){const k=keysOf(c,t.keys);const m=kb(k.up,k.down,k.left,k.right);I.mx=m.x;I.my=m.y;I.fire=keys.has(k.fire)||(c==='Arrows'&&(keys.has('NumpadEnter')||keys.has('ControlRight')));I.lock=keys.has(k.hold);
     if(aimOn()){I.aim=Math.atan2(mouse.y-t.y,mouse.x-t.x);I.fire=I.fire||mouse.down}}
@@ -1415,7 +1417,7 @@ function bfsField(start,danger){
     for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx,v=map.grid[nk];
       // crates can be shot open, so a route through one is allowed, just expensive
       const sh=v===T_SHAPE||map.grid[k]===T_SHAPE;
-      if(sh){if(v!==0&&v!==T_SHAPE)continue;if(v===T_SHAPE&&!map.wp.has(nk))continue;if(!navEdge(k,nk))continue}
+      if(sh){if(v!==0&&v!==T_SHAPE&&!(v===T_BLOCK&&!(map.bf[nk]&(B_HOLE|B_EXP))))continue;if(v===T_SHAPE&&!map.wp.has(nk))continue;if(!navEdge(k,nk))continue}
       else{if(v!==0&&!(v===T_BLOCK&&!(map.bf[nk]&(B_HOLE|B_EXP))&&!dx!==!dy))continue;if(dx&&dy&&(solidAt(x+dx,y)||solidAt(x,y+dy)))continue}if(done[nk])continue;
       const nc=c+1+(v===T_BLOCK?6:0)+(danger?danger[nk]:0);if(d[nk]<0||nc<d[nk]){d[nk]=nc;prev[nk]=k;push([nc,nk])}}}
   d.prev=prev;return d;
@@ -1476,7 +1478,7 @@ function botDodge(t,B){
 }
 const NOHEAT=null;
 function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
-  const B=t.bot,now=performance.now()/1000;B.seen=B.seen||new Map();
+  const B=t.bot,now=SIMT;B.seen=B.seen||new Map();
   for(const o of tanks){if(!o.alive||!isFoe(t,o))continue;const d=Math.hypot(o.x-t.x,o.y-t.y);
     if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<900)||(Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)))B.seen.set(o,now)}
   const known=tanks.filter(o=>o.alive&&isFoe(t,o)&&now-(B.seen.get(o)||-99)<2.5);
@@ -1943,7 +1945,10 @@ function edRebuild(){buildMap(-1,{n:ED.name||'Untitled',rows:ED.rows},true);buil
 // is the level playable? 4 spawns, and every spawn can reach the others (crates count as open, they can be shot)
 function edProblem(rows=ED.rows){const sp=[];rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='S')sp.push(y*GW+x)}));
   if(sp.length<2)return `A level needs at least 2 spawns (it has ${sp.length}).`;if(sp.length>MAXP)return `A level can have at most ${MAXP} spawns (it has ${sp.length}).`;
-  const seen=new Uint8Array(NC),q=[sp[0]];seen[sp[0]]=1;while(q.length){const k=q.pop(),x=k%GW,y=(k/GW)|0;for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx;const ch=rows[ny][nx];if(seen[nk]||!(ch==='.'||ch==='S'||(ch in BLK_CH&&!(BLK_CH[ch]&B_HOLE))))continue;seen[nk]=1;q.push(nk)}}
+  const live=map&&map.key===rows.join('')&&map.wp;// half/slant walls: passable where a tank fits (worked out when the map is built)
+  const seen=new Uint8Array(NC),q=[sp[0]];seen[sp[0]]=1;while(q.length){const k=q.pop(),x=k%GW,y=(k/GW)|0;for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx;const ch=rows[ny][nx];if(seen[nk])continue;
+    const shp=ch in SHAPE_CH,from=rows[y][x] in SHAPE_CH;
+    if(shp&&!(live&&map.wp.has(nk)))continue;if(!shp&&!(ch==='.'||ch==='S'||(ch in BLK_CH&&!(BLK_CH[ch]&B_HOLE))))continue;if((shp||from)&&!(live&&navEdge(k,nk)))continue;seen[nk]=1;q.push(nk)}}
   const cut=sp.findIndex(c=>!seen[c]);if(cut>0)return `Spawn ${cut+1} is walled off from spawn 1 (walls, holes and hole blocks block tanks; other blocks can be shot open).`;
   return null}
 function edTips(){const n=ED.rows.join('').split('S').length-1,big=GW>32,t=[];
@@ -1959,7 +1964,7 @@ function edFill(){const sel=$('edLoad');const ul=userLevels();
   $('edMods').innerHTML=''
     +`<button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)"><span class="swt" style="background:#e8b02a"></span>Hole under: ${ED.under?'On':'Off'}</button>`
     +`<button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)"><span class="swt" style="background:#d8322a"></span>Explosive: ${ED_EXP[ED.exp]}</button>`;
-  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big (8)':'Size: Normal (4)';$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
+  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big':'Size: Normal';$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
 function edLoadLevel(l,name){{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];edFill();edRebuild()}
 function openEditor(keep){
   if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){setDims(d.rows[0].length,d.rows.length);ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:''}else{setDims(32,18);ED.rows=blankRows();ED.name=''}}
@@ -2246,9 +2251,9 @@ function renderLobby(){
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (8)':'');$('o-hp').textContent=HPS[hpIdx].n;$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?'blind':''].filter(Boolean).join(' · ');
+  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=HPS[hpIdx].n;$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?'blind':''].filter(Boolean).join(' · ');
   const pm=mapIdx<0?0:mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
-  renderPads();$('err').textContent='';
+  renderPads();renderPresets();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
 }
 function fillPuList(){const el=$('puList');if(el&&!el.childElementCount)el.innerHTML=PU_KEYS.map(k=>`<div><img src="${puImg(k)}" alt=""><span><b>${esc(PU[k].n)}:</b> ${esc(PU[k].d)}</span></div>`).join('')}
@@ -2260,7 +2265,7 @@ $('puPick').addEventListener('click',e=>{const b=e.target.closest('button[data-p
 function renderPads(){
   const ps=pads().map((g,i)=>g?i:-1).filter(i=>i>=0);
   $('pads').innerHTML=ps.length?`<b>Controllers:</b> ${ps.map(i=>{const k=slotCfg.findIndex(s=>s.c==='Gamepad'&&s.pad===i);return k>=0?`<span class="pad" style="color:${COLORS[k].c}">🎮 ${esc(padName(pads()[i]))} → ${COLORS[k].n}</span>`:`<span class="pad idle">🎮 ${esc(padName(pads()[i]))}: press <span class="gp" data-k="s"></span><kbd class="hint-kb">A</kbd> to join</span>`}).join('')} <span><span class="gp" data-k="e"></span><kbd class="hint-kb">B</kbd> leaves, <span class="gp" data-k="st"></span><kbd class="hint-kb">Start</kbd> begins.</span>`
-    :`<b>Controllers:</b> <span>none found yet. Plug one in (or pair it), then press any button on it so the browser can see it.</span>`;
+    :'';$('pads').classList.toggle('hide',!ps.length&&!slotCfg.some(s=>s.c==='Gamepad'));if(!ps.length&&slotCfg.some(s=>s.c==='Gamepad'))$('pads').innerHTML=`<b>Controllers:</b> <span>none found yet. Plug one in (or pair it), then press any button on it.</span>`;
 }
 let padSig='',binding=null,kickAsk=-1,swapSel=-1;
 document.addEventListener('click',e=>{if(binding&&!(e.target.closest&&e.target.closest('[data-a="bind"]'))){binding=null;setTimeout(()=>{if(state==='menu')renderLobby()},0)}},true);
@@ -2313,6 +2318,20 @@ function tryStart(){
   $('err').textContent='';startMatch();
 }
 $('start').addEventListener('click',tryStart);
+// rule presets: one tap sets a group of rules; "Mine" is whatever you saved
+const RKEYS=['modeIdx','ffIdx','winIdx','hpIdx','spdIdx','aimIdx','bncIdx','selfIdx','puIdx','pumIdx','blastIdx','chainIdx','visIdx','bigIdx'];
+const PRESETS=[{n:'Classic',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
+  {n:'Chaos',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:2,aimIdx:0,bncIdx:3,selfIdx:0,puIdx:3,pumIdx:1,blastIdx:2,chainIdx:2,visIdx:0}},
+  {n:'One shot',v:{modeIdx:0,winIdx:2,hpIdx:0,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:0,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
+  {n:'Blind hunt',v:{modeIdx:0,winIdx:1,hpIdx:1,spdIdx:0,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:1,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:1}}];
+function rulesNow(){const o={};for(const k of RKEYS)o[k]=eval(k);return o}
+function rulesSet(v){for(const k of RKEYS)if(k in v){const x=v[k]|0;eval(k+'='+x)}saveLobby();renderLobby();hostSend(performance.now(),true)}
+function renderPresets(){const cur=JSON.stringify(rulesNow()),mine=store.get('myRules',null);const same=v=>Object.keys(v).every(k=>rulesNow()[k]===v[k]);
+  const html='<span>Quick set:</span>'+PRESETS.map((p,i)=>`<button data-ps="${i}" class="${same(p.v)?'on':''}">${p.n}</button>`).join('')+(mine?`<button data-ps="m" class="${same(mine)?'on':''}">★ Mine</button>`:'')+`<button data-ps="save" title="Remember the rules you have now as ★ Mine">Save as mine</button>`;
+  const el=$('presets');if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;const k=b.dataset.ps;
+  if(k==='save'){store.set('myRules',rulesNow());showNotice('Saved these rules as ★ Mine.',-1);renderPresets();return}
+  rulesSet(k==='m'?store.get('myRules',{}):PRESETS[+k].v)});
 function rulesTab(k){if(!'mtap'.includes(k)||k.length!==1)k='m';$('rGrid').dataset.show=k;$('rTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rt===k));localStorage.setItem('ww0.rtab',k)}
 rulesTab(localStorage.getItem('ww0.rtab')||'m');$('rTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-rt]');if(b)rulesTab(b.dataset.rt)});
 {const rb=$('rulesBox');if(localStorage.getItem('ww0.rulesOpen')==='1')rb.open=true;rb.addEventListener('toggle',()=>{localStorage.setItem('ww0.rulesOpen',rb.open?'1':'0');SFX.blip&&SFX.blip(.5)})}
@@ -2503,7 +2522,7 @@ function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize
   $('galMine').classList.toggle('on',GAL.mine);$('galMine').textContent=GAL.mine?'Mine ✓':'Mine';
   $('galMsg').textContent=GAL.list.length?`${L.length} level${L.length===1?'':'s'}${GAL.next?' so far':''}.`:'No levels yet. Make one in the Level editor and upload it from its Share menu.';
   const have=new Set(userLevels().map(l=>l.rows.join()));
-  $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard" data-id="${l.id}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b><small>${l.w>32?'8 players':'4 players'}</small></div><small>${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
+  $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard" data-id="${l.id}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b></div><small>${l.w>32?'Big':'Normal'} · ${l.rows.join('').split('S').length-1} spawns · ${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
     <div class="gb"><button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div></div>`).join('');
   $('galGrid').querySelectorAll('.gcard').forEach(el=>{const l=GAL.list.find(x=>x.id===el.dataset.id);if(l)drawMini(el.querySelector('canvas'),l.rows)});
   $('galMore').classList.toggle('hide',!GAL.next)}
@@ -2515,7 +2534,7 @@ function lmUnique(n){const ls=userLevels();let k=2,b=n.slice(0,17),o=n.slice(0,2
 function lmRender(){const q=$('lmQ').value.trim().toLowerCase(),f=$('lmF').value,off=store.get('lvOff',[])||[];
   const L=lmList().filter(o=>(!q||o.m.n.toLowerCase().includes(q))&&(!f||(f==='b')!==o.user));
   $('lmGrid').innerHTML=L.map(o=>{const n=o.rows.join('').split('S').length-1,inS=!off.includes(lvKey(o.m)),sel=mapIdx===o.i;
-    return `<div class="gcard${sel?' sel':''}" data-i="${o.i}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(o.m.n)}">${esc(o.m.n)}</b><small>${o.user?'':'built-in · '}${o.rows.length>18?'big':'normal'} · ${n} spawns</small></div>
+    return `<div class="gcard${sel?' sel':''}" data-i="${o.i}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(o.m.n)}">${esc(o.m.n)}</b></div><small>${o.user?'':'Built-in · '}${o.rows.length>18?'Big':'Normal'} · ${n} spawns</small>
     <div class="gb"><button data-l="play">${sel?'✓ Selected':'▶ Play'}</button><button data-l="shuf" class="${inS?'done':''}" title="Can come up when the arena is Random">${inS?'In shuffle ✓':'Not in shuffle'}</button><button data-l="edit">Edit</button><button data-l="dup">Duplicate</button><button data-l="link">Copy link</button>${o.user?`<button data-l="up">Upload</button><button data-l="del" class="del">Delete</button>`:''}</div></div>`}).join('');
   $('lmGrid').querySelectorAll('.gcard').forEach(el=>{const o=L.find(x=>x.i===+el.dataset.i);if(o)drawMini(el.querySelector('canvas'),o.rows)});
   if(!$('lmMsg').dataset.keep)$('lmMsg').textContent=`${L.length} level${L.length===1?'':'s'}.`;$('lmMsg').dataset.keep=''}
@@ -3025,8 +3044,9 @@ function drawSticks(col,tank){
 
 // ================= main loop =================
 let last=performance.now(),acc=0;
+var SIMT=0;// game clock (stops while paused)
 function step(dt){
-  DT=dt;
+  DT=dt;SIMT+=dt;
   if(state==='countdown'){const was=stTimer;stTimer-=dt;for(const n of [3,2,1])if(was>n*.8&&stTimer<=n*.8)announce('cd',n,0);if(stTimer<=0){state='play';announce('go',0,0)}}
   if(state==='play'){learnT-=dt;if(learnT<=0){learnT=.25;learnSample()}recSample(dt)}
   if(state==='play'||state==='countdown'||state==='roundEnd'||state==='matchEnd'){
@@ -3153,7 +3173,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,TUNE,navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},SKILL,STYLES,TUNE,navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>
