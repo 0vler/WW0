@@ -173,6 +173,7 @@ body.touch #tools{left:60px}
 .rtab tr.dead td:first-child{opacity:.6}.rtab small{color:var(--dim);font-weight:500}
 #rres .wait{color:var(--dim);font-size:16px;margin-top:10px;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
+#recTag{position:absolute;right:10px;bottom:8px;z-index:65;font:700 12px "Chakra Petch",sans-serif;color:#ff6a5a;background:rgba(10,12,8,.6);border-radius:8px;padding:2px 8px;pointer-events:none}
 #codeTag{z-index:65;position:absolute;left:10px;top:calc(8px + 46px * var(--k,1));pointer-events:auto;background:rgba(10,12,8,.65);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px 9px;font:700 calc(12px * var(--k,1)) "Chakra Petch",sans-serif;color:var(--dim);cursor:pointer}
 #codeTag b{color:var(--ink);letter-spacing:.08em}
 body.touch #codeTag{left:60px}body.tl #codeTag{left:6px;top:auto;bottom:6px}
@@ -253,6 +254,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
     <button id="bChat" class="hide" title="Chat (T, or View/Select on a gamepad)">💬</button>
   </div>
   <div id="codeTag" class="hide" title="Copy the invite link"></div>
+  <div id="recTag" class="hide" title="Play recorder is on (Settings)">⏺ REC</div>
   <div id="chatLog"></div>
   <div id="chatBox" class="hide"><div class="row"><input id="chatIn" maxlength="80" placeholder="Say something… (Enter sends, Esc closes)" autocomplete="off" spellcheck="false" aria-label="Chat message"><button class="go" id="chatSend" style="margin:0;padding:8px 14px">Send</button></div>
     <div class="row qc" id="chatQ"></div></div>
@@ -375,7 +377,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
         <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
       </div>
-      <div class="recbox"><b>Play recorder</b> <span id="recInfo"></span><div class="row" style="margin:6px 0 0"><button class="ghost" id="recOn"></button><button class="ghost" id="recDl">Download recording</button><button class="ghost" id="recClr">Clear</button></div><small>Records how the people on this device play (movement, aim, shots, no names) so the bots can be tuned to play more like humans. Send the file to Claude.</small><div id="recMsg"></div></div>
+      <div class="recbox"><b>Play recorder</b> <span id="recInfo"></span><div class="row" style="margin:6px 0 0"><button class="ghost" id="recOn"></button><button class="ghost" id="recDl">Download recording</button><button class="ghost" id="recClr">Clear</button></div><small>Records how everyone in your games plays (movement, aim, shots, results), including friends who join online, tagged by the name shown in the game so each person gets their own profile. Friends get a notice, and ⏺ REC shows on screen. Send the file to Claude to tune the bots.</small><div id="recMsg"></div></div>
       <div class="row"><button class="go" id="sDone" style="margin:0"><span class="gp" data-k="e"></span>Done</button></div>
     </div>
   </section>
@@ -1866,6 +1868,7 @@ function continueRound(){if(state!=='rwait')return;$('rres').classList.add('hide
 function guestRoundStats(g){$('rrT').innerHTML=rTitle(g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.remove('hide');$('rrNote').textContent='';$('rres').classList.remove('hide')}
 const CD_LEN=3.4;// round title, then 3, 2, 1, Go
 function startMatch(){
+  if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
   cfg={slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,bigAny:BIGRND[bigIdx].v};
   TUNE.bounces=cfg.bounces;
   cfg.slots.forEach((s,i)=>{NAMES[i]=s.c!=='Off'&&!isBotC(s.c)?cleanName(s.name).trim():''});
@@ -2698,20 +2701,24 @@ let learnT=0,learnSaveT=0;
 const REC={on:store.get('recOn',false),rows:[],shots:[],rounds:0,t:0,acc:0,lastRound:-1};
 const r1=v=>Math.round(v),r2=v=>Math.round(v*100)/100;
 function recSample(dt){if(!REC.on||!cfg)return;REC.acc+=dt;REC.t+=dt;if(REC.acc<.05)return;REC.acc=0;if(REC.rows.length>72000)return;// ~1 hour cap
-  if(round!==REC.lastRound){REC.lastRound=round;REC.rounds++;REC.rows.push(['R',round,map.n||'',tanks.length,cfg.aim===false?0:1])}
-  for(const t of tanks){if(!t.human||!t.alive||t.ctrl==='Online')continue;const I=t.lastI||{};const f=nearestFoe(t);
+  const ping=t=>t.ctrl==='Online'?((NET.info.get(t.peer)||{}).rt|0):0;
+  if(round!==REC.lastRound){if(REC.last)REC.rows.push(['S',REC.lastRound,REC.last]);REC.lastRound=round;REC.rounds++;
+    REC.rows.push(['R',round,map.n||'',tanks.length,cfg.aim===false?0:1,tanks.filter(t=>t.human).map(t=>[t.slot,pname(t.slot),t.ctrl==='Online'?'Online '+(t.gctl||''):t.ctrl,ping(t)]),tanks.filter(t=>t.bot).map(t=>[t.slot,t.bot.level,t.bot.style])])}
+  REC.last=tanks.filter(t=>t.human&&t.st).map(t=>[t.slot,pname(t.slot),t.st.shots,t.st.hits,t.st.kills,t.alive?1:0,t.hp]);
+  for(const t of tanks){if(!t.human||!t.alive)continue;const I=t.lastI||{};const f=nearestFoe(t);
     const fv=f?los(t.x,t.y,f.x,f.y,TUNE.shellR):false;let th=0;for(const s of shells){if(s.owner===t)continue;const dx=t.x-s.x,dy=t.y-s.y,d=Math.hypot(dx,dy),sp=Math.hypot(s.vx,s.vy)||1;if(d<400&&(s.vx*dx+s.vy*dy)/(sp*d)>.9){th=1;break}}
-    REC.rows.push([r2(REC.t),t.slot,r1(t.x),r1(t.y),r1(t.vx),r1(t.vy),r2(t.ang),r2(t.tur),r2(I.mx||0),r2(I.my||0),I.aim==null?null:r2(I.aim),I.fire?1:0,f?r1(f.x):null,f?r1(f.y):null,f?r1(f.vx):null,f?r1(f.vy):null,fv?1:0,t.hp,th,t.ctrl])}}
-function recShot(t){if(!REC.on||!t.human||t.ctrl==='Online')return;const f=nearestFoe(t);REC.shots.push([r2(REC.t),t.slot,r2(t.tur),f?r2(Math.atan2(f.y-t.y,f.x-t.x)):null,f?r1(Math.hypot(f.x-t.x,f.y-t.y)):null,f&&los(t.x,t.y,f.x,f.y,TUNE.shellR)?1:0])}
+    REC.rows.push([r2(REC.t),t.slot,r1(t.x),r1(t.y),r1(t.vx),r1(t.vy),r2(t.ang),r2(t.tur),r2(I.mx||0),r2(I.my||0),I.aim==null?null:r2(I.aim),I.fire?1:0,f?r1(f.x):null,f?r1(f.y):null,f?r1(f.vx):null,f?r1(f.vy):null,fv?1:0,t.hp,th,t.ctrl,ping(t)])}}
+function recShot(t){if(!REC.on||!t.human)return;const f=nearestFoe(t);REC.shots.push([r2(REC.t),t.slot,r2(t.tur),f?r2(Math.atan2(f.y-t.y,f.x-t.x)):null,f?r1(Math.hypot(f.x-t.x,f.y-t.y)):null,f&&los(t.x,t.y,f.x,f.y,TUNE.shellR)?1:0])}
 function recUI(){const min=REC.rows.length/20/60;$('recOn').textContent=REC.on?'⏺ Recording: On':'Recording: Off';$('recOn').classList.toggle('on',REC.on);$('recInfo').textContent=REC.rows.length?`${min.toFixed(1)} min recorded, ${REC.shots.length} shots`:'Nothing recorded yet.'}
 $('recOn').addEventListener('click',()=>{REC.on=!REC.on;store.set('recOn',REC.on);recUI();$('recMsg').textContent=REC.on?'Recording starts with your next round. Play normally, a few matches is plenty.':''});
 $('recClr').addEventListener('click',()=>{REC.rows=[];REC.shots=[];REC.rounds=0;recUI();$('recMsg').textContent='Cleared.'});
-$('recDl').addEventListener('click',async()=>{if(!REC.rows.length){$('recMsg').textContent='Play a round with recording on first.';return}
-  const data=JSON.stringify({ww0rec:1,cols:'t,slot,x,y,vx,vy,ang,tur,mx,my,aim,fire,foeX,foeY,foeVx,foeVy,foeVisible,hp,threat,ctrl',shotCols:'t,slot,tur,foeAngle,foeDist,foeVisible',speed:TUNE.speed,rows:REC.rows,shots:REC.shots});
+$('recDl').addEventListener('click',async()=>{if(REC.last){REC.rows.push(['S',REC.lastRound,REC.last]);REC.last=null}if(!REC.rows.length){$('recMsg').textContent='Play a round with recording on first.';return}
+  const data=JSON.stringify({ww0rec:1,ww0ver:2,note:'R rows = round start [R,round,map,tanks,aim,humans[slot,name,ctrl,pingMs],bots[slot,level,style]]; S rows = round end [S,round,[slot,name,shots,hits,kills,alive,hp]]',cols:'t,slot,x,y,vx,vy,ang,tur,mx,my,aim,fire,foeX,foeY,foeVx,foeVy,foeVisible,hp,threat,ctrl,pingMs',shotCols:'t,slot,tur,foeAngle,foeDist,foeVisible',speed:TUNE.speed,rows:REC.rows,shots:REC.shots});
   const fn='ww0-recording-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';
   if(window.claude&&typeof window.claude.use==='function'){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:fn,data});$('recMsg').textContent='Saved '+fn+'. Send it to Claude.'}catch(e){$('recMsg').textContent='Download was cancelled.'}return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('recMsg').textContent='Downloaded '+fn+'. Send it to Claude.'});
 recUI();
+setInterval(()=>{$('recTag').classList.toggle('hide',!(REC.on&&NET.mode!=='guest'&&INGAME.includes(state)))},500);
 // ---- power up pickups: they appear in pairs at mirrored spots, so no side is closer ----
 function puReach(){if(map.reach)return map.reach;const seen=new Uint8Array(NC),q=map.spawns.map(p=>cellOf(p.x,p.y));q.forEach(c=>seen[c]=1);
   while(q.length){const k=q.pop(),x=k%GW,y=(k/GW)|0;for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx,v=map.grid[nk];if(seen[nk]||!(v===0||(v===T_BLOCK&&!(map.bf[nk]&B_HOLE))))continue;seen[nk]=1;q.push(nk)}}
