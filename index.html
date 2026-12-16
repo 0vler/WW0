@@ -452,7 +452,7 @@ const T_WALL=1,T_BLOCK=2,T_HOLE=4,BLOCK_HP=3;
 const PU={
   speed:{n:'Speed',c:'#ffd23a',dur:8,d:'Drive 30% faster for 8 seconds.'},
   big:{n:'Big shell',c:'#ff9a3a',ammo:3,d:'Your next 3 shots are big and do double damage, but fly slower.'},
-  rapid:{n:'Rapid fire',c:'#ff5f9a',dur:6,d:'Reload twice as fast for 6 seconds. Shells bounce one time less.'},
+  rapid:{n:'Rapid fire',c:'#ff5f9a',dur:6,d:'Reload twice as fast for 6 seconds. These shells don\'t bounce.'},
   repair:{n:'Repair',c:'#6ee07a',dur:3,d:'Win back 1 health over 3 seconds. Getting hit stops it.'},
   boom:{n:'Explosive shell',c:'#ff4a35',ammo:1,d:'One slow shell that blows up where it lands. It doesn\'t bounce, and the blast can hurt you too.'},
   laser:{n:'Aim laser',c:'#5ae6ff',dur:10,d:'See where your shot will go and bounce, for 10 seconds.'},
@@ -464,7 +464,7 @@ const PU_RATE=[null,{every:15,max:2,first:9},{every:9,max:2,first:5},{every:5,ma
 const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
 // shell kinds: n normal, big, boom (explosive), triple, rapid
 function shellSpec(k){const r=TUNE.shellR,v=TUNE.shellSpeed,b=TUNE.bounces;
-  return k==='big'?{r:10,v:v*.72,mb:b,dmg:2}:k==='boom'?{r:8,v:v*.5,mb:0,dmg:1}:k==='triple'?{r,v,mb:0,dmg:1}:k==='rapid'?{r,v,mb:Math.max(0,b-1),dmg:1}:{r,v,mb:b,dmg:1}}
+  return k==='big'?{r:10,v:v*.72,mb:b,dmg:2}:k==='boom'?{r:8,v:v*.5,mb:0,dmg:1}:k==='triple'?{r,v,mb:0,dmg:1}:k==='rapid'?{r,v,mb:0,dmg:1}:{r,v,mb:b,dmg:1}}
 const SH_K=['n','big','boom','triple','rapid'];
 let pickups=[],puId=0,puT=0;
 const puOf=t=>t&&t.pu?t.pu.k:null;
@@ -903,17 +903,17 @@ function fire(t){
   const ca=Math.cos(t.tur),sa=Math.sin(t.tur);
   const rk=kind==='big'?1.6:kind==='boom'?1.4:1;t.vx-=ca*TUNE.recoil*rk;t.vy-=sa*TUNE.recoil*rk;
   fxShot(t,kind);rumble(t,.06,.25,.5);
-  for(const a of kind==='triple'?[t.tur,t.tur-.17,t.tur+.17]:[t.tur])launch(t,a,kind);
+  const vol=++shellId;for(const a of kind==='triple'?[t.tur,t.tur-.17,t.tur+.17]:[t.tur])launch(t,a,kind,vol);
   return true;
 }
-function launch(t,a,kind){
+function launch(t,a,kind,vol){
   const ca=Math.cos(a),sa=Math.sin(a),L=34,sp=shellSpec(kind);
   const x=t.x+ca*L,y=t.y+sa*L;
   const mh=hitsShell(x,y,sp.r);
   if(kind==='boom'&&(mh!==-1||!los(t.x,t.y,x,y))){shellBoom({x,y,vx:ca,vy:sa,owner:t,b:0,age:0});return}
   if(mh>=0){hitBlock(mh,{x,y,vx:ca,vy:sa});return}
   if(mh===-2||!los(t.x,t.y,x,y)){const bc=map.blocks.find(c=>segRect(t.x,t.y,x,y,{x:(c%GW)*CELL,y:((c/GW)|0)*CELL,w:CELL,h:CELL}));if(bc!=null&&losWalls(t.x,t.y,x,y)){hitBlock(bc,{x,y,vx:ca,vy:sa});return}sparkBurst(x,y,6,'#ffd27a');SFX.fizz(x);return}
-  const s={id:++shellId,x,y,vx:ca*sp.v,vy:sa*sp.v,owner:t,b:0,age:0,trail:[],k:kind,r:sp.r,mb:sp.mb,dmg:sp.dmg};
+  const s={id:++shellId,x,y,vx:ca*sp.v,vy:sa*sp.v,owner:t,b:0,age:0,trail:[],k:kind,r:sp.r,mb:sp.mb,dmg:sp.dmg,vol};
   s.fut=tracePath(s.x,s.y,s.vx,s.vy,0,s.mb,1);
   shells.push(s);
 }
@@ -1417,7 +1417,10 @@ function updateTank(t,dt){
     if(t.fireT>0){t.fireT-=dt;if(Math.random()<.5)parts.push({k:'fire',x:t.x+rnd(-12,12),y:t.y+rnd(-12,12),vx:rnd(-10,10),vy:rnd(-30,-10),life:rnd(.25,.5),age:0,r:rnd(8,14)})}
     if(t.wreckSmoke>0){t.wreckSmoke-=dt;t.smokeT-=dt;if(t.smokeT<0){t.smokeT=.09;parts.push({k:'smoke',x:t.x+rnd(-8,8),y:t.y+rnd(-8,8),vx:rnd(-10,10)+12,vy:rnd(-25,-10),life:rnd(1,1.8),age:0,r:rnd(8,14),g:26,dark:true})}}return}
   const I=(state==='play')?readInput(t):{mx:0,my:0,aim:null,fire:false};
-  if(!aimOn()){tankDrive(t,I,dt);return afterMove(t,I,dt)}
+  driveVel(t,I,dt);afterMove(t,I,dt);
+}
+function driveVel(t,I,dt){
+  if(!aimOn()){tankDrive(t,I,dt);return}
   let mx=I.mx,my=I.my;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
   const mag=Math.min(1,ml);
   let tvx=0,tvy=0;
@@ -1433,7 +1436,6 @@ function updateTank(t,dt){
   }
   const k=1-Math.exp(-TUNE.accel*dt);
   t.vx+=(tvx-t.vx)*k;t.vy+=(tvy-t.vy)*k;
-  afterMove(t,I,dt);
 }
 // Aiming off: classic tank controls. Up/down drive forward and back, left/right turn on the spot; the gun faces forward.
 function tankDrive(t,I,dt){
@@ -1495,7 +1497,7 @@ function updateShells(dt){
     if(!dead&&s.age>TUNE.shellLife*(s.k==='boom'?1.6:1)){dead=true;if(s.k!=='boom')parts.push({k:'flash',x:s.x,y:s.y,life:.1,age:0,r:16})}
     s.dead=dead;if(dead&&s.k==='boom')s.pop=true;
   }
-  for(let i=0;i<shells.length;i++){const s=shells[i];if(s.dead)continue;for(let j=i+1;j<shells.length;j++){const o=shells[j];if(o.dead)continue;if((o.x-s.x)**2+(o.y-s.y)**2<(s.r+o.r+1)**2){
+  for(let i=0;i<shells.length;i++){const s=shells[i];if(s.dead)continue;for(let j=i+1;j<shells.length;j++){const o=shells[j];if(o.dead||(s.vol&&s.vol===o.vol))continue;if((o.x-s.x)**2+(o.y-s.y)**2<(s.r+o.r+1)**2){
     const sb=s.k==='big'&&o.k!=='big'&&o.k!=='boom',ob=o.k==='big'&&s.k!=='big'&&s.k!=='boom';// a big shell swats a normal one and keeps going
     if(!sb)s.dead=true;if(!ob)o.dead=true;if(s.k==='boom')s.pop=true;if(o.k==='boom')o.pop=true;
     sparkBurst((o.x+s.x)/2,(o.y+s.y)/2,14,'#fff2c0');SFX.pop(s.x);if(s.dead)break}}}
@@ -2413,7 +2415,7 @@ function guestPeersChange(){
   if(g&&Array.isArray(g.tk)){const me=g.tk.find(x=>Array.isArray(x)&&mk.includes(x[11]));NET.mySlot=me?me[0]|0:-1}
   else if(lb&&Array.isArray(lb.sl))NET.mySlot=lb.sl.findIndex(x=>Array.isArray(x)&&x[0]==='Online'&&mk.includes(x[1]));
   if(g&&typeof g==='object'&&Array.isArray(g.tk)&&Array.isArray(g.sh)){
-    NET.snaps.push({t:performance.now(),g});if(NET.snaps.length>40)NET.snaps.shift();
+    NET.snaps.push({t:performance.now(),g});if(NET.snaps.length>40)NET.snaps.shift();netJitter();
     if(state==='gwait'){state='net';$('guest').classList.add('hide');$('hint').classList.remove('hide');NET.ready=false;renderReady()}
   }else{if(state!=='gwait')guestToWait();renderGuest(lb)}
 }
@@ -2461,14 +2463,31 @@ function guestInputTick(){
   const me=tanks.find(t=>t.slot===NET.mySlot);
   if(NET.gpad==null||!pads()[NET.gpad]){const k=pads().findIndex(g=>g);NET.gpad=k>=0?k:null}
   const I=readInput({ctrl:GUEST_CTL[NET.ctlIdx],pad:NET.gpad,x:me?me.x:W/2,y:me?me.y:H/2});
-  if(I.fire&&!NET.lastFire)NET.fc++;NET.lastFire=I.fire;
+  if(I.fire&&!NET.lastFire){NET.fc++;const now=performance.now(),k=puOf(me);if(me&&me.alive&&NET.prev&&NET.prev.st==='p'&&now-(NET.shotT||0)>TUNE.cooldown*1000*(k==='rapid'?.5:1)){NET.shotT=now;fxShot(me,k==='big'||k==='boom'||k==='triple'||k==='rapid'?k:'n')}}NET.lastFire=I.fire;
   NET.in=I;NET.myAim=I.aim!=null?I.aim:(I.lock?NET.myAim:null);
 }
 function guestSend(now){
   if(NET.mode!=='guest'||!NET.room||now-NET.sendT<33||!NET.in)return;NET.sendT=now;const I=NET.in;
   NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,rd:NET.ready?1:0,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
 }
-const INTERP=110;
+let INTERP=110;// grows when snapshots arrive unevenly (bad connection), shrinks back when they're smooth
+function netJitter(){const S=NET.snaps,n=S.length;if(n<2)return;const d=S[n-1].t-S[n-2].t;NET.gapAvg=NET.gapAvg?NET.gapAvg*.9+d*.1:d;NET.gapDev=NET.gapDev!=null?NET.gapDev*.9+Math.abs(d-NET.gapAvg)*.1:0;
+  const want=clamp(NET.gapAvg*1.6+NET.gapDev*3+20,80,320);INTERP+=(want-INTERP)*(want>INTERP?.3:.03)}
+// your own tank moves on your screen right away (prediction); when the host's view disagrees it is nudged back smoothly
+function predStep(dt,me){const st=NET.prev&&NET.prev.st;
+  if(!me||!me.alive||st!=='p'||!NET.in){NET.pred=null;return}
+  let P=NET.pred;if(!P)P=NET.pred={x:me.x,y:me.y,vx:me.vx,vy:me.vy,ang:me.ang,tur:me.tur,human:true,hist:[],cx:0,cy:0};
+  P.pu=me.pu;const I={...NET.in};driveVel(P,I,dt);
+  const ox=P.x,oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;pushOut(P,TUNE.radius);
+  for(const o of tanks){if(o===me||!o.alive)continue;const dx=P.x-o.x,dy=P.y-o.y,d=Math.hypot(dx,dy),m=TUNE.radius*2;if(d<m&&d>0){P.x+=dx/d*(m-d);P.y+=dy/d*(m-d)}}
+  const k=Math.min(1,dt*7),ax=P.cx*k,ay=P.cy*k;P.cx-=ax;P.cy-=ay;P.x+=ax;P.y+=ay;for(const h of P.hist){h.x+=ax;h.y+=ay}pushOut(P,TUNE.radius);
+  const now=performance.now();P.hist.push({t:now,x:P.x,y:P.y});while(P.hist.length&&P.hist[0].t<now-1500)P.hist.shift();
+  const last=NET.snaps[NET.snaps.length-1];
+  if(last&&last!==NET.predSnap){NET.predSnap=last;const e=last.g.tk.find(x=>Array.isArray(x)&&x[0]===NET.mySlot);
+    if(e){const tt=last.t-clamp(NET.rtt||100,20,900)-20;let h=null;for(const q of P.hist){if(q.t<=tt)h=q;else break}
+      if(h){const ex=num(e[1],0,W)-h.x,ey=num(e[2],0,H)-h.y,d=Math.hypot(ex,ey);
+        if(window.__predLog)__predLog.push([Math.round(performance.now()),Math.round(ex),Math.round(ey),Math.round(P.x),Math.round(h.x)]);if(d>140){P.x+=ex;P.y+=ey;P.cx=P.cy=0;for(const q of P.hist){q.x+=ex;q.y+=ey}}else if(d>1.5){P.cx=ex;P.cy=ey}}}}
+  const moved=Math.hypot(P.x-me.x,P.y-me.y);me.x=P.x;me.y=P.y;me.vx=P.vx;me.vy=P.vy;me.ang=P.ang;return moved}
 function applySnap(g){
   const P=NET.prev;
   const lz=typeof g.lv==='string'?SIZES.find(z=>g.lv.length===z.w*z.h):null;const lvl=lz&&LV_RE.test(g.lv)&&g.lv.split('S').length===lz.sp+1?{n:'Custom',rows:Array.from({length:lz.h},(_,y)=>g.lv.slice(y*lz.w,y*lz.w+lz.w))}:null;
@@ -2489,7 +2508,8 @@ function applySnap(g){
     t.team=x[12]===0||x[12]===1?x[12]:-1;t.tag=String(x[9]||'').slice(0,20);t.desc=String(x[10]||'').slice(0,30);t.label=t.tag;t.isBot=/^(Easy|Normal|Hard|Brutal) /.test(t.desc);
     const hp=x[5]|0,alive=!!x[6];
     if(!newRound){
-      if(alive&&hp<t.hp){fxHit(t,num(x[1],0,W),num(x[2],0,H),0,0,false);dirty=true}
+      if(alive&&hp<t.hp){fxHit(t,num(x[1],0,W),num(x[2],0,H),0,0,false,t.hp-hp);dirty=true}
+      if(alive&&t.alive&&hp>t.hp){parts.push({k:'text',x:t.x,y:t.y-50,vx:0,vy:-60,life:.9,age:0,s:'+'+(hp-t.hp),c:PU.repair.c});SFX.pick(t.x,1.3);sparkBurst(t.x,t.y,14,PU.repair.c,260);dirty=true}
       if(t.alive&&!alive){t.x=num(x[1],0,W);t.y=num(x[2],0,H);fxHit(t,t.x,t.y,0,0,true);fxKill(t);dirty=true}
     }
     {const ki=(x[13]|0)-1,k=PU_KEYS[ki]||null,v=x[14]|0;const was=puOf(t);
@@ -2502,7 +2522,7 @@ function applySnap(g){
     if(!newRound&&pickups.some(p=>!P2.has(p.id)))SFX.puSpawn(W/2)}
   const prevSh=new Map((P&&!newRound&&Array.isArray(P.sh)?P.sh:[]).map(s=>[s[0],s]));
   for(const s of g.sh){if(!Array.isArray(s))continue;const p=prevSh.get(s[0]);
-    if(!p){const ow=tanks.find(t=>t.slot===s[5]);if(ow&&!newRound)fxShot(ow)}
+    if(!p){const ow=tanks.find(t=>t.slot===s[5]);if(ow&&!newRound&&!(ow.slot===NET.mySlot&&performance.now()-(NET.shotT||0)<900))fxShot(ow,SH_K[s[7]|0]||'n')}
     else if((s[6]|0)>(p[6]|0)){SFX.bounce(s[1]);sparkBurst(num(s[1],0,W),num(s[2],0,H),7,(COLORS[s[5]]||COLORS[0]).l,240)}
     prevSh.delete(s[0])}
   for(const p of prevSh.values()){const x=num(p[1],0,W),y=num(p[2],0,H);if(p[7]===2)blastFx(x,y,0,.8);else sparkBurst(x,y,8,'#ffd27a');NET.shellObjs.delete(p[0])}
@@ -2532,13 +2552,16 @@ function clientStep(dt){
     t.x=nx;t.y=ny;const a0=num(ta[3],-2e3,2e3)/100,a1=num(tb[3],-2e3,2e3)/100,u0=num(ta[4],-2e3,2e3)/100,u1=num(tb[4],-2e3,2e3)/100;
     t.ang=a0+angDiff(a0,a1)*k;t.tur=u0+angDiff(u0,u1)*k;t.vx=num(ta[7],-999,999);t.vy=num(ta[8],-999,999);
     if(ta[0]===NET.mySlot&&NET.myAim!=null)t.tur=NET.myAim;// your own turret answers instantly
-    if(moved<40){t.tread+=moved;treadFx(t,moved)}
+    if(ta[0]===NET.mySlot&&NET.pred){const m2=predStep(dt,t);if(m2!=null&&m2<40){t.tread+=m2;treadFx(t,m2)}}
+    else if(moved<40){t.tread+=moved;treadFx(t,moved)}
+    if(ta[0]===NET.mySlot&&!NET.pred)predStep(dt,t);
+    if(puOf(t)==='speed'&&Math.hypot(t.vx,t.vy)>120&&Math.random()<.5)parts.push({k:'spark',x:t.x-t.vx*.08+rnd(-8,8),y:t.y-t.vy*.08+rnd(-8,8),vx:-t.vx*.6,vy:-t.vy*.6,life:.15,age:0,c:PU.speed.c});
     t.flash=Math.max(0,t.flash-dt*4);t.recoil=Math.max(0,t.recoil-dt*6);t.hurtV=Math.max(0,t.hurtV-dt*2.2);t.spawnT=(t.spawnT||0)+dt;
   }
   const ms=(rt-a.t)/1000;
   shells=a.g.sh.filter(Array.isArray).map(sa=>{let o=NET.shellObjs.get(sa[0]);
     if(!o){const k=SH_K[sa[7]|0]||'n';o={id:sa[0],trail:[],x:0,y:0,k,r:shellSpec(k).r};NET.shellObjs.set(sa[0],o)}
-    o.owner=tanks.find(t=>t.slot===sa[5])||{col:COLORS[0]};
+    o.owner=tanks.find(t=>t.slot===sa[5])||{col:COLORS[0]};o.vx=num(sa[3],-999,999);o.vy=num(sa[4],-999,999);
     const sb=b.g.sh.find(x=>Array.isArray(x)&&x[0]===sa[0]);
     if(sb&&b!==a){o.x=lerp(num(sa[1],0,W),num(sb[1],0,W),k);o.y=lerp(num(sa[2],0,H),num(sb[2],0,H),k)}
     else{o.x=num(sa[1],0,W)+num(sa[3],-999,999)*Math.min(ms,.1);o.y=num(sa[2],0,H)+num(sa[4],-999,999)*Math.min(ms,.1)}
