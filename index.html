@@ -83,6 +83,7 @@ kbd{font:700 12px "Chakra Petch",monospace;border:1px solid var(--line);border-b
 .edrow{display:flex;gap:5px;align-items:center;flex-basis:100%;flex-wrap:wrap}
 .edgrp button.dim{opacity:.55}
 .edsep{width:1px;align-self:stretch;background:var(--line);margin:2px 4px}.edlab{font-size:12px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.edbar #edMsg.tip{color:#e8c46a}
 #edTest{margin-left:auto;font-size:19px;padding:0 22px;min-height:44px}@media (max-width:700px),(max-height:520px){#edTest{font-size:15px;padding:0 12px;min-height:32px}}.edmenuw{position:relative}
 .edmenu{position:absolute;top:calc(100% + 4px);left:0;display:flex;flex-direction:column;gap:4px;padding:6px;background:#14170f;border:1px solid var(--line);border-radius:10px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .edmenu button{text-align:left}
@@ -126,6 +127,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .gcard canvas,#galUpPrev{position:static;height:auto;display:block;width:100%;aspect-ratio:16/9;border-radius:6px;background:#2d3326}
 .gcard .gt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.gcard .gt b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcard small{color:var(--dim)}
 .gcard .gb{display:flex;flex-wrap:wrap;gap:4px}.gcard .gb button{height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:13px;font-weight:700}
+.gcard.sel{border-color:var(--acc)}
 .gcard .gb button.del{margin-left:auto;color:#ff8a7a}.gcard .gb button.done{color:#9fe08a}
 .guck{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:14px;margin:12px 0 4px;color:var(--dim)}.guck input{width:20px;height:20px;flex:none;margin-top:2px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;padding:0 12px 12px}
@@ -291,17 +293,19 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div class="opt" data-c="t"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
+        <div class="opt" data-c="a"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
+        <div class="puPick" data-c="a"><button id="lmOpen2" style="padding:0 12px">📁 Manage levels…</button></div>
         <div class="opt" data-c="p"><label>Power ups</label><button data-o="pu" data-d="-1">‹</button><span id="o-pu"></span><button data-o="pu" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Power up spots</label><button data-o="pum" data-d="-1">‹</button><span id="o-pum"></span><button data-o="pum" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Crate blast size</label><button data-o="blast" data-d="-1">‹</button><span id="o-blast"></span><button data-o="blast" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Crate chain reach</label><button data-o="chain" data-d="-1">‹</button><span id="o-chain"></span><button data-o="chain" data-d="1">›</button></div>
-        <div class="opt" data-c="a"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
         <div class="opt" data-c="m"><label>Vision</label><button data-o="vis" data-d="-1">‹</button><span id="o-vis"></span><button data-o="vis" data-d="1">›</button></div>
         <div class="opt" data-c="m"><label>Online pause</label><button data-o="pz" data-d="-1">‹</button><span id="o-pz"></span><button data-o="pz" data-d="1">›</button></div>
         <div class="puPick" data-c="p" id="puPick"></div>
       </div></details>
       <div class="row playRow">
         <button class="ghost" id="edOpen" title="Make your own arenas">Level editor</button>
+        <button class="ghost" id="lmOpen" title="All levels on this device: play, edit, shuffle, share">Levels</button>
         <button class="ghost" id="galOpen" title="Browse and download levels other people made">Level gallery</button>
         <button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">Settings</button>
         <button class="ghost" id="howOpen">How to play</button>
@@ -309,7 +313,6 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <button class="go" id="start">Play</button>
       </div>
       <div class="err" id="err"></div>
-      <div class="hint" id="pHint"></div>
       <div class="online" id="online"><b>Play online</b><span class="note">Connecting…</span></div>
       <div class="lvshare hide" id="lvShareH"></div>
 
@@ -380,6 +383,14 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <div class="galgrid" id="galGrid"></div>
       <div class="row"><button class="ghost hide" id="galMore">Load more</button></div>
       <p class="sub" style="font-size:12px;margin-top:8px">Levels are made by players and posted as they are, without review. <button class="ghost" id="galIdB" style="font-size:12px;padding:2px 8px;margin:0 0 0 6px">Gallery ID</button> <span id="galId"></span></p>
+    </div>
+  </section>
+  <section id="lvMgr" class="screen hide" style="z-index:70">
+    <div class="box" style="max-width:1060px">
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Levels</h1><input id="lmQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="lmF" aria-label="Which levels"><option value="">All levels</option><option value="b">Built-in</option><option value="u">Made or downloaded</option></select><button class="ghost" id="lmNew">+ New level</button><button class="go" id="lmBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <p class="sub" id="lmMsg" style="margin:6px 0"></p>
+      <div class="galgrid" id="lmGrid"></div>
+      <p class="sub" style="font-size:12px;margin-top:8px">"In shuffle" levels can come up when the arena is Random. Levels with fewer spawns than your party are skipped automatically.</p>
     </div>
   </section>
   <section id="galUp" class="screen hide" style="z-index:75">
@@ -702,7 +713,7 @@ function setMusicMode(m){if(MUS.mode===m)return;MUS.mode=m;
 // close round (2 tanks left out of more, or someone one win from the match): switch to the intense track
 function matchPoint(){return !!cfg&&cfg.wins>1&&scores.some(v=>v>=cfg.wins-1)}
 function musicCheck(){if(!cfg||!tanks.length)return;const al=tanks.filter(t=>t.alive);
-  const close=matchPoint()||(tanks.length>2&&al.length<=2&&al.length>0&&(!cfg.teams||new Set(al.map(t=>t.team)).size>1));
+  const close=(tanks.length>2&&al.length<=2&&al.length>0&&(!cfg.teams||new Set(al.map(t=>t.team)).size>1));
   if(close&&MUS.mode!=='tense')setMusicMode('tense')}
 function schedMusic(){const a=AU.ac;if(!a||a.state!=='running')return;const sd=60/MUS.bpm/4;while(MUS.next<a.currentTime+.25){playStep(MUS.step,MUS.next,sd);MUS.next+=sd;MUS.step++}}
 function degNote(deg,oct){const T=MUS.T||TRACKS.drive;const k=((deg%7)+7)%7;return T.root+MUS.shift+T.scale[k]+12*(oct+Math.floor(deg/7))}
@@ -746,17 +757,24 @@ let view={s:1,x:0,y:0,dpr:1,side:0},touchLayout=false;
 const cam={z:1,x:800,y:450,on:localStorage.getItem('ww0.cam')!=='0'};let lastPtr=null;
 // blind vision: you see a cone in front of your turret (walls and crates block it) and a small circle round your tank, with soft edges
 const BLIND={half:.62,near:105,rays:56,mask:document.createElement('canvas'),poly:null};
-function blindViewer(){if(!cfg||!cfg.blind||!INGAME.includes(state))return null;const v=NET.mode==='guest'?tanks.find(t=>t.slot===NET.mySlot):tanks.find(t=>t.human&&t.ctrl!=='Online');return v&&v.alive?v:null}
-function blindRay(x,y,a,max=2400){const ca=Math.cos(a),sa=Math.sin(a);let d=0;for(;d<max;d+=6){const px=x+ca*d,py=y+sa*d,cx=(px/CELL)|0,cy=(py/CELL)|0;if(cx<0||cy<0||cx>=GW||cy>=GH)break;const c=cy*GW+cx,v=map.grid[c];
+// who you see as: your own tank while it lives (everything outside its view is black), otherwise every living tank (the rest only dimmed)
+function blindState(){if(!cfg||!cfg.blind||!(INGAME.includes(state)||state==='paused'))return null;
+  const mine=NET.mode==='guest'?tanks.filter(t=>t.slot===NET.mySlot):tanks.filter(t=>t.human&&t.ctrl!=='Online');const me=mine.find(t=>t.alive);
+  if(me)return {v:me,eyes:[me],full:true};return {v:null,eyes:tanks.filter(t=>t.alive),full:false}}
+function blindViewer(){const b=blindState();return b&&b.full?b.v:null}
+function blindRay(x,y,a,max=2400){const ca=Math.cos(a),sa=Math.sin(a);let d=0;for(;d<max;d+=5){const px=x+ca*d,py=y+sa*d,cx=(px/CELL)|0,cy=(py/CELL)|0;if(cx<0||cy<0||cx>=GW||cy>=GH)break;const c=cy*GW+cx,v=map.grid[c];
     if(v===T_WALL||v===T_BLOCK)break;if(v===T_SHAPE&&polyHit(px,py,.5,shapePts(map.shp[c],cx*CELL,cy*CELL)))break}return [x+ca*d,y+sa*d]}
-function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;const d=Math.hypot(o.x-v.x,o.y-v.y);if(d<BLIND.near+10)return true;
-  return Math.abs(angDiff(v.tur,Math.atan2(o.y-v.y,o.x-v.x)))<BLIND.half*.9&&los(v.x,v.y,o.x,o.y,0)}
-function drawBlind(g,v){const m=BLIND.mask,Q=4;if(m.width!==Math.ceil(W/Q)||m.height!==Math.ceil(H/Q)){m.width=Math.ceil(W/Q);m.height=Math.ceil(H/Q)}const c=m.getContext('2d');
-  c.setTransform(1/Q,0,0,1/Q,0,0);c.globalCompositeOperation='source-over';c.filter='none';c.clearRect(0,0,W,H);c.fillStyle='rgba(4,5,3,.982)';c.fillRect(0,0,W,H);
-  const N=BLIND.rays,pts=[];for(let i=0;i<=N;i++){const a=v.tur-BLIND.half+2*BLIND.half*i/N;pts.push(blindRay(v.x,v.y,a))}
-  c.globalCompositeOperation='destination-out';c.filter='blur(7px)';
-  for(const [k,al] of [[1,.35],[.75,.35],[.5,.6]]){const lo=Math.round(N/2*(1-k)),hi=N-lo;c.globalAlpha=al;c.beginPath();c.moveTo(v.x,v.y);for(let i=lo;i<=hi;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fill()}
-  c.globalAlpha=1;const rg=c.createRadialGradient(v.x,v.y,BLIND.near*.45,v.x,v.y,BLIND.near*1.25);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;c.filter='none';c.beginPath();c.arc(v.x,v.y,BLIND.near*1.25,0,7);c.fill();
+function blindSeesPt(v,x,y,r=0){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+r)return true;return Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half*.85&&los(v.x,v.y,x,y,0)}
+function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;return blindSeesPt(v,o.x,o.y,10)}
+// a sharp-edged mask with no blur (blur looks different on every browser): the cone fades out at its sides in steps
+function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.height!==Math.ceil(H/Q)){m.width=Math.ceil(W/Q);m.height=Math.ceil(H/Q)}const c=m.getContext('2d');
+  c.setTransform(1/Q,0,0,1/Q,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
+  c.fillStyle=B.full?'#050604':'rgba(5,6,4,.5)';c.fillRect(0,0,W,H);
+  if(B.full){c.globalCompositeOperation='source-atop';c.globalAlpha=.085;c.drawImage(wallL,0,0,W,H);c.globalAlpha=.06;c.drawImage(blkL,0,0,W,H);c.globalAlpha=1}// faint outline of the arena, never tanks
+  c.globalCompositeOperation='destination-out';
+  for(const v of B.eyes){const N=BLIND.rays,pts=[];for(let i=0;i<=N;i++){const a=v.tur-BLIND.half+2*BLIND.half*i/N;pts.push(blindRay(v.x,v.y,a))}
+    const L=B.full?[1,.9,.8,.7,.6]:[1];for(const k of L){const lo=Math.round(N/2*(1-k)),hi=N-lo;c.globalAlpha=B.full?.22:1;c.beginPath();c.moveTo(v.x,v.y);for(let i=lo;i<=hi;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fill()}
+    c.globalAlpha=1;const R=BLIND.near*1.2,rg=c.createRadialGradient(v.x,v.y,BLIND.near*.55,v.x,v.y,R);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;c.beginPath();c.arc(v.x,v.y,R,0,7);c.fill()}
   c.globalCompositeOperation='source-over';g.drawImage(m,0,0,W,H)}
 function camTarget(){const live=tanks.filter(t=>t.alive);
   {const bv=cam.on&&blindViewer();if(bv){const z=W>1600?1.32:1.14,hw=W/2/z,hh=H/2/z;return {z,x:clamp(bv.x,hw,W-hw),y:clamp(bv.y,hh,H-hh)}}}
@@ -825,7 +843,7 @@ function buildMap(idx,lvl,noVis){
   map={idx,n:m.n,key,big:GW>32,user:!!(m.user||lvl),grid,grid0:grid.slice(),bf,bhp0,bhp:bhp0.slice(),fuse:new Float32Array(NC),bver:0,walls,spawns:sp,spD,vis:null,shp,nsh,shapes:[]};
   extraSpawns();
   for(let c=0;c<NC;c++)if(shp[c]){const x=(c%GW)*CELL,y=((c/GW)|0)*CELL;map.shapes.push({c,k:shp[c],pts:shapePts(shp[c],x,y),bb:{x,y,w:CELL,h:CELL}})}
-  syncBlocks();
+  syncBlocks();shapeNav();
   if(noVis)return;
   // cell-to-cell line of sight table (for bot cover and flanking). Only real walls count: crates break, and shells fly over holes.
   const vis=new Uint8Array(NC*NC);
@@ -840,6 +858,18 @@ function extraSpawns(){const sp=map.spawns;if(sp.length>=MAXP)return;const g=map
   if(!cand.length&&sp.length)cand.push(cellOf(sp[0].x,sp[0].y));
   while(sp.length<MAXP&&cand.length){let best=cand[0],bd=-1;for(const c of cand){const x=(c%GW)*CELL+25,y=((c/GW)|0)*CELL+25;let d=1e9;for(const p of sp)d=Math.min(d,Math.hypot(p.x-x,p.y-y));if(d>bd){bd=d;best=c}}
     sp.push({x:(best%GW)*CELL+25,y:((best/GW)|0)*CELL+25,extra:true})}}
+function staticFree(x,y,r){const x0=Math.floor((x-r)/CELL),x1=Math.floor((x+r)/CELL),y0=Math.floor((y-r)/CELL),y1=Math.floor((y+r)/CELL);
+  for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){if(cx<0||cy<0||cx>=GW||cy>=GH)return false;const c=cy*GW+cx,v=map.grid0?map.grid0[c]:map.grid[c];
+    if(v===T_WALL){if(circleRect(x,y,r,{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL}))return false}else if(v===T_SHAPE&&polyHit(x,y,r,shapePts(map.shp[c],cx*CELL,cy*CELL)))return false}
+  return true}
+// half/slant cells: the open spot a tank can drive through (or none), and which neighbours it connects to
+function shapeNav(){map.wp=new Map();map.edge=new Map();if(!map.nsh)return;const R=TUNE.radius-1;
+  for(const q of map.shapes){const X=q.bb.x,Y=q.bb.y;let best=null,bd=1e9;
+    for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const x=X+CELL*i/8,y=Y+CELL*j/8;if(!staticFree(x,y,R))continue;const d=Math.hypot(x-X-25,y-Y-25);if(d<bd){bd=d;best={x,y}}}
+    if(best)map.wp.set(q.c,best)}}
+function navPt(c){return map.wp&&map.wp.get(c)||{x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25}}
+function navEdge(a,b){const k=a<b?a*NC+b:b*NC+a;let v=map.edge.get(k);if(v!==undefined)return v;const p=navPt(a),q=navPt(b),R=TUNE.radius*.4;v=true;
+  for(let i=0;i<=8&&v;i++){const t=i/8;if(!staticFree(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t,R))v=false}map.edge.set(k,v);return v}
 function syncBlocks(){const b=[],r=[];for(let c=0;c<NC;c++){const v=map.grid[c];if(v===T_BLOCK){b.push(c);r.push({x:(c%GW)*CELL,y:((c/GW)|0)*CELL,w:CELL,h:CELL})}}map.blocks=b;map.brects=r}
 const cellOf=(x,y)=>clamp((y/CELL)|0,0,GH-1)*GW+clamp((x/CELL)|0,0,GW-1);
 // tanks can't enter walls, blocks or holes
@@ -1311,7 +1341,7 @@ addEventListener('keydown',()=>setInMode('kbm'),true);
 addEventListener('pointerdown',e=>setInMode(e.pointerType==='touch'?'touch':'kbm'),true);
 {let mx=0,my=0;addEventListener('mousemove',e=>{if(Math.abs(e.clientX-mx)+Math.abs(e.clientY-my)>6&&inMode==='pad')setInMode('kbm');mx=e.clientX;my=e.clientY},true)}
 // the screen a gamepad is pointing at (null while you're driving)
-const UI_ORDER=['chatBox','settings','howto','galUp','gallery','tlay','pause','rres','over','gleave','guest','menu'];
+const UI_ORDER=['chatBox','settings','howto','galUp','gallery','lvMgr','tlay','pause','rres','over','gleave','guest','menu'];
 function uiScreen(){if(state==='edit')return null;for(const id of UI_ORDER){const el=$(id);if(el&&!el.classList.contains('hide')&&(id!=='menu'||state==='menu'))return el}return null}
 function uiItems(scr){return [...scr.querySelectorAll('button,input,select,summary,[data-nav]')].filter(el=>{if(el.disabled)return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;const d=el.closest('details');if(d&&!d.open&&el.tagName!=='SUMMARY')return false;return getComputedStyle(el).visibility!=='hidden'})}
 function uiFocus(el){if(!el)return;try{el.focus({preventScroll:true})}catch(_){}el.scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -1348,7 +1378,7 @@ function uiPress(scr){const cur=document.activeElement;if(!uiItems(scr).includes
   if(cur.tagName==='INPUT'&&cur.type!=='range'){cur.focus();return}cur.click()}
 function uiBack(scr){const id=scr.id;
   if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
-  else if(id==='galUp')$('guCancel').click();else if(id==='gallery')$('galBack').click();
+  else if(id==='galUp')$('guCancel').click();else if(id==='gallery')$('galBack').click();else if(id==='lvMgr')$('lmBack').click();
   else if(id==='pause')pause(false);else if(id==='over')toMenu();else if(id==='gleave')$('gleave').classList.add('hide');else return false;return true}
 const NAVR={};
 function padNav(){const out=[],now=performance.now();pads().forEach((gp,i)=>{if(!gp)return;const B=k=>gp.buttons[k]&&gp.buttons[k].pressed,ax=gp.axes[0]||0,ay=gp.axes[1]||0;
@@ -1384,13 +1414,15 @@ function bfsField(start,danger){
   while(hp.length){const [c,k]=pop();if(done[k])continue;done[k]=1;const x=k%GW,y=(k/GW)|0;
     for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx,v=map.grid[nk];
       // crates can be shot open, so a route through one is allowed, just expensive
-      if(v!==0&&!(v===T_BLOCK&&!(map.bf[nk]&(B_HOLE|B_EXP))&&!dx!==!dy))continue;if(dx&&dy&&(solidAt(x+dx,y)||solidAt(x,y+dy)))continue;if(done[nk])continue;
+      const sh=v===T_SHAPE||map.grid[k]===T_SHAPE;
+      if(sh){if(v!==0&&v!==T_SHAPE)continue;if(v===T_SHAPE&&!map.wp.has(nk))continue;if(!navEdge(k,nk))continue}
+      else{if(v!==0&&!(v===T_BLOCK&&!(map.bf[nk]&(B_HOLE|B_EXP))&&!dx!==!dy))continue;if(dx&&dy&&(solidAt(x+dx,y)||solidAt(x,y+dy)))continue}if(done[nk])continue;
       const nc=c+1+(v===T_BLOCK?6:0)+(danger?danger[nk]:0);if(d[nk]<0||nc<d[nk]){d[nk]=nc;prev[nk]=k;push([nc,nk])}}}
   d.prev=prev;return d;
 }
 function pathTo(field,goal){
   if(goal<0||field[goal]<0)return null;const path=[];let k=goal,n=0;
-  while(field[k]>0&&n++<NC){path.push({x:(k%GW)*CELL+25,y:((k/GW)|0)*CELL+25});k=field.prev[k];if(k<0)break}
+  while(field[k]>0&&n++<NC){path.push(navPt(k));k=field.prev[k];if(k<0)break}
   return path.reverse();
 }
 function predict(f,ox,oy,lead){
@@ -1849,10 +1881,10 @@ function render(){
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   for(const s of shells)drawShell(ctx,s);
   drawLasers(ctx);
-  const bv=blindViewer();if(bv)drawBlind(ctx,bv);
+  const BS=blindState();if(BS)drawBlind(ctx,BS);const bv=BS&&BS.full?BS.v:null;
   if(state==='edit')drawEdOverlay(ctx);
-  if(cfg){tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawTags(ctx,t)});tanks.forEach(t=>drawBadge(ctx,t))}
-  for(const p of parts){if(p.k!=='text')continue;const a=1-p.age/p.life;ctx.globalAlpha=a;ctx.font='700 20px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(p.s,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.s,p.x,p.y)}
+  if(cfg){tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawTags(ctx,t)});tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawBadge(ctx,t)})}
+  for(const p of parts){if(p.k!=='text')continue;if(bv&&!blindSeesPt(bv,p.x,p.y+30,20))continue;const a=1-p.age/p.life;ctx.globalAlpha=a;ctx.font='700 20px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(p.s,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.s,p.x,p.y)}
   ctx.globalAlpha=1;
   const mt=!aimOn()?null:NET.mode==='guest'?(isKeysOnly(GUEST_CTL[NET.ctlIdx])?tanks.find(t=>t.slot===NET.mySlot&&t.alive):null):tanks.find(t=>isKeysOnly(t.ctrl)&&t.alive);
   if(mt&&(state==='play'||state==='net')){ctx.strokeStyle=mt.col.c;ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,9,0,7);ctx.moveTo(mouse.x-14,mouse.y);ctx.lineTo(mouse.x-5,mouse.y);ctx.moveTo(mouse.x+5,mouse.y);ctx.lineTo(mouse.x+14,mouse.y);ctx.moveTo(mouse.x,mouse.y-14);ctx.lineTo(mouse.x,mouse.y-5);ctx.moveTo(mouse.x,mouse.y+5);ctx.lineTo(mouse.x,mouse.y+14);ctx.stroke();ctx.globalAlpha=1}
@@ -1897,16 +1929,16 @@ function edPinchStart(){const [a,b]=[...EDP.values()];edPinch={d:Math.hypot(a.x-
 function edPinchMove(){const [a,b]=[...EDP.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
   edZoom(d/edPinch.d,edPinch.mx,edPinch.my,mx,my);edPinch={d,mx,my}}
 cv.addEventListener('wheel',e=>{if(state!=='edit')return;e.preventDefault();edZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
-function edDown(e){e.preventDefault();if(e.pointerType==='touch'){EDP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(EDP.size===2){edPinchStart();return}if(EDP.size>2)return}
+function edDown(e){e.preventDefault();if(e.button===1){ED.pan={x:e.clientX,y:e.clientY,cx:ED.cx??W/2,cy:ED.cy??H/2};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}if(e.pointerType==='touch'){EDP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(EDP.size===2){edPinchStart();return}if(EDP.size>2)return}
   const c=edCell(e);if(!c)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ED.hist.push(ED.rows.slice());if(ED.hist.length>60)ED.hist.shift();
   const cur=ED.rows[c.y][c.x],br=edBrush();const fam=edFam(br);if(e.button!==2&&fam&&edFam(cur)===fam){ED.rot=(fam.indexOf(cur)+1)%4;ED.paint=fam[ED.rot];edFill()}else
   ED.paint=e.button===2?'.':ED.tool==='S'?(cur==='S'?'.':'S'):cur===br&&br!=='.'?'.':br;
   ED.down=true;ED.last=c.y*GW+c.x;if(!edPaint(c.x,c.y))ED.hist.pop();SFX.blip(ED.paint==='.'?.8:1.1)}
-function edMove(e){if(e.pointerType==='touch'&&EDP.has(e.pointerId)){EDP.get(e.pointerId).x=e.clientX;EDP.get(e.pointerId).y=e.clientY;if(EDP.size>=2&&edPinch){edPinchMove();return}}const c=edCell(e);ED.hover=c?c.y*GW+c.x:-1;if(!ED.down||!c||ED.paint==='S')return;const k=c.y*GW+c.x;if(k===ED.last)return;
+function edMove(e){if(ED.pan){if((ED.z||1)>1.001){ED.cx=ED.pan.cx-(e.clientX-ED.pan.x)/view.s;ED.cy=ED.pan.cy-(e.clientY-ED.pan.y)/view.s;resize()}return}if(e.pointerType==='touch'&&EDP.has(e.pointerId)){EDP.get(e.pointerId).x=e.clientX;EDP.get(e.pointerId).y=e.clientY;if(EDP.size>=2&&edPinch){edPinchMove();return}}const c=edCell(e);ED.hover=c?c.y*GW+c.x:-1;if(!ED.down||!c||ED.paint==='S')return;const k=c.y*GW+c.x;if(k===ED.last)return;
   // fill the gap if the pointer skipped cells
   const lx=ED.last%GW,ly=(ED.last/GW)|0,n=Math.max(Math.abs(c.x-lx),Math.abs(c.y-ly));for(let i=1;i<=n;i++)edPaint(Math.round(lx+(c.x-lx)*i/n),Math.round(ly+(c.y-ly)*i/n));ED.last=k}
-function edUp(e){if(e&&e.pointerType==='touch'){EDP.delete(e.pointerId);if(EDP.size<2)edPinch=null}if(!ED.down)return;ED.down=false;edRebuild()}
+function edUp(e){if(ED.pan){ED.pan=null;return}if(e&&e.pointerType==='touch'){EDP.delete(e.pointerId);if(EDP.size<2)edPinch=null}if(!ED.down)return;ED.down=false;edRebuild()}
 function edRebuild(){buildMap(-1,{n:ED.name||'Untitled',rows:ED.rows},true);buildStatic(false);store.set('edDraft',{n:ED.name,rows:ED.rows});edCheck()}
 // is the level playable? 4 spawns, and every spawn can reach the others (crates count as open, they can be shot)
 function edProblem(rows=ED.rows){const sp=[];rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='S')sp.push(y*GW+x)}));
@@ -1914,7 +1946,12 @@ function edProblem(rows=ED.rows){const sp=[];rows.forEach((r,y)=>[...r].forEach(
   const seen=new Uint8Array(NC),q=[sp[0]];seen[sp[0]]=1;while(q.length){const k=q.pop(),x=k%GW,y=(k/GW)|0;for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx;const ch=rows[ny][nx];if(seen[nk]||!(ch==='.'||ch==='S'||(ch in BLK_CH&&!(BLK_CH[ch]&B_HOLE))))continue;seen[nk]=1;q.push(nk)}}
   const cut=sp.findIndex(c=>!seen[c]);if(cut>0)return `Spawn ${cut+1} is walled off from spawn 1 (walls, holes and hole blocks block tanks; other blocks can be shot open).`;
   return null}
-function edCheck(){const p=edProblem();if(p)edMsg(p,'bad');else edMsg('Click or drag to paint, right-click to delete. Ready to test play.')}
+function edTips(){const n=ED.rows.join('').split('S').length-1,big=GW>32,t=[];
+  if(big&&n<=3)t.push(`Only ${n} spawns on a big arena: small parties may take a while to find each other.`);
+  if(!big&&n>=7)t.push(`${n} spawns on a normal arena: it will be crowded.`);
+  if(n%2)t.push(`${n} spawns is an odd number, so the arena can't be fully fair for everyone.`);
+  return t.join(' ')}
+function edCheck(){const p=edProblem();if(p){edMsg(p,'bad');return}const t=edTips();if(t)edMsg('Tip: '+t,'tip');else edMsg('Click or drag to paint, right-click to delete. Ready to test play.')}
 function edFill(){const sel=$('edLoad');const ul=userLevels();
   sel.innerHTML='<option value="">Load a level…</option><option value="new">New empty level</option>'+MAPS.map((m,i)=>`<option value="b${i}">${esc(m.n)} (built-in)</option>`).join('')+ul.map((l,i)=>`<option value="u${i}">★ ${esc(l.n)}</option>`).join('');
   $('edTools').innerHTML=ED_TOOLS.map(([k,n,c],i)=>`<button data-t="${k}" class="${ED.tool===k?'on':''}" title="${n} (${i+1})${k==='t'||k==='q'?'. Click one again to turn it':''}"><span class="swt" style="background:${c};${k==='t'||k==='q'?'clip-path:'+SWT_CLIP[k][ED.rot&3]:''}"></span>${n}</button>`).join('')
@@ -1964,7 +2001,7 @@ $('edBack').addEventListener('click',closeEditor);
 $('edMore').addEventListener('click',e=>{e.stopPropagation();$('edMenu').classList.toggle('hide')});
 document.addEventListener('click',e=>{const m=$('edMenu');if(!m.classList.contains('hide')&&!(e.target.closest&&e.target.closest('#edMore'))&&!(e.target.id==='edDel'&&ED.delArm))m.classList.add('hide')});
 const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;if(ED.tool!=='t'&&ED.tool!=='q')ED.tool='t';edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()};$('edTools').addEventListener('click',edToolClick);$('edMods').addEventListener('click',edToolClick);
-cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});
+cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('auxclick',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('mousedown',e=>{if(state==='edit'&&e.button===1)e.preventDefault()});
 $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
 $('edUndo').addEventListener('click',edUndo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
 $('edSize').addEventListener('click',()=>{// switch between a normal and a big arena: keeps what fits, centered
@@ -1996,7 +2033,7 @@ $('edDel').addEventListener('click',()=>{const ls=userLevels();const i=ls.findIn
   ls.splice(i,1);store.set('levels',ls);if(mapIdx>=allMaps().length)mapIdx=-1;saveLobby();edMsg(`Deleted "${ED.name}". The level stays open here until you load another one.`);ED.name=ED.name+' copy';edFill()});
 // share links: the whole level packed into the link (run-length coded), so no server is needed
 const SITE='https://0vler.github.io/WW0/';
-function packLevel(name,rows){const inner=rows.slice(1,GH-1).map(r=>r.slice(1,GW-1)).join('').replace(/#/g,'W').replace(/\./g,'-');
+function packLevel(name,rows){const inner=rows.slice(1,rows.length-1).map(r=>r.slice(1,r.length-1)).join('').replace(/#/g,'W').replace(/\./g,'-');
   let out='';for(let i=0;i<inner.length;){let j=i;while(j<inner.length&&inner[j]===inner[i])j++;const n=j-i;out+=inner[i]+(n>1?n:'');i=j}
   return 'L='+encodeURIComponent(name.slice(0,20))+'~'+out}
 function unpackLevel(h){const m=/^L=([^~]*)~([A-Za-z\-0-9]+)$/.exec(h);if(!m)return null;let inner='';const re=/([A-Za-z\-])(\d*)/g;let t;
@@ -2063,7 +2100,8 @@ function startRound(){
   round++;
   const AM=allMaps(),nOn=cfg.slots.filter(s=>s.c!=='Off').length;
   // random arena: big arenas only when more than 4 tanks play
-  const pool=AM.map((m,i)=>i).filter(i=>nOn>4?isBigLv(AM[i]):cfg.bigAny||!isBigLv(AM[i]));
+  const fits=AM.map((m,i)=>i).filter(i=>spawnsOf(AM[i])>=nOn),inPool=fits.filter(i=>!lvOut(AM[i]));
+  let pool=inPool.filter(i=>nOn>4||cfg.bigAny||!isBigLv(AM[i]));if(!pool.length)pool=inPool.length?inPool:fits;
   const mi=cfg.map<0||cfg.map>=AM.length?(pool.length?pick(pool):0):cfg.map;
   buildMap(mi);
   buildStatic(false);
@@ -2079,7 +2117,7 @@ function startRound(){
     if(t.bot){if(styleLock[o.i])t.bot=newBrain(t.bot.level,styleLock[o.i]);styleLock[o.i]=t.bot.style;t.label=t.bot.style}// a random style stays for the whole match
     if(o.s.c==='Online')t.peer=o.s.peer;else if(o.s.back)t.back=o.s.back;
     tanks.push(t)});
-  state='countdown';stTimer=CD_LEN;timeScale=1;setMusicMode(matchPoint()?'tense':'game');cam.snap=true;
+  state='countdown';stTimer=CD_LEN;timeScale=1;setMusicMode('game');cam.snap=true;
   tanks.forEach((t,i)=>SFX.spawn(t.x,i));
   hud();announce('round',round,map.n);
   $('hint').classList.toggle('hide',isTouchDev);
@@ -2089,7 +2127,7 @@ function endRound(){store.set('learn',LEARN);
   const alive=tanks.filter(t=>t.alive);
   for(const t of tanks){const m=MST[t.slot]||(MST[t.slot]={shots:0,hits:0,kills:0,best:0,rico:0});m.shots+=t.st.shots;m.hits+=t.st.hits;m.kills+=t.st.kills;m.rico+=t.st.rico;m.best=Math.max(m.best,t.st.best)}
   RR.k=cfg.teams&&alive.length?[1,alive[0].team,round]:alive.length===1?[2,alive[0].slot,round]:[0,0,round];
-  state='roundEnd';stTimer=2.6;
+  state='roundEnd';stTimer=2.6;if(MUS.mode==='tense')setMusicMode('game');
   if(cfg.teams&&alive.length){const tm=alive[0].team;const mem=tanks.filter(t=>t.team===tm);mem.forEach(t=>{scores[t.slot]++;chipFx(t.slot,'bump')});hud();
     if(mem.some(t=>scores[t.slot]>=cfg.wins)){announce('tmwin',tm,0);stTimer=2.8;state='matchEnd'}else announce('twin',tm,round)}
   else if(alive.length===1){const w=alive[0];scores[w.slot]++;hud();chipFx(w.slot,'bump');
@@ -2199,15 +2237,9 @@ function slotHTML(s,i){
       h+=`<div class="note">${AIMS[aimIdx].v?'Aim with the mouse.':'Aiming is off: the turret follows where you drive.'}</div>`}
     h+=`<div class="nmrow"><input class="nm" data-s="${i}" maxlength="12" placeholder="Name (optional)" value="${esc(s.name)}" autocomplete="off" spellcheck="false" aria-label="${C.n} player name"${nameLocked(s,i)?' disabled':''}>${lockBtn(s,i)}</div>`}
   return h+'</div>'}
-// soft advice about the tank count (never blocks Play)
-function playerHint(){const el=$('pHint');if(!el)return;const on=slotCfg.filter(s=>s.c!=='Off'),n=on.length,tips=[];
-  const m=mapIdx>=0?allMaps()[mapIdx]:null;
-  if(m&&n>=2){const rows=levelRows(m),sp=rows.join('').split('S').length-1,big=rows.length>18;
-    if(n>sp)tips.push(`${m.n} has ${sp} spawns, so ${n-sp} more spot${n-sp>1?'s':''} will be picked for the extra tank${n-sp>1?'s':''}. It may get crowded.`);
-    else if(big&&n<=3)tips.push(`${m.n} is a big arena. With ${n} tanks it can take a while to find each other.`)}
-  if(MODES[modeIdx].v){const a=on.filter(s=>(s.team|0)===0).length,b=n-a;if(a&&b&&a!==b)tips.push(`Teams are uneven (${a} vs ${b}).`)}
-  else if(n>=3&&n%2)tips.push(`${n} tanks: arenas are mirrored for an even number, so spawns are a little less fair.`);
-  el.textContent=tips.length?'Tip: '+tips.join(' '):''}
+// levels taken out of the Random shuffle (level manager), by key
+const lvKey=m=>(m.user?'u:':'b:')+m.n,lvOut=m=>(store.get('lvOff',[])||[]).includes(lvKey(m));
+const spawnsOf=m=>levelRows(m).join('').split('S').length-1;
 function renderLobby(){
   if(mapIdx>=allMaps().length)mapIdx=-1;
   const ae=document.activeElement,focusName=ae&&ae.classList&&ae.classList.contains('nm')?+ae.dataset.s:-1;
@@ -2216,7 +2248,7 @@ function renderLobby(){
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
   $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (8)':'');$('o-hp').textContent=HPS[hpIdx].n;$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?'blind':''].filter(Boolean).join(' · ');
   const pm=mapIdx<0?0:mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
-  renderPads();$('err').textContent='';playerHint();
+  renderPads();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
 }
 function fillPuList(){const el=$('puList');if(el&&!el.childElementCount)el.innerHTML=PU_KEYS.map(k=>`<div><img src="${puImg(k)}" alt=""><span><b>${esc(PU[k].n)}:</b> ${esc(PU[k].d)}</span></div>`).join('')}
@@ -2261,6 +2293,7 @@ const OPTS={pu:[()=>puIdx,v=>puIdx=v,PU_RATES.length],blast:[()=>blastIdx,v=>bla
 document.querySelectorAll('.opt button[data-o]').forEach(b=>b.addEventListener('click',()=>{initAudio();SFX.blip(1.2);const d=+b.dataset.d,o=b.dataset.o;
   if(o==='map'){const n=allMaps().length;mapIdx=((mapIdx+1+d+n+1)%(n+1))-1}else{const [g,s,n]=OPTS[o];s((g()+d+n)%n)}
   saveLobby();renderLobby()}));
+let playAnyway=false;// extra spawns get added far from the others
 function tryStart(){
   initAudio();
   const on=slotCfg.map((s,i)=>({s,i})).filter(o=>o.s.c!=='Off');
@@ -2269,6 +2302,9 @@ function tryStart(){
   if(AIMS[aimIdx].v&&on.filter(o=>isKeysOnly(o.s.c)).length>1){$('rulesBox').open=true;return err('More than one player is on the keyboard, so there is only one mouse to aim with. Turn Aiming off in Game rules or give someone a gamepad.')}
   if(on.filter(o=>o.s.c==='Touch').length>1)return err('Only one tank can use touch on this device.');
   if(VISM[visIdx].v&&on.filter(o=>!isBotC(o.s.c)&&o.s.c!=='Online').length>1){$('rulesBox').open=true;rulesTab('m');return err('Blind vision needs each player on their own device, so only one person can play on this one. Invite the others online, or set Vision to Normal.')}
+  if(mapIdx>=0&&allMaps()[mapIdx]&&!playAnyway){const m=allMaps()[mapIdx],n=spawnsOf(m);if(n<on.length){err('');$('err').innerHTML=`${esc(m.n)} only has ${n} spawns for ${on.length} tanks. <button class="ghost" id="playAny" style="height:30px;padding:0 10px;margin-left:6px">Play anyway</button>`;
+    $('playAny').onclick=()=>{playAnyway=true;try{tryStart()}finally{playAnyway=false}};return}}
+  if(mapIdx<0&&!allMaps().some(m=>spawnsOf(m)>=on.length))return err(`No arena has ${on.length} spawns.`);
   if(MODES[modeIdx].v&&new Set(on.map(o=>o.s.team)).size<2)return err('Teams mode needs at least one tank on each team.');
   const used=new Map();
   for(const o of on){const c=o.s.c;const k=keysOf(c,o.s.keys);if(!k)continue;
@@ -2473,6 +2509,33 @@ function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize
   $('galMore').classList.toggle('hide',!GAL.next)}
 function galSave(l){const ls=userLevels();let i=ls.findIndex(x=>x.rows.join()===l.rows.join());
   if(i<0){let n=l.n,k=2;while(ls.some(x=>x.n===n)||MAPS.some(m=>m.n===n))n=l.n.slice(0,17)+' '+k++;ls.push({n,rows:l.rows});store.set('levels',ls);i=ls.length-1}return MAPS.length+i}
+// ---- level manager: every level on this device
+function lmList(){const ul=userLevels();return allMaps().map((m,i)=>({m,i,user:!!m.user,rows:levelRows(m)}))}
+function lmUnique(n){const ls=userLevels();let k=2,b=n.slice(0,17),o=n.slice(0,20);while(ls.some(x=>x.n===o)||MAPS.some(m=>m.n===o))o=b+' '+k++;return o}
+function lmRender(){const q=$('lmQ').value.trim().toLowerCase(),f=$('lmF').value,off=store.get('lvOff',[])||[];
+  const L=lmList().filter(o=>(!q||o.m.n.toLowerCase().includes(q))&&(!f||(f==='b')!==o.user));
+  $('lmGrid').innerHTML=L.map(o=>{const n=o.rows.join('').split('S').length-1,inS=!off.includes(lvKey(o.m)),sel=mapIdx===o.i;
+    return `<div class="gcard${sel?' sel':''}" data-i="${o.i}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(o.m.n)}">${esc(o.m.n)}</b><small>${o.user?'':'built-in · '}${o.rows.length>18?'big':'normal'} · ${n} spawns</small></div>
+    <div class="gb"><button data-l="play">${sel?'✓ Selected':'▶ Play'}</button><button data-l="shuf" class="${inS?'done':''}" title="Can come up when the arena is Random">${inS?'In shuffle ✓':'Not in shuffle'}</button><button data-l="edit">Edit</button><button data-l="dup">Duplicate</button><button data-l="link">Copy link</button>${o.user?`<button data-l="up">Upload</button><button data-l="del" class="del">Delete</button>`:''}</div></div>`}).join('');
+  $('lmGrid').querySelectorAll('.gcard').forEach(el=>{const o=L.find(x=>x.i===+el.dataset.i);if(o)drawMini(el.querySelector('canvas'),o.rows)});
+  if(!$('lmMsg').dataset.keep)$('lmMsg').textContent=`${L.length} level${L.length===1?'':'s'}.`;$('lmMsg').dataset.keep=''}
+function lmSay(t){$('lmMsg').textContent=t;$('lmMsg').dataset.keep='1'}
+function openLevels(){initAudio();$('menu').classList.add('hide');$('lvMgr').classList.remove('hide');lmRender()}
+function closeLevels(){$('lvMgr').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
+$('lmOpen').addEventListener('click',openLevels);$('lmOpen2').addEventListener('click',openLevels);$('lmBack').addEventListener('click',closeLevels);
+$('lmQ').addEventListener('input',lmRender);$('lmF').addEventListener('change',lmRender);
+$('lmNew').addEventListener('click',()=>{$('lvMgr').classList.add('hide');openEditor(false);setDims(32,18);edLoadLevel({rows:blankRows()},'')});
+$('lmGrid').addEventListener('click',async e=>{const b=e.target.closest('button[data-l]');if(!b)return;const i=+b.closest('.gcard').dataset.i,m=allMaps()[i];if(!m)return;const a=b.dataset.l,rows=levelRows(m);
+  if(a==='play'){mapIdx=i;saveLobby();closeLevels();$('rulesBox').open=true;rulesTab('a');showNotice(`Arena set to "${m.n}". Press Play!`,-1);hostSend(performance.now(),true)}
+  else if(a==='shuf'){let off=store.get('lvOff',[])||[];const k=lvKey(m);off=off.includes(k)?off.filter(x=>x!==k):[...off,k];store.set('lvOff',off);lmRender()}
+  else if(a==='edit'){$('lvMgr').classList.add('hide');openEditor(false);edLoadLevel(m,m.user?m.n:lmUnique(m.n+' edit'));edMsg(m.user?`Editing "${m.n}". Save keeps your changes.`:`Editing a copy of "${m.n}". Save it to keep it.`,'good')}
+  else if(a==='dup'){const ls=userLevels(),n=lmUnique(m.n+' copy');ls.push({n,rows});store.set('levels',ls);lmSay(`Made "${n}".`);lmRender()}
+  else if(a==='link'){const base=/^https?:/.test(location.protocol)&&!window.claude?location.href.split('#')[0]:SITE;const link=base+'#'+packLevel(m.n,rows);let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch(_){}
+    if(!ok){const ta=document.createElement('textarea');ta.value=link;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}lmSay(ok?`Link to "${m.n}" copied. Anyone who opens it gets the level in their editor.`:link)}
+  else if(a==='up')openUpload(rows,m.n,'mgr');
+  else if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Delete for good?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Delete'}},3500);return}
+    const ls=userLevels(),k=ls.findIndex(l=>l.n===m.n);if(k<0)return;ls.splice(k,1);store.set('levels',ls);store.set('lvOff',(store.get('lvOff',[])||[]).filter(x=>x!==lvKey(m)));
+    if(mapIdx===i)mapIdx=-1;else if(mapIdx>i)mapIdx--;saveLobby();lmSay(`Deleted "${m.n}" from this device.`);lmRender()}});
 function openGallery(){initAudio();$('menu').classList.add('hide');$('gallery').classList.remove('hide');galLoad(false)}
 function closeGallery(){$('gallery').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 $('galOpen').addEventListener('click',openGallery);$('galBack').addEventListener('click',closeGallery);
@@ -2487,19 +2550,27 @@ $('galGrid').addEventListener('click',async e=>{const b=e.target.closest('button
     b.textContent='Deleting…';try{const au=await galAuth();const r=await fetch(`https://firestore.googleapis.com/v1/projects/${GAL.pid}/databases/(default)/documents/levels/${encodeURIComponent(id)}?key=${GAL.key}`,{method:'DELETE',headers:{Authorization:'Bearer '+au.id}});
       if(!r.ok)throw 0;GAL.list=GAL.list.filter(x=>x.id!==id);galRender();showNotice(`Deleted "${l.n}" from the gallery.`,-1)}catch(err){b.textContent='Couldn\'t delete';}}});
 // upload from the editor
-function openUpload(){$('edMenu').classList.add('hide');const p=edProblem();if(p){edMsg('Fix this before uploading: '+p,'bad');return}
-  $('guName').value=galNameOk(ED.name)?ED.name:'';$('guBy').value=store.get('galBy','')||'';$('guOk').checked=false;$('guErr').textContent='';drawMini($('galUpPrev'),ED.rows);guCheck();$('galUp').classList.remove('hide')}
-function guCheck(){const n=$('guName').value.trim();const ok=galNameOk(n)&&$('guOk').checked;$('guGo').disabled=!ok;$('guGo').style.opacity=ok?1:.5;
-  $('guErr').textContent=!n?'Give your level a name first.':!galNameOk(n)?'Pick a real name (3 to 20 letters), not "My level" or "Untitled".':!$('guOk').checked?'Tick the box to confirm.':''}
+const isBuiltin=rows=>MAPS.some(m=>levelRows(m).join()===rows.join());
+async function galExists(pack){try{const r=await fetch(GAL_DOCS()+':runQuery?key='+GAL.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'levels'}],where:{fieldFilter:{field:{fieldPath:'p'},op:'EQUAL',value:{stringValue:pack}}},limit:1}})});
+  const j=await r.json();const d=Array.isArray(j)&&j.find(x=>x.document);return d?((d.document.fields.n||{}).stringValue||'a level'):null}catch(e){return null}}
+function openUpload(rows,name,from){$('edMenu').classList.add('hide');
+  if(!Array.isArray(rows)){const p=edProblem();if(p){edMsg('Fix this before uploading: '+p,'bad');return}rows=ED.rows;name=ED.name;from='ed'}
+  const say=(t)=>from==='ed'?edMsg(t,'bad'):($('lmMsg').textContent=t);
+  if(isBuiltin(rows)){say('Built-in levels come with every copy of WW0, so they can\'t be uploaded. Change something first to make it your own.');return}
+  GAL.up={rows:rows.slice(),from};
+  $('guName').value=galNameOk(name)?name:'';$('guBy').value=store.get('galBy','')||'';$('guOk').checked=false;$('guErr').textContent='';drawMini($('galUpPrev'),rows);guCheck();$('galUp').classList.remove('hide');
+  galExists(lvPack(rows)).then(n=>{if(n&&GAL.up&&GAL.up.rows===GAL.up.rows){GAL.up.dupe=n;guCheck()}})}
+function guCheck(){const n=$('guName').value.trim(),dupe=GAL.up&&GAL.up.dupe;const ok=galNameOk(n)&&$('guOk').checked&&!dupe;$('guGo').disabled=!ok;$('guGo').style.opacity=ok?1:.5;
+  $('guErr').textContent=dupe?`This exact level is already in the gallery (as "${dupe}").`:!n?'Give your level a name first.':!galNameOk(n)?'Pick a real name (3 to 20 letters), not "My level" or "Untitled".':!$('guOk').checked?'Tick the box to confirm.':''}
 ['guName','guBy'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=id==='guName'?e.target.value.replace(/[^\w .'!?-]/g,'').slice(0,20):cleanName(e.target.value);guCheck()}));
 $('guOk').addEventListener('change',guCheck);$('guCancel').addEventListener('click',()=>$('galUp').classList.add('hide'));
-$('edUpload').addEventListener('click',openUpload);
+$('edUpload').addEventListener('click',()=>openUpload());
 $('guGo').addEventListener('click',async()=>{guCheck();if($('guGo').disabled)return;const n=$('guName').value.trim(),by=cleanName($('guBy').value).trim();store.set('galBy',by);
   $('guGo').disabled=true;$('guGo').textContent='Uploading…';
-  try{const au=await galAuth();const body={fields:{n:{stringValue:n},by:{stringValue:by},p:{stringValue:lvPack(ED.rows)},w:{integerValue:String(ED.rows[0].length)},uid:{stringValue:au.uid}}};
+  try{const au=await galAuth();const body={fields:{n:{stringValue:n},by:{stringValue:by},p:{stringValue:lvPack(GAL.up.rows)},w:{integerValue:String(GAL.up.rows[0].length)},uid:{stringValue:au.uid}}};
     const r=await fetch(GAL_DOCS()+'/levels?key='+GAL.key,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+au.id},body:JSON.stringify(body)});const j=await r.json();
     if(!r.ok)throw new Error(j.error&&j.error.message||'upload');const id=j.name.split('/').pop();store.set('galMine',[...store.get('galMine',[]),id].slice(-200));
-    ED.name=n;edSave();$('galUp').classList.add('hide');edMsg(`Uploaded "${n}" to the gallery. Anyone can find it in Level gallery now.`,'good')}
+    $('galUp').classList.add('hide');if(GAL.up.from==='ed'){ED.name=n;edSave();edMsg(`Uploaded "${n}" to the gallery. Anyone can find it in Level gallery now.`,'good')}else{$('lmMsg').textContent=`Uploaded "${n}" to the gallery.`;lmRender()}}
   catch(e){$('guErr').textContent=/permission/i.test(e.message)?'The gallery said no. Check the name, or the level may be too big.':location.hostname.endsWith('github.io')||location.hostname==='localhost'?'Upload failed. Check your internet and try again.':'Uploading works on the WW0 website (0vler.github.io/WW0), not here.'}
   $('guGo').textContent='Upload';guCheck()});
 function renderOnline(){
@@ -2833,7 +2904,7 @@ function applySnap(g){
   if(newRound){cam.snap=true;
     buildMap(mi,lvl);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();
     tanks=g.tk.filter(x=>Array.isArray(x)&&COLORS[x[0]]).map(x=>({slot:x[0],col:COLORS[x[0]],x:num(x[1],0,W),y:num(x[2],0,H),ang:num(x[3],-2e3,2e3)/100,tur:num(x[4],-2e3,2e3)/100,hp:x[5]|0,alive:!!x[6],vx:0,vy:0,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:true,ctrl:'',kills:0,spawnT:0}));
-    setMusicMode(matchPoint()?'tense':'game');tanks.forEach((t,i)=>SFX.spawn(t.x,i));
+    setMusicMode('game');tanks.forEach((t,i)=>SFX.spawn(t.x,i));
     pickups=[];
     if(!P){NET.kfShown=Math.max(0,...(Array.isArray(g.kf)?g.kf.map(e=>Array.isArray(e)?e[0]|0:0):[0]))}
   }
@@ -3082,7 +3153,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,updateFuses,shapeBounce,shapeHit};
+window.__ww0={geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,TUNE,navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>
