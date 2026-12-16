@@ -17,10 +17,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #ui{position:fixed;inset:0;pointer-events:none}
 .screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(20,23,15,.5),rgba(10,12,8,.9))}
 .hide{display:none!important}
-.box{zoom:var(--mz,1);width:min(980px,calc(100% / var(--mz,1)));max-height:calc(100% / var(--mz,1));overflow:auto;background:rgba(24,28,19,.94);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,30px);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.box{zoom:var(--mz,1);width:min(1060px,calc(100% / var(--mz,1)));max-height:calc(100% / var(--mz,1));overflow:auto;background:rgba(24,28,19,.94);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,30px);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 h1{font:400 clamp(56px,10vw,110px)/.9 "Saira Stencil One",sans-serif;margin:0;color:var(--acc);text-shadow:0 4px 0 #6b3d00,0 10px 30px rgba(255,140,0,.25)}
 .sub{color:var(--dim);margin:6px 0 18px}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .slot{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel);display:grid;gap:8px;align-content:start}
 .slot{border-top:3px solid var(--pc)}
 .slot .top{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--pc);min-height:34px}
@@ -28,6 +28,8 @@ h1{font:400 clamp(56px,10vw,110px)/.9 "Saira Stencil One",sans-serif;margin:0;co
 .slot .acts{margin-left:auto;display:flex;gap:6px;align-items:center}
 .slot .x{width:32px;height:34px;border-radius:8px;border:1px solid var(--line);background:#2a3121;color:var(--dim);font-size:15px;line-height:1}
 .slot .x:hover{color:#ff8a7a;border-color:#6b3a33}
+.slot .tog{height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--pc);background:color-mix(in srgb,var(--pc) 18%,#20261a);color:var(--ink);font-weight:700;font-size:12px;white-space:nowrap}
+.slot .top .x{width:30px;height:30px}.slot .top{gap:4px}.slot .cname{min-width:0;overflow:hidden}.slot .cname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slot .acts{gap:4px;flex-shrink:0}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:34px}
 .seg button{border:0;background:#20261a;color:var(--dim);padding:0 8px;font-weight:700;font-size:12px}
 .seg button.on{background:var(--pc);color:#15120a}
@@ -173,11 +175,15 @@ body.tl #chatLog{left:calc(var(--side) + 8px)}
 @media (max-height:520px){#pause h1{font-size:34px!important;margin:0 0 4px}#pause .box{padding:10px 14px}#pause .row{margin:6px 0}.prow{padding:4px 8px}.prow button{padding:3px 7px}#gleave{gap:6px;padding:10px}#gleave .big{margin:0;font-size:20px}}
 #hud .sc{display:none}body.tl #hud.many{gap:2px;top:42px}body.tl #hud.many .chip{flex-direction:row;justify-content:space-between;align-items:center;font-size:10px;padding:1px 6px;gap:4px;border-radius:6px}body.tl #hud.many .pips{display:none}body.tl #hud.many .sc{display:inline;color:var(--ink)}
 @media (min-width:900px){#chatBox{width:min(760px,70%);padding:14px;gap:10px}#chatIn{font-size:18px;padding:12px 14px}#chatBox .qc button{font-size:15px;padding:7px 12px}}
+#padCur{position:fixed;left:0;top:0;width:26px;height:26px;margin:-3px 0 0 -3px;pointer-events:none;z-index:200;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l16 9-7 1.6L8.5 20z' fill='%23ffb020' stroke='%23111' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+#padCur.press{transform:scale(.8)}
+#padHint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:199;pointer-events:none;background:rgba(10,12,8,.88);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 12px;font:700 13px "Chakra Petch",sans-serif;color:var(--ink);white-space:nowrap;display:flex;gap:12px;align-items:center}
+body.padmode #padHint .gp{display:inline-flex}
+.padhover{outline:3px solid #ffb020!important;outline-offset:2px}
 .gp{display:none;align-items:center;justify-content:center;min-width:1.55em;height:1.55em;padding:0 .32em;margin-right:.45em;border-radius:1em;font:800 .78em/1 system-ui,sans-serif;color:#fff;background:#1b1e17;border:2px solid var(--gc,#bbb);vertical-align:middle;box-sizing:border-box}
 body.padmode .gp{display:inline-flex}
-.gp[data-k=s]{--gc:#6bd35a}.gp[data-k=e]{--gc:#ff5a4a}.gp[data-k=w]{--gc:#3d9bff}.gp[data-k=n]{--gc:#ffd23a}.gp[data-k=st],.gp[data-k=sel]{--gc:#ddd;border-radius:6px}
+.gp[data-k=s]{--gc:#6bd35a}.gp[data-k=e]{--gc:#ff5a4a}.gp[data-k=w]{--gc:#3d9bff}.gp[data-k=n]{--gc:#ffd23a}.gp[data-k=st],.gp[data-k=sel],.gp[data-k=rt]{--gc:#ddd;border-radius:6px}.gp[data-k=ls],.gp[data-k=rs]{--gc:#aaa}
 body[data-pad=ps] .gp[data-k=s]{--gc:#7fa7ff}body[data-pad=ps] .gp[data-k=e]{--gc:#ff6f7f}body[data-pad=ps] .gp[data-k=w]{--gc:#ff8fd0}body[data-pad=ps] .gp[data-k=n]{--gc:#4fe0b0}
-body.padmode :focus{outline:3px solid #ffb020!important;outline-offset:3px}
 body.padmode .hint-kb{display:none}body:not(.padmode) .hint-pad{display:none}
 .rdy{font-size:12px;font-weight:700;margin-left:6px}.rdy.on{color:#8be36a}.rdy.off{color:var(--dim)}
 .stand div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--panel);font-weight:700}
@@ -221,6 +227,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   <div id="feed"></div>
   <div id="banner" class="off"></div>
   <div id="toasts" aria-live="polite"></div>
+  <div id="padCur" class="hide"></div><div id="padHint" class="hide"></div>
   <div id="hint" class="hide"><span class="hint-kb">Esc or Start to pause</span><span class="hint-pad"><span class="gp" data-k="st"></span>pause · <span class="gp" data-k="sel"></span>chat</span></div>
   <div id="tools">
     <button id="bMus" title="Music (M)">♪</button>
@@ -1045,7 +1052,7 @@ function readInput(t){
 }
 const padPrev={};
 // which input you're using right now: gamepad glyphs only show while a pad is in use
-const GLY={xbox:{s:'A',e:'B',w:'X',n:'Y',st:'☰',sel:'⧉'},ps:{s:'✕',e:'○',w:'□',n:'△',st:'Options',sel:'Share'},nin:{s:'B',e:'A',w:'Y',n:'X',st:'+',sel:'−'}};
+const GLY={xbox:{s:'A',e:'B',w:'X',n:'Y',st:'☰',sel:'⧉',rt:'RT',ls:'L',rs:'R'},ps:{s:'✕',e:'○',w:'□',n:'△',st:'Options',sel:'Share',rt:'R2',ls:'L',rs:'R'},nin:{s:'B',e:'A',w:'Y',n:'X',st:'+',sel:'−',rt:'ZR',ls:'L',rs:'R'}};
 let inMode='kbm',padKind='';
 function padKindOf(gp){const id=String(gp&&gp.id||'');return /054c|playstation|dualsense|dualshock|wireless controller/i.test(id)?'ps':/057e|pro controller|joy-con|switch/i.test(id)?'nin':'xbox'}
 function setInMode(m,gp){if(m==='pad'&&gp){const k=padKindOf(gp);if(k!==padKind){padKind=k;document.body.dataset.pad=k;const G=GLY[k];document.querySelectorAll('.gp').forEach(el=>el.textContent=G[el.dataset.k]||'')}}
@@ -1068,6 +1075,27 @@ function uiMove(scr,dir){const it=uiItems(scr);const cur=document.activeElement;
     let m,c;if(dir==='r'){m=dx;c=dy}else if(dir==='l'){m=-dx;c=dy}else if(dir==='d'){m=dy;c=dx}else{m=-dy;c=dx}
     if(m<4)continue;const sc=m+Math.abs(c)*2.2;if(sc<bs){bs=sc;best=el}}
   if(best){uiFocus(best);SFX.blip&&SFX.blip(1.5)}}
+// gamepad in menus: the left stick moves a cursor, RB or RT clicks what's under it, the right stick scrolls
+const PC={x:innerWidth/2,y:innerHeight/2,vis:false,hover:null,drag:null};
+function padCursor(scr){if(!scr)return -1;let moved=false,who=-1;const dt=1/60;
+  pads().forEach((gp,i)=>{if(!gp)return;const ax=gp.axes[0]||0,ay=gp.axes[1]||0,rx=gp.axes[2]||0,ry=gp.axes[3]||0,B=k=>gp.buttons[k]&&gp.buttons[k].pressed;
+    let dx=Math.abs(ax)>.15?ax:0,dy=Math.abs(ay)>.15?ay:0;if(B(14))dx=-.35;if(B(15))dx=.35;if(B(12))dy=-.35;if(B(13))dy=.35;
+    if(dx||dy){const m=Math.hypot(dx,dy),sp=(260+1100*m*m)*Math.min(1,m)/m;PC.x=clamp(PC.x+dx*sp*dt,2,innerWidth-2);PC.y=clamp(PC.y+dy*sp*dt,2,innerHeight-2);moved=true;who=i}
+    if(Math.abs(ry)>.2||Math.abs(rx)>.2){const el=scrollerAt(PC.x,PC.y,scr);if(el){el.scrollTop+=ry*900*dt;el.scrollLeft+=rx*900*dt}moved=true;who=i}
+    const trig=(gp.buttons[7]&&gp.buttons[7].value)||0;if(PC.drag&&(B(5)||trig>.4)){setRange(PC.drag,PC.x)}else PC.drag=null});
+  return moved?who:-1}
+function scrollerAt(x,y,scr){let el=document.elementFromPoint(x,y);while(el&&el!==document.body){const st=getComputedStyle(el);if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight+2)return el;el=el.parentElement}return scr.querySelector('.box')||scr}
+function showPadCursor(scr){const on=!!scr&&inMode==='pad';const c=$('padCur'),h=$('padHint');
+  if(on!==PC.vis){PC.vis=on;c.classList.toggle('hide',!on);h.classList.toggle('hide',!on);if(on){h.innerHTML=`<span><span class="gp" data-k="ls">L</span>move</span><span><span class="gp" data-k="rt">RT</span>select</span><span><span class="gp" data-k="rs">R</span>scroll</span><span><span class="gp" data-k="e"></span>back</span>`;fillGlyphs()}}
+  if(!on){if(PC.hover){PC.hover.classList.remove('padhover');PC.hover=null}return}
+  c.style.transform=`translate(${PC.x}px,${PC.y}px)`;
+  let el=document.elementFromPoint(PC.x,PC.y);el=el&&el.closest('button,input,select,summary,label,a,[data-nav]');if(el&&el.tagName==='LABEL'){const f=el.querySelector('input,button');el=f||null}
+  if(el!==PC.hover){if(PC.hover)PC.hover.classList.remove('padhover');PC.hover=el;if(el){el.classList.add('padhover');SFX.blip&&SFX.blip(1.7)}}}
+function setRange(r,x){const b=r.getBoundingClientRect();const v=+r.min+(clamp((x-b.left)/b.width,0,1))*(+r.max-+r.min);const st=+r.step||1;r.value=Math.round(v/st)*st;r.dispatchEvent(new Event('input',{bubbles:true}))}
+function padClick(){const el=PC.hover;const c=$('padCur');c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);if(!el)return;
+  if(el.tagName==='INPUT'&&el.type==='range'){PC.drag=el;setRange(el,PC.x);return}
+  if(el.tagName==='INPUT'||el.tagName==='SELECT'){el.focus();if(el.tagName==='SELECT')el.click();return}
+  el.click()}
 function uiPress(scr){const cur=document.activeElement;if(!uiItems(scr).includes(cur)){uiStart(scr);if(scr.id==='rres'||scr.id==='over'){const f=document.activeElement;if(f&&f.classList.contains('go'))f.click()}return}
   if(cur.tagName==='INPUT'&&cur.type!=='range'){cur.focus();return}cur.click()}
 function uiBack(scr){const id=scr.id;
@@ -1788,9 +1816,9 @@ function cyc(i,a,label,small){return `<div class="cyc${small?' small':''}"><butt
 function slotHTML(s,i){
   const C=COLORS[i],on=s.c!=='Off',bot=isBotC(s.c),online=s.c==='Online';
   let h=`<div class="slot ${on?'':'off'}${swapSel===i?' swapping':''}" style="--pc:${C.c}"><div class="top">${on?`<button class="cname${swapSel===i?' hot':''}" data-s="${i}" data-a="swap" title="${swapSel===i?'Cancel swap':'Swap colors with another tank'}"><span class="sw"></span><b>${C.n}</b><i>⇄</i></button>`:`<span class="sw"></span><b>${C.n}</b>`}`;
-  if(on){h+=`<span class="acts"><button class="x" data-s="${i}" data-a="x" aria-label="Turn off ${C.n}" title="${online?'Remove this friend':'Turn off this tank'}">✕</button>`;
-    if(!online)h+=`<span class="seg" role="group" aria-label="Player or AI"><button data-s="${i}" data-a="p" class="${bot?'':'on'}" aria-pressed="${!bot}">Player</button><button data-s="${i}" data-a="b" class="${bot?'on':''}" aria-pressed="${bot}">AI</button></span>`;
-    h+='</span>'}
+  if(on){h+=`<span class="acts">`;
+    if(!online)h+=`<button class="tog" data-s="${i}" data-a="${bot?'p':'b'}" title="${bot?'Switch to a player':'Switch to AI'}" aria-label="${bot?'AI, switch to player':'Player, switch to AI'}">${bot?'🤖 AI':'👤 Player'}</button>`;
+    h+=`<button class="x" data-s="${i}" data-a="x" aria-label="Turn off ${C.n}" title="${online?'Remove this friend':'Turn off this tank'}">✕</button></span>`}
   h+='</div>';
   if(swapSel>=0&&swapSel!==i)h+=`<button class="ghost sm swpto" data-s="${i}" data-a="swap" style="--pc:${C.c}">⇄ Swap with ${COLORS[swapSel].n}</button>`;
   else if(swapSel===i)h+=`<div class="note">Pick the color to swap with.</div>`;
@@ -1936,12 +1964,11 @@ function claimPad(pad){// press A: this controller takes a tank
 }
 function handlePads(){
   const ev=padEdges();
-  const scr=uiScreen(),nav=padNav();if(scr!==handlePads.last){handlePads.last=scr;if(scr&&inMode==='pad'&&scr.id!=='menu')setTimeout(()=>uiStart(scr),30)}
-  if(ev.length||nav.length){const gp=pads()[(ev[0]||nav[0]).pad];setInMode('pad',gp)}
-  if(scr){if(binding&&ev.length){}else for(const n of nav)uiMove(scr,n.dir)}
+  const scr=uiScreen(),mv=padCursor(scr);
+  if(ev.length||mv>=0){const gp=pads()[ev.length?ev[0].pad:mv];setInMode('pad',gp)}
+  showPadCursor(scr);
   if(scr&&ev.length){const rest=[];for(const e of ev){initAudio();
-      const claimed=slotCfg.some(s=>s.c==='Gamepad'&&s.pad===e.pad)||NET.mode==='guest';
-      if(e.btn===0&&!(scr.id==='menu'&&!claimed)){uiPress(scr);continue}
+      if(e.btn===5||e.btn===7){padClick();continue}
       if(e.btn===1&&scr.id!=='menu'&&uiBack(scr))continue;
       if(e.btn===8&&NET.mode){chatOpen($('chatBox').classList.contains('hide'));continue}
       if(scr.id==='chatBox'||scr.id==='settings'||scr.id==='howto'||scr.id==='tlay')continue;
