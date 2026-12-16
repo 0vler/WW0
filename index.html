@@ -364,7 +364,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <p class="sub" id="galMsg" style="margin:6px 0">Loading…</p>
       <div class="galgrid" id="galGrid"></div>
       <div class="row"><button class="ghost hide" id="galMore">Load more</button></div>
-      <p class="sub" style="font-size:12px;margin-top:8px">Levels are made by players and posted as they are, without review.</p>
+      <p class="sub" style="font-size:12px;margin-top:8px">Levels are made by players and posted as they are, without review. <button class="ghost" id="galIdB" style="font-size:12px;padding:2px 8px;margin:0 0 0 6px">Gallery ID</button> <span id="galId"></span></p>
     </div>
   </section>
   <section id="galUp" class="screen hide" style="z-index:75">
@@ -2270,7 +2270,8 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='lvPick'&&e.ta
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-lvs],button[data-lvp]');if(!b)return;const id=b.dataset.lvs||b.dataset.lvp;const ent=NET.lvs.find(x=>x.id===id);if(!ent)return;
   const mi=saveShared(ent);if(mi<0)return;SFX.blip(1.3);if(b.dataset.lvp&&NET.mode==='host'){mapIdx=mi;saveLobby();renderLobby();hostSend(performance.now(),true)}renderShare()});
 // ================= level gallery (website): Firebase Firestore over plain REST; players get an invisible anonymous sign-in so they can delete their own uploads =================
-const GAL={key:'AIzaSyBJ4C7ktzYWTuoUp1MiHEkFgr6yuCcygN8',pid:'ww0-levels',list:[],next:null,mine:false,busy:false};
+// admins: gallery IDs (anonymous uids) that may remove ANY level; the Firestore rules hold the same list
+const GAL={admins:[],key:'AIzaSyBJ4C7ktzYWTuoUp1MiHEkFgr6yuCcygN8',pid:'ww0-levels',list:[],next:null,mine:false,busy:false};
 const GAL_DOCS=()=>`https://firestore.googleapis.com/v1/projects/${GAL.pid}/databases/(default)/documents`;
 const BAD_NAMES=['my level','untitled','level','imported','new level','my level copy'];
 const galNameOk=n=>{n=String(n||'').trim();return n.length>=3&&n.length<=20&&!BAD_NAMES.includes(n.toLowerCase())&&!/ copy$/i.test(n)};
@@ -2300,13 +2301,13 @@ function drawMini(cv,rows){const gh=rows.length,gw=rows[0].length;MINI.width=gw*
     else if(ch==='S'){const C=COLORS[k++%MAXP];g.fillStyle=C.c;g.beginPath();g.arc(X+25,Y+25,16,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}
   seed=sd;const c=cv.getContext('2d');c.imageSmoothingQuality='high';c.clearRect(0,0,cv.width,cv.height);
   const sc=Math.min(cv.width/MINI.width,cv.height/MINI.height),w=MINI.width*sc,h=MINI.height*sc;c.drawImage(MINI,(cv.width-w)/2,(cv.height-h)/2,w,h)}
-function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize').value||0,me=galMyUid();const mineIds=new Set(store.get('galMine',[]));
+function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize').value||0,me=galMyUid();const mineIds=new Set(store.get('galMine',[]));const adm=!!me&&GAL.admins.includes(me);
   const L=GAL.list.filter(l=>(!q||l.n.toLowerCase().includes(q)||l.by.toLowerCase().includes(q))&&(!sz||l.w===sz)&&(!GAL.mine||(me&&l.uid===me)||mineIds.has(l.id)));
   $('galMine').classList.toggle('on',GAL.mine);$('galMine').textContent=GAL.mine?'Mine ✓':'Mine';
   $('galMsg').textContent=GAL.list.length?`${L.length} level${L.length===1?'':'s'}${GAL.next?' so far':''}.`:'No levels yet. Make one in the Level editor and upload it from its Share menu.';
   const have=new Set(userLevels().map(l=>l.rows.join()));
   $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard" data-id="${l.id}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b><small>${l.w>32?'8 players':'4 players'}</small></div><small>${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
-    <div class="gb"><button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${me&&l.uid===me?`<button data-g="del" class="del">Delete</button>`:''}</div></div>`).join('');
+    <div class="gb"><button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div></div>`).join('');
   $('galGrid').querySelectorAll('.gcard').forEach(el=>{const l=GAL.list.find(x=>x.id===el.dataset.id);if(l)drawMini(el.querySelector('canvas'),l.rows)});
   $('galMore').classList.toggle('hide',!GAL.next)}
 function galSave(l){const ls=userLevels();let i=ls.findIndex(x=>x.rows.join()===l.rows.join());
@@ -2315,6 +2316,7 @@ function openGallery(){initAudio();$('menu').classList.add('hide');$('gallery').
 function closeGallery(){$('gallery').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 $('galOpen').addEventListener('click',openGallery);$('galBack').addEventListener('click',closeGallery);
 $('galRef').addEventListener('click',()=>galLoad(false));$('galMore').addEventListener('click',()=>galLoad(true));
+$('galIdB').addEventListener('click',async()=>{const o=$('galId');o.textContent='…';try{const au=await galAuth();o.textContent=au.uid+(GAL.admins.includes(au.uid)?' (admin)':'');try{await navigator.clipboard.writeText(au.uid);o.textContent+=' copied'}catch(e){}}catch(e){o.textContent='Couldn\'t reach the gallery.'}});
 $('galQ').addEventListener('input',galRender);$('galSize').addEventListener('change',galRender);$('galMine').addEventListener('click',()=>{GAL.mine=!GAL.mine;galRender()});
 $('galGrid').addEventListener('click',async e=>{const b=e.target.closest('button[data-g]');if(!b)return;const id=b.closest('.gcard').dataset.id,l=GAL.list.find(x=>x.id===id);if(!l)return;const a=b.dataset.g;
   if(a==='save'){galSave(l);galRender()}
