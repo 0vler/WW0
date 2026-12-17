@@ -188,14 +188,15 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 #bob0::after{content:'';position:absolute;inset:8% 4%;pointer-events:none;opacity:0;transition:opacity .15s;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Cpath d='M22 2l-4 12 6 6-8 10 5 7-7 11 3 10M24 20l8 3M16 30l-9 2M19 37l9 6' fill='none' stroke='%23140c06' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #bob0[data-c="1"]::after{opacity:.35}#bob0[data-c="2"]::after{opacity:.55}#bob0[data-c="3"]::after{opacity:.8}#bob0[data-c="4"]::after{opacity:1;filter:drop-shadow(0 0 3px #ff3b30)}
 #bob0.shat{animation:bobShat .5s forwards}@keyframes bobShat{30%{transform:scale(1.15) rotate(-6deg)}100%{transform:scale(.2) rotate(30deg);opacity:0}}
-#bobT{position:fixed;inset:0;z-index:200;background:#010201;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);pointer-events:auto;cursor:text;user-select:none;-webkit-user-select:none}
+#bobT{position:fixed;left:0;right:0;top:0;height:100%;z-index:200;background:#010201;padding:max(48px,calc(env(safe-area-inset-top) + 30px)) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);pointer-events:auto;cursor:text;user-select:none;-webkit-user-select:none}
 #bobT.hide{display:none}#bobT.flick{animation:bobFl .6s steps(1)}@keyframes bobFl{0%,40%,80%{background:#1c0000}20%,60%,100%{background:#010201}}
-#bobT .bt{max-width:760px;margin:0 auto;font:15px/20px ui-monospace,Menlo,Consolas,"Courier New",monospace;color:#8ff59f;text-shadow:0 0 5px rgba(80,255,120,.3);overflow:hidden}
+#bobT .bt{max-width:760px;margin:0 auto;font:15px/20px ui-monospace,Menlo,Consolas,"Courier New",monospace;color:#8ff59f;text-shadow:0 0 5px rgba(80,255,120,.3);overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;scroll-snap-type:y mandatory;scrollbar-width:none}
+#bobT .bt::-webkit-scrollbar{display:none}#bobLog>div{scroll-snap-align:start;min-height:20px}#bobLog{padding-bottom:var(--bobPad,0px)}
 #bobLog{white-space:pre-wrap;word-break:break-word;margin:0;font:inherit}
 #bobLog .r{color:#ff4a3d;text-shadow:0 0 7px rgba(255,40,30,.55)}#bobLog .d{color:#4f7f57}
 #bobCur{display:inline-block;width:.6em;height:1.05em;vertical-align:-2px;background:#8ff59f;animation:bobBl 1s steps(1) infinite}#bobT.busy #bobCur{animation:none;opacity:0}
 @keyframes bobBl{50%{opacity:0}}
-#bobKey{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;background:transparent;color:transparent}
+#bobKey{position:absolute;left:0;top:0;width:100%;height:24px;opacity:0;font-size:16px;border:0;padding:0;margin:0;background:transparent;color:transparent;caret-color:transparent;outline:none;z-index:2}
 .bobbadge{display:inline-block;padding:2px 8px;border-radius:999px;background:#1a0605;border:1px solid #ff3b30;color:#ff6a5e;font-weight:800;font-size:12px;width:max-content}
 .chip{box-shadow:inset 4px 0 0 var(--tm,transparent)}
 .chip.dead{opacity:.85;background:rgba(40,10,8,.8);border-color:rgba(255,70,55,.85);box-shadow:inset 4px 0 0 var(--tm,transparent),0 0 10px 1px rgba(255,50,40,.55)}
@@ -2648,10 +2649,15 @@ $('bob0').addEventListener('click',e=>{e.stopPropagation();const now=performance
   BOB.taps=0;el.classList.add('shat');try{SFX.crate(W/2,true,true)}catch(_){}setTimeout(()=>{el.classList.remove('shat');el.dataset.c='0';bobOpen()},520)});
 const bobSleep=ms=>new Promise(r=>setTimeout(r,ms*(BOB.fast||1)));
 // a plain text terminal: one line per row, it jumps a whole line at a time, input is typed
-function bobFit(){const sc=$('bobScr'),T=$('bobT');if(!sc||T.classList.contains('hide'))return;const cs=getComputedStyle(T);const h=T.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);sc.style.height=Math.max(60,Math.floor(h/20)*20)+'px';sc.scrollTop=sc.scrollHeight}
-addEventListener('resize',bobFit);
-function bobRow(cls){const L=$('bobLog');const d=document.createElement('div');if(cls)d.className=cls;d.textContent='\u200b';L.appendChild(d);const sc=$('bobScr');sc.scrollTop=sc.scrollHeight;return d}
-function bobSnap(){const sc=$('bobScr');sc.scrollTop=sc.scrollHeight}
+function bobFit(){const sc=$('bobScr'),T=$('bobT');if(!sc||T.classList.contains('hide'))return;const vv=window.visualViewport;
+  if(vv){T.style.height=vv.height+'px';T.style.top=vv.offsetTop+'px'}else{T.style.height='';T.style.top=''}
+  const cs=getComputedStyle(T);const h=T.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const H=Math.max(60,Math.floor(h/20)*20);sc.style.height=H+'px';
+  sc.style.setProperty('--bobPad',Math.floor(H/2/20)*20+'px');bobSnap()}
+addEventListener('resize',bobFit);if(window.visualViewport){visualViewport.addEventListener('resize',bobFit);visualViewport.addEventListener('scroll',bobFit)}
+function bobRow(cls){const L=$('bobLog');const d=document.createElement('div');if(cls)d.className=cls;d.textContent='\u200b';L.appendChild(d);bobSnap();return d}
+function bobSnap(){const sc=$('bobScr'),L=$('bobLog'),last=L&&L.lastElementChild;if(!sc)return;sc.scrollTop=last?Math.max(0,last.offsetTop+last.offsetHeight-L.offsetTop-sc.clientHeight):0;bobKeyPos()}
+// the real text box sits on top of the prompt row, so tapping it opens the keyboard the normal way
+function bobKeyPos(){const k=$('bobKey'),T=$('bobT'),L=$('bobLog'),last=L&&L.lastElementChild;if(!k||!last)return;const r=last.getBoundingClientRect(),tr=T.getBoundingClientRect();k.style.top=(r.top-tr.top-2)+'px'}
 async function bobSay(t,cls,sp=22){if(!BOB.on)return;const d=bobRow(cls);let s='';for(const ch of t){if(!BOB.on)return;s+=ch;d.textContent=s;bobSnap();await bobSleep(ch===' '?sp*.4:ch==='.'||ch==='?'?sp*5:sp)}await bobSleep(320);return d}
 async function bobOut(lines,cls,gap=420){for(const l of lines){if(!BOB.on)return;const d=bobRow(cls);d.textContent=l||'\u200b';bobSnap();await bobSleep(gap)}}
 async function bobProg(to,ms,from=0,label='  '){const d=bobRow();const t0=performance.now();for(;;){if(!BOB.on)return;const p=Math.min(1,(performance.now()-t0)/(ms*(BOB.fast||1)));const v=Math.round(from+(to-from)*(p<1?1-Math.pow(1-p,2):1));const n=Math.round(v/5);d.textContent=label+'['+'#'.repeat(n)+'.'.repeat(20-n)+'] '+String(v).padStart(3)+'%';if(p>=1)break;await bobSleep(60)}return d}
@@ -2705,7 +2711,8 @@ async function bobOpen(){initAudio();BOB.on=true;BOB.run=(BOB.run||0)+1;const ru
 $('bobKey').addEventListener('input',()=>{if(BOB.draw)BOB.draw()});
 $('bobKey').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(BOB.ans)BOB.ans($('bobKey').value)}else if(e.key==='Escape'){e.preventDefault();bobClose()}});
 $('bobKey').addEventListener('keyup',e=>e.stopPropagation());
-$('bobT').addEventListener('pointerdown',e=>{e.preventDefault();bobFocus()});
+$('bobT').addEventListener('click',()=>{if(BOB.ans)bobFocus()});
+$('bobScr').addEventListener('scroll',bobKeyPos,{passive:true});
 // ================= QUICK PLAY: find strangers, vote on rules, play. The first player hosts but gets no special tools =================
 // idle = no touches, clicks, keys or gamepad for a while. In the quick play lobby, 15 s idle counts as ready
 var lastAct=performance.now();['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=performance.now()},{passive:true,capture:true}));
@@ -2901,6 +2908,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.47','Dec 17','Phone fixes',['The keyboard stays open when you type in text boxes on phones','Text no longer hides under the top of the screen','You can scroll text up above the keyboard']],
 ['0.46','Dec 17','Sounds and fixes',['A sound for the crown landing on the winner','New round win and match win sounds','iPhone home screen app: menus stay below the status bar and scroll all the way up','process 0 patched','Menus stay clear of the corner buttons','Check for updates in Settings, so the app can update without closing it']],
 ['0.45','Dec 17','Crowns and split screen',['Quick play: after each round everyone presses Ready (or a 15 s timer runs out), the host has no Continue button','Glowing crown in the winner\'s color, with a little animation','Several players on one device: the screen splits, zoomed on each tank, then merges as it zooms out','added: "bob"','More than 4 players on one device: a ring in your color shrinks onto your tank','Online guests now get the zoom onto their own tank each round','Blind: blocks fade in and out smoothly with soft edges']],
 ['0.43','Dec 17','Who did what',['Exploding crate icon in kill and hit messages, credited to whoever set it off','Players who are out get a red glow and a crossed-out name','"N left" counter at the top (Red v Blue in Teams)','Screen shake is capped, softer on small screens, and big chains add less','Screen shake setting: Full / Low / Off','Names and buttons stay clear of phone notches and rounded corners']],
