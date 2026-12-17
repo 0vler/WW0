@@ -173,6 +173,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .slot .swp{margin-left:4px;padding:2px 8px;font-size:14px;line-height:1.2;border-radius:7px;background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer}
 .slot .cname{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px 2px 0;margin:0;color:var(--pc);font:inherit;cursor:pointer;border-radius:6px}.slot .cname i{font-style:normal;font-size:12px;opacity:.55}.slot .cname:hover i,.slot .cname.hot i{opacity:1}.slot .cname.hot b{text-decoration:underline}
 .slot .swpto{border:1px dashed var(--pc);color:var(--pc)}.cpal{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cpal button{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1.5px solid var(--cc);background:transparent;color:var(--cc);font-weight:700;font-size:13px;cursor:pointer}.cpal button i{width:10px;height:10px;border-radius:50%;background:var(--cc)}.cpal button small{font-weight:500;opacity:.75;font-size:11px}.ver{background:none;border:0;color:var(--dim);font-size:12px;padding:4px 6px;cursor:pointer;align-self:center}.ver:hover{color:var(--ink)}.vlog{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:none}.vl{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.vl.now{border-color:var(--acc,#ffb020)}.vh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.vh span{font-weight:700}.vh small{color:var(--dim);margin-left:auto}.vl ul{margin:4px 0 0;padding-left:18px;color:var(--dim);font-size:14px;line-height:1.4}.qpbox{margin:8px auto;max-width:560px;text-align:left}.qpbox:empty{display:none}.qpbox h3{font-size:14px;margin:0 0 6px;color:var(--dim);font-weight:700;letter-spacing:.04em;text-transform:uppercase}.qpbtns{display:flex;flex-wrap:wrap;gap:6px}.qpbtns button{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}.qpbtns button.on{border-color:var(--acc,#ffb020);background:rgba(255,176,32,.14)}.qpbtns button b{margin-left:6px;color:var(--acc,#ffb020)}.qpreq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel);margin-bottom:6px}.qpreq .tm{margin-left:auto;color:var(--dim);font-size:13px}.qpreq button{padding:4px 12px}#qpStat .tmr{font-size:1.4em;color:var(--acc,#ffb020)}
+.rtag{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}.rtag b{min-width:90px}.rtag button.on{border-color:var(--acc,#ffb020);background:rgba(255,176,32,.16)}
 .qpbox h3 small{text-transform:none;letter-spacing:0;font-weight:600}
 .qpme{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.qpme .lab{min-width:64px;color:var(--dim);font-size:13px;font-weight:700}
 .qpme select{height:34px;border-radius:10px;padding:0 10px;font-weight:700}
@@ -480,7 +481,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
         <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
       </div>
-      <div class="recbox"><b>Play recorder</b> <span id="recInfo"></span><div class="row" style="margin:6px 0 0"><button class="ghost" id="recOn"></button><button class="ghost" id="recDl">Download recording</button><button class="ghost" id="recClr">Clear</button></div><small>Records how everyone in your games plays (movement, aim, shots, results), including friends who join online, tagged by the name shown in the game so each person gets their own profile. Friends get a notice, and ⏺ REC shows on screen. Send the file to Claude to tune the bots.</small><div id="recMsg"></div></div>
+      <div class="recbox"><b>Play recorder</b> <span id="recInfo"></span><div class="row" style="margin:6px 0 0"><button class="ghost" id="recOn"></button><button class="ghost" id="recDl">Download recording</button><button class="ghost" id="recClr">Clear</button></div><small>Records how everyone in your games plays (movement, aim, what they can see, shots, dodges, results), bots too, including friends who join online, tagged by the name shown in the game so each person gets their own profile. Friends get a notice, and ⏺ REC shows on screen. Send the file to Claude to tune the bots.</small><div id="recTags"></div><div id="recMsg"></div></div>
       <div class="row"><button class="go" id="sDone" style="margin:0"><span class="gp" data-k="e"></span>Done</button></div>
     </div>
   </section>
@@ -1169,7 +1170,7 @@ function launch(t,a,kind,vol){
   if(mh===-2||!los(t.x,t.y,x,y)){const bc=map.blocks.find(c=>segRect(t.x,t.y,x,y,{x:(c%GW)*CELL,y:((c/GW)|0)*CELL,w:CELL,h:CELL}));if(bc!=null&&losWalls(t.x,t.y,x,y)){hitBlock(bc,{x,y,vx:ca,vy:sa});return}sparkBurst(x,y,6,'#ffd27a');SFX.fizz(x);return}
   const s={id:++shellId,x,y,vx:ca*sp.v,vy:sa*sp.v,owner:t,b:0,age:0,trail:[],k:kind,r:sp.r,mb:sp.mb,dmg:sp.dmg,vol};
   s.fut=tracePath(s.x,s.y,s.vx,s.vy,0,s.mb,1);
-  shells.push(s);
+  shells.push(s);recEv('F',t.slot,s.id,r1(x),r1(y),r1(s.vx),r1(s.vy),kind,s.mb,r2(a));
 }
 // explosive shell: a 3x3 blast where it lands (blocks too), hurts everyone in it, the shooter included unless Self-hits is off
 function shellBoom(s){
@@ -1249,6 +1250,7 @@ function addShake(v){if(SHAKE_ON)shake=Math.min(1,shake+v)}
 function rumble(t,dur,weak,strong){if(t.ctrl!=='Gamepad'||t.pad==null)return;const gp=pads()[t.pad];try{gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect('dual-rumble',{duration:dur*1000,weakMagnitude:weak,strongMagnitude:strong})}catch(e){}}
 function chipFx(slot,cls){const el=document.querySelector(`#hud .chip[data-s="${slot}"]`);if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 function damage(t,s,by,n){
+  {const B=by||s.owner;recEv('H',t.slot,B?B.slot:-1,s.id==null?-1:s.id,puOf(t)==='shield'?'shield':t.hp-(n||s.dmg||1)<=0?'kill':'hit',s.b|0,s.k||'blast')}
   if(puOf(t)==='shield'){t.pu=null;fxShield(t,s);return}
   if(puOf(t)==='repair')t.pu=null;
   n=n||s.dmg||1;t.hp-=n;if(t.st)t.st.taken=(t.st.taken||0)+1;if(t.pf)pfAdd(t.pf,{taken:1});const lethal=t.hp<=0;{const B=by||s.owner;if(B&&B!==t&&B.st){B.st.hits++;if(B.pf)pfAdd(B.pf,{hits:1})}}
@@ -1748,8 +1750,8 @@ function afterMove(t,I,dt){
   else if(t.bot&&aimOn()&&Math.hypot(I.mx,I.my)>.1)t.aimWant=Math.atan2(I.my,I.mx);
   if(t.aimWant!=null){if(t.bot&&t.bot.S.aimV){const d=angDiff(t.tur,t.aimWant),v=clamp(d*9,-t.bot.S.aimV,t.bot.S.aimV);t.tur+=Math.abs(v*dt)>Math.abs(d)?d:v*dt}// bots ease into their aim instead of snapping
     else t.tur=rotTo(t.tur,t.aimWant,TUNE.turretTurn*dt)}
-  if(t.human)t.lastI=I;
-  if(I.fire&&fire(t)&&t.human&&state==='play'){learnShot(t);recShot(t)}
+  t.lastI=I;
+  if(I.fire&&fire(t)&&t.human&&state==='play'){learnShot(t)}
   t.cd-=dt;t.flash=Math.max(0,t.flash-dt*4);t.recoil=Math.max(0,t.recoil-dt*6);t.hurtV=Math.max(0,t.hurtV-dt*2.2);
   if(t.pu&&t.pu.t!=null&&state==='play'){t.pu.t-=dt;if(t.pu.t<=0){if(t.pu.k==='repair'&&t.hp<cfg.hp){t.hp++;parts.push({k:'text',x:t.x,y:t.y-50,vx:0,vy:-60,life:.9,age:0,s:'+1',c:PU.repair.c});SFX.pick(t.x,1.3);sparkBurst(t.x,t.y,14,PU.repair.c,260);hud()}t.pu=null}}
   if(puOf(t)==='speed'&&Math.hypot(t.vx,t.vy)>120&&Math.random()<.5)parts.push({k:'spark',x:t.x-t.vx*.08+rnd(-8,8),y:t.y-t.vy*.08+rnd(-8,8),vx:-t.vx*.6,vy:-t.vy*.6,life:.15,age:0,c:PU.speed.c});
@@ -1772,23 +1774,24 @@ function updateShells(dt){
     s.trail.push({x:s.x,y:s.y});if(s.trail.length>7)s.trail.shift();
     for(let k=0;k<SUB&&!dead;k++){
       const nx=s.x+s.vx*sd;let bx=false,by=false;const boom=s.k==='boom';
-      let hb=hitsShell(nx,s.y,s.r);if(hb>=0){if(boom){s.x=nx;dead=true;break}if(shellBlock(s,hb)){s.x=nx;dead=true;break}hb=-2}
+      let hb=hitsShell(nx,s.y,s.r);if(hb>=0){if(boom){s.x=nx;dead=true;s.how='block';break}if(shellBlock(s,hb)){s.x=nx;dead=true;s.how='block';break}hb=-2}
       if(hb===-2){s.vx=-s.vx;bx=true}else s.x=nx;
       const ny=s.y+s.vy*sd;
-      hb=hitsShell(s.x,ny,s.r);if(hb>=0){if(boom){s.y=ny;dead=true;break}if(shellBlock(s,hb)){s.y=ny;dead=true;break}hb=-2}
+      hb=hitsShell(s.x,ny,s.r);if(hb>=0){if(boom){s.y=ny;dead=true;s.how='block';break}if(shellBlock(s,hb)){s.y=ny;dead=true;s.how='block';break}hb=-2}
       if(hb===-2){s.vy=-s.vy;by=true}else s.y=ny;
       if(map.nsh&&shapeBounce(s,s.r))bx=true;
-      if(bx||by){s.b++;if(s.b>s.mb){dead=true;if(!boom){sparkBurst(s.x,s.y,10,'#ffd27a');SFX.pop(s.x)}break}SFX.bounce(s.x);sparkBurst(s.x,s.y,7,s.owner.col.l,240);s.fut=tracePath(s.x,s.y,s.vx,s.vy,s.b,s.mb,1);s.fut.forEach(p=>p.t+=s.age)}
-      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(TUNE.radius+s.r-2)**2){if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
+      if(bx||by){s.b++;recEv('B',s.id,r1(s.x),r1(s.y),r1(s.vx),r1(s.vy));if(s.b>s.mb){dead=true;s.how='bounces';if(!boom){sparkBurst(s.x,s.y,10,'#ffd27a');SFX.pop(s.x)}break}SFX.bounce(s.x);sparkBurst(s.x,s.y,7,s.owner.col.l,240);s.fut=tracePath(s.x,s.y,s.vx,s.vy,s.b,s.mb,1);s.fut.forEach(p=>p.t+=s.age)}
+      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(TUNE.radius+s.r-2)**2){s.how=t===s.owner?'self':canHurt(s,t)?'tank':'team';s.hit=t.slot;if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
     }
-    if(!dead&&s.age>TUNE.shellLife*(s.k==='boom'?1.6:1)){dead=true;if(s.k!=='boom')parts.push({k:'flash',x:s.x,y:s.y,life:.1,age:0,r:16})}
+    if(!dead&&s.age>TUNE.shellLife*(s.k==='boom'?1.6:1)){dead=true;s.how='expire';if(s.k!=='boom')parts.push({k:'flash',x:s.x,y:s.y,life:.1,age:0,r:16})}
     s.dead=dead;if(dead&&s.k==='boom')s.pop=true;
   }
   for(let i=0;i<shells.length;i++){const s=shells[i];if(s.dead)continue;for(let j=i+1;j<shells.length;j++){const o=shells[j];if(o.dead||(s.vol&&s.vol===o.vol))continue;if((o.x-s.x)**2+(o.y-s.y)**2<(s.r+o.r+1)**2){
     const sb=s.k==='big'&&o.k!=='big'&&o.k!=='boom',ob=o.k==='big'&&s.k!=='big'&&s.k!=='boom';// a big shell swats a normal one and keeps going
-    if(!sb)s.dead=true;if(!ob)o.dead=true;if(s.k==='boom')s.pop=true;if(o.k==='boom')o.pop=true;
+    if(!sb){s.dead=true;s.how='shell'}if(!ob){o.dead=true;o.how='shell'}if(s.k==='boom')s.pop=true;if(o.k==='boom')o.pop=true;
     sparkBurst((o.x+s.x)/2,(o.y+s.y)/2,14,'#fff2c0');SFX.pop(s.x);if(s.dead)break}}}
   for(const s of shells)if(s.pop){s.pop=false;s.dead=true;shellBoom(s)}
+  if(REC.on)for(const s of shells)if(s.dead)recEv('E',s.id,s.how||'?',s.hit==null?-1:s.hit,s.b,r1(s.x),r1(s.y));
   shells=shells.filter(s=>!s.dead);
 }
 function updateParts(dt){
@@ -2675,6 +2678,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.42','Dec 17','Smarter play recorder',['Records bots too, so they can be compared with people in the same match','Records what each player can actually see','40 samples a second to catch quick turns','Every shot: where it went, bounces, and what it hit','Hits, power up grabs and crates breaking','Skill tag for each player (New, Casual, Good, Expert) in Settings']],
 ['0.41','Dec 17','Quick play fixes',['Lobby waits until everyone is ready, then counts down from 5','Anyone idle for 15 s counts as ready, and it starts after 2 minutes at the latest','Rules shown as a list: tap one to see its choices and ask for a change','Pick controls, color and profile right in the lobby','Two lobbies opened at the same time now join into one','Clear message and Try again when a game code can\'t connect','Extra connection helpers for tricky networks','Blind: the circle round your tank stops at walls','Blind: blocks you can see are lit up','Recordings now save every rule']],
 ['0.40','Dec 16','Quick play',['⚡ Quick play: find a match with anyone online','Lobby with a 30 second timer or ready-up','Vote on the game style and on AI filling empty spots','Ask to change any rule or the AI level, everyone can accept or decline','Built-in arenas and quick chat only, the host has no extra powers']],
 ['0.39','Dec 16','Gallery moderation',['Report button on gallery levels','Admins can hide and unhide levels (nothing is lost)','Review list: hidden, reported and rude-looking names','Rude level names can\'t be uploaded','Admins can clear reports']],
@@ -3506,26 +3510,35 @@ function step(dt){
 }
 let learnT=0,learnSaveT=0;
 // ---- play recorder (developer tool): samples every human tank 20 times a second, plus every shot ----
-var REC={locks:new Map(),on:store.get('recOn',false),rows:[],shots:[],rounds:0,t:0,acc:0,lastRound:-1};
+var REC={locks:new Map(),on:store.get('recOn',false),rows:[],ev:[],rounds:0,t:0,acc:0,lastRound:-1};
 const r1=v=>Math.round(v),r2=v=>Math.round(v*100)/100;
 const REC_RULES=()=>{const o={};for(const k of RKEYS)o[k]=eval(k);o.puOff=puOff.slice();return o};
-function recSample(dt){if(!REC.on||!cfg)return;REC.acc+=dt;REC.t+=dt;if(REC.acc<.05)return;REC.acc=0;if(REC.rows.length>72000)return;// ~1 hour cap
+const recEv=(...a)=>{if(REC.on&&cfg&&(state==='play'||state==='slowmo'||state==='roundEnd')&&REC.ev.length<400000)REC.ev.push([r2(REC.t),...a])};
+// what tank t can actually see right now: bitmask of tank slots (Blind: its cone and small circle; Normal: clear line of sight)
+function recSeen(t){let m=0;for(const o of tanks){if(o===t||!o.alive)continue;if(cfg.blind?blindSeesPt(t,o.x,o.y,10):los(t.x,t.y,o.x,o.y,0))m|=1<<o.slot}return m}
+function recSample(dt){if(!REC.on||!cfg)return;REC.acc+=dt;REC.t+=dt;if(REC.acc<.025)return;REC.acc=0;if(REC.rows.length>300000)return;// ~30 min cap
   const ping=t=>t.ctrl==='Online'?((NET.info.get(t.peer)||{}).rt|0):0;
   if(round!==REC.lastRound){if(REC.last)REC.rows.push(['S',REC.lastRound,REC.last]);REC.lastRound=round;REC.rounds++;
-    REC.rows.push(['R',round,map.n||'',tanks.length,cfg.aim===false?0:1,tanks.filter(t=>t.human).map(t=>[t.slot,pname(t.slot),t.ctrl==='Online'?'Online '+(t.gctl||''):t.ctrl,ping(t)]),tanks.filter(t=>t.bot).map(t=>[t.slot,t.bot.level,t.bot.style]),cfg.blind?1:0,REC_RULES()])}
-  REC.last=tanks.filter(t=>t.human&&t.st).map(t=>[t.slot,pname(t.slot),t.st.shots,t.st.hits,t.st.kills,t.alive?1:0,t.hp]);
-  for(const t of tanks){if(!t.human||!t.alive)continue;const I=t.lastI||{};const f=nearestFoe(t);
-    const fv=f?los(t.x,t.y,f.x,f.y,TUNE.shellR):false;let th=0;for(const s of shells){if(s.owner===t)continue;const dx=t.x-s.x,dy=t.y-s.y,d=Math.hypot(dx,dy),sp=Math.hypot(s.vx,s.vy)||1;if(d<400&&(s.vx*dx+s.vy*dy)/(sp*d)>.9){th=1;break}}
-    REC.rows.push([r2(REC.t),t.slot,r1(t.x),r1(t.y),r1(t.vx),r1(t.vy),r2(t.ang),r2(t.tur),r2(I.mx||0),r2(I.my||0),I.aim==null?null:r2(I.aim),I.fire?1:0,f?r1(f.x):null,f?r1(f.y):null,f?r1(f.vx):null,f?r1(f.vy):null,fv?1:0,t.hp,th,t.ctrl,ping(t)])}}
-function recShot(t){if(!REC.on||!t.human)return;const f=nearestFoe(t);REC.shots.push([r2(REC.t),t.slot,r2(t.tur),f?r2(Math.atan2(f.y-t.y,f.x-t.x)):null,f?r1(Math.hypot(f.x-t.x,f.y-t.y)):null,f&&los(t.x,t.y,f.x,f.y,TUNE.shellR)?1:0])}
-function recUI(){const min=REC.rows.length/20/60;$('recOn').textContent=REC.on?'⏺ Recording: On':'Recording: Off';$('recOn').classList.toggle('on',REC.on);$('recInfo').textContent=REC.rows.length?`${min.toFixed(1)} min recorded, ${REC.shots.length} shots`:'Nothing recorded yet.'}
+    REC.grid=Array.from(map.grid);REC.bver=map.bver;
+    REC.rows.push(['R',round,map.n||'',tanks.length,cfg.aim===false?0:1,tanks.filter(t=>t.human).map(t=>[t.slot,pname(t.slot),t.ctrl==='Online'?'Online '+(t.gctl||''):t.ctrl,ping(t),recTag(pname(t.slot))]),tanks.filter(t=>t.bot).map(t=>[t.slot,t.bot.level,t.bot.style]),cfg.blind?1:0,REC_RULES(),
+      {gw:GW,gh:GH,cell:CELL,g:REC.grid.join(''),shp:REC.grid.map((v,c)=>v===T_SHAPE?[c,map.shp[c]]:null).filter(Boolean),teams:cfg.teams?tanks.map(t=>[t.slot,t.team]):null,pk:pickups.map(p=>[p.k,r1(p.x),r1(p.y)])}])}
+  if(map.bver!==REC.bver){REC.bver=map.bver;const ch=[];for(let c=0;c<map.grid.length;c++)if(map.grid[c]!==REC.grid[c]){ch.push([c,map.grid[c]]);REC.grid[c]=map.grid[c]}if(ch.length)REC.ev.push([r2(REC.t),'G',ch])}
+  REC.last=tanks.filter(t=>t.st).map(t=>[t.slot,pname(t.slot),t.st.shots,t.st.hits,t.st.kills,t.alive?1:0,t.hp]);
+  for(const t of tanks){if(!t.alive)continue;const I=t.lastI||{};
+    REC.rows.push([r2(REC.t),t.slot,r1(t.x),r1(t.y),r1(t.vx),r1(t.vy),r2(t.ang),r2(t.tur),r2(I.mx||0),r2(I.my||0),I.aim==null?null:r2(I.aim),I.fire?1:0,t.hp,puOf(t)||'',t.bot?(t.bot.mode||'')[0]||'':'',recSeen(t),t.cd>0?1:0,ping(t)])}}
+const REC_TAGS=['New','Casual','Good','Expert'];
+const recTag=n=>(store.get('recTags',{})||{})[String(n||'').toLowerCase()]||'';
+function recTagsUI(){const el=$('recTags');if(!el)return;const names=[...new Set(slotCfg.filter(s=>s.c!=='Off'&&!isBotC(s.c)).map((s,i)=>s.name).filter(Boolean))];
+  el.innerHTML=names.length?'<small>How good is each player? (helps match bot levels to real people)</small>'+names.map(n=>`<div class="rtag"><b>${esc(n)}</b>${REC_TAGS.map(k=>`<button class="ghost sm${recTag(n)===k?' on':''}" data-rt="${esc(n)}" data-k="${k}">${k}</button>`).join('')}</div>`).join(''):'<small>Give players names in the lobby to tag how good each one is.</small>'}
+function recUI(){recTagsUI();const min=REC.rows.filter(r=>typeof r[0]==='number').length/40/Math.max(1,tanks.length||2)/60;$('recOn').textContent=REC.on?'⏺ Recording: On':'Recording: Off';$('recOn').classList.toggle('on',REC.on);$('recInfo').textContent=REC.rows.length?`${min.toFixed(1)} min recorded, ${REC.ev.filter(e=>e[1]==='F').length} shots`:'Nothing recorded yet.'}
 $('recOn').addEventListener('click',()=>{REC.on=!REC.on;if(!REC.on)REC.locks.clear();store.set('recOn',REC.on);recUI();$('recMsg').textContent=REC.on?'Recording starts with your next round. Play normally, a few matches is plenty.':''});
-$('recClr').addEventListener('click',()=>{REC.rows=[];REC.shots=[];REC.rounds=0;recUI();$('recMsg').textContent='Cleared.'});
+$('recClr').addEventListener('click',()=>{REC.rows=[];REC.ev=[];REC.rounds=0;recUI();$('recMsg').textContent='Cleared.'});
 $('recDl').addEventListener('click',async()=>{if(REC.last){REC.rows.push(['S',REC.lastRound,REC.last]);REC.last=null}if(!REC.rows.length){$('recMsg').textContent='Play a round with recording on first.';return}
-  const data=JSON.stringify({ww0rec:1,ww0ver:3,note:'R rows = round start [R,round,map,tanks,aim,humans[slot,name,ctrl,pingMs],bots[slot,level,style],blind,rules]; S rows = round end [S,round,[slot,name,shots,hits,kills,alive,hp]]',cols:'t,slot,x,y,vx,vy,ang,tur,mx,my,aim,fire,foeX,foeY,foeVx,foeVy,foeVisible,hp,threat,ctrl,pingMs',shotCols:'t,slot,tur,foeAngle,foeDist,foeVisible',speed:TUNE.speed,rows:REC.rows,shots:REC.shots});
+  const data=JSON.stringify({ww0rec:1,ww0ver:4,note:'R rows = round start [R,round,map,tanks,aim,humans[slot,name,ctrl,pingMs,skillTag],bots[slot,level,style],blind,rules,arena{gw,gh,cell,g (grid digits 0 floor 1 wall 2 crate 3 pit 4 hole 5 shape),shp,teams,pk}]; S rows = round end [S,round,[slot,name,shots,hits,kills,alive,hp]]. Sample rows every 1/40 s for EVERY tank (bots too). seenMask bit n = can actually see tank slot n. botMode h hunt f fight c cover. Events: F fire [t,F,slot,shellId,x,y,vx,vy,kind,maxBounce,angle]; B bounce [t,B,id,x,y,vx,vy]; E shell end [t,E,id,how,hitSlot,bounces,x,y]; H hit [t,H,victim,by,shellId,hit|kill|shield,bounces,kind]; P power up grab [t,P,slot,kind]; G arena change [t,G,[[cell,type]]]',cols:'t,slot,x,y,vx,vy,ang,tur,mx,my,aim,fire,hp,powerUp,botMode,seenMask,reloading,pingMs',speed:TUNE.speed,shellSpeed:TUNE.shellSpeed,radius:TUNE.radius,cooldown:TUNE.cooldown,blindHalf:BLIND.half,blindNear:BLIND.near,rows:REC.rows,ev:REC.ev});
   const fn='ww0-recording-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';
   if(window.claude&&typeof window.claude.use==='function'){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:fn,data});$('recMsg').textContent='Saved '+fn+'. Send it to Claude.'}catch(e){$('recMsg').textContent='Download was cancelled.'}return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('recMsg').textContent='Downloaded '+fn+'. Send it to Claude.'});
+$('recTags').addEventListener('click',e=>{const b=e.target.closest('button[data-rt]');if(!b)return;const T=store.get('recTags',{})||{},k=b.dataset.rt.toLowerCase();T[k]=T[k]===b.dataset.k?'':b.dataset.k;store.set('recTags',T);recTagsUI()});
 recUI();
 setInterval(()=>{$('recTag').classList.toggle('hide',!(REC.on&&NET.mode!=='guest'&&INGAME.includes(state)))},500);
 // ---- power up pickups: they appear in pairs at mirrored spots, so no side is closer ----
@@ -3546,7 +3559,7 @@ function updatePickups(dt){if(!cfg||!cfg.pu)return;const R=PU_RATE[cfg.pu];
   for(const p of pickups){p.age+=dt;if(p.age>22){p.gone=true;parts.push({k:'flash',x:p.x,y:p.y,life:.15,age:0,r:30});continue}
     for(const t of tanks){if(!t.alive||Math.hypot(t.x-p.x,t.y-p.y)>TUNE.radius+16)continue;if(p.k==='repair'&&t.hp>=cfg.hp)continue;grab(t,p.k);p.gone=true;break}}
   pickups=pickups.filter(p=>!p.gone)}
-function grab(t,k){const D=PU[k];
+function grab(t,k){recEv('P',t.slot,k);const D=PU[k];
   if(D.trap){// Bamboozled: controls flip for a while; it doesn't take the power up you hold
     t.dz=t.dzT=D.dur;if(t.bot){const li=Math.max(0,LEVELS.indexOf(t.bot.level));t.dzK=[3.4,2.6,1.9,1.3,.9][li]*rnd(.6,1.5);t.dzR=rnd(1.3,2.4);t.dzF=1;t.dzN=0}fxGrab(t,k);return}
   t.pu={k,t:D.dur||null,T:D.dur||1,n:D.ammo||null};fxGrab(t,k)}
