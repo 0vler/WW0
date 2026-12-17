@@ -2353,7 +2353,7 @@ function rrQpShow(q,me){if(!Array.isArray(q))return;$('rrQs').textContent=`Next 
 function continueRound(){if(state!=='rwait')return;$('rres').classList.add('hide');SFX.blip(1.2);startRound()}
 function guestRoundStats(g){$('rrT').innerHTML=rTitle(g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.toggle('hide',!!NET.qp);$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp){NET.rrRound=Array.isArray(g.rt)?g.rt[2]|0:0;NET.lastRq=g.rq;rrQpShow(g.rq,NET.rrReady===NET.rrRound&&NET.rrRound>0)}$('rrNote').textContent='';$('rres').classList.remove('hide')}
 const CD_LEN=3.4;// round title, then 3, 2, 1, Go
-function startMatch(){
+function startMatch(keep){
   pfMatchStart();
   if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
   cfg={qp:!!NET.qp,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v===1,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v};
@@ -2362,6 +2362,7 @@ function startMatch(){
   cfg.slots.forEach((s,i)=>{NAMES[i]=s.c==='Bot: Bob'?'Bob':s.c!=='Off'&&!isBotC(s.c)?cleanName(s.name).trim():''});
   TUNE.speed=SPEEDS[spdIdx].v;
   scores=Array(MAXP).fill(0);round=0;styleLock={};MST={};
+  if(keep){if(Array.isArray(keep.sc))scores=scores.map((_,i)=>clamp(keep.sc[i]|0,0,99));round=clamp(keep.r|0,0,999)}// carried on after the host moved
   ['menu','over','pause','rres'].forEach(id=>$(id).classList.add('hide'));
   startRound();
 }
@@ -2946,7 +2947,7 @@ addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&Math.abs(e.moveme
 const idleSec=()=>Math.min(99,(performance.now()-lastAct)/1000|0);
 const QP_IDLE=15,QP_CAP=120,QP_GO=5;
 const QP_DEF={mysIdx:0,modeIdx:0,ffIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0,bigIdx:0};
-const QP={t:-1,wait:0,idle:new Map(),votes:new Map(),req:[],ov:{},aiLvl:'Normal',seq:0,overT:0,beat:0,saved:null,busy:false,iv:null,gone:new Set()};
+const QP={t:-1,wait:0,idle:new Map(),votes:new Map(),req:[],ov:{},aiLvl:'Normal',seq:0,overT:0,beat:0,saved:null,busy:false,iv:null,gone:new Set(),pp:new Map(),mv:null,mig:false,myPings:null};
 const QPV={p:-1,a:-1,rd:false,cseq:0,ans:[],ask:null,open:null};// this device's own votes
 const QP_PRE=['Classic','Chaos','One shot','Hide and seek','Teams'];
 const QSET=[['winIdx','First to',()=>WINS.map(String)],['hpIdx','Health',()=>HPS.map(x=>x.n)],['spdIdx','Tank speed',()=>SPEEDS.map(x=>x.n)],['aimIdx','Aiming',()=>AIMS.map(x=>x.n)],['bncIdx','Ricochets',()=>BOUNCES.map(String)],['puIdx','Power ups',()=>PU_RATES.map(x=>x.n)],['mysIdx','Mystery power ups',()=>['Off','On']],['visIdx','Vision',()=>VISM.map(x=>x.n)],['modeIdx','Mode',()=>MODES.map(x=>x.n)],['ai','AI level',()=>LEVELS.slice()]];
@@ -2985,10 +2986,10 @@ async function qpCreate(){QP.saved=QP.saved||{rules:rulesNow(),slots:slotCfg.map
   clearInterval(QP.iv);QP.iv=setInterval(qpTick,1000);qpRender(qpData())}
 function qpRestore(){if(!QP.saved)return;slotCfg=QP.saved.slots.map(normSlot);mapIdx=QP.saved.map;rulesSet(QP.saved.rules);if(QP.saved.puOff)puOff=QP.saved.puOff;QP.saved=null}
 function qpLeave(){const code=NET.code,host=NET.mode==='host';clearInterval(QP.iv);QP.iv=null;$('qpEsc').classList.add('hide');
-  if(host&&code)qpDocDel(code);NET.qp=false;const st=state;leaveGame();forgetGame();if(host){qpRestore();if(st!=='menu')toMenu()}
+  if(host&&code)qpDocDel(code);NET.qp=false;const st=state;leaveGame();forgetGame();if(host||QP.saved){qpRestore();if(st!=='menu')toMenu()}
   $('qp').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 // votes and requests that arrive from friends
-function qpGuestPres(k,P){if(!NET.qp)return;const v=QP.votes.get(k)||{p:-1,a:-1};if(Array.isArray(P.qv)){v.p=clamp(P.qv[0]|0,-1,QP_PRE.length-1);v.a=P.qv[1]===1?1:P.qv[1]===0?0:-1}QP.votes.set(k,v);if(P.qi!=null)QP.idle.set(k,clamp(P.qi|0,0,99));
+function qpGuestPres(k,P){if(!NET.qp)return;if(P.qg&&typeof P.qg==='object'&&k.startsWith('g:')){const o={};for(const g in P.qg){const v=P.qg[g];if(/^[a-z0-9]{10}$/.test(g)&&typeof v==='number'&&isFinite(v))o[g]=clamp(v,1,5000)}QP.pp.set(k.slice(2),o)}const v=QP.votes.get(k)||{p:-1,a:-1};if(Array.isArray(P.qv)){v.p=clamp(P.qv[0]|0,-1,QP_PRE.length-1);v.a=P.qv[1]===1?1:P.qv[1]===0?0:-1}QP.votes.set(k,v);if(P.qi!=null)QP.idle.set(k,clamp(P.qi|0,0,99));
   if(Array.isArray(P.qc)){const sk='q'+k,q=P.qc[0]|0;if(q>(NET.prSeen.get(sk)||0)){NET.prSeen.set(sk,q);qpRequest(k,String(P.qc[1]),P.qc[2]|0)}}
   if(Array.isArray(P.qy))for(const a of P.qy){if(!Array.isArray(a))continue;const r=QP.req.find(x=>x.id===(a[0]|0));if(r&&r.by!==k)r.ans.set(k,a[1]===1?1:0)}}
 function qpRequest(by,k,v){const S=QSET.find(x=>x[0]===k);if(!S||state!=='menu')return;const vals=S[2]();if(v<0||v>=vals.length)return;if(qpCurVal(k)===v)return;QP.req=QP.req.filter(r=>r.by!==by||r.k!==k);if(QP.req.some(r=>r.by===by)||QP.req.length>=4)return;
@@ -3018,7 +3019,90 @@ function qpLaunch(){const D=qpData();const H=qpHumans();if(H.length<2)return;
   if(H.length<4&&D.av[0]>=D.av[1]){let n=H.length;for(let i=0;i<MAXP&&n<4;i++)if(slotCfg[i].c==='Off'){slotCfg[i]=normSlot({c:'Bot: '+QP.aiLvl,style:'Random'});n++}}
   if(MODES[modeIdx].v){let k=0;slotCfg.forEach(s=>{if(s.c!=='Off')s.team=k++%2})}
   QP.t=-1;QP.wait=0;QP.req=[];QPV.rd=false;QPV.open=null;notice(`Playing ${QP_PRE[w]}${QP.ov&&Object.keys(QP.ov).length?' with changes':''}. Good luck!`);
-  $('qp').classList.add('hide');startMatch();qpDoc('playing');showNotice('You\'re hosting this match. Keep this tab open so it doesn\'t end for everyone.',-1)}
+  $('qp').classList.add('hide');QP.mgT=0;
+  // the player with the best connection to everyone hosts: hand the match over before it starts
+  if(NET.p2p&&!QP.mig){const L=qpLinks();let best=NET.gid,bv=L.avg.get(NET.gid)||999;for(const [g,v] of L.avg)if(v<bv-40){best=g;bv=v}
+    if(best!==NET.gid&&H.length>=2){const mg=qpMigInfo();const s=[best,...mg.s.filter(x=>x!==best)];QP.mv={g:(NET.gen|0)+1,s,launch:1};hostSend(performance.now(),true);
+      const hs=mg.hs,pack={sl:slotCfg.map(x=>x.c==='Online'?['Online',x.peer,x.name,x.team,x.ctl||'']:[x.c,x.style,isBotC(x.c)?'':x.name,x.team]),sc:null,r:0,done:false,inMatch:false,R:rulesNow(),po:puOff.slice(),ai:QP.aiLvl,ov:QP.ov,hg:NET.gid,hs,hc:mg.hc,hn:mg.hn,planned:true,launch:1};
+      const mv=QP.mv;setTimeout(()=>{QP.mv=null;qpMigrate(true,mv,pack)},900);return}}
+  startMatch();qpDoc('playing');showNotice('You\'re hosting this match. Keep this tab open so it doesn\'t end for everyone.',-1)}
+// ================= QUICK PLAY: best host + host migration =================
+// Every player tests their connection to every other player in the lobby. The one with the best average ping hosts.
+// If the host drops mid-match, the next player on the list (best connection first) takes over on a new code that
+// everyone can work out by themselves, and the match carries on (the unfinished round starts again, scores stay).
+function migCode(old,gen,j){let h=2166136261;for(const ch of old+'|'+gen+'|'+j){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+  let s='';for(let i=0;i<4;i++){s+=CODECH[h%CODECH.length];h=(Math.floor(h/CODECH.length)^Math.imul(h,2654435761))>>>0}return 'ww0-'+s}
+// pings measured by guests to each other: QP.pp.get(fromGid) = {toGid: ms}
+function qpLinks(){const H=qpHumans();const gid=h=>h.key==='host'?NET.gid:h.key.slice(2);const L=new Map();
+  const rt=(a,b)=>{if(a===NET.gid||b===NET.gid){const o=a===NET.gid?b:a;const i=NET.info.get('g:'+o);return i&&i.rt?i.rt:null}
+    const x=(QP.pp.get(a)||{})[b],y=(QP.pp.get(b)||{})[a];const v=[x,y].filter(n=>typeof n==='number'&&n>0&&n<5000);return v.length?v.reduce((s,n)=>s+n,0)/v.length:null};
+  const ids=H.map(gid),bias=window.__qpBias||{};for(const a of ids){let s=0,n=0;for(const b of ids){if(a===b)continue;const r=rt(a,b);s+=r==null?400:r;n++}L.set(a,(n?s/n:999)+(+bias[a]||0))}
+  return {ids,avg:L,host:NET.gid}}
+// who takes over if the host goes: everyone but the host, best average ping to the other guests first
+function qpSuccessors(){const H=qpHumans().filter(h=>h.key!=='host').map(h=>h.key.slice(2));if(H.length<1)return [];
+  const r=(a,b)=>{const x=(QP.pp.get(a)||{})[b],y=(QP.pp.get(b)||{})[a];const v=[x,y].filter(n=>typeof n==='number'&&n>0&&n<5000);return v.length?v.reduce((s,n)=>s+n,0)/v.length:400};
+  const sc=g=>{let s=0,n=0;for(const o of H)if(o!==g){s+=r(g,o);n++}const i=NET.info.get('g:'+g);return (n?s/n:0)+(i&&i.rt?i.rt*.1:40)};
+  return H.slice().sort((a,b)=>sc(a)-sc(b)||(a<b?-1:1))}
+function qpMigInfo(){const now=performance.now();if(QP.mgT&&now-QP.mgT<1000&&QP.mgC)return QP.mgC;QP.mgT=now;
+  const hs=slotCfg.findIndex(isLocalPlayer);QP.mgC={g:NET.gen|0,s:qpSuccessors(),hg:NET.gid,hs,hc:hs>=0?slotCfg[hs].c:'',hn:hs>=0?slotCfg[hs].name:'',R:rulesNow(),po:puOff.slice(),ai:QP.aiLvl,ov:QP.ov,pid:NET.p2p?qpHumans().filter(h=>h.key!=='host').map(h=>[h.key.slice(2),NET.keyPeer.get(h.key)||'']).filter(x=>x[1]):[]};return QP.mgC}
+// guests: test the connection to the other players now and then while in the lobby
+async function qpGuestPing(){if(!NET.qp||NET.mode!=='guest'||!NET.room||!NET.room.ping||QP.pinging)return;const mg=NET.lastLb&&NET.lastLb.mg;if(!mg||!Array.isArray(mg.pid))return;
+  const now=performance.now();if(QP.pingT&&now-QP.pingT<8000)return;QP.pingT=now;QP.pinging=true;const out={};
+  try{for(const [g,pid] of mg.pid.slice(0,7)){if(g===NET.gid||typeof pid!=='string')continue;const ms=await NET.room.ping(pid);if(ms>0)out[g]=Math.round(ms)}}catch(_){}
+  QP.myPings=out;QP.pinging=false}
+// the host went quiet: make sure they're really gone (and that it isn't our own connection) before moving the match
+async function qpHostCheck(){if(QP.mig||QP.chk||!NET.room)return;const now=Date.now();if(QP.chkT&&now-QP.chkT<3000)return;QP.chkT=now;QP.chk=true;
+  try{if(!NET.hostGone&&NET.room.online&&!NET.room.online()){if(NET.lostAt&&now-NET.lostAt>25000){NET.qp=false;$('qp').classList.add('hide');leaveGame('Lost the connection to the quick play match. Check your internet, then press ⚡ Quick play.');forgetGame()}return}
+    if(!NET.hostGone&&NET.room.ping){const ms=await NET.room.ping('ww0game-'+NET.code);if(ms<999)return}// host still answers: keep reconnecting instead
+    if(NET.mode==='guest'&&NET.qp&&!QP.mig&&(NET.hostGone||NET.lostAt))qpMigrate(false)}finally{QP.chk=false}}
+// leave the old room without going back to the menu
+function netDetach(){NET.unsub.forEach(u=>{try{u()}catch(_){}});NET.unsub=[];if(NET.room)NET.room.leave().catch(()=>{});
+  NET.room=null;NET.mode=null;NET.hostPeer=null;NET.lostAt=0;NET.hostGone=0;NET.seenAt=new Map();NET.present=new Set();NET.presentNow=new Set();NET.seenOnce=new Set();NET.nt=[];NET.ntShown=-1;NET.gsig='';NET.gcount=-1;NET.toldFull=new Set();NET.snaps=[];NET.prev=null;NET.lastHP=null;NET.lastLb=null}
+async function qpTryJoin(code,ms){if(NET.mode)netDetach();NET.qp=true;await joinGame(code);if(NET.mode!=='guest')return false;
+  const t0=performance.now();while(performance.now()-t0<ms){await new Promise(r=>setTimeout(r,250));if(NET.hostPeer&&NET.lastLb)return true}
+  netDetach();return false}
+// pack = what the new host needs: slots, rules, scores, round
+function qpPack(planned){const lb=NET.lastLb||{},mg=lb.mg,last=NET.snaps.length?NET.snaps[NET.snaps.length-1].g:NET.prev;
+  const st=last&&last.st;const inMatch=!!(last&&st&&!['o','l'].includes(st));
+  return {sl:lb.sl,sc:last&&Array.isArray(last.sc)?last.sc:null,r:last?last.r|0:0,done:['w','r','e'].includes(st),inMatch,R:mg.R,po:mg.po,ai:mg.ai,ov:mg.ov,hg:mg.hg,hs:mg.hs,hc:mg.hc,hn:mg.hn,planned:!!planned,w:lb.w}}
+async function qpMigrate(planned,mv,pack0){if(QP.mig)return;const lb=NET.lastLb,mg=lb&&lb.mg;if(!pack0&&(!mg||!Array.isArray(mg.s)))return false;
+  QP.mig=true;const pack=pack0||qpPack(planned);pack.old=NET.code;if(planned&&mv&&mv.launch)pack.launch=1;const old=NET.code,gen=(mv&&mv.g)||((mg.g|0)+1),hg=pack.hg;
+  if(NET.mode==='host'&&old)qpDocDel(old);
+  const succ=(mv&&Array.isArray(mv.s)?mv.s:mg.s).filter(x=>typeof x==='string').filter(x=>x!==hg);const me=succ.indexOf(NET.gid);
+  const say=t=>{if($('gStatus'))$('gStatus').innerHTML=t};
+  banner(planned?'Moving to the best host<small>One moment…</small>':'The host left<small>Moving the match to another player…</small>',2600);
+  if(planned&&NET.mode==='host'){/* old host becomes a guest */const c=pack.hc;const i=GUEST_CTL.indexOf(c==='Custom keys'?'WASD':c);if(i>=0)NET.ctlIdx=i}
+  netDetach();
+  for(let j=0;j<succ.length;j++){const code=migCode(old,gen,j);
+    if(j===me){if(await qpBecomeHost(code,pack,gen)){QP.mig=false;return true}continue}
+    say('Moving the match to another player…');
+    if(await qpTryJoin(code,me>=0&&j<me?(planned?11000:8000):(planned?14000:10000))){QP.mig=false;NET.gen=gen;showNotice('The match moved to a new host.',-1);return true}}
+  QP.mig=false;NET.qp=false;$('qp').classList.add('hide');leaveGame('The quick play host left. Press ⚡ Quick play to find another match.');forgetGame();return false}
+async function qpBecomeHost(code,pack,gen){const mk='g:'+NET.gid;const myCtl=GUEST_CTL[NET.ctlIdx]||'WASD';const ownName=myName();
+  QP.saved=QP.saved||{rules:rulesNow(),slots:slotCfg.map(s=>({...s})),map:mapIdx,puOff:puOff.slice()};
+  const on=(k,nm,team,ctl)=>Object.assign(normSlot({c:'Off'}),{c:'Online',peer:k,name:cleanName(nm),ctl:GUEST_CTL.includes(ctl)?ctl:'',team:team===0||team===1?team:null});
+  slotCfg=Array.from({length:MAXP},(_,i)=>{const x=Array.isArray(pack.sl)?pack.sl[i]:null;if(!Array.isArray(x))return normSlot({c:'Off'});
+    if(x[0]==='Online'){if(x[1]===mk){const s=normSlot({c:myCtl,name:x[2]||ownName,team:x[3]});if(s.c==='Gamepad')s.pad=NET.gpad;return s}return on(x[1],x[2],x[3],x[4])}
+    if(i===pack.hs)return pack.planned?on('g:'+pack.hg,pack.hn||x[2],x[3],pack.hc==='Custom keys'?'WASD':pack.hc):normSlot({c:'Bot: '+(pack.ai||'Normal'),style:'Random',team:x[3]});
+    return normSlot({c:x[0],style:x[1],name:x[2]||'',team:x[3]})});
+  if(pack.R)rulesSet(pack.R);if(Array.isArray(pack.po))puOff=pack.po.filter(k=>PU_KEYS.includes(k));mapIdx=-1;
+  NET.qp=true;NET.gen=gen;await hostGame(code);if(NET.mode!=='host'){netDetach();return false}
+  QP.t=-1;QP.wait=0;lastAct=performance.now();QP.idle=new Map();QP.votes=new Map();QP.req=[];QP.ov=pack.ov||{};QP.aiLvl=pack.ai||'Normal';QPV.p=-1;QPV.a=-1;QPV.rd=false;QP.beat=0;QP.pp=new Map();
+  showNotice('You\'re the host now. Keep this tab open.',-1);
+  const want=slotCfg.filter(s=>s.c==='Online').map(s=>s.peer);
+  if(pack.inMatch||pack.launch){state='menu';$('guest').classList.add('hide');$('qp').classList.add('hide');banner('Waiting for players<small>The match carries on in a moment</small>',6000);
+    const t0=performance.now();while(performance.now()-t0<7000){await new Promise(r=>setTimeout(r,250));hostPeers();if(want.every(k=>NET.presentNow.has(k)))break}
+    banner('',1);
+    if(!pack.planned&&!slotCfg.some(s=>s.c==='Online'&&NET.presentNow.has(s.peer))){// nobody followed: maybe it was only our own connection. Try the old game again
+      clearInterval(QP.iv);netDetach();if(pack.old&&await qpTryJoin(pack.old,8000)){showNotice('Reconnected to the host');return true}
+      qpRestore();NET.qp=false;$('qp').classList.add('hide');leaveGame('Lost the quick play match. Press ⚡ Quick play to find another one.');forgetGame();return true}
+    if(pack.launch){startMatch()}else resumeMatch(pack);
+    qpDoc('playing')}
+  else{state='menu';$('guest').classList.add('hide');qpShow();qpDoc('open');qpRender(qpData())}
+  clearInterval(QP.iv);QP.iv=setInterval(qpTick,1000);hostSend(performance.now(),true);return true}
+// carry on a match after the host moved: same scores, the unfinished round starts again
+function resumeMatch(p){startMatch({sc:p.sc,r:p.done?p.r|0:Math.max(0,(p.r|0)-1),w:p.w})}
+
 function qpToLobby(){slotCfg.forEach((s,i)=>{if(isBotC(s.c))slotCfg[i]=normSlot({c:'Off',lb:s.lb})});QPV.rd=false;QP.t=-1;QP.wait=0;lastAct=performance.now();QP.idle=new Map();toMenu();qpShow();qpDoc('open');qpRender(qpData());hostSend(performance.now(),true)}
 // the lobby screen, the same for everyone
 // the rules the match will use right now: the leading style + changes everyone agreed to
@@ -3134,6 +3218,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.49','Dec 17','Quick play hosting',['Quick play picks the player with the best connection to everyone as the host','If the quick play host leaves or drops, another player takes over and the match carries on with the same scores (the unfinished round starts again)','Players test their connection to each other in the quick play lobby','Rounds end cleanly: shells still flying disappear once the round is decided']],
 ['0.48','Dec 17','Small changes',['Typing on phones works better','Music tweaks','Smarter power up choices','WARDEN: nothing to report. please move along.','A few things got harder']],
 ['0.47','Dec 17','Phone fixes',['The keyboard stays open when you type in text boxes on phones','Text no longer hides under the top of the screen','You can scroll text up above the keyboard']],
 ['0.46','Dec 17','Sounds and fixes',['A sound for the crown landing on the winner','New round win and match win sounds','iPhone home screen app: menus stay below the status bar and scroll all the way up','process 0 patched','Menus stay clear of the corner buttons','Check for updates in Settings, so the app can update without closing it']],
@@ -3513,7 +3598,9 @@ function p2pRoom(name,role,ice){
   // a Peer that dies (lost signaling, phone slept) is replaced by a fresh one; the game keys friends by their own id, not the Peer's
   const start=()=>{const p=role==='host'?new Peer(hostId,opts):new Peer(opts);peer=p;
     p.on('open',id=>{if(peer!==p)return;me=id;rebuild();if(role!=='host')connectHost();if(done){done[0](room);done=null}});
-    p.on('connection',c=>{if(peer!==p){try{c.close()}catch(_){}return}if(role==='host')wire(c);else c.close()});
+    p.on('connection',c=>{if(peer!==p){try{c.close()}catch(_){}return}
+      if(c.label==='png'){c.on('data',d=>{try{c.send(d)}catch(_){}});c.on('error',()=>{});setTimeout(()=>{try{c.close()}catch(_){}},8000);return}// connection test from another player: echo back
+      if(role==='host')wire(c);else c.close()});
     p.on('error',e=>{const t=e&&e.type;if(t==='peer-unavailable')return;
       if(done&&!me){const rj=done[1];done=null;closed=true;try{p.destroy()}catch(_){}rj({code:t==='unavailable-id'?'limit_reached':'upstream_error',message:String(t)});return}
       if(t==='unavailable-id'&&peer===p)try{p.destroy()}catch(_){}});
@@ -3524,6 +3611,14 @@ function p2pRoom(name,role,ice){
     peers:()=>snap,onPeers:f=>{subs.push(f);setTimeout(()=>f({peers:snap,joined:snap,left:[],updated:[]}),0);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
     emit:async()=>{},on:()=>()=>{},connected:()=>!closed,onConnection:f=>{setTimeout(()=>f(!closed));return()=>{}},
     gone:p=>byes.has(p),
+    online:()=>!closed&&!!(peer&&me&&!peer.disconnected&&!peer.destroyed),
+    // round trip time to another player's Peer in ms (999 = could not reach them)
+    ping:pid=>new Promise(res=>{if(closed||!peer||!me||peer.disconnected)return res(999);let c,fin=false;const R=[];
+      const end=v=>{if(fin)return;fin=true;clearTimeout(to);try{c&&c.close()}catch(_){}res(v)};const med=()=>{const a=R.slice().sort((x,y)=>x-y);return a[a.length>>1]};
+      const to=setTimeout(()=>end(R.length?med():999),4000);
+      try{c=peer.connect(pid,{label:'png',serialization:'json',reliable:true})}catch(_){return end(999)}if(!c)return end(999);
+      const send=()=>{try{c.send({t:performance.now()})}catch(_){end(999)}};
+      c.on('open',send);c.on('error',()=>end(R.length?med():999));c.on('data',d=>{if(d&&typeof d.t==='number'){R.push(performance.now()-d.t);if(R.length>=4)end(med());else send()}})}),
     // throw the connection away (no goodbye) and come back with a fresh Peer
     renew:()=>{if(closed)return;const old=peer;peer=null;me=null;for(const c of conns.values()){try{c.close()}catch(_){}}conns.clear();others.clear();rebuild();try{old&&old.destroy()}catch(_){}start()},
     leave:async()=>{closed=true;clearInterval(retry);for(const c of conns.values()){try{c.send({bye:1})}catch(_){}}await new Promise(r=>setTimeout(r,120));try{peer&&peer.destroy()}catch(_){}}};
@@ -3540,12 +3635,12 @@ async function netInit(){
   if(NET.ok&&/^ww0-[a-z0-9]{4}$/.test(h)&&!NET.mode)joinGame(h);
 }
 function cleanCode(v){v=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(v.startsWith('ww0'))v=v.slice(3);return /^[a-z0-9]{4}$/.test(v)?'ww0-'+v:null}
-async function hostGame(){
+async function hostGame(forceCode){
   if(!NET.lobby||NET.mode)return;
   const fresh=()=>'ww0-'+Array.from({length:4},()=>CODECH[Math.random()*CODECH.length|0]).join('');
-  const hc=store.get('hostCode',null);let code=hc&&/^ww0-[a-z0-9]{4}$/.test(hc.c)&&Date.now()-hc.t<1800000?hc.c:fresh();
-  let room;try{room=await NET.lobby.join(code,'host')}catch(e){if(hc&&code===hc.c){code=fresh();try{room=await NET.lobby.join(code,'host')}catch(e2){netErr(e2);return}}else{netErr(e);return}}
-  store.set('hostCode',{c:code,t:Date.now()});
+  const hc=forceCode?null:store.get('hostCode',null);let code=forceCode||(hc&&/^ww0-[a-z0-9]{4}$/.test(hc.c)&&Date.now()-hc.t<1800000?hc.c:fresh());
+  let room;try{room=await NET.lobby.join(code,'host')}catch(e){if(hc&&code===hc.c){code=fresh();try{room=await NET.lobby.join(code,'host')}catch(e2){netErr(e2);return}}else{if(!forceCode)netErr(e);return}}
+  if(!forceCode)store.set('hostCode',{c:code,t:Date.now()});
   NET.room=room;NET.mode='host';NET.code=code;NET.kicked.clear();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
   NET.unsub.push(room.onPeers(()=>hostPeers(),e=>netErr(e)));
   {let n=0;const iv=setInterval(()=>{if(NET.mode!=='host')return;hostPeers();if(++n%30===0)store.set('hostCode',{c:NET.code,t:Date.now()})},1000);NET.unsub.push(()=>clearInterval(iv))}
@@ -3671,7 +3766,7 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={qp:NET.qp&&NET.mode==='host'?qpData():undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kick:[...NET.kicked].slice(-20),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kick:[...NET.kicked].slice(-20),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(t.ang*100),Math.round(t.tur*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0]),
@@ -3701,9 +3796,11 @@ function guestWatch(){
   if(NET.mode==='guest'&&NET.room&&!NET.hostPeer&&!NET.qp&&state==='gwait'&&performance.now()-NET.joinedAt>12000&&!NET.slowShown){NET.slowShown=true;const C=NET.code.slice(4).toUpperCase();
     $('gStatus').innerHTML=`Can't reach the host of <b>${C}</b> yet.<br><small style="font-size:14px;color:var(--dim)">Check the code is right and the host is still in the lobby. Some networks (school or work Wi-Fi, some phone data) block games like this, so trying another network can help. Still trying…</small><br><button class="go" id="gRetry" style="margin-top:8px">Try again</button>`;
     $('gRetry').onclick=()=>{const c=NET.code;leaveGame();forgetGame();setTimeout(()=>joinGame(c),300)}}
-  if(NET.mode!=='guest'||!NET.room||!NET.hostPeer)return;const now=Date.now(),h=findHost();
+  if(NET.qp&&NET.mode==='guest'&&state==='gwait'&&NET.hostPeer)qpGuestPing();
+  if(NET.mode!=='guest'||!NET.room||!NET.hostPeer||QP.mig)return;const now=Date.now(),h=findHost();
   if(h&&!NET.hostGone&&(!NET.p2p||now-(h.updatedAt||now)<2500)){if(NET.lostAt){NET.lostAt=0;NET.tries=0;banner('Reconnected!',1200);showNotice('Reconnected to the host')}return}
-  if(NET.qp&&(NET.hostGone||(NET.lostAt&&now-NET.lostAt>9000))){NET.qp=false;$('qp').classList.add('hide');leaveGame('The quick play host left. Press ⚡ Quick play to find another match.');forgetGame();return}
+  if(NET.qp&&NET.p2p&&NET.lastLb&&NET.lastLb.mg&&!QP.mig&&(NET.hostGone||(NET.lostAt&&now-NET.lostAt>6000))){qpHostCheck();return}
+  if(NET.qp&&(NET.hostGone||(NET.lostAt&&now-NET.lostAt>(NET.p2p?20000:9000)))){NET.qp=false;$('qp').classList.add('hide');leaveGame('The quick play host left. Press ⚡ Quick play to find another match.');forgetGame();return}
   if(!NET.lostAt){NET.lostAt=now;NET.tries=0;NET.renewAt=now;if(!NET.hostGone)banner('Connection hiccup<small>Reconnecting to the host…</small>')}
   const C=NET.code.slice(4).toUpperCase();
   // still nothing after a while: go to the waiting screen and keep trying there
@@ -3727,6 +3824,8 @@ function guestPeersChange(){
   if(lb&&Array.isArray(lb.kick)&&lb.kick.some(k=>mk.includes(k))){forgetGame();leaveGame('The host removed you from this game.');return}
   if(lb&&Array.isArray(lb.ch)){const top=lb.ch.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
     if(NET.chShown<0)NET.chShown=top;else for(const e of lb.ch)if(Array.isArray(e)&&(e[0]|0)>NET.chShown){NET.chShown=e[0]|0;const mine=(NET.chMine||0)>0&&cleanName(e[1])===cleanName(myChatName());if(mine)NET.chMine--;else showChat(cleanName(e[1])||'Friend',e[2]|0,cleanChat(e[3]))}}
+  if(lb&&lb.mg&&typeof lb.mg==='object')NET.gen=Math.max(NET.gen|0,lb.mg.g|0);
+  if(lb&&NET.qp&&lb.mv&&typeof lb.mv==='object'&&(lb.mv.g|0)>(NET.gen|0)&&!QP.mig){NET.lastLb=lb;qpMigrate(true,lb.mv);return}
   if(lb){NET.pz=!!lb.pz;NET.lastLb=lb;const pe=lb.pe&&typeof lb.pe==='object'?lb.pe['g:'+NET.gid]:null;if(typeof pe==='number'&&pe>0&&pe!==NET.lastPe){NET.lastPe=pe;const r=performance.now()-pe;if(r>=0&&r<10000)NET.rtt=NET.rtt?NET.rtt*.8+r*.2:r}}
   if(lb&&Array.isArray(lb.nt)){const top=lb.nt.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
     if(NET.ntShown<0)NET.ntShown=top;else for(const e of lb.nt)if(Array.isArray(e)&&(e[0]|0)>NET.ntShown){NET.ntShown=e[0]|0;showNotice(String(e[1]||'').slice(0,120),e[2]|0)}}
@@ -3737,7 +3836,7 @@ function guestPeersChange(){
     if(state==='gwait'){state='net';$('guest').classList.add('hide');$('qp').classList.add('hide');$('hint').classList.remove('hide');NET.ready=false;renderReady()}
   }else{if(state!=='gwait')guestToWait();renderGuest(lb)}
 }
-addEventListener('pagehide',()=>{if(NET.room&&NET.p2p&&NET.mode==='guest')try{NET.room.leave()}catch(_){}});// closing the tab says goodbye right away
+addEventListener('pagehide',()=>{if(NET.room&&NET.p2p&&NET.mode)try{NET.room.leave()}catch(_){}});// closing the tab says goodbye right away
 function renderGuestPlayers(){const g=NET.prev;const el=$('gPlayers');if(!el)return;if(!g||!Array.isArray(g.tk)){el.innerHTML='';return}const mk=myKeys();
   el.innerHTML=g.tk.filter(Array.isArray).slice().sort((a,b)=>a[0]-b[0]).map(x=>{const C=COLORS[x[0]]||COLORS[0];const nm=Array.isArray(g.nm)&&g.nm[x[0]]?cleanName(g.nm[x[0]]):C.n;const d=String(x[10]||'').slice(0,40);
     return `<div class="prow" style="--pc:${C.c}"><b>${esc(nm)}${mk.includes(x[11])?' (you)':''}</b><small>${esc(/^(Easy|Normal|Hard|Insane|Brutal)/.test(d)?'AI '+d:d.replace(/^Online/,'🌐 Online'))}</small></div>`}).join('')}
@@ -3809,7 +3908,7 @@ function guestInputTick(){
 }
 function guestSend(now){
   if(NET.mode!=='guest'||!NET.room||now-NET.sendT<33||!NET.in)return;NET.sendT=now;const I=NET.in;
-  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,rr:NET.qp?NET.rrReady|0:0,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
+  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,rr:NET.qp?NET.rrReady|0:0,qg:NET.qp&&QP.myPings?QP.myPings:null,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
 }
 let INTERP=110;// grows when snapshots arrive unevenly (bad connection), shrinks back when they're smooth
 function netJitter(){const S=NET.snaps,n=S.length;if(n<2)return;const d=S[n-1].t-S[n-2].t;NET.gapAvg=NET.gapAvg?NET.gapAvg*.9+d*.1:d;NET.gapDev=NET.gapDev!=null?NET.gapDev*.9+Math.abs(d-NET.gapAvg)*.1:0;
@@ -4113,7 +4212,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>
