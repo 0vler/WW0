@@ -131,7 +131,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .gcard .gt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.gcard .gt b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcard small{color:var(--dim)}
 .gcard .gb{display:flex;flex-wrap:wrap;gap:4px}.gcard .gb button{height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:13px;font-weight:700}
 .gcard.sel{border-color:var(--acc)}
-.gcard .gb button.like{color:#ff8fa8}.gcard .gb button.like.on{background:#3a2028;border-color:#ff8fa8}
+.gpv{position:relative}.lkb{position:absolute;top:6px;right:6px;background:#ff4f7a;color:#fff;font-weight:800;font-size:14px;padding:2px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.5)}.gcard.liked{border-color:rgba(255,95,130,.55);box-shadow:0 0 14px rgba(255,79,122,.18)}.gcard .gb button.like{color:#ff8fa8;font-size:14px}.gcard .gb button.like.on{color:#fff;background:#d23a62!important;border-color:#ff8fa8}.gcard .gb button.like.on{background:#3a2028;border-color:#ff8fa8}
 .gcard .gb button.del{margin-left:auto;color:#ff8a7a}.gcard .gb button.done{color:#9fe08a}
 .guck{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:14px;margin:12px 0 4px;color:var(--dim)}.guck input{width:20px;height:20px;flex:none;margin-top:2px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;padding:0 12px 12px}
@@ -383,7 +383,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   </section>
   <section id="gallery" class="screen hide" style="z-index:70">
     <div class="box" style="max-width:1060px">
-      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option></select><select id="galSort" aria-label="Sort"><option value="new">Newest</option><option value="lk">Most liked</option></select><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button><button class="go" id="galBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option></select><select id="galSort" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="lk">Most liked</option></select><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button><button class="go" id="galBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
       <p class="sub" id="galMsg" style="margin:6px 0">Loading…</p>
       <div class="galgrid" id="galGrid"></div>
       <div class="row"><button class="ghost hide" id="galMore">Load more</button></div>
@@ -2500,6 +2500,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.38','Dec 16','Gallery sorting and likes',['Sort the gallery by oldest','Liked levels stand out with a heart badge']],
 ['0.37','Dec 16','Version log and live stats',['This version log (in How to play)','Version number on the menu','Profile stats count as they happen, even if you quit','Profiles show finished matches out of started']],
 ['0.36','Dec 16','Team levels, profiles, color requests',['Team levels: paint red and blue spawns in the editor','Ask for any of the 8 colors in a party, the owner can give it or keep it','Player profiles with name, favorite color, controls and stats','Bamboozled trap power up (off by default) and Mystery power ups','Host can quit from round results, guests can leave','Crosshair for touch players','Fix: after dying in Blind, every tank\'s vision now shows']],
 ['0.35','Dec 16','Likes and a clearer kill feed',['Like levels in the gallery and sort by most liked','Hits show in the kill feed, kills glow and stay longer','Skull on dead players\' names','Blind: explosions show through the dark, player list under the countdown','Round starts zoomed in on your tank when you play alone','Pause button for full screen']],
@@ -2706,7 +2707,7 @@ function drawMini(cv,rows){const gh=rows.length,gw=rows[0].length;MINI.width=gw*
     else if(ch in SP_CH){const tm=SP_CH[ch],C=tm>=0?TEAM_C[tm]:COLORS[k++%MAXP];g.fillStyle=C.c;g.beginPath();g.arc(X+25,Y+25,16,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}
   seed=sd;const c=cv.getContext('2d');c.imageSmoothingQuality='high';c.clearRect(0,0,cv.width,cv.height);
   const sc=Math.min(cv.width/MINI.width,cv.height/MINI.height),w=MINI.width*sc,h=MINI.height*sc;c.drawImage(MINI,(cv.width-w)/2,(cv.height-h)/2,w,h)}
-function galSort(){const by=$('galSort').value;GAL.list.sort((a,b)=>by==='lk'?(b.lk-a.lk)||(b.t-a.t):b.t-a.t)}
+function galSort(){const by=$('galSort').value;GAL.list.sort((a,b)=>by==='lk'?(b.lk-a.lk)||(b.t-a.t):by==='old'?a.t-b.t:b.t-a.t)}
 // likes: one per browser (anonymous id); the level's count and your like are written together so they always match
 async function galLike(l,btn){const liked=new Set(store.get('galLiked',[])),on=!liked.has(l.id);btn.disabled=true;
   try{const au=await galAuth(),base=`projects/${GAL.pid}/databases/(default)/documents/levels/${l.id}`;
@@ -2720,7 +2721,7 @@ function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize
   $('galMine').classList.toggle('on',GAL.mine);$('galMine').textContent=GAL.mine?'Mine ✓':'Mine';
   $('galMsg').textContent=GAL.list.length?`${L.length} level${L.length===1?'':'s'}${GAL.next?' so far':''}.`:'No levels yet. Make one in the Level editor and upload it from its Share menu.';
   const have=new Set(userLevels().map(l=>l.rows.join()));
-  $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard" data-id="${l.id}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b></div><small>${l.w>32?'Big':'Normal'} · ${spN(l.rows.join(''))} spawns${isTeamLv(l.rows)?' · Teams':''} · ${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
+  $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard${l.lk>0?' liked':''}" data-id="${l.id}"><div class="gpv"><canvas width="320" height="180"></canvas>${l.lk>0?`<span class="lkb">♥ ${l.lk}</span>`:''}</div><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b></div><small>${l.w>32?'Big':'Normal'} · ${spN(l.rows.join(''))} spawns${isTeamLv(l.rows)?' · Teams':''} · ${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
     <div class="gb"><button data-g="like" class="like${liked.has(l.id)?' on':''}" title="${liked.has(l.id)?'Unlike':'Like'}">${liked.has(l.id)?'♥':'♡'} ${l.lk}</button><button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div></div>`).join('');
   $('galGrid').querySelectorAll('.gcard').forEach(el=>{const l=GAL.list.find(x=>x.id===el.dataset.id);if(l)drawMini(el.querySelector('canvas'),l.rows)});
   $('galMore').classList.toggle('hide',!GAL.next)}
