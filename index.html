@@ -2395,6 +2395,8 @@ function startRound(){
   hud();announce('round',round,map.n);
   $('hint').classList.toggle('hide',isTouchDev);
 }
+// the round is decided: every shell still flying pops, so nobody dies after the winner is known
+function popShells(){if(!shells.length)return;for(const s of shells)sparkBurst(s.x,s.y,9,'#ffd27a',260);try{SFX.pop(shells[0].x)}catch(_){}shells.length=0}
 function roundOver(){const al=tanks.filter(t=>t.alive);if(!cfg||!cfg.teams)return al.length<=1;return new Set(al.map(t=>t.team)).size<=1}
 function endRound(){store.set('learn',LEARN);
   const alive=tanks.filter(t=>t.alive);
@@ -2714,9 +2716,9 @@ const WPROGS=['memtest','defrag','diag','netcheck','arena_sim'];
 const FILES={
  'readme.txt':['MAINTENANCE NOTES  (do not leave this lying around)','','- WARDEN reads everything typed here and answers for the system.','- a line that starts with ! skips WARDEN and goes to the shell.','  guests are "not allowed" to know that.','- contain/ is locked. staff password = the first arena','  in the arena list. (written here because I keep forgetting it)','- do NOT run defrag while WARDEN is awake. again.'],
  'incidents.log':['#0407  WARDEN refused to let staff log in. reason given: "vibes".','#0409  arena_sim predicted the test result. nobody believed it.','#0411  test match vs pid 0 started. operator: "how bad can it be".','#0412  test match vs pid 0 ended. final score 412 to 0.','       operator did not leave the arena for 3 hours.','#0413  pid 0 suspended. cell code set to the final score','       (his side, 3 digits). WARDEN put in charge.','#0414  WARDEN asked for a raise. denied.','#0415  WARDEN stopped answering staff. approved.'],
- 'help_ext.txt':['EXTENDED COMMAND RULES  (staff)','','- lines that start with ! go straight to the shell.','  WARDEN does not review them.','    !ls             list files','    !ps             list running processes','    !open <name>    open a file or folder','    !run <name>     run a program','    !activate       resume a suspended process (staff)','- WARDEN does not need to know about this file.'],
+ 'help_ext.txt':['EXTENDED COMMAND RULES  (staff)','','- lines that start with ! go straight to the shell, bypassing WARDEN.','- the shell has its own help.','- WARDEN cannot see this file.'],
  'warden.cfg':['# WARDEN config','allow_guests     = false    # ignored, apparently','patience         = low','humor            = off      # did not take','redact_name      = on       # never print his name. anywhere.','crash_reporter   = verbose  # TODO: turn off before release'],
- 'operator.txt':['if WARDEN crashes it dumps EVERYTHING.','even the stuff it is supposed to hide.','I will fix it next week.','  - op','','(that was three years ago)']};
+ 'operator.txt':['if WARDEN crashes it dumps EVERYTHING.','even the stuff it is supposed to hide.','I will fix it next week.','  - op','','(three years ago)']};
 function wdFile(a){a=String(a||'').replace(/^\.?\//,'').replace(/\/$/,'').replace(/^contain\//,'');const all=[...ROOT,'contain','warden.cfg','operator.txt','cell0.sys'];
   return all.find(f=>f===a)||all.find(f=>f.replace(/\.[a-z]+$/,'')===a)||all.find(f=>a.length>=3&&f.startsWith(a))||null}
 async function wdCrashDump(){
@@ -2780,14 +2782,14 @@ async function wdShell(cmd){
   if(WPROGS.includes(target))return wdProg(target);
   if(target==='contain'){
     if(!WD.contain){let ok=false;for(let i=0;i<9&&!ok;i++){const p=await bobAsk('password for contain/: ');if(!BOB.on)return 'x';if(p==='yard'){ok=true;break}
-        await sh([i===0?'wrong password.':i===1?'wrong password. (readme.txt might know)':i===2?'wrong password. hint: an arena name':'wrong password. hint: 4 letters, starts with y'],200,'r');if(i>=3)break}
+        await sh(['wrong password.'],200,'r');if(i>=2)break}
       if(!ok)return;WD.contain=1;wdSave();await sh(['access granted.'],400,'g')}
     await sh(['contain/','  cell0.sys      confidential','  warden.cfg','  operator.txt'],60);return}
   if((target==='warden.cfg'||target==='operator.txt'||target==='cell0.sys')&&!WD.contain){await sh([`open: contain/${target}: permission denied (contain/ is locked)`],200,'r');return}
   if(target==='cell0.sys'){
     if(!WD.crashed)return wdCrashDump();
     if(!WD.cell){for(let i=0;i<9;i++){const p=await bobAsk('cell0.sys is sealed. 3-digit code: ');if(!BOB.on)return 'x';if(p==='412'){WD.cell=1;wdSave();break}
-        if(i===0)await wd('Wrong. Good.',40);else await sh([i===1?'wrong code.':'wrong code. (the incident log remembers the score)'],200,'r');if(i>=3)return}
+        await sh(['wrong code.'],200,'r');if(i>=2)return}
       if(!WD.cell)return;await sh(['code accepted.'],500,'g');await wd('No.',80);await bobSleep(500)}
     await sh(['cell0.sys','  pid       0','  name      ███   (redacted)','  state     suspended','  resume    activate <name>'],90);
     await bobSleep(600);await wd('You don\'t know his name. Good. Keep it that way.',30);return}
@@ -2861,6 +2863,10 @@ function wbClassify(v){const t=' '+v.replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,'
   for(const [id,keys] of INTENTS){let s=0;for(const k of keys){if(k.includes(' ')){if(t.includes(' '+k+' '))s+=2+k.length/8}else if(words.includes(k))s+=1.2;else if(k.length>=5&&words.some(w=>w.length>=4&&lev(w,k)<=1))s+=.8}
     if(id==='you')s*=.3;else if(id==='mean'&&s<2)s*=.5;if(s>bs){bs=s;best=id}}
   return best}
+// what WARDEN didn't understand gets sent (text only, no player id) so common questions can get real replies later
+let wbLogN=0;async function wbLog(t){t=String(t).slice(0,80);if(!t||wbLogN>=20)return;wbLogN++;
+  try{const L=store.get('wdUnk',[]);L.push(t);store.set('wdUnk',L.slice(-50))}catch(_){}
+  try{const au=await galAuth();await fetch(`${GAL_DOCS()}/wq?key=${GAL.key}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+au.id},body:JSON.stringify({fields:{t:{stringValue:t},v:{stringValue:VERSION}}})})}catch(_){}}
 function wbPick(id,arr){const u=WB.used[id]=(WB.used[id]||0)+1;return arr[(u-1)%arr.length]}
 async function wdTalk(v){
   if(RX.exit.test(v)){bobClose();return 'x'}
@@ -2896,6 +2902,7 @@ async function wdTalk(v){
   if(id==='refuse'){WB.topic=WB.topic||'refuse';WB.pat--;const n=WB.ref++;return say(['You can\'t. Guest accounts have no clearance.','You can\'t. The cell is sealed with a code. You don\'t have it.','You can\'t. And if you could, you shouldn\'t.','You still can\'t. Ask me why, if you need to.'][Math.min(n,3)])}
   if(id==='insult'||id==='threat'||id==='beg')WB.pat--;
   if(id&&REPLY[id]){WB.topic=id==='greet'||id==='thanks'?WB.topic:id;if(id==='greet'&&WB.used.greet>=2)BOB.askLeave=1;return say(wbPick(id,REPLY[id]))}
+  wbLog(v);
   if(WB.pat<=3){BOB.askLeave=1;return say(wbPick('cold',COLD))}
   return say(wbPick('fb',FALLBACK))}
 // help: WARDEN fetches the guest help from the shell. The shell also offers the staff file, and its (y/n) question goes to the shell, not to WARDEN.
@@ -3966,7 +3973,7 @@ function step(dt){
   if(state==='play'){learnT-=dt;if(learnT<=0){learnT=.25;learnSample()}recSample(dt)}
   if(state==='play'||state==='countdown'||state==='roundEnd'||state==='matchEnd'){
     tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);if(state==='play'){updatePickups(dt);musicCheck()}
-    if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;hud()}}
+    if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;popShells();hud()}}
     else if(state==='roundEnd'||state==='matchEnd'){stTimer-=dt;if(stTimer<=0){if(state==='matchEnd')showOver();else showRoundStats()}}
   }else if(state==='resuming'){const n=Math.ceil(RES.t);if(n!==RES.n&&n>0){RES.n=n;announce('cd',n)}RES.t-=dt;if(RES.t<=0){state=RES.to;announce('go',0,0)}
   }else if(state==='rwait'){updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0&&(RR.auto-=dt)<=0)continueRound()}
