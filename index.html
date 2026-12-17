@@ -131,7 +131,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .gcard .gt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.gcard .gt b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcard small{color:var(--dim)}
 .gcard .gb{display:flex;flex-wrap:wrap;gap:4px}.gcard .gb button{height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:13px;font-weight:700}
 .gcard.sel{border-color:var(--acc)}
-.gpv{position:relative}.lkb{position:absolute;top:6px;right:6px;background:#ff4f7a;color:#fff;font-weight:800;font-size:14px;padding:2px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.5)}.gcard.liked{border-color:rgba(255,95,130,.55);box-shadow:0 0 14px rgba(255,79,122,.18)}.gcard .gb button.like{color:#ff8fa8;font-size:14px}.gcard .gb button.like.on{color:#fff;background:#d23a62!important;border-color:#ff8fa8}.gcard .gb button.like.on{background:#3a2028;border-color:#ff8fa8}
+.gpv{position:relative}.gcard.hid{opacity:.55;border-style:dashed}.gcard .why{font-size:12px;font-weight:700;color:#ffb36b}.gcard .gid{font-size:11px;color:var(--dim);user-select:all}.gcard .gt button.rep{flex:none;height:26px;padding:0 7px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--dim);font-size:12px;cursor:pointer}.gcard .gb button.hidb{color:#ffb36b}.revbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px dashed #ffb36b;border-radius:10px;font-size:13px}.revbox input{flex:1 1 200px;font:inherit;padding:5px 8px;border-radius:7px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}.lkb{position:absolute;top:6px;right:6px;background:#ff4f7a;color:#fff;font-weight:800;font-size:14px;padding:2px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.5)}.gcard.liked{border-color:rgba(255,95,130,.55);box-shadow:0 0 14px rgba(255,79,122,.18)}.gcard .gb button.like{color:#ff8fa8;font-size:14px}.gcard .gb button.like.on{color:#fff;background:#d23a62!important;border-color:#ff8fa8}.gcard .gb button.like.on{background:#3a2028;border-color:#ff8fa8}
 .gcard .gb button.del{margin-left:auto;color:#ff8a7a}.gcard .gb button.done{color:#9fe08a}
 .guck{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:14px;margin:12px 0 4px;color:var(--dim)}.guck input{width:20px;height:20px;flex:none;margin-top:2px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;padding:0 12px 12px}
@@ -383,7 +383,8 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   </section>
   <section id="gallery" class="screen hide" style="z-index:70">
     <div class="box" style="max-width:1060px">
-      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option></select><select id="galSort" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="lk">Most liked</option></select><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button><button class="go" id="galBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option></select><select id="galSort" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="lk">Most liked</option></select><button class="ghost hide" id="galRev" title="Levels that are hidden, reported or have a rude-looking name">Review</button><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button><button class="go" id="galBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="revbox hide" id="galRevBox"><span>Hide several at once: paste level IDs (from Claude's check), separated by spaces or commas.</span><input id="galIds" placeholder="Level IDs" autocomplete="off" spellcheck="false"><button class="ghost" id="galIdsGo">Hide these</button></div>
       <p class="sub" id="galMsg" style="margin:6px 0">Loading…</p>
       <div class="galgrid" id="galGrid"></div>
       <div class="row"><button class="ghost hide" id="galMore">Load more</button></div>
@@ -2500,6 +2501,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.39','Dec 16','Gallery moderation',['Report button on gallery levels','Admins can hide and unhide levels (nothing is lost)','Review list: hidden, reported and rude-looking names','Rude level names can\'t be uploaded']],
 ['0.38','Dec 16','Gallery sorting and likes',['Sort the gallery by oldest','Liked levels stand out with a heart badge']],
 ['0.37','Dec 16','Version log and live stats',['This version log (in How to play)','Version number on the menu','Profile stats count as they happen, even if you quit','Profiles show finished matches out of started']],
 ['0.36','Dec 16','Team levels, profiles, color requests',['Team levels: paint red and blue spawns in the editor','Ask for any of the 8 colors in a party, the owner can give it or keep it','Player profiles with name, favorite color, controls and stats','Bamboozled trap power up (off by default) and Mystery power ups','Host can quit from round results, guests can leave','Crosshair for touch players','Fix: after dying in Blind, every tank\'s vision now shows']],
@@ -2679,7 +2681,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const GAL={admins:['65qnED2667hwZeJHcXCDs5cCqa92','KZdAulZBfHSOGJV47pg0sG8QSWI2'],key:'AIzaSyBJ4C7ktzYWTuoUp1MiHEkFgr6yuCcygN8',pid:'ww0-levels',list:[],next:null,mine:false,busy:false};
 const GAL_DOCS=()=>`https://firestore.googleapis.com/v1/projects/${GAL.pid}/databases/(default)/documents`;
 const BAD_NAMES=['my level','untitled','level','imported','new level','my level copy'];
-const galNameOk=n=>{n=String(n||'').trim();return n.length>=3&&n.length<=20&&!BAD_NAMES.includes(n.toLowerCase())&&!/ copy$/i.test(n)};
+const galNameOk=n=>{n=String(n||'').trim();return n.length>=3&&n.length<=20&&!BAD_NAMES.includes(n.toLowerCase())&&!/ copy$/i.test(n)&&!rudeName(n)};
+// rude-name check (runs on this device, free): spots common swears and slurs, also with numbers or symbols for letters
+const RUDE=atob('ZnVjayxmdWssZnVjLHNoaXQsc2hpdCxiaXRjaCxjdW50LGRpY2ssY29jayxwdXNzeSxhc3Nob2xlLGJhc3RhcmQsc2x1dCx3aG9yZSxmYWcsbmlnZyxuaWdhLHJldGFyZCxwZW5pcyx2YWdpbmEsYm9vYixkaWxkbyxwb3JuLHNleHksaG9ybnkscmFwZSxuYXppLGhpdGxlcixraWxsIHlvdXJzZWxmLGt5cyx3YW5rLHR3YXQscHJpY2ssZG91Y2hlLGphY2thc3MsY3VtLGN1bW1pbmcsdGl0cyxzcGVybSxkb3VjaGViYWcsbW90aGVyZixzdGZ1LHd0ZixmdWNrZXIsa2lrZSxjaGluayxzcGljLHdldGJhY2ssdHJhbm55LGR5a2UsY29vbg==').split(',');
+const RUDE_WORD=new Set(['ass','arse','cum','tit','tits','fag','fags','coon','kys','wtf','stfu','dyke','spic','kike','prick','sexy','dick','dicks','cock','cocks','rape','raped','retard','retarded','chink','fuk','fuc','cunt']);
+function rudeName(n){const low=String(n||'').toLowerCase();const k=low.replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[4@]/g,'a').replace(/[5$]/g,'s').replace(/7/g,'t');
+  const flat=k.replace(/[^a-z]/g,''),words=k.split(/[^a-z]+/).filter(Boolean);
+  return RUDE.some(w=>w.includes(' ')?k.includes(w):RUDE_WORD.has(w)?words.includes(w):flat.includes(w))||words.some(w=>RUDE_WORD.has(w))}
 async function galAuth(){let a=store.get('galAuth',null);
   if(a&&a.id&&a.exp>Date.now()+60000)return a;
   if(a&&a.rt){try{const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+GAL.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.rt)});const j=await r.json();
@@ -2688,7 +2696,7 @@ async function galAuth(){let a=store.get('galAuth',null);
   if(!j.idToken)throw new Error('signin');a={uid:j.localId,id:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};store.set('galAuth',a);return a}
 const galMyUid=()=>(store.get('galAuth',null)||{}).uid||'';
 function galDoc(d){const f=d.fields||{},S=k=>f[k]&&f[k].stringValue||'';const rows=lvUnpack(S('p'));if(!rows)return null;
-  return {id:d.name.split('/').pop(),n:cleanLvName(S('n')),by:cleanName(S('by')),rows,w:rows[0].length,uid:S('uid'),t:Date.parse(d.createTime)||0,lk:Math.max(0,+(f.lk&&f.lk.integerValue)||0)}}
+  return {id:d.name.split('/').pop(),n:cleanLvName(S('n')),by:cleanName(S('by')),rows,w:rows[0].length,uid:S('uid'),t:Date.parse(d.createTime)||0,lk:Math.max(0,+(f.lk&&f.lk.integerValue)||0),rp:Math.max(0,+(f.rp&&f.rp.integerValue)||0),hd:!!(f.hd&&f.hd.booleanValue)}}
 async function galLoad(more){if(GAL.busy)return;GAL.busy=true;$('galMsg').textContent='Loading…';
   try{const u=GAL_DOCS()+'/levels?pageSize=100&key='+GAL.key+(more&&GAL.next?'&pageToken='+encodeURIComponent(GAL.next):'');const r=await fetch(u);const j=await r.json();
     if(!r.ok)throw new Error(j.error&&j.error.message||'load');const add=(j.documents||[]).map(galDoc).filter(Boolean);
@@ -2716,13 +2724,26 @@ async function galLike(l,btn){const liked=new Set(store.get('galLiked',[])),on=!
     if(!r.ok){const j=await r.json().catch(()=>({}));if(/ALREADY_EXISTS|NOT_FOUND|FAILED_PRECONDITION/.test(JSON.stringify(j))){if(on)liked.add(l.id);else liked.delete(l.id);store.set('galLiked',[...liked]);galRender();return}throw 0}
     l.lk=Math.max(0,l.lk+(on?1:-1));if(on)liked.add(l.id);else liked.delete(l.id);store.set('galLiked',[...liked].slice(-1000));galRender()}
   catch(e){btn.textContent='Couldn\'t like';btn.disabled=false}}
+// admins hide levels (undoable: Unhide brings them back); players report levels once each
+async function galHide(L,on){const au=await galAuth().catch(()=>null);if(!au){showNotice('Couldn\'t reach the gallery.',-1);return}let ok=0;
+  for(const l of L){try{const r=await fetch(`${GAL_DOCS()}/levels/${encodeURIComponent(l.id)}?updateMask.fieldPaths=hd&key=${GAL.key}`,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+au.id},body:JSON.stringify({fields:{hd:{booleanValue:on}}})});if(r.ok){l.hd=on;ok++}}catch(e){}}
+  showNotice(ok===L.length?`${on?'Hid':'Unhid'} ${ok} level${ok===1?'':'s'}.`:`${on?'Hid':'Unhid'} ${ok} of ${L.length}. Paste the latest gallery rules into Firebase if this keeps failing.`,-1);galRender()}
+async function galReport(l,btn){btn.disabled=true;btn.textContent='…';
+  try{const au=await galAuth(),base=`projects/${GAL.pid}/databases/(default)/documents/levels/${l.id}`;
+    const writes=[{transform:{document:base,fieldTransforms:[{fieldPath:'rp',increment:{integerValue:'1'}}]}},{update:{name:base+'/reports/'+au.uid,fields:{}},currentDocument:{exists:false}}];
+    const r=await fetch(`https://firestore.googleapis.com/v1/projects/${GAL.pid}/databases/(default)/documents:commit?key=${GAL.key}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+au.id},body:JSON.stringify({writes})});
+    const dup=!r.ok&&/ALREADY_EXISTS/.test(await r.text().catch(()=>''));if(!r.ok&&!dup)throw 0;if(r.ok)l.rp++;
+    const S=new Set(store.get('galRep',[]));S.add(l.id);store.set('galRep',[...S].slice(-500));showNotice('Thanks. The gallery admins will take a look.',-1);galRender()}
+  catch(e){btn.disabled=false;btn.textContent='Couldn\'t report'}}
 function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize').value||0,me=galMyUid();const mineIds=new Set(store.get('galMine',[]));const adm=!!me&&GAL.admins.includes(me);const liked=new Set(store.get('galLiked',[]));
-  const L=GAL.list.filter(l=>(!q||l.n.toLowerCase().includes(q)||l.by.toLowerCase().includes(q))&&(!sz||l.w===sz)&&(!GAL.mine||(me&&l.uid===me)||mineIds.has(l.id)));
+  const why=l=>[l.hd?'hidden':'',l.rp?`🚩 ${l.rp} report${l.rp>1?'s':''}`:'',rudeName(l.n)?'rude name?':'',rudeName(l.by)?'rude author name?':''].filter(Boolean);
+  $('galRev').classList.toggle('hide',!adm);if(adm)$('galRev').textContent=GAL.rev?'Review ✓':`Review (${GAL.list.filter(l=>why(l).length).length})`;$('galRevBox').classList.toggle('hide',!(adm&&GAL.rev));
+  const L=GAL.list.filter(l=>(adm?(!GAL.rev||why(l).length):!l.hd)&&(!q||l.n.toLowerCase().includes(q)||l.by.toLowerCase().includes(q)||(adm&&l.id===q))&&(!sz||l.w===sz)&&(!GAL.mine||(me&&l.uid===me)||mineIds.has(l.id)));
   $('galMine').classList.toggle('on',GAL.mine);$('galMine').textContent=GAL.mine?'Mine ✓':'Mine';
-  $('galMsg').textContent=GAL.list.length?`${L.length} level${L.length===1?'':'s'}${GAL.next?' so far':''}.`:'No levels yet. Make one in the Level editor and upload it from its Share menu.';
+  $('galMsg').textContent=adm&&GAL.rev&&!L.length?'Nothing to review right now.':GAL.list.length?`${L.length} level${L.length===1?'':'s'}${GAL.next?' so far':''}.`:'No levels yet. Make one in the Level editor and upload it from its Share menu.';
   const have=new Set(userLevels().map(l=>l.rows.join()));
-  $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard${l.lk>0?' liked':''}" data-id="${l.id}"><div class="gpv"><canvas width="320" height="180"></canvas>${l.lk>0?`<span class="lkb">♥ ${l.lk}</span>`:''}</div><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b></div><small>${l.w>32?'Big':'Normal'} · ${spN(l.rows.join(''))} spawns${isTeamLv(l.rows)?' · Teams':''} · ${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
-    <div class="gb"><button data-g="like" class="like${liked.has(l.id)?' on':''}" title="${liked.has(l.id)?'Unlike':'Like'}">${liked.has(l.id)?'♥':'♡'} ${l.lk}</button><button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div></div>`).join('');
+  $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard${l.lk>0?' liked':''}${l.hd?' hid':''}" data-id="${l.id}">${adm&&why(l).length?`<div class="why">${why(l).map(esc).join(' · ')}</div>`:''}<div class="gpv"><canvas width="320" height="180"></canvas>${l.lk>0?`<span class="lkb">♥ ${l.lk}</span>`:''}</div><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b>${adm||(me&&l.uid===me)?'':`<button data-g="rep" class="rep" title="Report this level to the gallery admins">${new Set(store.get('galRep',[])).has(l.id)?'Reported':'🚩'}</button>`}</div><small>${l.w>32?'Big':'Normal'} · ${spN(l.rows.join(''))} spawns${isTeamLv(l.rows)?' · Teams':''} · ${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
+    <div class="gb"><button data-g="like" class="like${liked.has(l.id)?' on':''}" title="${liked.has(l.id)?'Unlike':'Like'}">${liked.has(l.id)?'♥':'♡'} ${l.lk}</button><button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${adm?`<button data-g="hide" class="hidb">${l.hd?'Unhide':'Hide'}</button>`:''}${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div>${adm?`<small class="gid">ID ${esc(l.id)}</small>`:''}</div>`).join('');
   $('galGrid').querySelectorAll('.gcard').forEach(el=>{const l=GAL.list.find(x=>x.id===el.dataset.id);if(l)drawMini(el.querySelector('canvas'),l.rows)});
   $('galMore').classList.toggle('hide',!GAL.next)}
 function galSave(l){const ls=userLevels();let i=ls.findIndex(x=>x.rows.join()===l.rows.join());
@@ -2759,9 +2780,12 @@ function closeGallery(){$('gallery').classList.add('hide');$('menu').classList.r
 $('galOpen').addEventListener('click',openGallery);$('galBack').addEventListener('click',closeGallery);
 $('galRef').addEventListener('click',()=>galLoad(false));$('galMore').addEventListener('click',()=>galLoad(true));
 $('galIdB').addEventListener('click',async()=>{const o=$('galId');o.textContent='…';try{const au=await galAuth();o.textContent=au.uid+(GAL.admins.includes(au.uid)?' (admin)':'');try{await navigator.clipboard.writeText(au.uid);o.textContent+=' copied'}catch(e){}}catch(e){o.textContent='Couldn\'t reach the gallery.'}});
-$('galQ').addEventListener('input',galRender);$('galSort').addEventListener('change',()=>{galSort();galRender()});$('galSize').addEventListener('change',galRender);$('galMine').addEventListener('click',()=>{GAL.mine=!GAL.mine;galRender()});
+$('galQ').addEventListener('input',galRender);$('galRev').addEventListener('click',()=>{GAL.rev=!GAL.rev;galRender()});
+$('galIdsGo').addEventListener('click',()=>{const ids=$('galIds').value.split(/[\s,]+/).filter(Boolean);const L=GAL.list.filter(l=>ids.includes(l.id));if(!L.length){showNotice('None of those IDs are loaded. Press Load more first, or check the IDs.',-1);return}galHide(L,true);$('galIds').value=''});$('galSort').addEventListener('change',()=>{galSort();galRender()});$('galSize').addEventListener('change',galRender);$('galMine').addEventListener('click',()=>{GAL.mine=!GAL.mine;galRender()});
 $('galGrid').addEventListener('click',async e=>{const b=e.target.closest('button[data-g]');if(!b)return;const id=b.closest('.gcard').dataset.id,l=GAL.list.find(x=>x.id===id);if(!l)return;const a=b.dataset.g;
   if(a==='like'){galLike(l,b);return}
+  if(a==='hide'){galHide([l],!l.hd);return}
+  if(a==='rep'){if(new Set(store.get('galRep',[])).has(l.id))return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Report it?';setTimeout(()=>{if(b.isConnected&&b.textContent==='Report it?'){b.dataset.arm='';b.textContent='🚩'}},3500);return}galReport(l,b);return}
   if(a==='save'){galSave(l);galRender()}
   else if(a==='play'){mapIdx=galSave(l);saveLobby();closeGallery();$('rulesBox').open=true;$('err').textContent='';showNotice(`Arena set to "${allMaps()[mapIdx].n}". Press Play!`,-1);hostSend(performance.now(),true)}
   else if(a==='edit'){$('gallery').classList.add('hide');openEditor(false);edLoadLevel({rows:l.rows},l.n+' remix'.slice(0,Math.max(0,20-l.n.length)));edMsg(`Opened "${l.n}". Change it and save it as your own.`,'good')}
@@ -2780,7 +2804,7 @@ function openUpload(rows,name,from){$('edMenu').classList.add('hide');
   $('guName').value=galNameOk(name)?name:'';$('guBy').value=store.get('galBy','')||'';$('guOk').checked=false;$('guErr').textContent='';drawMini($('galUpPrev'),rows);guCheck();$('galUp').classList.remove('hide');
   galExists(lvPack(rows)).then(n=>{if(n&&GAL.up&&GAL.up.rows===GAL.up.rows){GAL.up.dupe=n;guCheck()}})}
 function guCheck(){const n=$('guName').value.trim(),dupe=GAL.up&&GAL.up.dupe;const ok=galNameOk(n)&&$('guOk').checked&&!dupe;$('guGo').disabled=!ok;$('guGo').style.opacity=ok?1:.5;
-  $('guErr').textContent=dupe?`This exact level is already in the gallery (as "${dupe}").`:!n?'Give your level a name first.':!galNameOk(n)?'Pick a real name (3 to 20 letters), not "My level" or "Untitled".':!$('guOk').checked?'Tick the box to confirm.':''}
+  $('guErr').textContent=dupe?`This exact level is already in the gallery (as "${dupe}").`:!n?'Give your level a name first.':rudeName(n)?'That name isn\'t allowed in the gallery. Pick another one.':!galNameOk(n)?'Pick a real name (3 to 20 letters), not "My level" or "Untitled".':!$('guOk').checked?'Tick the box to confirm.':''}
 ['guName','guBy'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=id==='guName'?e.target.value.replace(/[^\w .'!?-]/g,'').slice(0,20):cleanName(e.target.value);guCheck()}));
 $('guOk').addEventListener('change',guCheck);$('guCancel').addEventListener('click',()=>$('galUp').classList.add('hide'));
 $('edUpload').addEventListener('click',()=>openUpload());
