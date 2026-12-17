@@ -19,6 +19,11 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #ui{position:fixed;inset:0;pointer-events:none}
 .screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(20,23,15,.5),rgba(10,12,8,.9))}
 .hide{display:none!important}
+.screen{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+/* menus: keep the box below the corner buttons (and the iPhone status bar) */
+#menu,#guest,#pause,#rres,#qp,#over{padding-top:calc(env(safe-area-inset-top,0px) + 8px + 48px * var(--k,1))}
+body.tl #menu,body.tl #guest,body.tl #pause,body.tl #rres,body.tl #qp,body.tl #over{padding-top:calc(env(safe-area-inset-top,0px) + 46px)}
+body.tlb #menu,body.tlb #guest,body.tlb #pause,body.tlb #rres,body.tlb #qp,body.tlb #over{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
 .box{zoom:var(--mz,1);width:min(1060px,calc(100% / var(--mz,1)));max-height:calc(100% / var(--mz,1));overflow:auto;background:rgba(24,28,19,.94);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,30px);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 h1{font:400 clamp(56px,10vw,110px)/.9 "Saira Stencil One",sans-serif;margin:0;color:var(--acc);text-shadow:0 4px 0 #6b3d00,0 10px 30px rgba(255,140,0,.25)}
 .sub{color:var(--dim);margin:6px 0 18px}
@@ -183,16 +188,14 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 #bob0::after{content:'';position:absolute;inset:8% 4%;pointer-events:none;opacity:0;transition:opacity .15s;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Cpath d='M22 2l-4 12 6 6-8 10 5 7-7 11 3 10M24 20l8 3M16 30l-9 2M19 37l9 6' fill='none' stroke='%23140c06' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #bob0[data-c="1"]::after{opacity:.35}#bob0[data-c="2"]::after{opacity:.55}#bob0[data-c="3"]::after{opacity:.8}#bob0[data-c="4"]::after{opacity:1;filter:drop-shadow(0 0 3px #ff3b30)}
 #bob0.shat{animation:bobShat .5s forwards}@keyframes bobShat{30%{transform:scale(1.15) rotate(-6deg)}100%{transform:scale(.2) rotate(30deg);opacity:0}}
-#bobT{position:fixed;inset:0;z-index:200;background:#020302;display:flex;align-items:center;justify-content:center;padding:18px;pointer-events:auto}
-#bobT.hide{display:none}#bobT.flick{animation:bobFl .6s}@keyframes bobFl{0%,40%,80%{background:#2a0000}20%,60%,100%{background:#020302}}
-#bobT .bt{width:min(720px,100%);font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#9dffad;text-shadow:0 0 6px rgba(80,255,120,.35)}
-#bobLog{white-space:pre-wrap;margin:0 0 10px;min-height:5em;max-height:60vh;overflow:auto}
-#bobLog .r{color:#ff4a3d;text-shadow:0 0 8px rgba(255,40,30,.6)}#bobLog .d{color:#5c8f64}
-#bobBar{height:14px;border:1px solid #3f8f4c;margin:6px 0 12px;padding:2px}#bobBar i{display:block;height:100%;width:0;background:#6dff86}
-#bobBtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#bobBtns button,#bobBox button{font:inherit;background:transparent;color:#9dffad;border:1px solid #3f8f4c;padding:6px 14px;border-radius:4px;cursor:pointer;transition:all .25s}
-#bobBtns button:hover{background:#0f2a14}#bobBtns button.red{color:#ff5a4d;border-color:#8f2a24}
-#bobBox label{display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer}
+#bobT{position:fixed;inset:0;z-index:200;background:#010201;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);pointer-events:auto;cursor:text;user-select:none;-webkit-user-select:none}
+#bobT.hide{display:none}#bobT.flick{animation:bobFl .6s steps(1)}@keyframes bobFl{0%,40%,80%{background:#1c0000}20%,60%,100%{background:#010201}}
+#bobT .bt{max-width:760px;margin:0 auto;font:15px/20px ui-monospace,Menlo,Consolas,"Courier New",monospace;color:#8ff59f;text-shadow:0 0 5px rgba(80,255,120,.3);overflow:hidden}
+#bobLog{white-space:pre-wrap;word-break:break-word;margin:0;font:inherit}
+#bobLog .r{color:#ff4a3d;text-shadow:0 0 7px rgba(255,40,30,.55)}#bobLog .d{color:#4f7f57}
+#bobCur{display:inline-block;width:.6em;height:1.05em;vertical-align:-2px;background:#8ff59f;animation:bobBl 1s steps(1) infinite}#bobT.busy #bobCur{animation:none;opacity:0}
+@keyframes bobBl{50%{opacity:0}}
+#bobKey{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;background:transparent;color:transparent}
 .bobbadge{display:inline-block;padding:2px 8px;border-radius:999px;background:#1a0605;border:1px solid #ff3b30;color:#ff6a5e;font-weight:800;font-size:12px;width:max-content}
 .chip{box-shadow:inset 4px 0 0 var(--tm,transparent)}
 .chip.dead{opacity:.85;background:rgba(40,10,8,.8);border-color:rgba(255,70,55,.85);box-shadow:inset 4px 0 0 var(--tm,transparent),0 0 10px 1px rgba(255,50,40,.55)}
@@ -200,7 +203,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .chip.dead .dsk{color:#ff6a5a}
 .chip.left{color:var(--ink);background:rgba(10,12,8,.85);font-variant-numeric:tabular-nums}
 .ic.cr svg{height:1.35em;width:auto}
-#tools,#tPause{translate:var(--sl,0px) 0}#feed{translate:calc(0px - var(--sr,0px)) 0}
+#tools,#tPause{translate:var(--sl,0px) env(safe-area-inset-top,0px)}#feed{translate:calc(0px - var(--sr,0px)) 0}
 body.tl #hud{translate:var(--sl,0px) 0;width:calc(var(--side) - 12px - var(--sl,0px))}
 .rtag{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}.rtag b{min-width:90px}.rtag button.on{border-color:var(--acc,#ffb020);background:rgba(255,176,32,.16)}
 .qpbox h3 small{text-transform:none;letter-spacing:0;font-weight:600}
@@ -295,6 +298,7 @@ body.tl #banner{font-size:clamp(34px,7vh,72px)}body.tl #banner small{font-size:c
 body.tl #hint{display:none}
 body.tlb #hud{top:auto;bottom:calc(var(--band) - 8px);transform:translate(-50%,100%);max-width:44%;gap:6px}
 body.tlb .chip{font-size:13px;padding:4px 10px;gap:6px}body.tlb .chip small{display:none}body.tlb .pips i{width:6px;height:6px}
+body.tlb #tools,body.tlb #tPause{translate:var(--sl,0px) 0}
 body.tlb #tools{top:auto;right:auto;left:50%;bottom:10px;transform:translateX(-50%)}body.tlb #tools button{width:42px;height:42px;font-size:12px}
 body.tlb #tPause{left:calc(50% - 74px);top:auto;bottom:10px;width:42px;height:42px}
 body.tlb #tools{margin-left:24px}
@@ -434,7 +438,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <p class="sub" style="font-size:12px;margin-top:8px">Levels are made by players and posted as they are, without review. <button class="ghost" id="galIdB" style="font-size:12px;padding:2px 8px;margin:0 0 0 6px">Gallery ID</button> <span id="galId"></span></p>
     </div>
   </section>
-  <div id="bobT" class="hide"><div class="bt"><pre id="bobLog"></pre><div id="bobBar" class="hide"><i></i></div><div id="bobBox"></div><div id="bobBtns"></div></div></div>
+  <div id="bobT" class="hide"><div class="bt" id="bobScr"><pre id="bobLog"></pre></div><input id="bobKey" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal input"></div>
   <section id="qp" class="screen hide" style="z-index:60">
     <div class="box center" style="max-width:680px">
       <h1 style="font-size:clamp(38px,7vw,60px);margin-bottom:4px">⚡ Quick play</h1>
@@ -511,6 +515,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <label>Reduce flashes <button class="ghost" id="sFlash"></button></label>
         <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
         <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
+        <label>Updates <span id="sUpInfo" style="margin-left:auto;color:var(--dim);font-size:13px"></span><button class="ghost" id="sUp">Check now</button></label>
       </div>
       <div class="recbox"><b>Play recorder</b> <span id="recInfo"></span><div class="row" style="margin:6px 0 0"><button class="ghost" id="recOn"></button><button class="ghost" id="recDl">Download recording</button><button class="ghost" id="recClr">Clear</button></div><small>Records how everyone in your games plays (movement, aim, what they can see, shots, dodges, results), bots too, including friends who join online, tagged by the name shown in the game so each person gets their own profile. Friends get a notice, and ⏺ REC shows on screen. Send the file to Claude to tune the bots.</small><div id="recTags"></div><div id="recMsg"></div></div>
       <div class="row"><button class="go" id="sDone" style="margin:0"><span class="gp" data-k="e"></span>Done</button></div>
@@ -563,11 +568,13 @@ const NAMES=Array(MAXP).fill('');// player names for the current match
 const BOB_STYLE={aggro:.4,keep:380,cover:.7,bankLove:1,strafe:1,patience:.8};// picked by bot-vs-bot tests: patient Bob wins most
 const BOB_COL={n:'Bob',c:'#ff3b30',d:'#5a0a06',l:'#ff9b90'};
 const bobOn=()=>localStorage.getItem('ww0.bob')==='1';
+// the Beat Bob badge only counts with fair rules (no one-shot, sped-up or ricochet-spam matches)
+const bobFair=()=>!!cfg&&cfg.hp>=3&&TUNE.speed<=190&&cfg.self!==false&&(cfg.bounces??1)<=2;
 const pname=slot=>NAMES[slot]||(COLORS[slot]?COLORS[slot].n:'');
 // skill = how well a bot plays. style = how it plays.
 const SKILL={
   // Bob: no mistakes. Instant, perfect, always banks, always dodges
-  Bob:   {react:.02,aimErr:0,   lead:1,  dodge:1,  fore:1,  bank:1,  bankN:128,bankEvery:.2,fireTol:.03,cover:.85,safe:true, choke:1,   preaim:true,aimV:16,smooth:18},
+  Bob:   {react:.02,aimErr:0,   lead:1,  dodge:1,  fore:1,  bank:1,  bankN:128,bankEvery:.2,fireTol:.03,cover:.85,safe:true, choke:1,   preaim:true,aimV:16,smooth:0},
   // aimV = how fast the turret swings (rad/s), smooth = how quickly driving changes direction: both a bit slower than a perfect machine
   Easy:  {react:.45,aimErr:.29, lead:.45,dodge:.09,fore:.3, bank:0,  bankN:0, bankEvery:9,  fireTol:.22,cover:.35,safe:false,choke:0.15,preaim:false,aimV:4.3,smooth:5.5},
   Normal:{react:.28,aimErr:.15, lead:.65,dodge:.32,fore:.42,bank:.2, bankN:16,bankEvery:2,  fireTol:.15,cover:.55,safe:true, choke:0.3, preaim:false,aimV:6,smooth:7},
@@ -679,7 +686,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 // ================= audio =================
 const AU={ac:null,sfxOn:store.get('sfx',true),musOn:store.get('mus',true),buf:{}};
-const SAMPLES=['body','tink1','tink2','tink3','clack','metal','boom','rumble','deep','drum','slam','click','lock','tick','ratchet','latch','gobig','spawnw','sting','stinglong','fireworks','slambig','shutter','whoosh','impact','wood','thud','crash','woodslide'];
+const SAMPLES=['body','tink1','tink2','tink3','clack','metal','boom','rumble','deep','drum','slam','click','lock','tick','ratchet','latch','gobig','spawnw','sting','stinglong','fireworks','slambig','shutter','whoosh','impact','wood','thud','crash','woodslide','winS','winL','crown','clap','popper','drumbig'];
 const MUSVOL_=.55,SFXVOL_=.9;let VOLM=clamp(+(localStorage.getItem('ww0.musV')??1)||0,0,1),VOLS=clamp(+(localStorage.getItem('ww0.sfxV')??1)||0,0,1);
 const VOL={get mus(){return MUSVOL_*VOLM},get sfx(){return SFXVOL_*VOLS}};
 function initAudio(){
@@ -690,7 +697,7 @@ function initAudio(){
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;
   AU.master.connect(comp);comp.connect(ac.destination);
   AU.sfx=ac.createGain();AU.sfx.gain.value=AU.sfxOn?VOL.sfx:0;AU.sfx.connect(AU.master);
-  AU.mus=ac.createGain();AU.mus.gain.value=AU.musOn?VOL.mus:0;AU.mus.connect(AU.master);
+  AU.mus=ac.createGain();AU.mus.gain.value=(AU.musOn&&!BOB.on)?VOL.mus:0;AU.mus.connect(AU.master);
   const len=ac.sampleRate;const nb=ac.createBuffer(1,len,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=nb;
   const mkIR=(sec,pow)=>{const ir=ac.createBuffer(2,ac.sampleRate*sec,ac.sampleRate);for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,pow)}return ir};
   AU.room=ac.createConvolver();AU.room.buffer=mkIR(.9,4);const rg=ac.createGain();rg.gain.value=.35;AU.room.connect(rg);rg.connect(AU.sfx);
@@ -745,10 +752,14 @@ const SFX={
   tick(n){if(!AU.ac)return;const t=AU.ac.currentTime,h=[1,1.12,1.26][3-n]||1;samp('tick',t,AU.sfx,h,1.2);samp('latch',t+.01,AU.sfx,.8*h,.6);tone(t,'triangle',440*h,440*h,.16,.13,AU.sfx);tone(t,'sine',220*h,220*h,.2,.12,AU.sfx)},
   go(){if(!AU.ac)return;const t=AU.ac.currentTime;if(!samp('gobig',t,AU.sfx,1.05,.9))samp('drum',t,AU.sfx,1,.8);tone(t,'triangle',659,659,.35,.12,AU.sfx);tone(t,'triangle',988,988,.4,.08,AU.sfx)},
   spawn(x,i){if(!AU.ac)return;const t=AU.ac.currentTime+i*.09,o=out(x,.4);samp('spawnw',t,o,rnd(.95,1.1),.45);samp('lock',t+.42,o,rnd(.9,1.05),.6);noise(t+.42,.1,'lowpass',900,200,.25,o)},
-  roundWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('sting',t,AU.sfx,1,.55)},
-  matchWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slam',t,AU.sfx,1,.7);samp('stinglong',t+.05,AU.sfx,1,.6);samp('fireworks',t+.5,AU.sfx,1,.45)},
+  roundWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('drumbig',t,AU.sfx,1,.45);samp('winS',t+.04,AU.sfx,1,.6);SFX.crown(.08)},
+  matchWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slam',t,AU.sfx,1,.6);samp('drumbig',t,AU.sfx,.85,.4);samp('winL',t+.05,AU.sfx,1,.62);SFX.crown(.08,1);samp('popper',t+.55,AU.sfx,1,.5);samp('fireworks',t+.8,AU.sfx,1,.38);samp('clap',t+1,AU.sfx,1,.32)},
+  // the crown dropping onto the winner: a quick swish in, a metal clink as it lands, then a sparkle
+  crown(d=0,big){if(!AU.ac)return;const t=AU.ac.currentTime+d;samp('whoosh',t,AU.sfx,1.5,.16);const L=t+.42;
+    samp('tink2',L,AU.sfx,big?1.25:1.45,.5);samp('tink1',L+.012,AU.sfx,big?1.6:1.9,.3);samp('crown',L+.02,AU.sfx,1,big?.55:.45);
+    [2093,2637,3136].forEach((f,i)=>tone(L+.03+i*.05,'sine',f,f,.5,.035,AU.sfx))},
   draw(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('deep',t,AU.sfx,.8,.7);tone(t,'triangle',330,220,.6,.12,AU.sfx)},
-  over(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slambig',t,AU.sfx,1,.45)},
+  over(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slambig',t,AU.sfx,1,.45);SFX.crown(.15,1)},
   feed(){if(!AU.ac)return;const t=AU.ac.currentTime+.18;samp('shutter',t,AU.sfx,.9,.6);samp('impact',t,AU.sfx,1.3,.25)},
   tread(x,sp){if(!AU.ac||!AU.buf.ratchet)return;const t=AU.ac.currentTime;const p=AU.ac.createStereoPanner?AU.ac.createStereoPanner():null;const g=AU.ac.createGain();g.gain.value=.05+.09*sp;if(p){p.pan.value=clamp((x/W)*2-1,-1,1)*.5;g.connect(p);p.connect(AU.trk)}else g.connect(AU.trk);samp('ratchet',t,g,rnd(.6,.8),1,rnd(0,.28),.06)},
   join(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('lock',t,AU.sfx,1,.8);tone(t,'triangle',660,660,.1,.12,AU.sfx);tone(t+.08,'triangle',990,990,.15,.12,AU.sfx)},
@@ -794,7 +805,7 @@ function setMusicMode(m){if(MUS.mode===m)return;MUS.mode=m;
   // fade out, switch, fade back in on a fresh bar
   const a=AU.ac,now=a.currentTime;const tr=pickTrack();clearTimeout(MUS.swT);
   AU.mus.gain.cancelScheduledValues(now);AU.mus.gain.setValueAtTime(AU.mus.gain.value,now);AU.mus.gain.linearRampToValueAtTime(0,now+.35);
-  MUS.swT=setTimeout(()=>{setTrack(tr);MUS.secN=0;newSection();MUS.step=0;MUS.next=a.currentTime+.05;const t=a.currentTime;AU.mus.gain.cancelScheduledValues(t);AU.mus.gain.setValueAtTime(0,t);AU.mus.gain.linearRampToValueAtTime(AU.musOn?VOL.mus:0,t+.6)},420)}
+  MUS.swT=setTimeout(()=>{setTrack(tr);MUS.secN=0;newSection();MUS.step=0;MUS.next=a.currentTime+.05;const t=a.currentTime;AU.mus.gain.cancelScheduledValues(t);AU.mus.gain.setValueAtTime(0,t);AU.mus.gain.linearRampToValueAtTime((AU.musOn&&!BOB.on)?VOL.mus:0,t+.6)},420)}
 // close round (2 tanks left out of more, or someone one win from the match): switch to the intense track
 function matchPoint(){return !!cfg&&cfg.wins>1&&scores.some(v=>v>=cfg.wins-1)}
 function musicCheck(){if(!cfg||!tanks.length)return;const al=tanks.filter(t=>t.alive);
@@ -1342,7 +1353,7 @@ function fxHit(t,sx,sy,svx,svy,lethal,n){
   chipFx(t.slot,'hurt');
 }
 function kill(t,by,s){
-  t.alive=false;fxKill(t);if(t.bob&&by&&by!==t){setTimeout(()=>banner('<span style="color:#ff3b30">BOB WAS DEFEATED?!</span>',2600),250);if(by.pf)pfAdd(by.pf,{bob:1})}
+  t.alive=false;fxKill(t);if(t.bob&&by&&by!==t){const fair=bobFair();setTimeout(()=>banner('<span style="color:#ff3b30">BOB WAS DEFEATED?!</span>'+(fair?'':'<small style="display:block;font-size:.35em;color:#cfc6b0">no badge: Health 3+, Normal speed, Self-hits on and Ricochets 2 or fewer</small>'),2600),250);if(by.pf&&fair)pfAdd(by.pf,{bob:1})}
   rumble(t,.6,1,1);if(by&&by!==t){by.kills++;rumble(by,.15,.6,.2)}
   const cr=!!(s&&s.crate),m=s&&!cr?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0,b=s?s.b:0;// 10 px = 1 m (a tank is about 4.5 m long)
   if(by&&by!==t&&by.st){by.st.kills++;by.st.best=Math.max(by.st.best,m);if(b>0)by.st.rico++;if(by.pf)pfAdd(by.pf,{kills:1,best:m})}
@@ -1619,6 +1630,56 @@ function botDodge(t,B){
     if(clear>bc){bc=clear;best={x:dx,y:dy}}}
   if(best){B.dodge=best;B.dodgeT=Math.min(.45,threat.tt+.12)}
 }
+// Bob: looks at every shell that could reach him (ricochets too), plays out his own driving for each escape
+// (hull turn and momentum included) and takes the move that stays furthest from all of them
+const BOBD={dt:1/30,H:1.1};
+function bobFut(s){if(s.bobF&&s.bobFT===SIMT)return s.bobF;s.bobFT=SIMT;return s.bobF=tracePath(s.x,s.y,s.vx,s.vy,s.b,s.mb,BOBD.H,BOBD.dt)}
+function bobSim(t,mx,my){// where Bob would be every step if he held this input
+  const c={x:t.x,y:t.y,vx:t.vx,vy:t.vy,ang:t.ang,tur:t.tur,pu:t.pu,bot:t.bot,human:false,aimWant:null};const I={mx,my,aim:t.bot.I.aim,fire:false,lock:false};
+  const out=[];const n=Math.round(BOBD.H/BOBD.dt);for(let i=0;i<n;i++){driveVel(c,I,BOBD.dt);c.x+=c.vx*BOBD.dt;c.y+=c.vy*BOBD.dt;pushOut(c,TUNE.radius);out.push(c.x,c.y)}
+  return out}
+function bobRisk(path,th){// 0 = safe; bigger = hit sooner / closer
+  let risk=0,near=1e9;const R=TUNE.radius+TUNE.shellR+7;
+  for(const f of th){for(let i=0;i<f.length;i++){const p=f[i];const k=Math.min(path.length/2-1,Math.round(p.t/BOBD.dt)-1);if(k<0)continue;
+    const d=Math.hypot(p.x-path[k*2],p.y-path[k*2+1]);if(d<R){risk+=1000*(1.4-p.t);break}if(d<near)near=d}}
+  return risk-Math.min(near,160)*.5}
+function botDodgeBob(t,B){
+  const th=[];for(const s of shells){if(!canHurt(s,t))continue;if(s.owner===t&&s.b===0&&s.age<.25)continue;
+    if(Math.hypot(s.x-t.x,s.y-t.y)>Math.hypot(s.vx,s.vy)*BOBD.H+80)continue;th.push(bobFut(s))}
+  if(!th.length){B.dodgeT=0;B.dodge=null;return}
+  // what was he going to do anyway? keep doing it if it's safe
+  const want=B.I,base=bobRisk(bobSim(t,want.mx||0,want.my||0),th);
+  if(base<=-60&&!(B.dodgeT>0)){return}
+  let best=null,bc=base+1;
+  const cands=[[0,0]];for(let i=0;i<16;i++){const a=i*Math.PI/8;cands.push([Math.cos(a),Math.sin(a)])}
+  if(B.dodge)cands.push([B.dodge.x,B.dodge.y]);
+  for(const [x,y] of cands){const r=bobRisk(bobSim(t,x,y),th)+(B.dodge&&x===B.dodge.x&&y===B.dodge.y?-8:0);if(r<bc){bc=r;best={x,y}}}
+  if(best&&bc<base){B.dodge=best;B.dodgeT=.12}else{B.dodgeT=0;B.dodge=null}
+}
+// Bob learns how each player reacts when he shoots at them: keeps going, stops, or turns back.
+// Every shot he picks one of those guesses (the likely ones more often), so shots in a row close off each escape.
+const BOBMEM=(()=>{try{return JSON.parse(localStorage.getItem('ww0.bobmem')||'{}')}catch(e){return {}}})();
+function bobKey(f){return f.human?'p:'+String(pname(f.slot)).toLowerCase():'b:'+(f.bot?f.bot.style:'')}
+function bobMemOf(f){const k=bobKey(f);return BOBMEM[k]||(BOBMEM[k]={k:1,s:1,r:1,n:0})}
+function bobSave(){try{const ks=Object.keys(BOBMEM);if(ks.length>60)delete BOBMEM[ks[0]];localStorage.setItem('ww0.bobmem',JSON.stringify(BOBMEM))}catch(e){}}
+function bobPickGuess(f){const m=bobMemOf(f),tot=m.k+m.s+m.r;let r=Math.random()*tot;return r<m.k?'k':(r-=m.k)<m.s?'s':'r'}
+function bobPredict(B,f,ox,oy){
+  const g=B.guess||'k';let px=f.x,py=f.y;
+  for(let i=0;i<3;i++){const tt=Math.hypot(px-ox,py-oy)/TUNE.shellSpeed+.03;
+    const dx=f.x-ox,dy=f.y-oy,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;const vr=f.vx*ux+f.vy*uy,lx=f.vx-vr*ux,ly=f.vy-vr*uy;// along / across the shot
+    const kl=g==='k'?1:g==='s'?.12:-.75;px=f.x+(vr*ux)*tt+lx*tt*kl;py=f.y+(vr*uy)*tt+ly*tt*kl}
+  if(hitsWall(px,py,TUNE.radius*.6)){const q=predict(f,ox,oy,1);px=q.x;py=q.y}
+  return {x:px,y:py}}
+function bobWatch(t,B){// tag new shots, and see what the target did when each one went past
+  const mine=shells.filter(s=>s.owner===t);
+  for(const s of mine){if(s.bw)continue;const f=B.target;if(!f||!f.alive){s.bw={f:null};continue}
+    const sp=Math.hypot(s.vx,s.vy)||1,ux=s.vx/sp,uy=s.vy/sp;s.bw={f,ux,uy,lat:-f.vx*uy+f.vy*ux,min:1e9,done:false};B.guess=bobPickGuess(f)}
+  for(const s of mine){const w=s.bw;if(!w||!w.f||w.done)continue;const f=w.f;if(!f.alive){w.done=true;continue}
+    const d=Math.hypot(s.x-f.x,s.y-f.y);if(d<w.min){w.min=d;continue}
+    if(w.min<170&&d>w.min+8){w.done=true;const lat=-f.vx*w.uy+f.vy*w.ux,m=bobMemOf(f);
+      const kind=Math.abs(lat)<45?'s':Math.abs(w.lat)<45?'k':Math.sign(lat)===Math.sign(w.lat)?'k':'r';
+      for(const q of 'ksr')m[q]=1+(m[q]-1)*.9;m[kind]+=1;m.n++;if(m.n%3===0)bobSave()}}
+}
 const NOHEAT=null;
 function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   const B=t.bot,now=SIMT;B.seen=B.seen||new Map();
@@ -1638,11 +1699,11 @@ function botThink0(t,FO){
   const foes=FO||tanks.filter(o=>o.alive&&isFoe(t,o));
   const I=B.I;
   if(!foes.length){I.fire=false;I.mx=I.my=0;return I}
-  if(B.dodgeT<=0)botDodge(t,B);
+  if(t.bob){bobWatch(t,B);botDodgeBob(t,B)}else if(B.dodgeT<=0)botDodge(t,B);
   if(B.t>0){
     if(B.dodgeT>0&&B.dodge){I.mx=B.dodge.x;I.my=B.dodge.y}
     I.fire=false;
-    if(B.target&&B.target.alive&&B.mode==='fight'){const p=predict(B.target,t.x,t.y,S.lead);I.aim=Math.atan2(p.y-t.y,p.x-t.x)+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1)}
+    if(B.target&&B.target.alive&&B.mode==='fight'){const p=t.bob?bobPredict(B,B.target,t.x,t.y):predict(B.target,t.x,t.y,S.lead);I.aim=Math.atan2(p.y-t.y,p.x-t.x)+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1)}
     return I}
   B.t=S.react*rnd(.8,1.25);
   I.fire=false;I.lock=false;
@@ -1744,7 +1805,7 @@ function botThink0(t,FO){
     I.aim=B.bankAim+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1)*.25;mx*=.2;my*=.2;
     if(Math.abs(angDiff(t.tur,B.bankAim))<.04&&ready){I.fire=true;B.bankHold=0;B.bankAim=null}
   }else if(vis){
-    const p=predict(f,t.x,t.y,S.lead);
+    const p=t.bob?bobPredict(B,f,t.x,t.y):predict(f,t.x,t.y,S.lead);
     I.aim=Math.atan2(p.y-t.y,p.x-t.x)+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1);
     const tol=S.fireTol*(1.3-St.patience*.6)+Math.atan2(TUNE.radius*.6,Math.max(dist,60));
     const clearMuzzle=hitsShell(t.x+Math.cos(t.tur)*40,t.y+Math.sin(t.tur)*40,TUNE.shellR+2)===-1;
@@ -2452,7 +2513,7 @@ function slotHTML(s,i){
   else if(online){h+=`<div class="info"><b>${esc(s.name||'Online friend')}${lockBtn(s,i)}</b><small>🌐 Online · ${esc(s.ctl?s.ctl+(isKeysOnly(s.ctl)&&AIMS[aimIdx].v?' + mouse':''):'joining…')}${pingHTML(s.peer)}<span class="rdy ${(NET.info.get(s.peer)||{}).rd?'on':'off'}">${(NET.info.get(s.peer)||{}).rd?'✓ Ready':'Not ready'}</span></small></div>`;
     if(kickAsk===i)h+=`<div class="kask">Remove ${esc(s.name||'this friend')} from the game?<div><button class="ghost sm" data-s="${i}" data-a="kick">Remove</button><button class="ghost sm" data-s="${i}" data-a="nokick">Cancel</button></div></div>`}
   else if(bot){h+=cyc(i,'lvl',s.c.slice(5));
-    h+=cyc(i,'st',`<span title="${esc(s.style==='Copycat'?(learnedStyle()?'Plays like the people who play WW0 on this device':'Still learning: play a few more rounds yourself first'):STYLES[s.style]?STYLES[s.style].d:'A different style each match')}">Style: ${s.style}</span>`,true)}
+    if(s.c!=='Bot: Bob')h+=cyc(i,'st',`<span title="${esc(s.style==='Copycat'?(learnedStyle()?'Plays like the people who play WW0 on this device':'Still learning: play a few more rounds yourself first'):STYLES[s.style]?STYLES[s.style].d:'A different style each match')}">Style: ${s.style}</span>`,true)}
   else{h+=cyc(i,'ctl',s.c+(isKeysOnly(s.c)&&AIMS[aimIdx].v?' + mouse':''));
     if(s.c==='Gamepad')h+=`<div class="padst ${s.pad!=null&&pads()[s.pad]?'ok':'wait'}">${padLabel(s)}</div>`;
     if(isKeysOnly(s.c)){const k=keysOf(s.c,s.keys);
@@ -2581,45 +2642,70 @@ function closeProfiles(){$('pfMgr').classList.add('hide');$('menu').classList.re
 $('pfOpen').addEventListener('click',openProfiles);$('pfBack').addEventListener('click',closeProfiles);
 $('pfNew').addEventListener('click',()=>{pfNew();SFX.blip(1.3);pfRender();const c=$('pfGrid').lastElementChild;if(c){const i=c.querySelector('input');if(i){i.focus();i.select()}}});
 // ================= the secret: crack the 0 in the logo =================
-const BOB={taps:0,tapT:0,stage:0,busy:false,hop:0};
+const BOB={taps:0,tapT:0,stage:0,on:false,run:0};
 $('bob0').addEventListener('click',e=>{e.stopPropagation();const now=performance.now();if(now-BOB.tapT>2500)BOB.taps=0;BOB.tapT=now;BOB.taps++;const el=$('bob0');
   if(BOB.taps<5){el.dataset.c=BOB.taps-1?BOB.taps-1:1;el.dataset.c=String(Math.min(4,BOB.taps));try{SFX.pop(W/2)}catch(_){}return}
   BOB.taps=0;el.classList.add('shat');try{SFX.crate(W/2,true,true)}catch(_){}setTimeout(()=>{el.classList.remove('shat');el.dataset.c='0';bobOpen()},520)});
-const bobSleep=ms=>new Promise(r=>setTimeout(r,ms));
-function bobLine(t,cls){const el=$('bobLog');const d=document.createElement('div');if(cls)d.className=cls;el.appendChild(d);el.scrollTop=1e9;return d}
-async function bobType(t,cls,sp=28){const d=bobLine('',cls);for(const ch of t){d.textContent+=ch;await bobSleep(ch===' '?sp*.5:ch==='.'?sp*4:sp)}await bobSleep(260);return d}
-function bobBtns(list){$('bobBtns').innerHTML=list.map(([id,t,c])=>`<button data-b="${id}" class="${c||''}">${t}</button>`).join('')}
-async function bobBar(to,ms,from=0){const b=$('bobBar'),i=b.querySelector('i');b.classList.remove('hide');const t0=performance.now();for(;;){const p=Math.min(1,(performance.now()-t0)/ms);i.style.width=(from+(to-from)*(p<1?1-Math.pow(1-p,2):1))+'%';if(p>=1)break;await bobSleep(30)}}
+const bobSleep=ms=>new Promise(r=>setTimeout(r,ms*(BOB.fast||1)));
+// a plain text terminal: one line per row, it jumps a whole line at a time, input is typed
+function bobFit(){const sc=$('bobScr'),T=$('bobT');if(!sc||T.classList.contains('hide'))return;const cs=getComputedStyle(T);const h=T.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);sc.style.height=Math.max(60,Math.floor(h/20)*20)+'px';sc.scrollTop=sc.scrollHeight}
+addEventListener('resize',bobFit);
+function bobRow(cls){const L=$('bobLog');const d=document.createElement('div');if(cls)d.className=cls;d.textContent='\u200b';L.appendChild(d);const sc=$('bobScr');sc.scrollTop=sc.scrollHeight;return d}
+function bobSnap(){const sc=$('bobScr');sc.scrollTop=sc.scrollHeight}
+async function bobSay(t,cls,sp=22){if(!BOB.on)return;const d=bobRow(cls);let s='';for(const ch of t){if(!BOB.on)return;s+=ch;d.textContent=s;bobSnap();await bobSleep(ch===' '?sp*.4:ch==='.'||ch==='?'?sp*5:sp)}await bobSleep(320);return d}
+async function bobOut(lines,cls,gap=420){for(const l of lines){if(!BOB.on)return;const d=bobRow(cls);d.textContent=l||'\u200b';bobSnap();await bobSleep(gap)}}
+async function bobProg(to,ms,from=0,label='  '){const d=bobRow();const t0=performance.now();for(;;){if(!BOB.on)return;const p=Math.min(1,(performance.now()-t0)/(ms*(BOB.fast||1)));const v=Math.round(from+(to-from)*(p<1?1-Math.pow(1-p,2):1));const n=Math.round(v/5);d.textContent=label+'['+'#'.repeat(n)+'.'.repeat(20-n)+'] '+String(v).padStart(3)+'%';if(p>=1)break;await bobSleep(60)}return d}
+function bobAsk(q){// shows "q " + what you type + a blinking cursor; resolves with the text on Enter
+  return new Promise(res=>{if(!BOB.on)return;const d=bobRow();const k=$('bobKey');k.value='';$('bobT').classList.remove('busy');
+    const draw=()=>{d.textContent=q+k.value;const c=document.createElement('span');c.id='bobCur';d.appendChild(c);bobSnap()};draw();
+    BOB.draw=draw;BOB.ans=v=>{BOB.ans=null;BOB.draw=null;d.textContent=q+v;$('bobT').classList.add('busy');res(v.trim().toLowerCase())};bobFocus()})}
+function bobFocus(){const k=$('bobKey');try{k.focus({preventScroll:true})}catch(_){}}
+function bobMusic(off){if(!AU.ac||!AU.mus)return;const t=AU.ac.currentTime;AU.mus.gain.cancelScheduledValues(t);AU.mus.gain.setValueAtTime(AU.mus.gain.value,t);AU.mus.gain.linearRampToValueAtTime(off?0:((AU.musOn&&!BOB.on)?VOL.mus:0),t+(off?.25:.8))}
 function bobDrone(){try{const ac=AU.ac;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(55,ac.currentTime);o.frequency.exponentialRampToValueAtTime(28,ac.currentTime+2.2);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.35,ac.currentTime+.3);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+2.4);o.connect(g);g.connect(AU.sfx||ac.destination);o.start();o.stop(ac.currentTime+2.5)}catch(_){}}
-async function bobOpen(){initAudio();BOB.stage=0;BOB.hop=0;$('bobLog').innerHTML='';$('bobBox').innerHTML='';$('bobBar').classList.add('hide');$('bobT').classList.remove('hide');bobBtns([]);BOB.busy=true;
-  await bobType('WW0 SYSTEM :: RESTRICTED AREA','d',14);
-  if(bobOn()){await bobType('> Bob remembers you.','r',40);await bobType('> status: AWAKE','r',30);BOB.busy=false;bobBtns([['sleep','Put Bob back to sleep'],['x','Leave']]);return}
-  await bobType('> scanning cold storage... 1 tank found',null,18);await bobType('> name: BOB',null,30);await bobType('> status: asleep (please keep it that way)',null,22);
-  BOB.busy=false;bobBtns([['wake','Wake Bob','red'],['x','Leave']])}
-async function bobWake(){if(BOB.busy)return;BOB.busy=true;bobBtns([]);const st=++BOB.stage;const bar=$('bobBar');
-  if(st===1){await bobType('> waking bob...',null,30);await bobBar(100,2400);await bobSleep(400);const keep=$('bobLog').innerHTML;$('bobLog').innerHTML='';bar.classList.add('hide');await bobSleep(1300);$('bobLog').innerHTML=keep;await bobType('> status: asleep','d',30)}
-  else if(st===2){await bobType('> waking bob...',null,30);await bobBar(64,1800);await bobSleep(1400);await bobType('ERROR 0xB0B: bob.exe refused to start','r',22);bar.classList.add('hide')}
-  else if(st===3){await bobType('> waking bob... (attempt 3)',null,30);await bobBar(93,4200);await bobSleep(900);await bobBar(0,1600,93);bar.classList.add('hide');await bobSleep(300);await bobType('go away.','r',90)}
-  else if(st===4){await bobSleep(600);await bobType('seriously?','r',110)}
-  else if(st===5){for(const l of ['why are you here.','you shouldn\'t be here.','it isn\'t safe down here.','nobody comes down here anymore.'])await bobType(l,'r',55)}
-  else if(st===6){await bobType('listen.','r',80);for(const l of ['Bob once ricocheted a shell off three crates and his own reflection.','Bob doesn\'t sleep. Bob waits.','Bob has never missed. Not once. We checked.','the last person who woke Bob is still waiting to respawn.','Bob doesn\'t have a difficulty setting. Bob IS the difficulty setting.','please. just go play Normal.'])await bobType(l,null,26)}
-  else if(st===7){await bobType('...fine. sign this first.','r',45);$('bobBox').innerHTML='<label><input type="checkbox" id="bobChk"> I understand Bob is not my friend.</label>';BOB.busy=false;bobBtns([['yes','Wake Bob'],['no','No, I\'m scared']]);return}
-  if(st===7)return;BOB.busy=false;bobBtns([['wake',st>=5?'Wake Bob anyway':'Wake Bob','red'],['x','Leave']])}
-async function bobYes(){if(BOB.busy)return;const chk=$('bobChk');const no=$('bobBtns').querySelector('[data-b="no"]'),yes=$('bobBtns').querySelector('[data-b="yes"]');
-  if(!chk||!chk.checked){await bobType('you have to tick the box.','d',20);return}
-  if(BOB.hop<2){BOB.hop++;if(no){no.style.fontSize=(15+BOB.hop*6)+'px';no.style.padding=(6+BOB.hop*5)+'px '+(14+BOB.hop*12)+'px'}if(yes){yes.style.fontSize=(15-BOB.hop*3)+'px';yes.style.order=BOB.hop%2?-1:1}await bobType(BOB.hop===1?'are you sure? (the other button is bigger. that means it\'s better.)':'last chance.','d',20);return}
-  BOB.busy=true;bobBtns([]);$('bobBox').innerHTML='';
-  await bobType('fine.','r',80);await bobSleep(400);await bobType('FINE.','r',80);await bobSleep(300);
-  $('bobT').classList.add('flick');bobDrone();addShake(.6);await bobType('Bob is awake.','r',120);setTimeout(()=>$('bobT').classList.remove('flick'),700);
-  localStorage.setItem('ww0.bob','1');
-  await bobType('> Bob has been added to the AI levels. (after Brutal)',null,20);await bobType('> only one Bob can exist at a time. he insisted.',null,20);await bobType('> this was a bad idea.','r',40);
-  BOB.busy=false;bobBtns([['x','Leave (quickly)']])}
-$('bobT').addEventListener('click',async e=>{const b=e.target.closest('button[data-b]');if(!b)return;const k=b.dataset.b;
-  if(k==='x'){$('bobT').classList.add('hide');renderLobby()}
-  else if(k==='wake')bobWake();
-  else if(k==='yes')bobYes();
-  else if(k==='no'){$('bobBox').innerHTML='';bobBtns([]);await bobType('good choice.','d',30);await bobSleep(500);$('bobT').classList.add('hide')}
-  else if(k==='sleep'){localStorage.setItem('ww0.bob','0');slotCfg.forEach(o=>{if(o.c==='Bot: Bob')o.c='Bot: Brutal'});saveLobby();bobBtns([]);await bobType('> Bob is pretending to sleep.','r',40);bobBtns([['x','Leave']])}});
+function bobClose(){BOB.on=false;BOB.ans=null;$('bobT').classList.add('hide');$('bobKey').blur();bobMusic(false);renderLobby()}
+const YES=v=>/^(y|yes)$/.test(v),EXIT=v=>/^(exit|quit|q|logout|:q)$/.test(v);
+async function bobOpen(){initAudio();BOB.on=true;BOB.run=(BOB.run||0)+1;const run=BOB.run;$('bobLog').innerHTML='';const T=$('bobT');T.classList.remove('hide');T.classList.add('busy');bobMusic(true);bobFit();
+  const alive=()=>BOB.on&&BOB.run===run;
+  await bobSleep(500);await bobOut(['ww0 maintenance shell','login: guest','last login: never'],'d',260);await bobSleep(500);bobRow();
+  if(bobOn()){await bobSay('> ps');await bobOut(['  pid 0   bob   active'],null,600);
+    for(;;){if(!alive())return;const v=await bobAsk('suspend pid 0? (y/n) ');if(!alive())return;
+      if(EXIT(v)||v==='n'||v==='no'){bobClose();return}
+      if(YES(v)){localStorage.setItem('ww0.bob','0');slotCfg.forEach(o=>{if(o.c==='Bot: Bob')o.c='Bot: Brutal'});saveLobby();await bobSay('suspending...');await bobSleep(900);await bobSay('pid 0 is still running.','r',45);await bobSay('it is just being quiet now.','r',45);await bobSleep(600);await bobSay('[connection closed]','d');await bobSleep(900);bobClose();return}
+      await bobSay(v?v+': command not found':'','d',8)}}
+  await bobSay('> scan registry',null,30);await bobSleep(700);
+  await bobOut(['  tanks registered ....... '+LEVELS.length*5,'  tanks found ............ '+(LEVELS.length*5+1)],null,700);await bobSleep(500);
+  await bobSay('warning: 1 unregistered process','r',18);await bobOut(['  pid 0   ???   suspended'],null,900);
+  for(;;){if(!alive())return;const v=await bobAsk('resume pid 0? (y/n) ');if(!alive())return;
+    if(EXIT(v)||v==='n'||v==='no'){bobRow();await bobSay('ok.','d');await bobSleep(500);bobClose();return}
+    if(!YES(v)){await bobSay(v?v+': command not found':'type y or n','d',8);continue}
+    const st=BOB.stage=Math.min(7,(BOB.stage||0)+1);
+    if(st===1){await bobSay('resuming pid 0',null,30);await bobProg(100,2600);await bobSleep(500);const keep=$('bobLog').innerHTML;$('bobLog').innerHTML='';await bobSleep(1600);if(!alive())return;$('bobLog').innerHTML=keep;bobSnap();await bobOut(['  pid 0   ???   suspended'],null,700)}
+    else if(st===2){await bobSay('resuming pid 0',null,30);await bobProg(64,2000);await bobSleep(1500);await bobSay('error 0x0b0b: process refused','r',16)}
+    else if(st===3){await bobSay('resuming pid 0',null,30);await bobProg(93,4200);await bobSleep(1000);await bobProg(0,1500,93);await bobSleep(900);await bobSay('go away.','r',90)}
+    else if(st===4){await bobSleep(1200);await bobSay('seriously?','r',100)}
+    else if(st===5){await bobSleep(800);for(const l of ['why are you here.','nobody comes down here.','it isn\'t safe.']){await bobSay(l,'r',60);await bobSleep(700)}}
+    else if(st===6){await bobSleep(900);await bobSay('listen.','r',90);await bobSleep(1000);
+      for(const l of ['pid 0 was suspended for a reason.','it doesn\'t make mistakes.','it watches how you move.','and it remembers.']){await bobSay(l,null,32);await bobSleep(900)}
+      await bobSleep(400);await bobSay('go play something else.','r',50)}
+    else{await bobSleep(1000);await bobSay('...','r',300);await bobSay('you really want this.','r',55);await bobSleep(700);await bobSay('then tell me its name.','r',55);
+      let miss=0;for(;;){if(!alive())return;const nm=await bobAsk('name: ');if(!alive())return;if(EXIT(nm)){bobClose();return}
+        if(nm==='bob')break;miss++;await bobSay(miss===1?'no.':miss===2?'three letters.':miss===3?'no.':miss===4?'it reads the same backwards.':'b_b.','r',40)}
+      await bobSleep(1400);await bobSay('...how do you know that name.','r',70);await bobSleep(1200);
+      for(;;){if(!alive())return;const v2=await bobAsk('type ACTIVATE to continue: ');if(!alive())return;if(EXIT(v2)||v2==='n'||v2==='no'){bobRow();await bobSay('good.','d',40);await bobSleep(600);bobClose();return}if(v2==='activate')break;await bobSay('that is not what I asked.','d',20)}
+      const v3=await bobAsk('are you sure? (y/n) ');if(!alive())return;if(!YES(v3)){await bobSay('good.','d',40);await bobSleep(600);bobClose();return}
+      await bobSleep(1500);await bobSay('activating pid 0',null,40);await bobProg(100,3200);await bobSleep(700);
+      T.classList.add('flick');bobDrone();addShake(.6);setTimeout(()=>T.classList.remove('flick'),700);
+      localStorage.setItem('ww0.bob','1');await bobSleep(900);
+      await bobOut(['  pid 0   bob   active'],'r',1200);
+      for(const l of ['bob has joined the ai.','he comes after brutal.','there is only one of him.','he will learn how you play.']){await bobSay(l,null,30);await bobSleep(700)}
+      await bobSleep(600);await bobSay('good luck.','r',80);await bobSleep(400);
+      for(;;){if(!alive())return;const v4=await bobAsk('$ ');if(!alive())return;if(EXIT(v4)||!v4){bobClose();return}await bobSay('bob is listening. type exit.','d',15)}}
+  }
+}
+$('bobKey').addEventListener('input',()=>{if(BOB.draw)BOB.draw()});
+$('bobKey').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(BOB.ans)BOB.ans($('bobKey').value)}else if(e.key==='Escape'){e.preventDefault();bobClose()}});
+$('bobKey').addEventListener('keyup',e=>e.stopPropagation());
+$('bobT').addEventListener('pointerdown',e=>{e.preventDefault();bobFocus()});
 // ================= QUICK PLAY: find strangers, vote on rules, play. The first player hosts but gets no special tools =================
 // idle = no touches, clicks, keys or gamepad for a while. In the quick play lobby, 15 s idle counts as ready
 var lastAct=performance.now();['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=performance.now()},{passive:true,capture:true}));
@@ -2808,15 +2894,15 @@ $('rcont').addEventListener('click',continueRound);
 // settings: reachable from the menu, the pause menu and a friend's menu
 let setFrom=null;
 function openSettings(){recUI();const from=['menu','pause','gleave','guest'].find(id=>!$(id).classList.contains('hide'));setFrom=from||null;if(from)$(from).classList.add('hide');
-  $('sMus').value=Math.round(VOLM*100);$('sSfx').value=Math.round(VOLS*100);renderSettings();$('settings').classList.remove('hide')}
+  $('sMus').value=Math.round(VOLM*100);$('sSfx').value=Math.round(VOLS*100);renderSettings();{const b=$('sUp');b.textContent='Check now';delete b.dataset.ready;$('sUpInfo').textContent='v'+VERSIONS[0][0]}$('settings').classList.remove('hide')}
 function renderSettings(){$('sShake').textContent=SHAKE_LV>=1?'Full':SHAKE_LV>0?'Low':'Off';$('sCam').textContent=cam.on?'On':'Off';$('sFlash').textContent=FLASH_LOW?'On':'Off';$('sSym').textContent=SYM_ON?'On':'Off'}
 $('sFlash').addEventListener('click',()=>{FLASH_LOW=!FLASH_LOW;localStorage.setItem('ww0.flash',FLASH_LOW?'1':'0');renderSettings()});
 $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0.sym',SYM_ON?'1':'0');renderSettings();if(tanks.length)hud()});
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
-['0.45','Dec 17','',['added: "bob"']],
-['0.44','Dec 17','Crowns and split screen',['Quick play: after each round everyone presses Ready (or a 15 s timer runs out), the host has no Continue button','Glowing crown in the winner\'s color, with a little animation','Several players on one device: the screen splits, zoomed on each tank, then merges as it zooms out','More than 4 players on one device: a ring in your color shrinks onto your tank','Online guests now get the zoom onto their own tank each round','Blind: blocks fade in and out smoothly with soft edges']],
+['0.46','Dec 17','Sounds and fixes',['A sound for the crown landing on the winner','New round win and match win sounds','iPhone home screen app: menus stay below the status bar and scroll all the way up','process 0 patched','Menus stay clear of the corner buttons','Check for updates in Settings, so the app can update without closing it']],
+['0.45','Dec 17','Crowns and split screen',['Quick play: after each round everyone presses Ready (or a 15 s timer runs out), the host has no Continue button','Glowing crown in the winner\'s color, with a little animation','Several players on one device: the screen splits, zoomed on each tank, then merges as it zooms out','added: "bob"','More than 4 players on one device: a ring in your color shrinks onto your tank','Online guests now get the zoom onto their own tank each round','Blind: blocks fade in and out smoothly with soft edges']],
 ['0.43','Dec 17','Who did what',['Exploding crate icon in kill and hit messages, credited to whoever set it off','Players who are out get a red glow and a crossed-out name','"N left" counter at the top (Red v Blue in Teams)','Screen shake is capped, softer on small screens, and big chains add less','Screen shake setting: Full / Low / Off','Names and buttons stay clear of phone notches and rounded corners']],
 ['0.42','Dec 17','Smarter play recorder',['Records bots too, so they can be compared with people in the same match','Records what each player can actually see','40 samples a second to catch quick turns','Every shot: where it went, bounces, and what it hit','Hits, power up grabs and crates breaking','Skill tag for each player (New, Casual, Good, Expert) in Settings']],
 ['0.41','Dec 17','Quick play fixes',['Lobby waits until everyone is ready, then counts down from 5','Anyone idle for 15 s counts as ready, and it starts after 2 minutes at the latest','Rules shown as a list: tap one to see its choices and ask for a change','Pick controls, color and profile right in the lobby','Two lobbies opened at the same time now join into one','Clear message and Try again when a game code can\'t connect','Extra connection helpers for tricky networks','Blind: the circle round your tank stops at walls','Blind: blocks you can see are lit up','Recordings now save every rule']],
@@ -2873,6 +2959,16 @@ $('sDone').addEventListener('click',closeSettings);
 $('sMus').addEventListener('input',e=>{VOLM=e.target.value/100;localStorage.setItem('ww0.musV',VOLM);if(VOLM>0&&!AU.musOn)setMus(true);else setMus(AU.musOn)});
 $('sSfx').addEventListener('input',e=>{VOLS=e.target.value/100;localStorage.setItem('ww0.sfxV',VOLS);if(VOLS>0&&!AU.sfxOn)setSfx(true);else setSfx(AU.sfxOn)});
 $('sSfx').addEventListener('change',()=>SFX.blip(1.2));
+// updates: the home screen app on iPhone keeps the old page until it's fully closed. This fetches the newest page past the cache and reloads.
+async function checkUpdate(){const b=$('sUp'),inf=$('sUpInfo');const cur=VERSIONS[0][0];
+  if(b.dataset.ready){b.textContent='Updating…';try{await fetch(location.href.split('#')[0],{cache:'reload'})}catch(_){}location.reload();return}
+  b.textContent='Checking…';b.disabled=true;let v=null;
+  try{const r=await fetch(location.href.split('#')[0],{cache:'reload'});const t=await r.text();const m=t.match(/VERSIONS=\[\s*\['([\d.]+)'/);if(m)v=m[1]}catch(_){}
+  b.disabled=false;
+  if(v&&v!==cur){inf.textContent=`v${cur} → v${v} is out`;b.textContent='Update';b.dataset.ready='1';SFX.blip(1.3)}
+  else if(v){inf.textContent=`v${cur}, up to date`;b.textContent='Reload anyway';b.dataset.ready='1'}
+  else{inf.textContent=`v${cur}`;b.textContent='Reload';b.dataset.ready='1'}}
+$('sUp').addEventListener('click',checkUpdate);
 $('sShake').addEventListener('click',()=>{SHAKE_LV=SHAKE_LV>=1?.5:SHAKE_LV>0?0:1;SHAKE_ON=SHAKE_LV>0;localStorage.setItem('ww0.shake',SHAKE_LV>=1?'1':SHAKE_LV>0?'low':'0');if(!SHAKE_ON)shake=0;renderSettings()});
 $('sCam').addEventListener('click',()=>{cam.on=!cam.on;localStorage.setItem('ww0.cam',cam.on?'1':'0');renderSettings()});
 $('sTouch').addEventListener('click',()=>{$('settings').classList.add('hide');TS.fromSet=true;touchMoveMode(true)});
@@ -3782,7 +3878,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>
