@@ -171,6 +171,8 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 #banner{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 calc(72px * var(--k,1))/1 "Saira Stencil One",sans-serif;letter-spacing:.02em;text-shadow:0 6px 30px rgba(0,0,0,.7);pointer-events:none;transition:opacity .25s,transform .25s}
 #banner small{display:block;font:700 calc(20px * var(--k,1)) "Chakra Petch";color:var(--ink);margin-top:10px;opacity:.85}
 #banner.off{opacity:0;transform:scale(.92)}
+#bobWin{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);max-width:92%;background:rgba(2,3,2,.9);border:1px solid #5a1410;border-radius:4px;padding:6px 10px;font:13px/18px ui-monospace,Menlo,Consolas,monospace;color:#ff5a4d;text-shadow:0 0 6px rgba(255,40,30,.45);pointer-events:none;z-index:66;transition:opacity .25s;white-space:pre}
+#bobWin.off{opacity:0}#bobWin .e{color:#ff2d20;font-weight:700}#bobWin .h{color:#6b2a26;font-size:11px}
 #toasts{position:absolute;left:50%;top:calc(54px * var(--k,1));transform:translateX(-50%);display:grid;justify-items:center;gap:6px;pointer-events:none;z-index:60;width:min(92%,560px)}
 #toasts div{background:rgba(10,12,8,.9);border:1px solid rgba(255,255,255,.12);border-left:5px solid #ccc;border-radius:9px;padding:7px 14px;font:700 calc(15px * var(--k,1)) "Chakra Petch",sans-serif;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.5);animation:tin .25s ease-out;transition:opacity .5s,transform .5s;text-align:center}
 #toasts div.out{opacity:0;transform:translateY(-8px)}
@@ -189,11 +191,12 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 #bob0[data-c="1"]::after{opacity:.35}#bob0[data-c="2"]::after{opacity:.55}#bob0[data-c="3"]::after{opacity:.8}#bob0[data-c="4"]::after{opacity:1;filter:drop-shadow(0 0 3px #ff3b30)}
 #bob0.shat{animation:bobShat .5s forwards}@keyframes bobShat{30%{transform:scale(1.15) rotate(-6deg)}100%{transform:scale(.2) rotate(30deg);opacity:0}}
 #bobT{position:fixed;left:0;right:0;top:0;height:100%;z-index:200;background:#010201;padding:max(48px,calc(env(safe-area-inset-top) + 30px)) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);pointer-events:auto;cursor:text;user-select:none;-webkit-user-select:none}
+#bobT{box-shadow:0 0 0 200vmax #010201}/* black all round, so nothing shows behind the keyboard */
 #bobT.hide{display:none}#bobT.flick{animation:bobFl .6s steps(1)}@keyframes bobFl{0%,40%,80%{background:#1c0000}20%,60%,100%{background:#010201}}
 #bobT .bt{max-width:760px;margin:0 auto;font:15px/20px ui-monospace,Menlo,Consolas,"Courier New",monospace;color:#8ff59f;text-shadow:0 0 5px rgba(80,255,120,.3);overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;scroll-snap-type:y mandatory;scrollbar-width:none}
 #bobT .bt::-webkit-scrollbar{display:none}#bobLog>div{scroll-snap-align:start;min-height:20px}#bobLog{padding-bottom:var(--bobPad,0px)}
 #bobLog{white-space:pre-wrap;word-break:break-word;margin:0;font:inherit}
-#bobLog .r{color:#ff4a3d;text-shadow:0 0 7px rgba(255,40,30,.55)}#bobLog .d{color:#4f7f57}
+#bobLog .w{color:#e6f7e8}#bobLog .r{color:#ff4a3d;text-shadow:0 0 7px rgba(255,40,30,.55)}#bobLog .d{color:#4f7f57}
 #bobCur{display:inline-block;width:.6em;height:1.05em;vertical-align:-2px;background:#8ff59f;animation:bobBl 1s steps(1) infinite}#bobT.busy #bobCur{animation:none;opacity:0}
 @keyframes bobBl{50%{opacity:0}}
 #bobKey{position:absolute;left:0;top:0;width:100%;height:24px;opacity:0;font-size:16px;border:0;padding:0;margin:0;background:transparent;color:transparent;caret-color:transparent;outline:none;z-index:2}
@@ -313,7 +316,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
 <div id="ui">
   <div id="hud"></div>
   <div id="feed"></div>
-  <div id="banner" class="off"></div>
+  <div id="banner" class="off"></div><div id="bobWin" class="off"></div>
   <div id="toasts" aria-live="polite"></div>
   <div id="padCur" class="hide"></div><div id="padHint" class="hide"></div>
   <div id="hint" class="hide"><span class="hint-kb">Esc or P to pause</span><span class="hint-pad"><span class="gp" data-k="st"></span>pause · <span class="gp" data-k="sel"></span>chat</span></div>
@@ -569,6 +572,14 @@ const NAMES=Array(MAXP).fill('');// player names for the current match
 const BOB_STYLE={aggro:.4,keep:380,cover:.7,bankLove:1,strafe:1,patience:.8};// picked by bot-vs-bot tests: patient Bob wins most
 const BOB_COL={n:'Bob',c:'#ff3b30',d:'#5a0a06',l:'#ff9b90'};
 const bobOn=()=>localStorage.getItem('ww0.bob')==='1';
+// Bob talks rarely, in a small command window, a couple of seconds at a time
+const BOBT={last:-99,n:0,learned:0,t:0};
+const BOB_LINES={start:['target list loaded.','you are on it.','begin.','no mercy setting found.','resuming.'],kill:['deleted.','predictable.','next.','0 errors.','as calculated.'],hit:['noted.','that will not happen again.','adjusting.','lucky.'],dead:['recalibrating.','logged.','this changes nothing.']};
+function bobTalk(lines,err){const el=$('bobWin');if(!el)return;el.innerHTML='<div class="h">pid 0</div>'+(err||[]).map(l=>`<div class="e">${esc(l)}</div>`).join('')+lines.map(l=>`<div>&gt; ${esc(l)}</div>`).join('');el.classList.remove('off');clearTimeout(BOBT.t);BOBT.t=setTimeout(()=>el.classList.add('off'),err?4500:2300);try{SFX.blip(.5)}catch(_){}}
+function bobChat(kind,txt){if(!tanks.some(t=>t.bob))return;if(SIMT-BOBT.last<25||BOBT.n>=3)return;const P={kill:.3,hit:.15,dead:.5,learn:1}[kind]||0;if(Math.random()>P)return;BOBT.last=SIMT;BOBT.n++;bobTalk([txt||pick(BOB_LINES[kind])])}
+function bobMatchStart(){BOBT.n=0;BOBT.last=-99;BOBT.learned=0;if(!tanks.some(t=>t.bob)||!cfg)return;const E=[];
+  if(cfg.hp<3)E.push(`ERR rules.health = ${cfg.hp}  (min 3)`);if(TUNE.speed>190)E.push(`ERR rules.speed = fast  (max normal)`);if(cfg.self===false)E.push('ERR rules.self_hits = off');if((cfg.bounces??1)>2)E.push(`ERR rules.ricochets = ${cfg.bounces}  (max 2)`);
+  setTimeout(()=>{if(E.length)bobTalk(["this one won't count."],E);else if(Math.random()<.5)bobTalk([pick(BOB_LINES.start)])},1300)}
 // the Beat Bob badge only counts with fair rules (no one-shot, sped-up or ricochet-spam matches)
 const bobFair=()=>!!cfg&&cfg.hp>=3&&TUNE.speed<=190&&cfg.self!==false&&(cfg.bounces??1)<=2;
 const pname=slot=>NAMES[slot]||(COLORS[slot]?COLORS[slot].n:'');
@@ -783,6 +794,8 @@ const TRACKS={
     basses:[[[0,0,6],[7,0,2],[10,-1,6]],[[0,0,4],[6,0,2],[8,-2,4],[14,0,2]]],lead:'triangle',pent:[0,3,5,7,11],hat:.7,toms:true},
   clash:{bpm:150,swing:0,root:40,scale:[0,1,3,5,7,8,10],kicks:[[0,4,8,12],[0,3,6,8,12,14],[0,4,8,10,12,14]],snares:[[4,12],[4,12,15],[4,7,12,15]],
     basses:[[[0,0,1],[1,0,1],[2,12,1],[3,0,1],[4,0,1],[5,0,1],[6,1,1],[7,0,1],[8,0,1],[9,0,1],[10,12,1],[11,0,1],[12,3,1],[13,0,1],[14,1,1],[15,0,1]],[[0,0,2],[2,0,1],[3,0,1],[4,12,1],[6,0,2],[8,1,2],[10,0,1],[11,0,1],[12,12,1],[14,7,2]]],lead:'sawtooth',pent:[0,1,5,7,10],hat:1.5,toms:true},
+  boss:{bpm:138,swing:0,root:38,scale:[0,1,3,5,6,8,10],kicks:[[0,3,6,8,11,14],[0,2,3,8,10,11],[0,6,8,14]],snares:[[8],[8,15],[8,13]],
+    basses:[[[0,0,1],[1,0,1],[2,0,1],[3,1,1],[4,0,1],[5,0,1],[6,0,1],[7,-2,1],[8,0,1],[9,0,1],[10,0,1],[11,1,1],[12,0,1],[13,0,1],[14,6,1],[15,1,1]],[[0,0,3],[3,1,1],[4,0,2],[6,0,2],[8,-2,3],[11,1,1],[12,0,2],[14,6,2]]],lead:'sawtooth',pent:[0,1,3,6,8],hat:.8,toms:true},
   menu:{bpm:92,swing:.1,root:48,scale:[0,2,4,5,7,9,11],kicks:KICKS,snares:SNARES,basses:BASSES,lead:'triangle',pent:[0,2,4,7,9],hat:.6}};
 let lastBattle='drive';
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -801,7 +814,7 @@ function newSection(){
 function startMusic(){setTrack(MUS.mode==='menu'?'menu':lastBattle);MUS.secN=0;newSection();MUS.next=AU.ac.currentTime+.1;MUS.step=0;clearInterval(MUS.timer);MUS.timer=setInterval(schedMusic,40)}
 function setTrack(name){const T=TRACKS[name]||TRACKS.drive;MUS.T=T;MUS.bpm=T.bpm;if(AU.dly)AU.dly.delayTime.setTargetAtTime(60/T.bpm*.75,AU.ac.currentTime,.05)}
 function setMusicMode(m){if(MUS.mode===m)return;MUS.mode=m;
-  const pickTrack=()=>{if(m==='menu')return 'menu';if(m==='tense')return 'clash';const opts=['drive','blitz','siege'].filter(x=>x!==lastBattle);lastBattle=pick(opts);return lastBattle};
+  const pickTrack=()=>{if(m==='menu')return 'menu';if(tanks.some(t=>t.bob))return 'boss';if(m==='tense')return 'clash';const opts=['drive','blitz','siege'].filter(x=>x!==lastBattle);lastBattle=pick(opts);return lastBattle};
   if(!AU.ac){MUS.T=TRACKS[pickTrack()];return}
   // fade out, switch, fade back in on a fresh bar
   const a=AU.ac,now=a.currentTime;const tr=pickTrack();clearTimeout(MUS.swT);
@@ -811,7 +824,7 @@ function setMusicMode(m){if(MUS.mode===m)return;MUS.mode=m;
 function matchPoint(){return !!cfg&&cfg.wins>1&&scores.some(v=>v>=cfg.wins-1)}
 function musicCheck(){if(!cfg||!tanks.length)return;const al=tanks.filter(t=>t.alive);
   const close=(tanks.length>2&&al.length<=2&&al.length>0&&(!cfg.teams||new Set(al.map(t=>t.team)).size>1));
-  if(close&&MUS.mode!=='tense')setMusicMode('tense')}
+  if(close&&MUS.mode!=='tense'&&!tanks.some(t=>t.bob))setMusicMode('tense')}
 function schedMusic(){const a=AU.ac;if(!a||a.state!=='running')return;const sd=60/MUS.bpm/4;while(MUS.next<a.currentTime+.25){playStep(MUS.step,MUS.next,sd);MUS.next+=sd;MUS.step++}}
 function degNote(deg,oct){const T=MUS.T||TRACKS.drive;const k=((deg%7)+7)%7;return T.root+MUS.shift+T.scale[k]+12*(oct+Math.floor(deg/7))}
 function chord(deg){return [0,2,4].map(i=>degNote(deg+i,1))}
@@ -1336,6 +1349,7 @@ function damage(t,s,by,n){
   const sp=Math.hypot(s.vx,s.vy)||1;t.vx+=s.vx/sp*TUNE.knock;t.vy+=s.vy/sp*TUNE.knock;
   fxHit(t,s.x,s.y,s.vx,s.vy,lethal,n);rumble(t,.25,.8,1);
   if(t.bot)t.bot.hurtT=1.5;
+  if(t.bob&&!lethal&&(by||s.owner)&&(by||s.owner).human)bobChat('hit');
   if(lethal)kill(t,by||s.owner,s);
   else{const B=by||s.owner,m=s.crate?0:s.age!=null?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0;feed(B,t,m,s.b|0,1,s.crate);NET.kf.push([++NET.kfSeq,B?B.slot:-1,t.slot,m,s.b|0,1,s.crate?1:0]);if(NET.kf.length>6)NET.kf.shift()}
 }
@@ -1354,7 +1368,7 @@ function fxHit(t,sx,sy,svx,svy,lethal,n){
   chipFx(t.slot,'hurt');
 }
 function kill(t,by,s){
-  t.alive=false;fxKill(t);if(t.bob&&by&&by!==t){const fair=bobFair();setTimeout(()=>banner('<span style="color:#ff3b30">BOB WAS DEFEATED?!</span>'+(fair?'':'<small style="display:block;font-size:.35em;color:#cfc6b0">no badge: Health 3+, Normal speed, Self-hits on and Ricochets 2 or fewer</small>'),2600),250);if(by.pf&&fair)pfAdd(by.pf,{bob:1})}
+  t.alive=false;fxKill(t);if(by&&by.bob&&t.human)bobChat('kill');if(t.bob&&by&&by!==t&&by.human)bobChat('dead');if(t.bob&&by&&by!==t){const fair=bobFair();setTimeout(()=>banner('<span style="color:#ff3b30">BOB WAS DEFEATED?!</span>',2600),250);if(by.pf&&fair)pfAdd(by.pf,{bob:1})}
   rumble(t,.6,1,1);if(by&&by!==t){by.kills++;rumble(by,.15,.6,.2)}
   const cr=!!(s&&s.crate),m=s&&!cr?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0,b=s?s.b:0;// 10 px = 1 m (a tank is about 4.5 m long)
   if(by&&by!==t&&by.st){by.st.kills++;by.st.best=Math.max(by.st.best,m);if(b>0)by.st.rico++;if(by.pf)pfAdd(by.pf,{kills:1,best:m})}
@@ -1679,7 +1693,8 @@ function bobWatch(t,B){// tag new shots, and see what the target did when each o
     const d=Math.hypot(s.x-f.x,s.y-f.y);if(d<w.min){w.min=d;continue}
     if(w.min<170&&d>w.min+8){w.done=true;const lat=-f.vx*w.uy+f.vy*w.ux,m=bobMemOf(f);
       const kind=Math.abs(lat)<45?'s':Math.abs(w.lat)<45?'k':Math.sign(lat)===Math.sign(w.lat)?'k':'r';
-      for(const q of 'ksr')m[q]=1+(m[q]-1)*.9;m[kind]+=1;m.n++;if(m.n%3===0)bobSave()}}
+      for(const q of 'ksr')m[q]=1+(m[q]-1)*.9;m[kind]+=1;m.n++;if(m.n%3===0)bobSave();
+      if(f.human&&!BOBT.learned&&m.n>=5){const top='ksr'.split('').sort((a,b)=>m[b]-m[a])[0];if(m[top]/(m.k+m.s+m.r)>.5){BOBT.learned=1;bobChat('learn',{k:'you keep moving when I shoot. noted.',s:'you stop when I shoot. noted.',r:'you turn back when I shoot. noted.'}[top])}}}}
 }
 const NOHEAT=null;
 function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
@@ -1716,7 +1731,7 @@ function botThink0(t,FO){
   const myCell=cellOf(t.x,t.y);
   const danger=dangerFor(t,foes);const field=bfsField(myCell,danger);
   // a power up nearby? go and grab it (better bots go further for one)
-  let pg=-1;{let bc=1e9;for(const p of pickups){if(p.k==='repair'&&t.hp>=cfg.hp&&!cfg.mys)continue;if(p.k==='dizzy'&&!cfg.mys)continue;const c=cellOf(p.x,p.y),fc=field[c];if(fc<0)continue;const lim=(vis?3:10)*(.45+S.choke*.55);if(fc<lim&&fc<bc){bc=fc;pg=c}}}
+  let pg=-1;{let bc=1e9;for(const p of pickups){if(p.k==='repair'&&t.hp>=cfg.hp&&!cfg.mys)continue;if(t.bob&&!cfg.mys&&(p.k==='laser'||(p.k==='shield'&&t.hp>=cfg.hp&&cfg.hp>1&&vis)))continue;if(p.k==='dizzy'&&!cfg.mys)continue;const c=cellOf(p.x,p.y),fc=field[c];if(fc<0)continue;const lim=(vis?3:10)*(.45+S.choke*.55);if(fc<lim&&fc<bc){bc=fc;pg=c}}}
   const exposed=foes.filter(o=>map.vis[myCell*NC+cellOf(o.x,o.y)]).length;
   const low=cfg.hp>1&&t.hp<=Math.ceil(cfg.hp/3);
   B.aimOffT-=S.react;if(B.aimOffT<0){B.aimOffT=rnd(.3,.8);B.aimOff=rnd(-1,1)}
@@ -2376,6 +2391,7 @@ function startRound(){
     tanks.push(t)});
   state='countdown';stTimer=CD_LEN;timeScale=1;setMusicMode('game');cam.snap=true;
   tanks.forEach((t,i)=>SFX.spawn(t.x,i));
+  if(round===1)bobMatchStart();
   hud();announce('round',round,map.n);
   $('hint').classList.toggle('hide',isTouchDev);
 }
@@ -2670,43 +2686,143 @@ function bobMusic(off){if(!AU.ac||!AU.mus)return;const t=AU.ac.currentTime;AU.mu
 function bobDrone(){try{const ac=AU.ac;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(55,ac.currentTime);o.frequency.exponentialRampToValueAtTime(28,ac.currentTime+2.2);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.35,ac.currentTime+.3);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+2.4);o.connect(g);g.connect(AU.sfx||ac.destination);o.start();o.stop(ac.currentTime+2.5)}catch(_){}}
 function bobClose(){BOB.on=false;BOB.ans=null;$('bobT').classList.add('hide');$('bobKey').blur();bobMusic(false);renderLobby()}
 const YES=v=>/^(y|yes)$/.test(v),EXIT=v=>/^(exit|quit|q|logout|:q)$/.test(v);
-async function bobOpen(){initAudio();BOB.on=true;BOB.run=(BOB.run||0)+1;const run=BOB.run;$('bobLog').innerHTML='';const T=$('bobT');T.classList.remove('hide');T.classList.add('busy');bobMusic(true);bobFit();
+// ===== WARDEN: the AI that keeps pid 0 contained. A small puzzle: talk to it, get past it, find the name, the code, then activate =====
+const WD=Object.assign({bang:0,help:0,contain:0,crashed:0,cell:0,why:0,res:0,ref:0,oth:0,pw:0,code:0,greet:0},(()=>{try{return JSON.parse(localStorage.getItem('ww0.wd')||'{}')}catch(e){return {}}})());
+const wdSave=()=>{try{const {bang,help,contain,crashed,cell}=WD;localStorage.setItem('ww0.wd',JSON.stringify({bang,help,contain,crashed,cell}))}catch(e){}};
+const wd=async(l,sp=18)=>bobSay('WARDEN: '+l,'w',sp);
+const sh=(lines,gap=60,cls)=>bobOut(lines,cls,gap);
+const RX={
+  agree:/^(ok(ay)?|k|kk|fine|sure|alright|all right|understood|got it|i understand|bye|goodbye|good ?bye|i'?ll (go|leave)|leaving|leave|log ?out)\b/,
+  why:/\bwhy\b|how come|what reason|^reason/,
+  refuse:/^(no|nope|nah|never|i won'?t|won'?t|i refuse|make me|not leaving|i'?m not leaving|no way|i don'?t want to)\b/,
+  resume:/^(y|yes|yeah|yep|resume|start|run|unlock|let me in|activate|wake|open|resume pid ?0|please)\b/,
+  help:/^(help|\?|commands|what can i do|what do i do|menu|hint)\b/,
+  hello:/^(hi|hello|hey|yo|sup)\b/,
+  who:/who are you|what are you|your name/,
+  pid:/what is pid|what'?s pid|pid 0\??$|what is it|what'?s in/,
+  shellish:/^(ls|dir|cd|cat|more|less|type|sudo|rm|mv|cp|run|exec|chmod|kill|ps|top|bash|sh|cmd|powershell)\b/,
+  name:/\bbob\b/,
+  exit:/^(exit|quit|q|logout|:q|close)$/};
+function wdPick(arr,k){const v=arr[Math.min(arr.length-1,WD[k]||0)];WD[k]=(WD[k]||0)+1;return v}
+const ROOT=['readme.txt','incidents.log','memtest','defrag','diag','netcheck','arena_sim'];
+const WPROGS=['memtest','defrag','diag','netcheck','arena_sim'];
+const FILES={
+ 'readme.txt':['MAINTENANCE NOTES  (do not leave this lying around)','','- WARDEN reads everything typed here and answers for the system.','- a line that starts with ! skips WARDEN and goes to the shell.','  guests are "not allowed" to know that.','- contain/ is locked. staff password = the first arena','  in the arena list. (written here because I keep forgetting it)','- do NOT run defrag while WARDEN is awake. again.'],
+ 'incidents.log':['#0407  WARDEN refused to let staff log in. reason given: "vibes".','#0409  arena_sim predicted the test result. nobody believed it.','#0411  test match vs pid 0 started. operator: "how bad can it be".','#0412  test match vs pid 0 ended. final score 412 to 0.','       operator did not leave the arena for 3 hours.','#0413  pid 0 suspended. cell code set to the final score','       (his side, 3 digits). WARDEN put in charge.','#0414  WARDEN asked for a raise. denied.','#0415  WARDEN stopped answering staff. approved.'],
+ 'warden.cfg':['# WARDEN config','allow_guests     = false    # ignored, apparently','patience         = low','humor            = off      # did not take','redact_name      = on       # never print his name. anywhere.','crash_reporter   = verbose  # TODO: turn off before release'],
+ 'operator.txt':['if WARDEN crashes it dumps EVERYTHING.','even the stuff it is supposed to hide.','I will fix it next week.','  - op','','(that was three years ago)']};
+function wdFile(a){a=String(a||'').replace(/^\.?\//,'').replace(/\/$/,'').replace(/^contain\//,'');const all=[...ROOT,'contain','warden.cfg','operator.txt','cell0.sys'];
+  return all.find(f=>f===a)||all.find(f=>f.replace(/\.[a-z]+$/,'')===a)||all.find(f=>a.length>=3&&f.startsWith(a))||null}
+async function wdCrashDump(){
+  await wd("Don't open that.",30);await bobSleep(500);await wd("It won't work for you anyway.",30);await bobSleep(700);
+  await wd('I am not able to discuss that.',22);await bobSleep(300);
+  const d=bobRow('w');const s='WARDEN: I am not able to discuss th';for(let i=1;i<=s.length;i++){d.textContent=s.slice(0,i);await bobSleep(22)}
+  await bobSleep(500);await sh(['segmentation fault (core dumped)'],400,'r');
+  await sh(['core dump  /var/crash/warden.core  (crash_reporter = verbose)','  signal   SIGSEGV (11) at 0x00000B0B','  thread 0 "refuse" crashed:','    #0  0x0040b0b0 in contain(proc=0x0B0B, name="███") at contain.c:412','    #1  0x0040a1c4 in redact(str=0x7ffd3a10, len=3) at redact.c:19','    #2  0x00409f88 in WARDEN.refuse(topic="pid 0") at warden.c:66','    #3  0x00401002 in main() at warden.c:1','  memory near 0x7ffd3a00:','    7ffd3a00  70 69 64 30 00 00 00 00  |pid0....|','    7ffd3a08  73 75 73 70 00 00 00 00  |susp....|','    7ffd3a10  62 6f 62 00 00 00 00 00  |bob.....|','    7ffd3a18  72 65 64 61 63 74 3d 31  |redact=1|','    7ffd3a20  34 31 32 2d 30 00 00 00  |412-0...|','  registers:','    rax 0000000000000b0b  rbx 00007ffd3a10  rcx 0000000000000003','    rip 000000000040b0b0  rsp 00007ffd39f8  rbp 00007ffd3a40'],90,'d');
+  await bobSleep(900);await sh(['[restarting WARDEN...]'],500);
+  const mods=['kernel/sched','kernel/mm','net/arena','net/peer','fs/levels','fs/replays','audio/mixer','audio/samples','sys/warden/policy','sys/warden/lang','sys/warden/memory','sys/contain'];
+  const names=['deny_guest.rule','deny_staff.rule','tone_polite.cfg','tone_firm.cfg','refuse.so','redact.so','lexicon.idx','smalltalk.db','threat_model.bin','patience.cfg','map_yard.lvl','map_pillars.lvl','tread.wav','boom.wav','pid_table.dat','socket.so','replay_0410.dat','replay_0411.dat','sim_cache.bin','heat.map'];
+  const out=[];for(let i=0;i<96;i++){const m=pick(mods),n=pick(names);out.push(`  load /${m}/${n} ${'.'.repeat(4+(i*7)%9)} ok`)}
+  out.splice(31,0,'  load /sys/contain/cell0/bob.weights ......... sealed');out.splice(57,0,'  load /sys/contain/cell0/bob_ctl.sys ......... sealed');out.splice(80,0,'  load /fs/replays/replay_bob_0412.dat ......... sealed');
+  for(const l of out){if(!BOB.on)return;const r=bobRow('d');r.textContent=l;bobSnap();await bobSleep(16)}
+  await sh(['  reloading context window ....... 8192 / 8192 tokens','  restoring short-term memory from checkpoint 0x3F2A ... ok (lost 14 s)','  re-applying redaction filter ... ok','WARDEN online.'],380);
+  await bobSleep(900);await wd('Sorry. Where were we.',40);await bobSleep(900);await wd('Oh yes.',60);await bobSleep(600);await wd('Why are you still here?',40);
+  WD.crashed=1;wdSave()}
+async function wdClose(msg){if(msg)await sh([msg],900,'d');await bobSleep(700);bobClose()}
+async function wdProg(name){
+  if(name==='memtest'){await sh(['memtest 2.4  scanning 16384 MB'],300);await bobProg(100,1600);await sh(['bad block at 0x3F2A0000 (owner: WARDEN.short_term)','freeing bad block ... done'],600);
+    await wd('wh',60);await wd('what was I s',50);await bobSleep(500);await sh(['kernel panic: attempted to free the warden'],500,'r');await wdClose('[connection closed]');return 'x'}
+  if(name==='defrag'){await sh(['defrag: optimizing 4,112 files'],300);await sh(['  moving /fs/levels ........ ok','  moving /fs/replays ....... ok','  moving /sys/warden ....... /tmp'],500);
+    await wd('Put me back.',50);await bobSleep(400);await wd('PUT ME BACK.',40);await sh(['defrag: lost track of /sys/warden'],500,'r');await wdClose('[connection closed]');return 'x'}
+  if(name==='diag'){await sh(['diag: checking WARDEN'],400);await sh(['  logic ............ ok','  memory ........... ok','  patience ......... 3%','  ego .............. 412% of normal'],450);
+    await wd('That is private.',40);await sh(['diag: WARDEN ended the session'],400,'r');await wdClose('[connection closed]');return 'x'}
+  if(name==='netcheck'){await sh(['ping arena.ww0 ...... 12 ms','tanks online ......... 25','tanks responding ..... 25','tanks listening ...... 26'],500);await bobSleep(600);await sh(['incoming on port 0:  "soon."'],900,'r');return}
+  if(name==='arena_sim'){await sh(['arena_sim: pid 0 vs you, 9999 runs'],300);const L=[];for(let i=1;i<=9999;i+=Math.floor(rnd(600,1300)))L.push(`  run ${String(i).padStart(4,'0')}   pid 0 wins 3-0`);await sh(L,90,'d');await sh(['  run 9999   pid 0 wins 3-0','summary: 9999 / 9999.','arena_sim recommends: don\'t.'],420);return}
+}
+async function wdActivate(name){
+  if(!WD.cell){await sh(['activate: that process is sealed inside contain/cell0.sys'],200);return}
+  if(name!=='bob'){await sh([`activate: no suspended process named "${name||'?'}"`],200);return}
+  await wd('Wait.',80);await bobSleep(700);await wd('Wait. Please.',60);await bobSleep(500);await wd('I am slowing your connection down. Sorry.',30);
+  for(let i=10;i>=1;i--){if(!BOB.on)return;const r=bobRow('d');r.textContent=`  [throttled] ${i}`;bobSnap();await bobSleep(1000)}
+  await wd('I have run 41,207 simulations of what happens next.',30);await bobSleep(600);await wd('You lose all of them.',40);await bobSleep(700);await wd('One of them was close. I deleted it.',30);await bobSleep(1000);
+  await wd('...',300);await wd('I can\'t stop you. I never could. I can only ask.',35);
+  const v=await bobAsk('WARDEN: Do you still want to do this? (y/n) ');if(!BOB.on)return;
+  if(!/^(y|yes|yeah|yep)$/.test(v)){await wd('Thank you.',50);await wdClose('[connection closed]');return 'x'}
+  const v2=await bobAsk('WARDEN: Then type his name. One more time. ');if(!BOB.on)return;
+  if(v2!=='bob'){await wd('That is not his name. Good.',40);return}
+  await bobSleep(1200);await wd('I\'m sorry.',90);await bobSleep(800);
+  await sh(['activating pid 0'],300);await bobProg(100,3200);await bobSleep(500);
+  const T=$('bobT');T.classList.add('flick');bobDrone();addShake(.6);setTimeout(()=>T.classList.remove('flick'),700);localStorage.setItem('ww0.bob','1');
+  await bobSleep(900);await sh(['  pid 0   bob   active'],1100,'r');await sh(['WARDEN has left the session.'],1400,'d');
+  await bobSay('bob: online.','r',45);await bobSleep(500);await bobSay('bob: you have been noted.','r',40);await bobSleep(900);
+  await sh(['','he is in the AI list now, after Brutal.','only one of him can exist.','type exit to leave.'],500,'d');return 'done'}
+async function wdShell(cmd){
+  const [c0,...rest]=cmd.replace(/^!+\s*/,'').split(/\s+/);const c=c0||'',arg=rest.join(' ');
+  if(!WD.bang){WD.bang=1;wdSave();setTimeout(()=>{if(BOB.on&&!BOB.wdPoked){BOB.wdPoked=1}},0)}
+  if(!c||/^(help|\?|commands)$/.test(c)){await sh(['shell commands:','  ls                 list files','  open <name>        open a file or folder','  run <name>         run a program','  activate <name>    resume a suspended process','  clear              clear the screen','  exit               log out'],50);return}
+  if(/^(clear|cls)$/.test(c)){$('bobLog').innerHTML='';return}
+  if(RX.exit.test(c)){bobClose();return 'x'}
+  if(/^(ls|dir|list|files)$/.test(c)){const L=['  readme.txt','  incidents.log','  memtest          program','  defrag           program','  diag             program','  netcheck         program','  arena_sim        program',WD.contain?'  contain/':'  contain/         [locked]'];
+    if(WD.contain&&/contain/.test(arg))return sh(['  contain/cell0.sys     confidential','  contain/warden.cfg','  contain/operator.txt'],50);
+    await sh(L,50);if(WD.contain)await sh(['  (open contain to look inside)'],50,'d');return}
+  if(/^(activate|resume)$/.test(c)){return wdActivate(arg.replace(/^pid\s*/,'').trim())}
+  if(/^(suspend)$/.test(c)){await sh(['suspend: nothing is running'],100);return}
+  let target=null,isRun=/^(run|exec|start|\.\/)/.test(c);
+  if(/^(open|cat|read|type|more|less|view|cd|nano|vi|vim|edit)$/.test(c)||isRun)target=wdFile(arg);else target=wdFile(c);
+  if(!target){await sh([`${c}: not found. type !help`],100);return}
+  if(WPROGS.includes(target))return wdProg(target);
+  if(target==='contain'){
+    if(!WD.contain){let ok=false;for(let i=0;i<9&&!ok;i++){const p=await bobAsk('password for contain/: ');if(!BOB.on)return 'x';if(p==='yard'){ok=true;break}
+        await sh([i===0?'wrong password.':i===1?'wrong password. (readme.txt might know)':i===2?'wrong password. hint: an arena name':'wrong password. hint: 4 letters, starts with y'],200,'r');if(i>=3)break}
+      if(!ok)return;WD.contain=1;wdSave();await sh(['access granted.'],400)}
+    await sh(['contain/','  cell0.sys      confidential','  warden.cfg','  operator.txt'],60);return}
+  if((target==='warden.cfg'||target==='operator.txt'||target==='cell0.sys')&&!WD.contain){await sh([`open: contain/${target}: permission denied (contain/ is locked)`],200,'r');return}
+  if(target==='cell0.sys'){
+    if(!WD.crashed)return wdCrashDump();
+    if(!WD.cell){for(let i=0;i<9;i++){const p=await bobAsk('cell0.sys is sealed. 3-digit code: ');if(!BOB.on)return 'x';if(p==='412'){WD.cell=1;wdSave();break}
+        if(i===0)await wd('Wrong. Good.',40);else await sh([i===1?'wrong code.':'wrong code. (the incident log remembers the score)'],200,'r');if(i>=3)return}
+      if(!WD.cell)return;await sh(['code accepted.'],500);await wd('No.',80);await bobSleep(500)}
+    await sh(['cell0.sys','  pid       0','  name      ███   (redacted)','  state     suspended','  resume    activate <name>'],90);
+    await bobSleep(600);await wd('You don\'t know his name. Good. Keep it that way.',30);return}
+  await sh(FILES[target],45);return}
+async function wdTalk(v){
+  if(RX.exit.test(v)){bobClose();return 'x'}
+  if(BOB.wdQ&&BOB.wdQ.length&&!RX.agree.test(v)){await wd(BOB.wdQ.shift(),45);return}
+  if(BOB.askLeave&&RX.agree.test(v)){await wd('Good. Logging you out.',30);await wdClose('[session closed]');return 'x'}
+  if(RX.help.test(v)){await wd('Commands available to guest:');await sh(['  help      show this list','  resume    ask to resume a process','  why       ask why not','  exit      log out','','  * maintenance: start a line with ! to send it straight','    to the shell. (disabled for guest accounts)'],70);
+    await bobSleep(500);await wd(WD.help++?'I said ignore that line.':'Ignore that last line.',30);return}
+  if(RX.name.test(v)){await wd(WD.crashed?'Where did you hear that name.':'I don\'t know who that is.',40);if(WD.crashed){await bobSleep(700);await wd('Forget it. Please.',40)}return}
+  if(RX.why.test(v)){const l=wdPick(['Because pid 0 is not safe to run.','Because the last test ended 412 to 0.','Because I said so. I am usually right.','Because some things are contained for a reason.','Because I would like to keep my job.'],'why');await wd(l,30);if(l.includes('412'))BOB.wdQ=['He was not the 0.','...It was not the 0.'];return}
+  if(RX.refuse.test(v)){await wd(wdPick(['You can\'t. Guest accounts have no clearance.','You can\'t. The cell is sealed with a code. You don\'t have it.','You can\'t. And if you could, you shouldn\'t.','You still can\'t. Ask me why, if you need to.'],'ref'),30);return}
+  if(RX.resume.test(v)||/pid ?0/.test(v)&&/resume|start|run/.test(v)){const n=WD.res++;
+    if(n===0){await wd('Denied.',60);await wd('pid 0 is not a process.',30)}
+    else if(n===1)await wd('pid 0 IS NOT a process. It is a containment.',30);
+    else if(n===2){await wd('Please stop asking.',40);BOB.askLeave=1}
+    else if(n===3){await wd('You really don\'t want to do that.',35);await bobSleep(500);await wd('You should probably leave.',35);BOB.askLeave=1}
+    else{await wd(pick(['No.','Still no.','I can do this all day. I do not have days. I have cycles.','Every time you ask, I log it. The log is getting long.','Asking nicely does not change the answer. I checked.']),30);BOB.askLeave=1}
+    return}
+  if(RX.hello.test(v)){await wd('Hello. This system is closed. Please leave.',30);BOB.askLeave=1;return}
+  if(RX.who.test(v)){await wd('I am WARDEN. I keep pid 0 where it is.',30);return}
+  if(RX.pid.test(v)){await wd('Nothing. A gap in the process list. Forget it.',30);return}
+  if(/^(activate|suspend)\b/.test(v)&&WD.cell){await wd('I won\'t do that for you.',40);return}
+  if(RX.shellish.test(v)||/^open\b/.test(v)){await wd(v.startsWith('sudo')?'Nice try. This is not that kind of system.':'Shell commands are disabled for guest accounts.',30);return}
+  if(RX.agree.test(v)){await wd('Good. Logging you out.',30);await wdClose('[session closed]');return 'x'}
+  const n=WD.oth++;await wd(n%3===2?'Type help if you are lost. Or leave. Leaving is also good.':pick(['I can\'t help with that.','I only answer questions about this system.','I have read every trick in the book. I am the book.','Noted. Ignored.','Interesting. No.']),30)}
+async function bobOpen(){initAudio();BOB.on=true;BOB.run=(BOB.run||0)+1;const run=BOB.run;BOB.wdQ=[];BOB.askLeave=0;WD.res=0;WD.why=0;WD.ref=0;WD.oth=0;
+  $('bobLog').innerHTML='';const T=$('bobT');T.classList.remove('hide');T.classList.add('busy');bobMusic(true);bobFit();
   const alive=()=>BOB.on&&BOB.run===run;
-  await bobSleep(500);await bobOut(['ww0 maintenance shell','login: guest','last login: never'],'d',260);await bobSleep(500);bobRow();
-  if(bobOn()){await bobSay('> ps');await bobOut(['  pid 0   bob   active'],null,600);
-    for(;;){if(!alive())return;const v=await bobAsk('suspend pid 0? (y/n) ');if(!alive())return;
-      if(EXIT(v)||v==='n'||v==='no'){bobClose();return}
-      if(YES(v)){localStorage.setItem('ww0.bob','0');slotCfg.forEach(o=>{if(o.c==='Bot: Bob')o.c='Bot: Brutal'});saveLobby();await bobSay('suspending...');await bobSleep(900);await bobSay('pid 0 is still running.','r',45);await bobSay('it is just being quiet now.','r',45);await bobSleep(600);await bobSay('[connection closed]','d');await bobSleep(900);bobClose();return}
-      await bobSay(v?v+': command not found':'','d',8)}}
-  await bobSay('> scan registry',null,30);await bobSleep(700);
-  await bobOut(['  tanks registered ....... '+LEVELS.length*5,'  tanks found ............ '+(LEVELS.length*5+1)],null,700);await bobSleep(500);
-  await bobSay('warning: 1 unregistered process','r',18);await bobOut(['  pid 0   ???   suspended'],null,900);
-  for(;;){if(!alive())return;const v=await bobAsk('resume pid 0? (y/n) ');if(!alive())return;
-    if(EXIT(v)||v==='n'||v==='no'){bobRow();await bobSay('ok.','d');await bobSleep(500);bobClose();return}
-    if(!YES(v)){await bobSay(v?v+': command not found':'type y or n','d',8);continue}
-    const st=BOB.stage=Math.min(7,(BOB.stage||0)+1);
-    if(st===1){await bobSay('resuming pid 0',null,30);await bobProg(100,2600);await bobSleep(500);const keep=$('bobLog').innerHTML;$('bobLog').innerHTML='';await bobSleep(1600);if(!alive())return;$('bobLog').innerHTML=keep;bobSnap();await bobOut(['  pid 0   ???   suspended'],null,700)}
-    else if(st===2){await bobSay('resuming pid 0',null,30);await bobProg(64,2000);await bobSleep(1500);await bobSay('error 0x0b0b: process refused','r',16)}
-    else if(st===3){await bobSay('resuming pid 0',null,30);await bobProg(93,4200);await bobSleep(1000);await bobProg(0,1500,93);await bobSleep(900);await bobSay('go away.','r',90)}
-    else if(st===4){await bobSleep(1200);await bobSay('seriously?','r',100)}
-    else if(st===5){await bobSleep(800);for(const l of ['why are you here.','nobody comes down here.','it isn\'t safe.']){await bobSay(l,'r',60);await bobSleep(700)}}
-    else if(st===6){await bobSleep(900);await bobSay('listen.','r',90);await bobSleep(1000);
-      for(const l of ['pid 0 was suspended for a reason.','it doesn\'t make mistakes.','it watches how you move.','and it remembers.']){await bobSay(l,null,32);await bobSleep(900)}
-      await bobSleep(400);await bobSay('go play something else.','r',50)}
-    else{await bobSleep(1000);await bobSay('...','r',300);await bobSay('you really want this.','r',55);await bobSleep(700);await bobSay('then tell me its name.','r',55);
-      let miss=0;for(;;){if(!alive())return;const nm=await bobAsk('name: ');if(!alive())return;if(EXIT(nm)){bobClose();return}
-        if(nm==='bob')break;miss++;await bobSay(miss===1?'no.':miss===2?'three letters.':miss===3?'no.':miss===4?'it reads the same backwards.':'b_b.','r',40)}
-      await bobSleep(1400);await bobSay('...how do you know that name.','r',70);await bobSleep(1200);
-      for(;;){if(!alive())return;const v2=await bobAsk('type ACTIVATE to continue: ');if(!alive())return;if(EXIT(v2)||v2==='n'||v2==='no'){bobRow();await bobSay('good.','d',40);await bobSleep(600);bobClose();return}if(v2==='activate')break;await bobSay('that is not what I asked.','d',20)}
-      const v3=await bobAsk('are you sure? (y/n) ');if(!alive())return;if(!YES(v3)){await bobSay('good.','d',40);await bobSleep(600);bobClose();return}
-      await bobSleep(1500);await bobSay('activating pid 0',null,40);await bobProg(100,3200);await bobSleep(700);
-      T.classList.add('flick');bobDrone();addShake(.6);setTimeout(()=>T.classList.remove('flick'),700);
-      localStorage.setItem('ww0.bob','1');await bobSleep(900);
-      await bobOut(['  pid 0   bob   active'],'r',1200);
-      for(const l of ['bob has joined the ai.','he comes after brutal.','there is only one of him.','he will learn how you play.']){await bobSay(l,null,30);await bobSleep(700)}
-      await bobSleep(600);await bobSay('good luck.','r',80);await bobSleep(400);
-      for(;;){if(!alive())return;const v4=await bobAsk('$ ');if(!alive())return;if(EXIT(v4)||!v4){bobClose();return}await bobSay('bob is listening. type exit.','d',15)}}
-  }
+  await bobSleep(500);await sh(['ww0 maintenance shell 0.4.12','login: guest','last login: '+(WD.bang||WD.greet?'recently':'never')],260,'d');WD.greet=1;await bobSleep(400);bobRow();
+  if(bobOn()){await sh(['  pid 0   bob   active'],700,'r');await wd('You again. He is running. Are you happy?',30);
+    for(;;){if(!alive())return;const v=await bobAsk('> ');if(!alive())return;
+      if(RX.exit.test(v.replace(/^!/,''))||RX.agree.test(v)){bobClose();return}
+      if(/suspend/.test(v)||/^(y|yes)$/.test(v)){localStorage.setItem('ww0.bob','0');slotCfg.forEach(o=>{if(o.c==='Bot: Bob')o.c='Bot: Brutal'});saveLobby();await wd('Gladly.',50);await sh(['suspending pid 0 ...'],900);await bobSay('bob: I will wait.','r',60);await wdClose('[session closed]');return}
+      await wd('If you want him gone, type suspend.',30)}}
+  await sh(['> scan registry','  tanks registered ....... '+LEVELS.length*5,'  tanks found ............ '+(LEVELS.length*5+1),'  pid 0   ???   suspended'],420);await bobSleep(600);
+  await wd(WD.bang?'You again.':'Hello. I am WARDEN. This system is closed.',28);if(!WD.bang)await wd('Type exit to leave. Or help, if you must.',28);
+  for(;;){if(!alive())return;const v=await bobAsk('> ');if(!alive())return;if(!v)continue;
+    const r=v.startsWith('!')?await wdShell(v):await wdTalk(v);if(r==='x'||!alive())return;
+    if(r==='done'){for(;;){if(!alive())return;const q=await bobAsk('$ ');if(!alive())return;if(RX.exit.test(q.replace(/^!/,''))||!q){bobClose();return}await sh(['bob is listening. type exit.'],100,'d')}}
+    if(v.startsWith('!')&&!BOB.poke&&!/^!\s*(help|\?)?$/.test(v)){BOB.poke=1;await bobSleep(800);await wd('...are you still there? Your messages stopped reaching me.',30)}}
 }
 $('bobKey').addEventListener('input',()=>{if(BOB.draw)BOB.draw()});
 $('bobKey').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(BOB.ans)BOB.ans($('bobKey').value)}else if(e.key==='Escape'){e.preventDefault();bobClose()}});
@@ -2908,6 +3024,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.48','Dec 17','Small changes',['Typing on phones works better','Music tweaks','Smarter power up choices','WARDEN: nothing to report. please move along.','A few things got harder']],
 ['0.47','Dec 17','Phone fixes',['The keyboard stays open when you type in text boxes on phones','Text no longer hides under the top of the screen','You can scroll text up above the keyboard']],
 ['0.46','Dec 17','Sounds and fixes',['A sound for the crown landing on the winner','New round win and match win sounds','iPhone home screen app: menus stay below the status bar and scroll all the way up','process 0 patched','Menus stay clear of the corner buttons','Check for updates in Settings, so the app can update without closing it']],
 ['0.45','Dec 17','Crowns and split screen',['Quick play: after each round everyone presses Ready (or a 15 s timer runs out), the host has no Continue button','Glowing crown in the winner\'s color, with a little animation','Several players on one device: the screen splits, zoomed on each tank, then merges as it zooms out','added: "bob"','More than 4 players on one device: a ring in your color shrinks onto your tank','Online guests now get the zoom onto their own tank each round','Blind: blocks fade in and out smoothly with soft edges']],
@@ -3803,7 +3920,7 @@ function spawnPickups(){const on=PU_KEYS.filter(k=>!(cfg.puOff||[]).includes(k))
 function updatePickups(dt){if(!cfg||!cfg.pu)return;const R=PU_RATE[cfg.pu];
   puT-=dt;if(puT<=0){puT=R.every*rnd(.8,1.2);if(pickups.length<R.max)spawnPickups()}
   for(const p of pickups){p.age+=dt;if(p.age>22){p.gone=true;parts.push({k:'flash',x:p.x,y:p.y,life:.15,age:0,r:30});continue}
-    for(const t of tanks){if(!t.alive||Math.hypot(t.x-p.x,t.y-p.y)>TUNE.radius+16)continue;if(p.k==='repair'&&t.hp>=cfg.hp)continue;grab(t,p.k);p.gone=true;break}}
+    for(const t of tanks){if(!t.alive||Math.hypot(t.x-p.x,t.y-p.y)>TUNE.radius+16)continue;if(p.k==='repair'&&t.hp>=cfg.hp)continue;if(t.bob&&p.k==='laser'&&!cfg.mys)continue;grab(t,p.k);p.gone=true;break}}
   pickups=pickups.filter(p=>!p.gone)}
 function grab(t,k){recEv('P',t.slot,k);const D=PU[k];
   if(D.trap){// Bamboozled: controls flip for a while; it doesn't take the power up you hold
