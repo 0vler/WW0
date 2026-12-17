@@ -173,6 +173,27 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .slot .swp{margin-left:4px;padding:2px 8px;font-size:14px;line-height:1.2;border-radius:7px;background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer}
 .slot .cname{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px 2px 0;margin:0;color:var(--pc);font:inherit;cursor:pointer;border-radius:6px}.slot .cname i{font-style:normal;font-size:12px;opacity:.55}.slot .cname:hover i,.slot .cname.hot i{opacity:1}.slot .cname.hot b{text-decoration:underline}
 .slot .swpto{border:1px dashed var(--pc);color:var(--pc)}.cpal{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cpal button{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1.5px solid var(--cc);background:transparent;color:var(--cc);font-weight:700;font-size:13px;cursor:pointer}.cpal button i{width:10px;height:10px;border-radius:50%;background:var(--cc)}.cpal button small{font-weight:500;opacity:.75;font-size:11px}.ver{background:none;border:0;color:var(--dim);font-size:12px;padding:4px 6px;cursor:pointer;align-self:center}.ver:hover{color:var(--ink)}.vlog{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:none}.vl{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.vl.now{border-color:var(--acc,#ffb020)}.vh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.vh span{font-weight:700}.vh small{color:var(--dim);margin-left:auto}.vl ul{margin:4px 0 0;padding-left:18px;color:var(--dim);font-size:14px;line-height:1.4}.qpbox{margin:8px auto;max-width:560px;text-align:left}.qpbox:empty{display:none}.qpbox h3{font-size:14px;margin:0 0 6px;color:var(--dim);font-weight:700;letter-spacing:.04em;text-transform:uppercase}.qpbtns{display:flex;flex-wrap:wrap;gap:6px}.qpbtns button{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}.qpbtns button.on{border-color:var(--acc,#ffb020);background:rgba(255,176,32,.14)}.qpbtns button b{margin-left:6px;color:var(--acc,#ffb020)}.qpreq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel);margin-bottom:6px}.qpreq .tm{margin-left:auto;color:var(--dim);font-size:13px}.qpreq button{padding:4px 12px}#qpStat .tmr{font-size:1.4em;color:var(--acc,#ffb020)}
+.crown{display:inline-flex;vertical-align:-.08em;margin-right:.3em;color:var(--cc);filter:drop-shadow(0 0 4px var(--cc)) drop-shadow(0 0 10px var(--cc))}
+.crown svg{width:1.15em;height:.86em}.crown.big svg{width:1.4em;height:1.05em}
+.crown.pop{animation:crownPop .7s cubic-bezier(.2,1.6,.4,1) both,crownGlow 1.6s .7s ease-in-out infinite}
+@keyframes crownPop{0%{transform:translateY(-.8em) scale(.2) rotate(-25deg);opacity:0}70%{transform:translateY(.05em) scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}
+@keyframes crownGlow{50%{filter:drop-shadow(0 0 7px var(--cc)) drop-shadow(0 0 18px var(--cc));transform:translateY(-.06em) rotate(-4deg)}}
+.chip .crown{margin:0}
+#bob0{position:relative;display:inline-block;cursor:default;-webkit-tap-highlight-color:transparent}
+#bob0::after{content:'';position:absolute;inset:8% 4%;pointer-events:none;opacity:0;transition:opacity .15s;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Cpath d='M22 2l-4 12 6 6-8 10 5 7-7 11 3 10M24 20l8 3M16 30l-9 2M19 37l9 6' fill='none' stroke='%23140c06' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#bob0[data-c="1"]::after{opacity:.35}#bob0[data-c="2"]::after{opacity:.55}#bob0[data-c="3"]::after{opacity:.8}#bob0[data-c="4"]::after{opacity:1;filter:drop-shadow(0 0 3px #ff3b30)}
+#bob0.shat{animation:bobShat .5s forwards}@keyframes bobShat{30%{transform:scale(1.15) rotate(-6deg)}100%{transform:scale(.2) rotate(30deg);opacity:0}}
+#bobT{position:fixed;inset:0;z-index:200;background:#020302;display:flex;align-items:center;justify-content:center;padding:18px;pointer-events:auto}
+#bobT.hide{display:none}#bobT.flick{animation:bobFl .6s}@keyframes bobFl{0%,40%,80%{background:#2a0000}20%,60%,100%{background:#020302}}
+#bobT .bt{width:min(720px,100%);font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#9dffad;text-shadow:0 0 6px rgba(80,255,120,.35)}
+#bobLog{white-space:pre-wrap;margin:0 0 10px;min-height:5em;max-height:60vh;overflow:auto}
+#bobLog .r{color:#ff4a3d;text-shadow:0 0 8px rgba(255,40,30,.6)}#bobLog .d{color:#5c8f64}
+#bobBar{height:14px;border:1px solid #3f8f4c;margin:6px 0 12px;padding:2px}#bobBar i{display:block;height:100%;width:0;background:#6dff86}
+#bobBtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#bobBtns button,#bobBox button{font:inherit;background:transparent;color:#9dffad;border:1px solid #3f8f4c;padding:6px 14px;border-radius:4px;cursor:pointer;transition:all .25s}
+#bobBtns button:hover{background:#0f2a14}#bobBtns button.red{color:#ff5a4d;border-color:#8f2a24}
+#bobBox label{display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer}
+.bobbadge{display:inline-block;padding:2px 8px;border-radius:999px;background:#1a0605;border:1px solid #ff3b30;color:#ff6a5e;font-weight:800;font-size:12px;width:max-content}
 .chip{box-shadow:inset 4px 0 0 var(--tm,transparent)}
 .chip.dead{opacity:.85;background:rgba(40,10,8,.8);border-color:rgba(255,70,55,.85);box-shadow:inset 4px 0 0 var(--tm,transparent),0 0 10px 1px rgba(255,50,40,.55)}
 .chip.dead>span:not(.dsk):not(.pips){text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(255,90,80,.95)}
@@ -305,7 +326,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
     <div class="row qc" id="chatQ"></div></div>
   <section id="menu" class="screen">
     <div class="box">
-      <h1>WW0</h1>
+      <h1>WW<span id="bob0">0</span></h1>
       <p class="sub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
       <div class="askbox hide" id="askBox"></div><div class="pfbar" id="pfBar"></div><div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
@@ -398,6 +419,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <h1 id="rrT" style="font-size:clamp(32px,6vw,54px)"></h1>
       <table class="rtab" id="rrTab"></table>
       <div class="row" id="rrBtns"><button class="go" id="rcont" style="margin:0"><span class="gp" data-k="s"></span>Continue</button><button class="ghost" id="rquit">Quit game</button></div>
+      <div class="hide" id="rrQp"><p class="wait" id="rrQs"></p><div class="row" style="margin:6px 0 0"><button class="go" id="rrReady" style="margin:0">Ready</button><button class="ghost" id="rrQLeave">Leave</button></div></div>
       <div class="hide" id="rrWait"><p class="wait">Waiting for host…</p><button class="ghost" id="rrLeave">Leave game</button></div>
       <p class="sub" id="rrNote" style="margin:8px 0 0;font-size:13px"></p>
     </div>
@@ -412,6 +434,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <p class="sub" style="font-size:12px;margin-top:8px">Levels are made by players and posted as they are, without review. <button class="ghost" id="galIdB" style="font-size:12px;padding:2px 8px;margin:0 0 0 6px">Gallery ID</button> <span id="galId"></span></p>
     </div>
   </section>
+  <div id="bobT" class="hide"><div class="bt"><pre id="bobLog"></pre><div id="bobBar" class="hide"><i></i></div><div id="bobBox"></div><div id="bobBtns"></div></div></div>
   <section id="qp" class="screen hide" style="z-index:60">
     <div class="box center" style="max-width:680px">
       <h1 style="font-size:clamp(38px,7vw,60px);margin-bottom:4px">⚡ Quick play</h1>
@@ -535,11 +558,16 @@ const tspan=k=>TEAM_C[k]?`<span style="color:${TEAM_C[k].c}">${TEAM_C[k].n} team
 function aimOn(){return NET.mode==='guest'?NET.aim!==false:cfg&&state!=='menu'?cfg.aim!==false:AIMS[aimIdx].v}
 function keyName(code){code=String(code||'');return {ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Space',Enter:'Enter',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',Backspace:'Bksp',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'='}[code]||code.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ')}
 function keysOf(c,custom){return c==='Custom keys'?Object.assign({},DEF_KEYS,custom||{}):KEYSETS[c]||null}
-const CTRL=['Off',...PLAYER_CTL,...LEVELS.map(l=>'Bot: '+l)];
+const CTRL=['Off',...PLAYER_CTL,...LEVELS.map(l=>'Bot: '+l),'Bot: Bob'];
 const NAMES=Array(MAXP).fill('');// player names for the current match
+const BOB_STYLE={aggro:.4,keep:380,cover:.7,bankLove:1,strafe:1,patience:.8};// picked by bot-vs-bot tests: patient Bob wins most
+const BOB_COL={n:'Bob',c:'#ff3b30',d:'#5a0a06',l:'#ff9b90'};
+const bobOn=()=>localStorage.getItem('ww0.bob')==='1';
 const pname=slot=>NAMES[slot]||(COLORS[slot]?COLORS[slot].n:'');
 // skill = how well a bot plays. style = how it plays.
 const SKILL={
+  // Bob: no mistakes. Instant, perfect, always banks, always dodges
+  Bob:   {react:.02,aimErr:0,   lead:1,  dodge:1,  fore:1,  bank:1,  bankN:128,bankEvery:.2,fireTol:.03,cover:.85,safe:true, choke:1,   preaim:true,aimV:16,smooth:18},
   // aimV = how fast the turret swings (rad/s), smooth = how quickly driving changes direction: both a bit slower than a perfect machine
   Easy:  {react:.45,aimErr:.29, lead:.45,dodge:.09,fore:.3, bank:0,  bankN:0, bankEvery:9,  fireTol:.22,cover:.35,safe:false,choke:0.15,preaim:false,aimV:4.3,smooth:5.5},
   Normal:{react:.28,aimErr:.15, lead:.65,dodge:.32,fore:.42,bank:.2, bankN:16,bankEvery:2,  fireTol:.15,cover:.55,safe:true, choke:0.3, preaim:false,aimV:6,smooth:7},
@@ -548,7 +576,7 @@ const SKILL={
   Brutal:{react:.06,aimErr:.014,lead:1,  dodge:.97,fore:.9, bank:1,  bankN:96,bankEvery:.3, fireTol:.05,cover:.8, safe:true, choke:.8,  preaim:true,aimV:10.5,smooth:13}};
 // Aiming off: people drive tank-style and swing the whole hull to shoot, which is slow and clumsy.
 // Bots get the same kind of handicap (slower to react, sloppier aim, slower to turn), most of all on the easier levels.
-const AIMOFF_NERF={Easy:[1.8,.13,.35,.55,.55],Normal:[1.7,.1,.42,.62,.62],Hard:[1.6,.07,.5,.7,.7],Insane:[1.3,.035,.75,.85,.88],Brutal:[1.12,.015,.9,.95,1]};
+const AIMOFF_NERF={Bob:[1,0,1,1,1],Easy:[1.8,.13,.35,.55,.55],Normal:[1.7,.1,.42,.62,.62],Hard:[1.6,.07,.5,.7,.7],Insane:[1.3,.035,.75,.85,.88],Brutal:[1.12,.015,.9,.95,1]};
 function aimOffSkill(S,level){const [r,e,d,l,tk]=AIMOFF_NERF[level];return {...S,react:S.react*r,aimErr:S.aimErr+e,dodge:S.dodge*d,lead:S.lead*l,turnK:tk}}
 const STYLES={
   Hunter:   {aggro:.9, keep:190,cover:.25,bankLove:.5,strafe:.6,patience:.2,d:'Rushes in and keeps pressure on'},
@@ -813,7 +841,7 @@ const cv=$('c'),ctx=cv.getContext('2d');
 let view={s:1,x:0,y:0,dpr:1,side:0},touchLayout=false;
 const cam={z:1,x:800,y:450,on:localStorage.getItem('ww0.cam')!=='0'};let lastPtr=null;
 // blind vision: you see a cone in front of your turret (walls and crates block it) and a small circle round your tank, with soft edges
-const BLIND={half:.62,near:105,rays:56,mask:document.createElement('canvas'),poly:null};
+const BLIND={half:.62,near:105,rays:56,mask:document.createElement('canvas'),poly:null,vis:null,lt:0,soft:null};
 // who you see as: your own tank while it lives (everything outside its view is black), otherwise every living tank (the rest only dimmed)
 // explosions (crates, tanks) stay visible in the dark
 for(const nm of ['fxKill','blastFx','blockFx']){const o=eval(nm);const w=function(...a){const n0=parts.length,r=o.apply(this,a);if(nm!=='blockFx'||a[2]<=0)for(let i=n0;i<parts.length;i++)parts[i].boom=1;return r};eval(nm+'=w')}
@@ -841,17 +869,46 @@ function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.he
   c.setTransform(1/Q,0,0,1/Q,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
   c.fillStyle=B.full?'#050604':'rgba(5,6,4,.5)';c.fillRect(0,0,W,H);
   if(B.full){c.globalCompositeOperation='source-atop';c.globalAlpha=.085;c.drawImage(wallL,0,0,W,H);c.globalAlpha=.06;c.drawImage(blkL,0,0,W,H);c.globalAlpha=1}// faint outline of the arena, never tanks
-  c.globalCompositeOperation='destination-out';
+  c.globalCompositeOperation='destination-out';BLIND.hit=BLIND.hit||new Set();
   for(const v of B.eyes){const N=BLIND.rays,pts=[];for(let i=0;i<=N;i++){const a=v.tur-BLIND.half+2*BLIND.half*i/N;pts.push(blindRay(v.x,v.y,a))}
     c.fillStyle='#000';const L=B.full?[1,.9,.8,.7,.6]:[1];for(const k of L){const lo=Math.round(N/2*(1-k)),hi=N-lo;c.globalAlpha=B.full?.22:1;c.beginPath();c.moveTo(v.x,v.y);for(let i=lo;i<=hi;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fill()}
     // the circle round your tank stops at walls too (no seeing over them)
     c.globalAlpha=1;const R=BLIND.near*1.2,rg=c.createRadialGradient(v.x,v.y,BLIND.near*.55,v.x,v.y,R);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;
     const NR=64,np=[];for(let i=0;i<NR;i++)np.push(blindRay(v.x,v.y,i/NR*Math.PI*2,R));c.beginPath();np.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();
     // blocks and walls your view lands on are lit up, so you can tell what is there
-    const hits=new Set();for(const p of pts)if(p[2]>=0)hits.add(p[2]);for(const p of np)if(p[2]>=0&&Math.hypot(p[0]-v.x,p[1]-v.y)<R-4)hits.add(p[2]);
-    c.fillStyle='#000';c.globalAlpha=B.full?.72:1;for(const h of hits){const hx=(h%GW)*CELL,hy=((h/GW)|0)*CELL;c.fillRect(hx,hy,CELL,CELL)}c.globalAlpha=1}
+    for(const p of pts)if(p[2]>=0)BLIND.hit.add(p[2]);for(const p of np)if(p[2]>=0&&Math.hypot(p[0]-v.x,p[1]-v.y)<R-4)BLIND.hit.add(p[2])}
+  // blocks your view lands on fade in (and back out) smoothly, with soft edges
+  {const now=performance.now(),dt=Math.min(.1,(now-(BLIND.lt||now))/1000);BLIND.lt=now;if(!BLIND.vis||BLIND.vis.length!==map.grid.length)BLIND.vis=new Float32Array(map.grid.length);
+   if(!BLIND.soft){const k=document.createElement('canvas');k.width=k.height=96;const x=k.getContext('2d');x.shadowColor='#000';x.shadowBlur=14;x.fillStyle='#000';x.fillRect(22,22,52,52);BLIND.soft=k}
+   const V=BLIND.vis,top=B.full?.7:1;c.fillStyle='#000';
+   for(let i=0;i<V.length;i++){const on=BLIND.hit.has(i);if(!on&&V[i]<=0)continue;V[i]=on?Math.min(1,V[i]+dt*3.2):Math.max(0,V[i]-dt*1.6);if(V[i]<=0)continue;
+     const hx=(i%GW)*CELL,hy=((i/GW)|0)*CELL,e=V[i]*V[i]*(3-2*V[i]);c.globalAlpha=top*e;c.drawImage(BLIND.soft,hx-CELL*.42,hy-CELL*.42,CELL*1.84,CELL*1.84)}
+   c.globalAlpha=1;BLIND.hit.clear()}
   c.globalCompositeOperation='source-over';g.drawImage(m,0,0,W,H)}
-function introTank(){if(state!=='countdown'||stTimer<CD_LEN-.55)return null;const mine=tanks.filter(t=>t.human&&t.ctrl!=='Online');return mine.length===1&&mine[0].alive?mine[0]:null}
+// several players on one device: at the start of a round the screen splits, one section zoomed on each tank, then they zoom out and merge
+function splitViews(){if(NET.mode==='guest'||state!=='countdown'||!cam.on||!map)return null;const L=tanks.filter(t=>t.human&&t.ctrl!=='Online'&&t.alive);if(L.length<2||L.length>4)return null;
+  const el=CD_LEN-stTimer,HOLD=.6,MERGE=.85;if(el>HOLD+MERGE)return null;const q=el<HOLD?0:(el-HOLD)/MERGE,p=q*q*(3-2*q);
+  const v=view,AX=v.x,AY=v.y,AW=W*v.s,AH=H*v.s;let R;
+  if(L.length===2){L.sort((a,b)=>a.x-b.x);R=[[AX,AY,AW/2,AH],[AX+AW/2,AY,AW/2,AH]]}
+  else if(L.length===3){L.sort((a,b)=>a.x-b.x);// the one on their own side gets a tall half, the other two share the other half
+    if(L[1].x-L[0].x>L[2].x-L[1].x){const pr=L.slice(1).sort((a,b)=>a.y-b.y);L.splice(1,2,...pr);R=[[AX,AY,AW/2,AH],[AX+AW/2,AY,AW/2,AH/2],[AX+AW/2,AY+AH/2,AW/2,AH/2]]}
+    else{const pr=L.slice(0,2).sort((a,b)=>a.y-b.y);L.splice(0,2,...pr);R=[[AX,AY,AW/2,AH/2],[AX,AY+AH/2,AW/2,AH/2],[AX+AW/2,AY,AW/2,AH]]}}
+  else{L.sort((a,b)=>a.y-b.y);const top=L.slice(0,2).sort((a,b)=>a.x-b.x),bot=L.slice(2).sort((a,b)=>a.x-b.x);L.splice(0,4,...top,...bot);R=[[AX,AY,AW/2,AH/2],[AX+AW/2,AY,AW/2,AH/2],[AX,AY+AH/2,AW/2,AH/2],[AX+AW/2,AY+AH/2,AW/2,AH/2]]}
+  const z0=2.2;
+  return L.map((t,i)=>{const r=R[i],z=Math.exp(lerp(Math.log(z0),Math.log(cam.z),p)),S=v.s*z;
+    const hw=r[2]/2/S,hh=r[3]/2/S;let cx=clamp(t.x,Math.min(hw,W/2),Math.max(W-hw,W/2)),cy=clamp(t.y,Math.min(hh,H/2),Math.max(H-hh,H/2));
+    return {r,z,cx:lerp(cx,cam.x,p),cy:lerp(cy,cam.y,p),scx:lerp(r[0]+r[2]/2,AX+AW/2,p),scy:lerp(r[1]+r[3]/2,AY+AH/2,p),col:t.col,a:1-p}})}
+function drawSplitLines(SV){const a=SV[0].a;if(a<=.01)return;ctx.save();
+  for(const V of SV){const [x,y,w,h]=V.r;ctx.globalAlpha=a;ctx.strokeStyle='#050604';ctx.lineWidth=6;ctx.strokeRect(x,y,w,h);ctx.globalAlpha=a*.95;ctx.strokeStyle=V.col.c;ctx.lineWidth=3;ctx.shadowColor=V.col.c;ctx.shadowBlur=12;ctx.strokeRect(x+4,y+4,w-8,h-8);ctx.shadowBlur=0}
+  ctx.restore()}
+// more than 4 players on one device: a big ring in each player's color shrinks onto their tank, with their name
+function drawFindMe(g){if(NET.mode==='guest'||state!=='countdown')return;const L=tanks.filter(t=>t.human&&t.ctrl!=='Online'&&t.alive);if(L.length<=4)return;
+  const el=CD_LEN-stTimer,D=1.5;if(el>D)return;const q=el/D,e=1-Math.pow(1-q,3),a=q<.75?1:1-(q-.75)/.25;
+  g.save();for(const t of L){const r=lerp(230,30,e);g.globalAlpha=a*.9;g.strokeStyle=t.col.c;g.lineWidth=lerp(10,4,e);g.shadowColor=t.col.c;g.shadowBlur=18;g.beginPath();g.arc(t.x,t.y,r,0,7);g.stroke();
+    g.shadowBlur=0;g.globalAlpha=a*.12;g.fillStyle=t.col.c;g.fill();g.globalAlpha=a;g.font='800 22px "Chakra Petch",sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.7)';const ny=t.y-r-12;g.strokeText(pname(t.slot),t.x,ny);g.fillStyle=t.col.l;g.fillText(pname(t.slot),t.x,ny)}
+  g.restore()}
+function introTank(){if(NET.mode==='guest'){if(state!=='net'||!NET.introT||performance.now()-NET.introT>550)return null;const me=tanks.find(t=>t.slot===NET.mySlot);return me&&me.alive?me:null}
+  if(state!=='countdown'||stTimer<CD_LEN-.55)return null;const mine=tanks.filter(t=>t.human&&t.ctrl!=='Online');return mine.length===1&&mine[0].alive?mine[0]:null}
 function camTarget(){const live=tanks.filter(t=>t.alive);
   {const it=introTank();if(it){const z=2.4,hw=W/2/z,hh=H/2/z;return {z,x:clamp(it.x,hw,W-hw),y:clamp(it.y,hh,H-hh),intro:1}}}
   {const bv=cam.on&&blindViewer();if(bv){const z=W>1600?1.32:1.14,hw=W/2/z,hh=H/2/z;return {z,x:clamp(bv.x,hw,W-hw),y:clamp(bv.y,hh,H-hh)}}}
@@ -900,7 +957,7 @@ const SPR={
   light:sprite(128,[[0,'rgba(255,190,110,.55)'],[.4,'rgba(255,140,60,.2)'],[1,'rgba(255,120,40,0)']]),
   scorch:sprite(64,[[0,'rgba(8,8,6,.75)'],[.55,'rgba(10,10,8,.45)'],[1,'rgba(10,10,8,0)']])
 };
-COLORS.forEach(c=>{c.glow=sprite(32,[[0,'#fff'],[.18,c.l],[.45,c.c+'88'],[1,c.c+'00']])});
+COLORS.concat([BOB_COL]).forEach(c=>{c.glow=sprite(32,[[0,'#fff'],[.18,c.l],[.45,c.c+'88'],[1,c.c+'00']])});
 
 // ================= map =================
 let map=null;
@@ -1155,7 +1212,7 @@ function makeTank(slot,sc,sp){
   const a=Math.atan2(H/2-sp.y,W/2-sp.x);
   const t={slot,ctrl:sc.c,col:COLORS[slot],x:sp.x,y:sp.y,vx:0,vy:0,ang:a,tur:a,hp:cfg.hp,alive:true,cd:.5,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:!sc.c.startsWith('Bot'),kills:0,st:{shots:0,hits:0,kills:0,best:0,rico:0,taken:0},pf:sc.c!=='Online'&&!sc.c.startsWith('Bot')&&sc.pf?sc.pf:null,spawnT:0,team:cfg.teams?(sc.team??slot%2):-1,gctl:sc.ctl||'',pad:sc.c==='Gamepad'?sc.pad:null,keys:sc.c==='Custom keys'?keysOf('Custom keys',sc.keys):null};
   t.heat=new Float32Array(NC);
-  if(!t.human){const lvl=sc.c.slice(5);const style=sc.style==='Random'||!(STYLES[sc.style]||sc.style==='Copycat')?pick(stylePool()):sc.style;t.bot=newBrain(lvl,style);t.label=style}
+  if(!t.human){const lvl=sc.c.slice(5);const style=sc.style==='Random'||!(STYLES[sc.style]||sc.style==='Copycat')?pick(stylePool()):sc.style;t.bot=newBrain(lvl,style);t.label=style;if(lvl==='Bob'){t.bot=newBrain('Bob','Bob');t.label='BOB';t.bob=true;t.col=BOB_COL;t.desc='Bob'}}
   return t;
 }
 function fire(t){
@@ -1285,7 +1342,7 @@ function fxHit(t,sx,sy,svx,svy,lethal,n){
   chipFx(t.slot,'hurt');
 }
 function kill(t,by,s){
-  t.alive=false;fxKill(t);
+  t.alive=false;fxKill(t);if(t.bob&&by&&by!==t){setTimeout(()=>banner('<span style="color:#ff3b30">BOB WAS DEFEATED?!</span>',2600),250);if(by.pf)pfAdd(by.pf,{bob:1})}
   rumble(t,.6,1,1);if(by&&by!==t){by.kills++;rumble(by,.15,.6,.2)}
   const cr=!!(s&&s.crate),m=s&&!cr?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0,b=s?s.b:0;// 10 px = 1 m (a tank is about 4.5 m long)
   if(by&&by!==t&&by.st){by.st.kills++;by.st.best=Math.max(by.st.best,m);if(b>0)by.st.rico++;if(by.pf)pfAdd(by.pf,{kills:1,best:m})}
@@ -1315,7 +1372,7 @@ function feed(by,t,m,b,hit,cr){
   if(by&&by!==t)chipFx(by.slot,'bump');
   const how=cr?`<span class="ic cr">${CRATE_IC}</span>`:`${b>0?`<span class="ic bo" title="Ricochet">${BOUNCE_IC}${b>1?`<i>×${b}</i>`:''}</span>`:`<span class="ic" style="color:${(by||t).col.l}">${SHELL_IC}</span>`}${m?`<small>${m} m</small>`:''}`;
   if(hit){el.innerHTML=by&&by!==t?`${nm(by)}${how}${nm(t)}<small>hit</small>`:cr?`${nm(t)}${how}<small class="own">hit</small>`:`${nm(t)}<small class="own">hit by own shell</small>`;$('feed').appendChild(el);setTimeout(()=>el.classList.add('old'),2200);setTimeout(()=>el.remove(),2700);while($('feed').children.length>6)$('feed').firstChild.remove();return}
-  el.innerHTML=(!by||by===t)&&cr?`${sk}${nm(t)}${how}`:!by||by===t?`${sk}${nm(t)}<small class="own">own shell</small>${b>0?`<span class="ic bo">${BOUNCE_IC}</span>`:''}`:`${nm(by)}${how}${sk}${nm(t)}`;
+  if(by&&by.bob&&by!==t){el.innerHTML=`${sk}${nm(t)}<small class="own" style="color:#ff3b30;font-weight:800;opacity:1">Bob.</small>`}else el.innerHTML=(!by||by===t)&&cr?`${sk}${nm(t)}${how}`:!by||by===t?`${sk}${nm(t)}<small class="own">own shell</small>${b>0?`<span class="ic bo">${BOUNCE_IC}</span>`:''}`:`${nm(by)}${how}${sk}${nm(t)}`;
   $('feed').appendChild(el);SFX.feed();
   setTimeout(()=>el.classList.add('old'),9000);setTimeout(()=>el.remove(),9500);
   while($('feed').children.length>6)$('feed').firstChild.remove();
@@ -1332,7 +1389,7 @@ addEventListener('keydown',e=>{
   else if(GAMEKEYS.has(e.code)&&state!=='menu')e.preventDefault();
   keys.add(e.code);initAudio();
   if(e.code==='Escape'){if(!$('chatBox').classList.contains('hide')){chatOpen(false);return}if(!$('settings').classList.contains('hide')){closeSettings();return}togglePause()}
-  if(state==='rwait'&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')&&NET.mode!=='guest'){continueRound();return}
+  if(state==='rwait'&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')&&NET.mode!=='guest'&&!NET.qp){continueRound();return}
   if(e.code==='KeyP'&&!localUsesKey('KeyP')&&state!=='menu'){togglePause();return}
   if(e.code==='KeyT'&&NET.mode&&!localUsesKey('KeyT')){e.preventDefault();chatOpen(true);return}
   if(e.code==='KeyM')setMus(!AU.musOn);
@@ -1478,7 +1535,7 @@ function padEdges(){
 
 // ================= bots =================
 function newBrain(level,style){
-  const S0=SKILL[level]||SKILL.Normal,S=aimOn()?S0:aimOffSkill(S0,SKILL[level]?level:'Normal'),St=style==='Copycat'?(learnedStyle()||STYLES.Duelist):STYLES[style];
+  const S0=SKILL[level]||SKILL.Normal,S=aimOn()?S0:aimOffSkill(S0,SKILL[level]?level:'Normal'),St=style==='Bob'?BOB_STYLE:style==='Copycat'?(learnedStyle()||STYLES.Duelist):STYLES[style];
   const j=v=>v*rnd(.85,1.15);// small per-bot variety
   return {level:SKILL[level]?level:'Normal',style,S,St:{aggro:j(St.aggro),keep:j(St.keep),cover:St.cover,bankLove:St.bankLove,strafe:St.strafe,patience:St.patience},
     t:rnd(0,.3),I:{mx:0,my:0,aim:null,fire:false,lock:false},mode:'hunt',modeT:0,goal:-1,goalT:0,path:null,target:null,
@@ -1816,6 +1873,7 @@ function updateParts(dt){
 // ================= render =================
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function drawTank(g,t){
+  if(t.bob&&t.alive)return drawBob(g,t);
   const C=t.col;
   g.save();g.translate(t.x,t.y);
   if(!t.alive){g.rotate(t.ang);g.fillStyle='rgba(0,0,0,.35)';rr(g,-22+4,-19+6,44,38,7);g.fill();g.fillStyle='#24231f';rr(g,-22,-19,44,38,7);g.fill();g.fillStyle='#34322b';rr(g,-16,-12,32,24,5);g.fill();g.rotate(t.tur-t.ang+.4);g.fillStyle='#1c1b18';g.fillRect(4,-3,20,6);g.beginPath();g.arc(0,0,9,0,7);g.fillStyle='#2b2a25';g.fill();g.restore();return}
@@ -1845,6 +1903,19 @@ function drawTank(g,t){
   g.restore();
   if(t.flash>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=t.flash;g.drawImage(SPR.glow,t.x-40,t.y-40,80,80);g.globalAlpha=t.flash*.6;g.drawImage(SPR.glow,t.x-40,t.y-40,80,80);g.restore()}
 }
+// Bob: a black tank with glowing red seams
+function drawBob(g,t){g.save();g.translate(t.x,t.y);if(t.hurtV>0)g.translate(rnd(-1,1)*t.hurtV*3,rnd(-1,1)*t.hurtV*3);const pul=.65+.35*Math.sin(SIMT*3.2);
+  g.save();g.rotate(t.ang);g.fillStyle='rgba(0,0,0,.5)';rr(g,-23+5,-20+7,46,40,9);g.fill();
+  for(const side of [-1,1]){const y0=side<0?-20:11;g.fillStyle='#0c0c0e';rr(g,-24,y0,48,9,3.5);g.fill();g.save();rr(g,-24,y0,48,9,3.5);g.clip();g.fillStyle='#2a1012';const off=t.tread%6;for(let x=-30+off;x<26;x+=6)g.fillRect(x,y0+1,2.6,7);g.restore()}
+  const hg=g.createLinearGradient(-18,-14,14,16);hg.addColorStop(0,'#3a3a40');hg.addColorStop(.5,'#16161a');hg.addColorStop(1,'#060607');g.fillStyle=hg;rr(g,-21,-13,42,26,6);g.fill();
+  g.shadowColor='#ff2a1a';g.shadowBlur=8*pul;g.strokeStyle=`rgba(255,59,48,${.55+.45*pul})`;g.lineWidth=1.4;rr(g,-19,-11,38,22,5);g.stroke();g.beginPath();g.moveTo(-19,0);g.lineTo(-8,0);g.moveTo(8,0);g.lineTo(19,0);g.stroke();g.shadowBlur=0;
+  g.fillStyle=`rgba(255,80,70,${.5+.4*pul})`;g.font='bold 7px sans-serif';g.textAlign='center';g.textBaseline='middle';g.save();g.rotate(Math.PI/2);g.fillText('BOB',0,14);g.restore();
+  g.restore();g.rotate(t.tur);const rc=t.recoil*t.recoil*7;
+  g.fillStyle='#0a0a0c';g.fillRect(4-rc,-3.8,29,7.6);g.fillStyle='#2a2a30';g.fillRect(4-rc,-3.8,29,2);g.fillStyle='#ff3b30';g.globalAlpha=pul;g.fillRect(30-rc,-4.8,3,9.6);g.globalAlpha=1;
+  const tg=g.createRadialGradient(-4,-4,2,0,0,13);tg.addColorStop(0,'#44444c');tg.addColorStop(1,'#0b0b0d');g.fillStyle=tg;g.beginPath();g.arc(-rc*.3,0,12,0,7);g.fill();
+  g.shadowColor='#ff2a1a';g.shadowBlur=10*pul;g.strokeStyle='#ff3b30';g.lineWidth=1.6;g.stroke();g.shadowBlur=0;
+  g.fillStyle=`rgba(255,59,48,${.7+.3*pul})`;g.beginPath();g.arc(-rc*.3+3,0,2.6,0,7);g.fill();
+  g.restore();if(t.flash>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=t.flash;g.drawImage(BOB_COL.glow,t.x-40,t.y-40,80,80);g.restore()}}
 function tagOf(t){return t.bot?t.label:pname(t.slot)}
 function drawSpawn(g,t){// a beam of light drops the tank in, and a ring closes on it
   const p=clamp(t.spawnT/1.1,0,1),e=1-Math.pow(1-p,3),a=1-p;
@@ -1938,8 +2009,10 @@ function render(){
   // shake is capped in screen pixels: a bit less on small screens
   const cap=clamp(Math.min(innerWidth,innerHeight)*.016,4,13)*SHAKE_LV,sh=Math.min(shake*shake*16*v.s*cam.z,cap)/(v.s*cam.z);const sx=rnd(-1,1)*sh,sy=rnd(-1,1)*sh;
   const z=1+punch;
-  if(cam.z>1.001||Math.abs(cam.x-W/2)>.5||Math.abs(cam.y-H/2)>.5){ctx.save();ctx.beginPath();ctx.rect(v.x,v.y,W*v.s,H*v.s);ctx.clip()}
-  {const S=v.s*cam.z,ox=v.x+W*v.s/2-cam.x*S,oy=v.y+H*v.s/2-cam.y*S;ctx.setTransform(v.dpr*S,0,0,v.dpr*S,v.dpr*(ox+sx),v.dpr*(oy+sy))}
+  const SV=splitViews(),VIEWS=SV||[{r:null,z:cam.z,cx:cam.x,cy:cam.y,scx:v.x+W*v.s/2,scy:v.y+H*v.s/2}];
+  for(const VW of VIEWS){
+  ctx.save();if(VW.r||cam.z>1.001||Math.abs(cam.x-W/2)>.5||Math.abs(cam.y-H/2)>.5){ctx.beginPath();if(VW.r)ctx.rect(VW.r[0],VW.r[1],VW.r[2],VW.r[3]);else ctx.rect(v.x,v.y,W*v.s,H*v.s);ctx.clip()}
+  {const S=v.s*VW.z,ox=VW.scx-VW.cx*S,oy=VW.scy-VW.cy*S;ctx.setTransform(v.dpr*S,0,0,v.dpr*S,v.dpr*(ox+sx),v.dpr*(oy+sy))}
   ctx.translate(punchX,punchY);ctx.scale(z,z);ctx.translate(-punchX,-punchY);
   ctx.drawImage(groundL,0,0,W,H);
   ctx.drawImage(decalL,0,0,W,H);
@@ -1953,6 +2026,7 @@ function render(){
   tanks.forEach(t=>{if(t.alive)drawTank(ctx,t)});
   tanks.forEach(t=>drawShieldFx(ctx,t));
   ctx.globalCompositeOperation='lighter';tanks.forEach(t=>{if(t.alive&&t.spawnT<1.1)drawSpawn(ctx,t)});ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  drawFindMe(ctx);
   ctx.drawImage(wallL,0,0,W,H);
   for(const p of parts){if(p.k!=='smoke'||p.dust)continue;const a=1-p.age/p.life;ctx.globalAlpha=a*(p.dark?.75:.6);const r=p.r+p.g*p.age;ctx.drawImage(p.dark?SPR.dark:SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   for(const p of parts){if(p.k!=='debris')continue;ctx.globalAlpha=1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
@@ -1986,7 +2060,8 @@ function render(){
     const me=NET.mode==='guest'?tanks.find(t=>t.slot===NET.mySlot):tanks.find(t=>t.ctrl==='Touch');if(me&&me.alive)drawTouchPtr(ctx,me)}
   if(AIM_GUIDE&&touchLayout&&TS.R){const me=NET.mode==='guest'?tanks.find(t=>t.slot===NET.mySlot):tanks.find(t=>t.ctrl==='Touch');if(me){if(NET.mode==='guest'&&NET.myAim!=null)me.tur=NET.myAim;drawAimGuide(me)}}
   ctx.drawImage(vigL,0,0,W,H);
-  ctx.restore();ctx.setTransform(v.dpr,0,0,v.dpr,0,0);
+  ctx.restore();}
+  ctx.setTransform(v.dpr,0,0,v.dpr,0,0);if(SV)drawSplitLines(SV);
   if(screenFlash>0&&!FLASH_LOW){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=screenFlash*.5;ctx.fillStyle='#ffd9a0';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
   const locals=tanks.filter(t=>NET.mode==='guest'?t.slot===NET.mySlot:t.human&&t.ctrl!=='Online');
   const allOut=locals.length>0&&locals.every(t=>!t.alive)&&['play','slowmo','net'].includes(state);
@@ -2156,7 +2231,7 @@ $('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(
 function hud(){
   $('hud').classList.toggle('many',tanks.length>4);
   const many=tanks.length>4;
-  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;--tm:${TEAM_C[t.team].c}`:''}">${t.alive?'':`<span class="dsk">${SKULL}</span>`}<span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span>${many?`<b class="sc">${scores[t.slot]|0}</b>`:''}<span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
+  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;--tm:${TEAM_C[t.team].c}`:''}">${t.alive?'':`<span class="dsk">${SKULL}</span>`}${['roundEnd','matchEnd','rwait','over'].includes(state)&&RR.k&&((RR.k[0]===2&&RR.k[1]===t.slot)||(RR.k[0]===1&&cfg&&cfg.teams&&RR.k[1]===t.team))?crown(t.col.c,'pop'):''}<span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bob?'':t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span>${many?`<b class="sc">${scores[t.slot]|0}</b>`:''}<span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
   {const live=tanks.filter(t=>t.alive);let txt='';if(tanks.length>2&&INGAME.concat(['paused','net']).includes(state)){if(cfg&&cfg.teams){const a=live.filter(t=>t.team===0).length,b=live.filter(t=>t.team===1).length;txt=`<span style="color:${TEAM_C[0].c}">${a}</span> v <span style="color:${TEAM_C[1].c}">${b}</span> left`}else txt=`${live.length} left`}
    if(txt)$('hud').insertAdjacentHTML('beforeend',`<div class="chip left">${txt}</div>`)}
 }
@@ -2164,18 +2239,21 @@ function blindRoster(){const me=NET.mode==='guest'?NET.mySlot:(tanks.find(t=>t.h
   const L=tanks.filter(t=>t.slot!==me).map(t=>`<span class="rb" style="border-color:${t.col.c};color:${t.col.l}">${esc(pname(t.slot))} <i>${esc(badgeOf(t))}</i></span>`).join('');return L?`<div class="roster">${L}</div>`:''}
 let bannerT=null;
 function banner(html,ms){const b=$('banner');b.innerHTML=html;b.classList.remove('off');clearTimeout(bannerT);if(ms)bannerT=setTimeout(()=>b.classList.add('off'),ms)}
-const cspan=slot=>{const c=COLORS[slot];return c?`<span style="color:${c.c}">${esc(pname(slot))}</span>`:''};
+const cspan=slot=>{const t=tanks.find(x=>x.slot===slot);const c=t?t.col:COLORS[slot];return c?`<span style="color:${c.c}">${esc(pname(slot))}</span>`:''};
+const CROWN_SVG='<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 20 1 6l8 6 7-10 7 10 8-6-2 14z" fill="currentColor" stroke="rgba(0,0,0,.35)" stroke-width="1.2" stroke-linejoin="round"/><rect x="3" y="20" width="26" height="3.2" rx="1.2" fill="currentColor"/><circle cx="16" cy="13" r="2.1" fill="#fff" opacity=".85"/></svg>';
+const crown=(c,cls='')=>`<span class="crown ${cls}" style="--cc:${c}">${CROWN_SVG}</span>`;
+const colOf=slot=>{const t=tanks.find(x=>x.slot===slot);return (t?t.col:COLORS[slot]||COLORS[0]).c};
 // announcements go to the screen and, when hosting, to everyone online
 function announce(k,a,b){NET.bn=[++NET.bnSeq,k,a,b];showAnnounce(k,a,b)}
 function showAnnounce(k,a,b){
   if(k==='round'){banner(`Round ${a|0}<small>${esc(typeof b==='string'?b.slice(0,24):'')}</small>`,950);SFX.round()}
   else if(k==='cd'){banner(`<span class="cdn">${a|0}</span>${cfg&&cfg.blind?blindRoster():''}`,760);SFX.tick(a|0)}
   else if(k==='go'){banner('<span class="cdn cdgo">Go!</span>',650);SFX.go()}
-  else if(k==='rwin'){banner(`${cspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
-  else if(k==='mwin'){banner(`${cspan(a|0)} wins it all`,2400);SFX.matchWin()}
+  else if(k==='rwin'){banner(`${crown(colOf(a|0),'pop')}${cspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
+  else if(k==='mwin'){banner(`${crown(colOf(a|0),'pop big')}${cspan(a|0)} wins it all`,2400);SFX.matchWin()}
   else if(k==='draw'){banner('Draw',2000);SFX.draw()}
-  else if(k==='twin'){banner(`${tspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
-  else if(k==='tmwin'){banner(`${tspan(a|0)} wins it all`,2400);SFX.matchWin()}
+  else if(k==='twin'){banner(`${TEAM_C[a|0]?crown(TEAM_C[a|0].c,'pop'):''}${tspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
+  else if(k==='tmwin'){banner(`${TEAM_C[a|0]?crown(TEAM_C[a|0].c,'pop big'):''}${tspan(a|0)} wins it all`,2400);SFX.matchWin()}
 }
 let styleLock={},MST={};const RR={k:[0,0,0],auto:0};
 const rTitle=k=>Array.isArray(k)?(k[0]===1?`${tspan(k[1]|0)} takes round ${k[2]|0}`:k[0]===2?`${cspan(k[1]|0)} takes round ${k[2]|0}`:`Round ${k[2]|0}: draw`):'Round over';
@@ -2187,19 +2265,24 @@ function statTable(rows,match){const R=Array.isArray(rows)?rows.filter(r=>Array.
   return `<tr><th>${match?'Match stats':'Player'}</th><th>Wins</th><th>Kills</th><th>Accuracy</th><th>Longest kill</th><th>Ricochet kills</th></tr>`+R.map(r=>{const C=COLORS[r[0]];
     return `<tr class="${r[6]?'':'dead'}"><td style="color:${C.c}">${esc(pname(r[0]))}${!match&&r[6]?' <small>survived</small>':''}</td><td>${r[7]|0}</td><td>${r[1]|0}</td><td>${pct(r[3]|0,r[2]|0)} <small>${r[3]|0}/${r[2]|0}</small></td><td>${r[4]?(r[4]|0)+' m':'–'}</td><td>${r[5]|0}</td></tr>`}).join('')}
 function showRoundStats(){state='rwait';$('rrT').innerHTML=rTitle(RR.k);$('rrTab').innerHTML=statTable(rRows());
-  const anyHuman=tanks.some(t=>t.human);RR.auto=anyHuman&&!NET.qp?0:6;
-  $('rrBtns').classList.remove('hide');$('rrWait').classList.add('hide');
-  $('rrNote').innerHTML=anyHuman?(NET.mode==='host'?'Everyone waits for you. ':'')+'<span class="hint-kb"><kbd>Enter</kbd> continues</span>':'Only AI tanks: next round starts by itself.';
+  const anyHuman=tanks.some(t=>t.human);RR.auto=NET.qp?15:anyHuman?0:6;QPV.rrd=0;
+  $('rrBtns').classList.toggle('hide',!!NET.qp);$('rrWait').classList.add('hide');$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp)rrQpTick();
+  $('rrNote').innerHTML=NET.qp?'':anyHuman?(NET.mode==='host'?'Everyone waits for you. ':'')+'<span class="hint-kb"><kbd>Enter</kbd> continues</span>':'Only AI tanks: next round starts by itself.';
   $('rres').classList.remove('hide');hostSend(performance.now(),true)}
+// quick play: nobody is in charge. Everyone presses Ready, or the next round starts when the timer runs out
+function rrQpReady(){const H=qpHumans();let n=0;for(const h of H){if(h.key==='host'?QPV.rrd===round:((NET.info.get(h.key)||{}).rr|0)===round)n++}return [n,H.length]}
+function rrQpTick(){if(!NET.qp||NET.mode!=='host'||state!=='rwait')return;const [n,tot]=rrQpReady();RR.q=[Math.ceil(Math.max(0,RR.auto)),n,tot];rrQpShow(RR.q,QPV.rrd===round);if(tot&&n>=tot)continueRound()}
+function rrQpShow(q,me){if(!Array.isArray(q))return;$('rrQs').textContent=`Next round in ${q[0]|0} s · ${q[1]|0}/${q[2]|0} ready`;$('rrReady').textContent=me?'Ready ✓':'Ready';$('rrReady').classList.toggle('go',!me);$('rrReady').classList.toggle('ghost',!!me)}
 function continueRound(){if(state!=='rwait')return;$('rres').classList.add('hide');SFX.blip(1.2);startRound()}
-function guestRoundStats(g){$('rrT').innerHTML=rTitle(g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.remove('hide');$('rrNote').textContent='';$('rres').classList.remove('hide')}
+function guestRoundStats(g){$('rrT').innerHTML=rTitle(g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.toggle('hide',!!NET.qp);$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp){NET.rrRound=Array.isArray(g.rt)?g.rt[2]|0:0;NET.lastRq=g.rq;rrQpShow(g.rq,NET.rrReady===NET.rrRound&&NET.rrRound>0)}$('rrNote').textContent='';$('rres').classList.remove('hide')}
 const CD_LEN=3.4;// round title, then 3, 2, 1, Go
 function startMatch(){
   pfMatchStart();
   if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
   cfg={qp:!!NET.qp,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v===1,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v};
   TUNE.bounces=cfg.bounces;
-  cfg.slots.forEach((s,i)=>{NAMES[i]=s.c!=='Off'&&!isBotC(s.c)?cleanName(s.name).trim():''});
+  {let b=0;cfg.slots.forEach(s=>{if(s.c==='Bot: Bob'&&(b++||!bobOn()))s.c='Bot: Brutal'})}// only one Bob
+  cfg.slots.forEach((s,i)=>{NAMES[i]=s.c==='Bot: Bob'?'Bob':s.c!=='Off'&&!isBotC(s.c)?cleanName(s.name).trim():''});
   TUNE.speed=SPEEDS[spdIdx].v;
   scores=Array(MAXP).fill(0);round=0;styleLock={};MST={};
   ['menu','over','pause','rres'].forEach(id=>$(id).classList.add('hide'));
@@ -2256,8 +2339,8 @@ function showOver(guest){
   setMusicMode('menu');$('hint').classList.add('hide');
   if(!tanks.length)return;
   const w=tanks.reduce((a,t)=>(scores[t.slot]|0)>(scores[a.slot]|0)?t:a,tanks[0]);
-  $('ovT').innerHTML=cfg&&cfg.teams&&w.team>=0?`${tspan(w.team)} wins`:`${cspan(w.slot)} wins`;
-  $('stand').innerHTML=tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)).map(t=>`<div style="color:${t.col.c}"><span>${esc(pname(t.slot))} <small style="color:var(--dim)">${esc(descOf(t))}</small></span><span>${scores[t.slot]|0}</span></div>`).join('');
+  $('ovT').innerHTML=cfg&&cfg.teams&&w.team>=0?`${TEAM_C[w.team]?crown(TEAM_C[w.team].c,'pop big'):''}${tspan(w.team)} wins`:`${crown(w.col.c,'pop big')}${cspan(w.slot)} wins`;
+  $('stand').innerHTML=tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)).map(t=>`<div style="color:${t.col.c}"><span>${(cfg&&cfg.teams?t.team===w.team:t===w)?crown(t.col.c):''}${esc(pname(t.slot))} <small style="color:var(--dim)">${esc(descOf(t))}</small></span><span>${scores[t.slot]|0}</span></div>`).join('');
   $('mstats').innerHTML=guest?(Array.isArray(guest.ms)?statTable(guest.ms,true):''):statTable(mRows(),true);
   $('overBtns').classList.toggle('hide',!!guest);
   $('overNote').innerHTML=guest?'Waiting for the host to start a rematch…':'';
@@ -2298,7 +2381,7 @@ function toMenu(){state='menu';NAMES.fill('');setMusicMode('menu');tanks=[];shel
 // Each of the 4 slots is locked to its color. A slot is Off, a Player (with a control) or an AI (level + style).
 function normSlot(s){s=s&&typeof s==='object'?s:{c:String(s||'Off')};let c=s.c;
   if(/WASD/.test(c||''))c='WASD';else if(/Arrow/.test(c||''))c='Arrows';else if(/^Gamepad/.test(c||''))c='Gamepad';
-  if(!CTRL.includes(c)||(c==='Touch'&&!isTouchDev))c=c==='Touch'?'WASD':'Off';
+  if(!CTRL.includes(c)||(c==='Touch'&&!isTouchDev))c=c==='Touch'?'WASD':'Off';if(c==='Bot: Bob'&&!bobOn())c='Bot: Brutal';
   return {c,style:STYLE_NAMES.includes(s.style)?s.style:'Random',name:cleanName(s.name),pad:null,team:s.team===0||s.team===1?s.team:null,keys:cleanKeys(s.keys),pf:typeof s.pf==='string'?s.pf.slice(0,12):null,lp:PLAYER_CTL.includes(s.lp)?s.lp:/WASD/.test(s.lp||'')?'WASD':/Arrow/.test(s.lp||'')?'Arrows':null,lb:LEVELS.includes(s.lb)?s.lb:c.startsWith('Bot')?c.slice(5):'Normal'}}
 function cleanKeys(k){const o={};if(k&&typeof k==='object')for(const [a] of KEY_ACTS)if(typeof k[a]==='string'&&/^[A-Za-z0-9]{1,24}$/.test(k[a]))o[a]=k[a];return Object.assign({},DEF_KEYS,o)}
 function cleanName(v){return typeof v==='string'?v.replace(/[\u0000-\u001f\u007f<>]/g,'').slice(0,12):''}
@@ -2312,7 +2395,7 @@ if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>isK
 pzIdx=store.get('pz',0)===1?1:0;let modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=store.get('map',-1),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=store.get('vis',0)===1?1:0,bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
 let mysIdx=store.get('mys',0)===1?1:0;const ONOFF2=['Off','On'];
 // ---- player profiles: kept on this device only (no accounts) ----
-const PF_STATS=['started','matches','wins','rounds','rwins','kills','deaths','hits','taken','shots','best'];
+const PF_STATS=['started','matches','wins','rounds','rwins','kills','deaths','hits','taken','shots','best','bob'];
 function pfNorm(p){const st={};for(const k of PF_STATS)st[k]=Math.max(0,Math.round(+((p.st||{})[k])||0));const uses={};if(p.uses&&typeof p.uses==='object')for(const k in p.uses)if(CTRL.includes(k))uses[k]=Math.max(0,p.uses[k]|0);
   return {id:String(p.id).replace(/[^a-z0-9]/g,'').slice(0,12)||Math.random().toString(36).slice(2,10),name:cleanName(p.name)||'Player',col:Number.isInteger(p.col)&&p.col>=0&&p.col<MAXP?p.col:-1,ctl:CTRL.includes(p.ctl)?p.ctl:'',keys:p.keys?cleanKeys(p.keys):null,uses,st}}
 let PROFILES=(store.get('profiles',[])||[]).filter(p=>p&&typeof p==='object').map(pfNorm);
@@ -2425,7 +2508,7 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='p'){if(isBotC(s.c)||s.c==='Off'){s.c=defaultPlayerCtl(i);s.pad=null}SFX.blip(1.2)}
   else if(a==='b'){if(!isBotC(s.c)){s.c='Bot: '+s.lb;s.pad=null}SFX.blip(1.2)}
   else if(a==='ctl'){binding=null;const L=playerCtls();s.c=L[(L.indexOf(s.c)+d+L.length)%L.length];s.lp=s.c;if(s.c!=='Gamepad')s.pad=null;SFX.blip(1.2)}
-  else if(a==='lvl'){const k=LEVELS.indexOf(s.c.slice(5));s.lb=LEVELS[(k+d+LEVELS.length)%LEVELS.length];s.c='Bot: '+s.lb;SFX.blip(1.2)}
+  else if(a==='lvl'){const L=LEVELS.concat(bobOn()&&!slotCfg.some((o,j)=>j!==i&&o.c==='Bot: Bob')&&!NET.qp?['Bob']:[]);const k=L.indexOf(s.c.slice(5));const nx=L[(k+d+L.length)%L.length];if(nx!=='Bob')s.lb=nx;s.c='Bot: '+nx;SFX.blip(nx==='Bob'?.5:1.2)}
   else if(a==='lock'){const k=lockKey(s,i);if(REC.locks.has(k))REC.locks.delete(k);else if(s.name){REC.locks.set(k,s.name);if(s.c==='Online')notice(`While recording, ${s.name} keeps this name`,i)}}
   else if(a==='team'){s.team=s.team===0?1:0}
   else if(a==='bind'){binding={i,k:0,keys:{}};SFX.blip(1.2)}
@@ -2485,7 +2568,7 @@ function pfRender(){const ctls=playerCtls();
     <div class="cols"><button class="none${p.col<0?' on':''}" data-f="col" data-v="-1">Any color</button>${COLORS.map((K,j)=>`<button data-f="col" data-v="${j}" class="${p.col===j?'on':''}" style="--cc:${K.c}" title="${K.n}" aria-label="${K.n}"></button>`).join('')}</div>
     <div class="cyc small"><button data-f="ctl" data-d="-1" aria-label="Previous">‹</button><span>Controls: ${esc(p.ctl||'Any')}</span><button data-f="ctl" data-d="1" aria-label="Next">›</button></div>
     <div class="pfst"><span><b>${S.wins}/${S.matches}</b>matches won</span><span><b>${S.matches}/${Math.max(S.started,S.matches)}</b>finished</span><span><b>${S.rwins}/${S.rounds}</b>rounds won</span><span><b>${pfKD(p)}</b>K/D</span><span><b>${S.kills}</b>takedowns</span><span><b>${S.deaths}</b>times out</span><span><b>${pfAcc(p)}</b>accuracy</span><span><b>${S.hits}</b>hits given</span><span><b>${S.taken}</b>hits taken</span><span><b>${S.best}m</b>longest kill</span></div>
-    ${most?`<small class="sub" style="margin:0;font-size:12px">Plays most with ${esc(most)}</small>`:''}
+    ${S.bob?`<small class="bobbadge">☠ Beat Bob${S.bob>1?' ×'+S.bob:''}</small>`:''}${most?`<small class="sub" style="margin:0;font-size:12px">Plays most with ${esc(most)}</small>`:''}
     <div class="gb"><button data-f="rst" class="${PFM.rst===p.id?'del':''}">${PFM.rst===p.id?'Sure? Reset stats':'Reset stats'}</button><button data-f="del" class="del">${PFM.del===p.id?'Sure? Delete':'Delete'}</button></div></div>`}).join(''):'<p class="sub">No profiles yet. Make one here, or pick "Save as a new profile" on a player slot in the lobby.</p>'}
 $('pfGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;const card=b.closest('.pfcard'),p=pfById(card&&card.dataset.id);if(!p)return;const f=b.dataset.f;
   if(f==='col')p.col=+b.dataset.v;else if(f==='ctl'){const L=['',...playerCtls()];p.ctl=L[(L.indexOf(p.ctl)+(+b.dataset.d)+L.length)%L.length]}
@@ -2497,6 +2580,46 @@ function openProfiles(){initAudio();PFM.del=PFM.rst=null;$('menu').classList.add
 function closeProfiles(){$('pfMgr').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 $('pfOpen').addEventListener('click',openProfiles);$('pfBack').addEventListener('click',closeProfiles);
 $('pfNew').addEventListener('click',()=>{pfNew();SFX.blip(1.3);pfRender();const c=$('pfGrid').lastElementChild;if(c){const i=c.querySelector('input');if(i){i.focus();i.select()}}});
+// ================= the secret: crack the 0 in the logo =================
+const BOB={taps:0,tapT:0,stage:0,busy:false,hop:0};
+$('bob0').addEventListener('click',e=>{e.stopPropagation();const now=performance.now();if(now-BOB.tapT>2500)BOB.taps=0;BOB.tapT=now;BOB.taps++;const el=$('bob0');
+  if(BOB.taps<5){el.dataset.c=BOB.taps-1?BOB.taps-1:1;el.dataset.c=String(Math.min(4,BOB.taps));try{SFX.pop(W/2)}catch(_){}return}
+  BOB.taps=0;el.classList.add('shat');try{SFX.crate(W/2,true,true)}catch(_){}setTimeout(()=>{el.classList.remove('shat');el.dataset.c='0';bobOpen()},520)});
+const bobSleep=ms=>new Promise(r=>setTimeout(r,ms));
+function bobLine(t,cls){const el=$('bobLog');const d=document.createElement('div');if(cls)d.className=cls;el.appendChild(d);el.scrollTop=1e9;return d}
+async function bobType(t,cls,sp=28){const d=bobLine('',cls);for(const ch of t){d.textContent+=ch;await bobSleep(ch===' '?sp*.5:ch==='.'?sp*4:sp)}await bobSleep(260);return d}
+function bobBtns(list){$('bobBtns').innerHTML=list.map(([id,t,c])=>`<button data-b="${id}" class="${c||''}">${t}</button>`).join('')}
+async function bobBar(to,ms,from=0){const b=$('bobBar'),i=b.querySelector('i');b.classList.remove('hide');const t0=performance.now();for(;;){const p=Math.min(1,(performance.now()-t0)/ms);i.style.width=(from+(to-from)*(p<1?1-Math.pow(1-p,2):1))+'%';if(p>=1)break;await bobSleep(30)}}
+function bobDrone(){try{const ac=AU.ac;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(55,ac.currentTime);o.frequency.exponentialRampToValueAtTime(28,ac.currentTime+2.2);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.35,ac.currentTime+.3);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+2.4);o.connect(g);g.connect(AU.sfx||ac.destination);o.start();o.stop(ac.currentTime+2.5)}catch(_){}}
+async function bobOpen(){initAudio();BOB.stage=0;BOB.hop=0;$('bobLog').innerHTML='';$('bobBox').innerHTML='';$('bobBar').classList.add('hide');$('bobT').classList.remove('hide');bobBtns([]);BOB.busy=true;
+  await bobType('WW0 SYSTEM :: RESTRICTED AREA','d',14);
+  if(bobOn()){await bobType('> Bob remembers you.','r',40);await bobType('> status: AWAKE','r',30);BOB.busy=false;bobBtns([['sleep','Put Bob back to sleep'],['x','Leave']]);return}
+  await bobType('> scanning cold storage... 1 tank found',null,18);await bobType('> name: BOB',null,30);await bobType('> status: asleep (please keep it that way)',null,22);
+  BOB.busy=false;bobBtns([['wake','Wake Bob','red'],['x','Leave']])}
+async function bobWake(){if(BOB.busy)return;BOB.busy=true;bobBtns([]);const st=++BOB.stage;const bar=$('bobBar');
+  if(st===1){await bobType('> waking bob...',null,30);await bobBar(100,2400);await bobSleep(400);const keep=$('bobLog').innerHTML;$('bobLog').innerHTML='';bar.classList.add('hide');await bobSleep(1300);$('bobLog').innerHTML=keep;await bobType('> status: asleep','d',30)}
+  else if(st===2){await bobType('> waking bob...',null,30);await bobBar(64,1800);await bobSleep(1400);await bobType('ERROR 0xB0B: bob.exe refused to start','r',22);bar.classList.add('hide')}
+  else if(st===3){await bobType('> waking bob... (attempt 3)',null,30);await bobBar(93,4200);await bobSleep(900);await bobBar(0,1600,93);bar.classList.add('hide');await bobSleep(300);await bobType('go away.','r',90)}
+  else if(st===4){await bobSleep(600);await bobType('seriously?','r',110)}
+  else if(st===5){for(const l of ['why are you here.','you shouldn\'t be here.','it isn\'t safe down here.','nobody comes down here anymore.'])await bobType(l,'r',55)}
+  else if(st===6){await bobType('listen.','r',80);for(const l of ['Bob once ricocheted a shell off three crates and his own reflection.','Bob doesn\'t sleep. Bob waits.','Bob has never missed. Not once. We checked.','the last person who woke Bob is still waiting to respawn.','Bob doesn\'t have a difficulty setting. Bob IS the difficulty setting.','please. just go play Normal.'])await bobType(l,null,26)}
+  else if(st===7){await bobType('...fine. sign this first.','r',45);$('bobBox').innerHTML='<label><input type="checkbox" id="bobChk"> I understand Bob is not my friend.</label>';BOB.busy=false;bobBtns([['yes','Wake Bob'],['no','No, I\'m scared']]);return}
+  if(st===7)return;BOB.busy=false;bobBtns([['wake',st>=5?'Wake Bob anyway':'Wake Bob','red'],['x','Leave']])}
+async function bobYes(){if(BOB.busy)return;const chk=$('bobChk');const no=$('bobBtns').querySelector('[data-b="no"]'),yes=$('bobBtns').querySelector('[data-b="yes"]');
+  if(!chk||!chk.checked){await bobType('you have to tick the box.','d',20);return}
+  if(BOB.hop<2){BOB.hop++;if(no){no.style.fontSize=(15+BOB.hop*6)+'px';no.style.padding=(6+BOB.hop*5)+'px '+(14+BOB.hop*12)+'px'}if(yes){yes.style.fontSize=(15-BOB.hop*3)+'px';yes.style.order=BOB.hop%2?-1:1}await bobType(BOB.hop===1?'are you sure? (the other button is bigger. that means it\'s better.)':'last chance.','d',20);return}
+  BOB.busy=true;bobBtns([]);$('bobBox').innerHTML='';
+  await bobType('fine.','r',80);await bobSleep(400);await bobType('FINE.','r',80);await bobSleep(300);
+  $('bobT').classList.add('flick');bobDrone();addShake(.6);await bobType('Bob is awake.','r',120);setTimeout(()=>$('bobT').classList.remove('flick'),700);
+  localStorage.setItem('ww0.bob','1');
+  await bobType('> Bob has been added to the AI levels. (after Brutal)',null,20);await bobType('> only one Bob can exist at a time. he insisted.',null,20);await bobType('> this was a bad idea.','r',40);
+  BOB.busy=false;bobBtns([['x','Leave (quickly)']])}
+$('bobT').addEventListener('click',async e=>{const b=e.target.closest('button[data-b]');if(!b)return;const k=b.dataset.b;
+  if(k==='x'){$('bobT').classList.add('hide');renderLobby()}
+  else if(k==='wake')bobWake();
+  else if(k==='yes')bobYes();
+  else if(k==='no'){$('bobBox').innerHTML='';bobBtns([]);await bobType('good choice.','d',30);await bobSleep(500);$('bobT').classList.add('hide')}
+  else if(k==='sleep'){localStorage.setItem('ww0.bob','0');slotCfg.forEach(o=>{if(o.c==='Bot: Bob')o.c='Bot: Brutal'});saveLobby();bobBtns([]);await bobType('> Bob is pretending to sleep.','r',40);bobBtns([['x','Leave']])}});
 // ================= QUICK PLAY: find strangers, vote on rules, play. The first player hosts but gets no special tools =================
 // idle = no touches, clicks, keys or gamepad for a while. In the quick play lobby, 15 s idle counts as ready
 var lastAct=performance.now();['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=performance.now()},{passive:true,capture:true}));
@@ -2692,6 +2815,8 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.45','Dec 17','',['added: "bob"']],
+['0.44','Dec 17','Crowns and split screen',['Quick play: after each round everyone presses Ready (or a 15 s timer runs out), the host has no Continue button','Glowing crown in the winner\'s color, with a little animation','Several players on one device: the screen splits, zoomed on each tank, then merges as it zooms out','More than 4 players on one device: a ring in your color shrinks onto your tank','Online guests now get the zoom onto their own tank each round','Blind: blocks fade in and out smoothly with soft edges']],
 ['0.43','Dec 17','Who did what',['Exploding crate icon in kill and hit messages, credited to whoever set it off','Players who are out get a red glow and a crossed-out name','"N left" counter at the top (Red v Blue in Teams)','Screen shake is capped, softer on small screens, and big chains add less','Screen shake setting: Full / Low / Off','Names and buttons stay clear of phone notches and rounded corners']],
 ['0.42','Dec 17','Smarter play recorder',['Records bots too, so they can be compared with people in the same match','Records what each player can actually see','40 samples a second to catch quick turns','Every shot: where it went, bounces, and what it hit','Hits, power up grabs and crates breaking','Skill tag for each player (New, Casual, Good, Expert) in Settings']],
 ['0.41','Dec 17','Quick play fixes',['Lobby waits until everyone is ready, then counts down from 5','Anyone idle for 15 s counts as ready, and it starts after 2 minutes at the latest','Rules shown as a list: tap one to see its choices and ask for a change','Pick controls, color and profile right in the lobby','Two lobbies opened at the same time now join into one','Clear message and Try again when a game code can\'t connect','Extra connection helpers for tricky networks','Blind: the circle round your tank stops at walls','Blind: blocks you can see are lit up','Recordings now save every rule']],
@@ -2758,7 +2883,7 @@ $('pList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='ai'&&t&&!t.bot){const was=t.ctrl==='Online'?gName(t.peer):NAMES[t.slot];aiTakeover(t,false);notice(`AI took over ${COLORS[t.slot].n}${was?' from '+was:''}`,t.slot)}
   else if(a==='back'&&t&&t.back){const k2=t.back.key;giveBack(t);notice(`${k2?gName(k2):pname(t.slot)} is driving ${COLORS[t.slot].n} again`,t.slot)}
   else if(a==='give'&&t&&k)giveTo(t,k);
-  else if(a==='lvl'&&t&&t.bot){const L=LEVELS,j=(L.indexOf(t.bot.level)+d+L.length)%L.length;t.bot=newBrain(L[j],t.bot.style);t.label=t.bot.style;t.ctrl='Bot: '+L[j];if(cfg.slots[t.slot]){cfg.slots[t.slot].c='Bot: '+L[j];cfg.slots[t.slot].style=t.bot.style}hud()}
+  else if(a==='lvl'&&t&&t.bot&&!t.bob){const L=LEVELS,j=(L.indexOf(t.bot.level)+d+L.length)%L.length;t.bot=newBrain(L[j],t.bot.style);t.label=t.bot.style;t.ctrl='Bot: '+L[j];if(cfg.slots[t.slot]){cfg.slots[t.slot].c='Bot: '+L[j];cfg.slots[t.slot].style=t.bot.style}hud()}
   renderPausePlayers()});
 document.body.classList.toggle('istouch',isTouchDev);
 function touchMoveMode(on){TS.edit=on;TS.drag=null;TS.L=TS.R=TS.F=null;$('tlay').classList.toggle('hide',!on);
@@ -2768,6 +2893,8 @@ function touchMoveMode(on){TS.edit=on;TS.drag=null;TS.L=TS.R=TS.F=null;$('tlay')
 document.querySelectorAll('[data-tmove]').forEach(b=>b.addEventListener('click',()=>touchMoveMode(true)));
 $('tlDone').addEventListener('click',()=>{store.set('touchPos',TPOS);touchMoveMode(false)});
 $('tlReset').addEventListener('click',()=>{delete TPOS[tKey()];store.set('touchPos',TPOS)});
+$('rrReady').addEventListener('click',()=>{if(NET.mode==='guest'){NET.rrReady=NET.rrReady===NET.rrRound?0:NET.rrRound;NET.sendT=0;rrQpShow(NET.lastRq,NET.rrReady===NET.rrRound&&NET.rrRound>0)}else{QPV.rrd=QPV.rrd===round?0:round;rrQpTick()}SFX.blip(1.2)});
+$('rrQLeave').addEventListener('click',()=>{$('rres').classList.add('hide');qpLeave()});
 $('quit').addEventListener('click',toMenu);$('rquit').addEventListener('click',()=>{$('rres').classList.add('hide');toMenu()});$('rrLeave').addEventListener('click',()=>{$('rres').classList.add('hide');forgetGame();leaveGame()});
 $('again').addEventListener('click',()=>{initAudio();startMatch()});
 $('toMenu').addEventListener('click',toMenu);
@@ -2819,7 +2946,7 @@ function handlePads(){
       else if(e.btn===9)tryStart();
       else if(e.btn===1){const i=slotCfg.findIndex(s=>s.c==='Gamepad'&&s.pad===e.pad);if(i>=0){slotCfg[i].c='Off';slotCfg[i].pad=null;saveLobby();renderLobby();SFX.blip(.8)}}
     }else if(state==='over'){if(e.btn===9)$('again').click();if(e.btn===1)toMenu()}
-    else if(state==='rwait'){if(e.btn===0||e.btn===9)continueRound()}
+    else if(state==='rwait'){if((e.btn===0||e.btn===9)&&!NET.qp)continueRound()}
     else if(e.btn===9)togglePause();
     else if(state==='paused'&&e.btn===1)pause(false);
   }
@@ -3107,7 +3234,7 @@ function refreshKeys(){const gp=guestPeers(),m=new Map(),used=new Set();
 function liveGuests(){refreshKeys();const now=Date.now(),seen=NET.seenAt||(NET.seenAt=new Map());const live=new Set(),pres=new Set();NET.keyPeer=NET.keyPeer||new Map();
   for(const p of guestPeers()){const k=keyOf(p);if(!freshP(p))continue;NET.keyPeer.set(k,p.peer);if(NET.kicked.has(k))continue;seen.set(k,now);live.add(k);pres.add(k);
     const P=p.presence,nm=REC.on&&REC.locks.has(k)?REC.locks.get(k):NET.qp&&rudeName(P.nm)?'':cleanName(P.nm),ctl=GUEST_CTL.includes(P.ctl)?P.ctl:'';const old=NET.info.get(k);
-    NET.info.set(k,{nm,ctl,rd:P.rd===1,rt:typeof P.rt==='number'&&isFinite(P.rt)?clamp(P.rt|0,0,9999):(old?old.rt:0),pt:typeof P.pt==='number'&&isFinite(P.pt)?P.pt:0});
+    NET.info.set(k,{nm,ctl,rd:P.rd===1,rr:P.rr|0,rt:typeof P.rt==='number'&&isFinite(P.rt)?clamp(P.rt|0,0,9999):(old?old.rt:0),pt:typeof P.pt==='number'&&isFinite(P.pt)?P.pt:0});
     if(Array.isArray(P.ch)){const first=!NET.chSeen.has(k);let last=NET.chSeen.get(k)||0;for(const e of P.ch){if(!Array.isArray(e))continue;const q=e[0]|0;if(q>last){last=q;if(!first&&!(NET.qp&&!QUICK.includes(cleanChat(e[1])))){const t=tankOfKey(k);hostChat(gName(k)==='A friend'?'Friend':gName(k),t?t.slot:slotOfKey(k),cleanChat(e[1]))}}}NET.chSeen.set(k,last)}
     if(typeof P.pr==='number'){const first=!NET.prSeen.has(k),q=P.pr|0;if(!first&&q>NET.prSeen.get(k))pauseReq(k);NET.prSeen.set(k,q)}
     if(typeof P.ur==='number'){const sk='u'+k,first=!NET.prSeen.has(sk),q=P.ur|0;if(!first&&q>NET.prSeen.get(sk)&&state==='paused'&&NET.pausedByKey===k){notice(`${gName(k)} resumed the game`);pause(false)}NET.prSeen.set(sk,q)}
@@ -3217,9 +3344,9 @@ function hostSend(now,force){
   let g=null;
   if(state!=='menu'&&cfg)g={st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(t.ang*100),Math.round(t.tur*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0]),
-    bl:cfg&&cfg.blind?1:0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff()};
+    bl:cfg&&cfg.blind?1:0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff()};
   if(g&&map.user)g.lv=map.key;
-  if(g&&state==='rwait'){g.rs=rRows();g.rt=RR.k}
+  if(g&&state==='rwait'){g.rs=rRows();g.rt=RR.k;if(NET.qp)g.rq=RR.q}
   if(g&&state==='over')g.ms=mRows();
   if(g&&state==='paused'){g.pb=NET.pausedBy||myChatName();if(NET.pausedByKey)g.pk=NET.pausedByKey}
   NET.room.presence({role:'host',lb,g}).catch(()=>{});
@@ -3351,7 +3478,7 @@ function guestInputTick(){
 }
 function guestSend(now){
   if(NET.mode!=='guest'||!NET.room||now-NET.sendT<33||!NET.in)return;NET.sendT=now;const I=NET.in;
-  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
+  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,rr:NET.qp?NET.rrReady|0:0,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
 }
 let INTERP=110;// grows when snapshots arrive unevenly (bad connection), shrinks back when they're smooth
 function netJitter(){const S=NET.snaps,n=S.length;if(n<2)return;const d=S[n-1].t-S[n-2].t;NET.gapAvg=NET.gapAvg?NET.gapAvg*.9+d*.1:d;NET.gapDev=NET.gapDev!=null?NET.gapDev*.9+Math.abs(d-NET.gapAvg)*.1:0;
@@ -3378,9 +3505,9 @@ function applySnap(g){
   const newRound=!P||P.r!==g.r||P.m!==g.m;
   cfg={hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1,blastR:clamp(g.br|0,1,3),blind:g.bl===1};
   if(Array.isArray(g.nm))for(let i=0;i<MAXP;i++)NAMES[i]=cleanName(g.nm[i]);scores=Array.isArray(g.sc)?g.sc.slice(0,MAXP).map(v=>v|0):Array(MAXP).fill(0);
-  if(newRound){cam.snap=true;
+  if(newRound){cam.snap=true;NET.introT=performance.now();
     buildMap(mi,lvl);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();
-    tanks=g.tk.filter(x=>Array.isArray(x)&&COLORS[x[0]]).map(x=>({slot:x[0],col:COLORS[x[0]],x:num(x[1],0,W),y:num(x[2],0,H),ang:num(x[3],-2e3,2e3)/100,tur:num(x[4],-2e3,2e3)/100,hp:x[5]|0,alive:!!x[6],vx:0,vy:0,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:true,ctrl:'',kills:0,spawnT:0}));
+    tanks=g.tk.filter(x=>Array.isArray(x)&&COLORS[x[0]]).map(x=>({slot:x[0],col:COLORS[x[0]],x:num(x[1],0,W),y:num(x[2],0,H),ang:num(x[3],-2e3,2e3)/100,tur:num(x[4],-2e3,2e3)/100,hp:x[5]|0,alive:!!x[6],vx:0,vy:0,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:true,ctrl:'',kills:0,spawnT:0}));if(typeof g.bob==='number'&&g.bob>=0){const b=tanks.find(t=>t.slot===g.bob);if(b){b.bob=true;b.col=BOB_COL}}
     setMusicMode('game');tanks.forEach((t,i)=>SFX.spawn(t.x,i));
     pickups=[];
     if(!P){NET.kfShown=Math.max(0,...(Array.isArray(g.kf)?g.kf.map(e=>Array.isArray(e)?e[0]|0:0):[0]))}
@@ -3518,7 +3645,7 @@ function step(dt){
     if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;hud()}}
     else if(state==='roundEnd'||state==='matchEnd'){stTimer-=dt;if(stTimer<=0){if(state==='matchEnd')showOver();else showRoundStats()}}
   }else if(state==='resuming'){const n=Math.ceil(RES.t);if(n!==RES.n&&n>0){RES.n=n;announce('cd',n)}RES.t-=dt;if(RES.t<=0){state=RES.to;announce('go',0,0)}
-  }else if(state==='rwait'){updateParts(dt);if(RR.auto>0&&(RR.auto-=dt)<=0)continueRound()}
+  }else if(state==='rwait'){updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0&&(RR.auto-=dt)<=0)continueRound()}
   else if(state==='slowmo'){tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);stTimer-=dt/timeScale;if(stTimer<=0){timeScale=1;endRound()}}
   else if(state==='menu'||state==='over')updateParts(dt);
   engineSound();
@@ -3655,7 +3782,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>
