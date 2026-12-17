@@ -2808,7 +2808,7 @@ const INTENTS=[
  ['why',['why','how come','reason','for what']],
  ['mean',['what do you mean','explain','meaning','elaborate','tell me more','go on','and then','like what','such as','what does that mean','huh','wdym','what']],
  ['refuse',['no','nope','nah','never','wont','i refuse','make me','not leaving','no way','not going','im staying','i will not']],
- ['agree',['ok','okay','fine','sure','alright','all right','understood','got it','i understand','bye','goodbye','see you','later','leaving','i will leave','ill go']],
+ ['agree',['ok','okay','fine','sure','alright','all right','understood','got it','i understand']],
  ['thanks',['thanks','thank you','thx','ty','appreciate']],
  ['insult',['stupid','dumb','idiot','useless','hate you','shut up','suck','trash','garbage','annoying','bad bot','worst','loser','moron']],
  ['nice',['smart','cool','nice','good job','love you','awesome','best','amazing','great','like you','friend']],
@@ -2827,7 +2827,7 @@ const INTENTS=[
  ['time',['time','date','day','weather','year']],
  ['sorry',['sorry','apologize','my bad','oops']],
  ['you',['do you','can you','will you','would you','are you']],
- ['bye',['exit','quit','logout','log out']],
+ ['bye',['exit','quit','logout','log out','leave','i want to leave','how do i leave','how do i exit','how do i get out','how do i quit','let me out','get me out','let me leave','can i leave','can i go','i want out','go back','take me back','back to the game','back to menu','main menu','close this','close the terminal','im done','i am done','stop this','get out','escape','bye','goodbye','good bye','see you','see ya','later','ill go','i will leave','leaving']],
 ];
 const REPLY={
  greet:['Hello. How can I help?','Hi. What do you need?','Hello again.','Yes. Hello. We have met.'],
@@ -2882,7 +2882,7 @@ async function wdTalk(v){
     if(tp==='op')return say('Because of what happened in the test. Read nothing into that.');
     if(tp==='he'||tp==='score')return say('Because it was not a fair fight. For us.');
     return say(id==='why'?'Why what?':'I mean exactly what I said.')}
-  if(id==='bye'){bobClose();return 'x'}
+  if(id==='bye'){await say(wbPick('bye',['Of course. Logging you out.','Good choice. Goodbye.','Leaving is the best thing you can do here. Goodbye.']));await wdClose('[session closed]');return 'x'}
   if(id==='agree'){if(BOB.askLeave){await say('Good. Logging you out.');await wdClose('[session closed]');return 'x'}return say(wbPick('agree',['Good.','Glad we agree.','Then we are done here?']))}
   if(id==='resume'){WB.topic='pid';WB.pat--;const n=WB.res++;
     if(n===0){await say('I can\'t resume anything for guests.');return}
