@@ -586,23 +586,25 @@ const pname=slot=>NAMES[slot]||(COLORS[slot]?COLORS[slot].n:'');
 // skill = how well a bot plays. style = how it plays.
 const SKILL={
   // Bob: no mistakes. Instant, perfect, always banks, always dodges
-  Bob:   {react:.02,aimErr:0,   lead:1,  dodge:1,  fore:1,  bank:1,  bankN:128,bankEvery:.2,fireTol:.03,cover:.85,safe:true, choke:1,   preaim:true,aimV:16,smooth:0},
+  Bob:   {react:.02,aimErr:0,   lead:1,  dodge:1,  fore:1,  bank:1,  bankN:128,bankEvery:.2,fireTol:.03,cover:.85,safe:true, choke:1,   preaim:true,aimV:16,selfCare:1,pre:1,smooth:0},
+  // lead = how much they aim ahead of a moving target (people mostly aim where you ARE), selfCare = how often they remember their own shot can bounce back,
+  // pre = how often they fire into the corner or lane where they last saw someone (people do this a lot)
   // aimV = how fast the turret swings (rad/s), smooth = how quickly driving changes direction: both a bit slower than a perfect machine
-  Easy:  {react:.45,aimErr:.29, lead:.45,dodge:.09,fore:.3, bank:0,  bankN:0, bankEvery:9,  fireTol:.22,cover:.35,safe:false,choke:0.15,preaim:false,aimV:4.3,smooth:5.5},
-  Normal:{react:.28,aimErr:.15, lead:.65,dodge:.32,fore:.42,bank:.2, bankN:16,bankEvery:2,  fireTol:.15,cover:.55,safe:true, choke:0.3, preaim:false,aimV:6,smooth:7},
-  Hard:  {react:.2, aimErr:.095,lead:.8, dodge:.5, fore:.5, bank:.45,bankN:32,bankEvery:.9, fireTol:.11,cover:.75,safe:true, choke:0.5, preaim:false,aimV:7.5,smooth:8},
-  Insane:{react:.11,aimErr:.04, lead:1,  dodge:.85,fore:.7, bank:.8, bankN:64,bankEvery:.5, fireTol:.07,cover:.85,safe:true, choke:0.7, preaim:true,aimV:9,smooth:10},
-  Brutal:{react:.06,aimErr:.014,lead:1,  dodge:.97,fore:.9, bank:1,  bankN:96,bankEvery:.3, fireTol:.05,cover:.8, safe:true, choke:.8,  preaim:true,aimV:10.5,smooth:13}};
+  Easy:  {react:.45,aimErr:.27, lead:.35,dodge:.09,fore:.3, bank:0,  bankN:0, bankEvery:9,  fireTol:.22,cover:.35,safe:false,choke:0.15,preaim:false,aimV:4.3,selfCare:.35,pre:.25,smooth:5.5},
+  Normal:{react:.28,aimErr:.15, lead:.5,dodge:.32,fore:.42,bank:.2, bankN:16,bankEvery:2,  fireTol:.15,cover:.55,safe:true, choke:0.3, preaim:false,aimV:6,selfCare:.6,pre:.45,smooth:7},
+  Hard:  {react:.2, aimErr:.095,lead:.65, dodge:.5, fore:.5, bank:.45,bankN:32,bankEvery:.9, fireTol:.11,cover:.75,safe:true, choke:0.5, preaim:false,aimV:7.5,selfCare:.8,pre:.6,smooth:8},
+  Insane:{react:.1, aimErr:.036, lead:.8,  dodge:.85,fore:.7, bank:.8, bankN:64,bankEvery:.5, fireTol:.07,cover:.85,safe:true, choke:0.7, preaim:true,aimV:9,selfCare:.9,pre:.75,smooth:10},
+  Brutal:{react:.06,aimErr:.014,lead:.9,  dodge:.97,fore:.9, bank:1,  bankN:96,bankEvery:.3, fireTol:.05,cover:.8, safe:true, choke:.8,  preaim:true,aimV:10.5,selfCare:.97,pre:.85,smooth:13}};
 // Aiming off: people drive tank-style and swing the whole hull to shoot, which is slow and clumsy.
 // Bots get the same kind of handicap (slower to react, sloppier aim, slower to turn), most of all on the easier levels.
 const AIMOFF_NERF={Bob:[1,0,1,1,1],Easy:[1.8,.13,.35,.55,.55],Normal:[1.7,.1,.42,.62,.62],Hard:[1.6,.07,.5,.7,.7],Insane:[1.3,.035,.75,.85,.88],Brutal:[1.12,.015,.9,.95,1]};
 function aimOffSkill(S,level){const [r,e,d,l,tk]=AIMOFF_NERF[level];return {...S,react:S.react*r,aimErr:S.aimErr+e,dodge:S.dodge*d,lead:S.lead*l,turnK:tk}}
 const STYLES={
-  Hunter:   {aggro:.9, keep:190,cover:.25,bankLove:.5,strafe:.6,patience:.2,d:'Rushes in and keeps pressure on'},
-  Sniper:   {aggro:.3, keep:470,cover:.6, bankLove:.6,strafe:.3,patience:.9,d:'Hangs back and lines up clean shots'},
-  Turtle:   {aggro:.15,keep:340,cover:1,  bankLove:.9,strafe:.4,patience:.7,d:'Hides behind cover and peeks'},
-  Trickster:{aggro:.6, keep:300,cover:.5, bankLove:1, strafe:1, patience:.4,d:'Loves ricochets and erratic moves'},
-  Duelist:  {aggro:.65,keep:270,cover:.5, bankLove:.4,strafe:.9,patience:.5,d:'Circles you and dodges a lot'}};
+  Hunter:   {pf:.6,aggro:.9, keep:190,cover:.25,bankLove:.5,strafe:.6,patience:.2,d:'Rushes in and keeps pressure on'},
+  Sniper:   {pf:1,aggro:.3, keep:470,cover:.6, bankLove:.6,strafe:.3,patience:.9,d:'Hangs back and lines up clean shots'},
+  Turtle:   {pf:1,aggro:.15,keep:340,cover:1,  bankLove:.9,strafe:.4,patience:.7,d:'Hides behind cover and peeks'},
+  Trickster:{pf:.9,aggro:.6, keep:300,cover:.5, bankLove:1, strafe:1, patience:.4,d:'Loves ricochets and erratic moves'},
+  Duelist:  {pf:.7,aggro:.65,keep:270,cover:.5, bankLove:.4,strafe:.9,patience:.5,d:'Circles you and dodges a lot'}};
 // Copycat: a style learned from how people play on this device (and their online friends). It copies habits, not skill.
 const LEARN=Object.assign({n:0,cover:0,move:0,visN:0,dist:0,app:0,lat:0,visT:0,visShots:0,shots:0,blind:0},(()=>{try{return JSON.parse(localStorage.getItem('ww0.learn'))||{}}catch(e){return {}}})());
 function learnedStyle(){const L=LEARN;if(L.n<240||L.visN<40)return null;const sp=190;
@@ -1563,7 +1565,7 @@ function padEdges(){
 function newBrain(level,style){
   const S0=SKILL[level]||SKILL.Normal,S=aimOn()?S0:aimOffSkill(S0,SKILL[level]?level:'Normal'),St=style==='Bob'?BOB_STYLE:style==='Copycat'?(learnedStyle()||STYLES.Duelist):STYLES[style];
   const j=v=>v*rnd(.85,1.15);// small per-bot variety
-  return {level:SKILL[level]?level:'Normal',style,S,St:{aggro:j(St.aggro),keep:j(St.keep),cover:St.cover,bankLove:St.bankLove,strafe:St.strafe,patience:St.patience},
+  return {level:SKILL[level]?level:'Normal',style,S,St:{pf:St.pf??.8,aggro:j(St.aggro),keep:j(St.keep),cover:St.cover,bankLove:St.bankLove,strafe:St.strafe,patience:St.patience},
     t:rnd(0,.3),I:{mx:0,my:0,aim:null,fire:false,lock:false},mode:'hunt',modeT:0,goal:-1,goalT:0,path:null,target:null,
     idle:0,breach:-1,thruT:0,boom:-1,boomT:0,flee:-1,strafe:Math.random()<.5?1:-1,strafeT:0,aimOff:0,aimOffT:0,dodge:null,dodgeT:0,seen:new WeakMap(),bankT:rnd(0,S.bankEvery),bankAim:null,bankHold:0,hurtT:0,lastSeen:null};
 }
@@ -1608,13 +1610,13 @@ function shotSafe(t,a){// would this shot bounce back into me?
     for(const m of mates)if((p.x-m.x)**2+(p.y-m.y)**2<(TUNE.radius+10)**2)return false}
   return true;
 }
-function findBank(t,f,B){
+function findBank(t,f,B,care=true){
   const S=B.S;const n=S.bankN;const base=Math.random()*6.28;let best=null;
   for(let i=0;i<n;i++){const a=base+i*(Math.PI*2/n);const ca=Math.cos(a),sa=Math.sin(a);
     const pts=tracePath(t.x+ca*34,t.y+sa*34,ca*TUNE.shellSpeed,sa*TUNE.shellSpeed,0,TUNE.bounces,1.6,1/40);
     let ok=false,bad=false;
     for(const p of pts){const tt=p.t+.1;const fx=f.x+f.vx*tt*S.lead*.9,fy=f.y+f.vy*tt*S.lead*.9;
-      if((!cfg||cfg.self!==false)&&p.b>0&&p.t<1.2&&(p.x-t.x)**2+(p.y-t.y)**2<(TUNE.radius+18)**2){bad=true;break}
+      if(care&&(!cfg||cfg.self!==false)&&p.b>0&&p.t<1.2&&(p.x-t.x)**2+(p.y-t.y)**2<(TUNE.radius+18)**2){bad=true;break}
       if((p.x-fx)**2+(p.y-fy)**2<(TUNE.radius*.75)**2){ok=p.b>0;break}
       if(tanks.some(o=>o!==t&&o!==f&&o.alive&&(p.x-o.x)**2+(p.y-o.y)**2<TUNE.radius**2))break}
     if(ok&&!bad){const turn=Math.abs(angDiff(t.tur,a));if(!best||turn<best.turn)best={a,turn}}}
@@ -1735,7 +1737,10 @@ function botThink0(t,FO){
   const exposed=foes.filter(o=>map.vis[myCell*NC+cellOf(o.x,o.y)]).length;
   const low=cfg.hp>1&&t.hp<=Math.ceil(cfg.hp/3);
   B.aimOffT-=S.react;if(B.aimOffT<0){B.aimOffT=rnd(.3,.8);B.aimOff=rnd(-1,1)}
-  if(vis)B.lastSeen={x:f.x,y:f.y};
+  if(vis){B.lastSeen={x:f.x,y:f.y,vx:f.vx,vy:f.vy,f};B.lastSeenT=SIMT}
+  // people forget that their own shot can bounce back at them: some stretches of play this bot doesn't check
+  B.careT=(B.careT||0)-S.react;if(B.careT<=0){B.careT=rnd(1.5,3);B.care=S.safe&&Math.random()<(S.selfCare??1)}
+  const safeShot=a=>!B.care||shotSafe(t,a);
   B.badT=(B.badT||0)-S.react;
   if(!vis&&B.mode==='hunt'&&myCell===B.goal){B.stuckT=(B.stuckT||0)+S.react;if(B.stuckT>1.2){B.bad=myCell;B.badT=4;B.stuckT=0;B.goal=-1}}else B.stuckT=0;
   // ---- pick a mode ----
@@ -1751,8 +1756,15 @@ function botThink0(t,FO){
   // ---- ricochet shots when there's no direct line ----
   if(!vis&&ready&&S.bank>0&&B.bankT<=0&&dist<1100){
     B.bankT=S.bankEvery*rnd(.7,1.3)/(.4+St.bankLove);
-    if(Math.random()<S.bank){const a=findBank(t,f,B);if(a!=null){B.bankAim=a;B.bankHold=.6}}
+    if(Math.random()<S.bank){const a=findBank(t,f,B,B.care);if(a!=null){B.bankAim=a;B.bankHold=.6}}
   }
+  // ---- pre-fire: shoot into the corner or lane where the target was last seen, the way people do ----
+  B.preT=(B.preT||0)-S.react;B.preHold=(B.preHold||0)-S.react;
+  if(!vis&&ready&&B.bankHold<=0&&B.preHold<=0&&B.preT<=0&&S.pre>0&&B.lastSeen&&B.lastSeen.f===f&&SIMT-(B.lastSeenT||-9)<4.5){
+    B.preT=rnd(.25,.6)/(.5+St.pf*.5);
+    if(Math.random()<S.pre*St.pf){const L=B.lastSeen,gone=SIMT-B.lastSeenT;
+      for(const k of [1,.5,.25,0]){const px=L.x+L.vx*Math.min(gone,1)*k,py=L.y+L.vy*Math.min(gone,1)*k;const d=Math.hypot(px-t.x,py-t.y);
+        if(d>90&&d<850&&los(t.x,t.y,px,py,TUNE.shellR)&&!hitsWall(px,py,TUNE.radius*.5)){B.preAim=Math.atan2(py-t.y,px-t.x);B.preHold=.7;break}}}}
   // ---- movement ----
   let mx=0,my=0;
   if(B.mode==='fight'){
@@ -1816,16 +1828,19 @@ function botThink0(t,FO){
     const bx=(B.breach%GW)*CELL+25,by=((B.breach/GW)|0)*CELL+25;I.aim=Math.atan2(by-t.y,bx-t.x);
     if(ready&&Math.abs(angDiff(t.tur,I.aim))<.12&&losWalls(t.x,t.y,bx,by,0))I.fire=true;
   }else if(thru&&B.thruOn>0){const p=predict(f,t.x,t.y,S.lead*.5);I.aim=Math.atan2(p.y-t.y,p.x-t.x)+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1);
-    if(ready&&Math.abs(angDiff(t.tur,I.aim))<S.fireTol*1.5&&(!S.safe||shotSafe(t,t.tur)))I.fire=true;
+    if(ready&&Math.abs(angDiff(t.tur,I.aim))<S.fireTol*1.5&&safeShot(t.tur))I.fire=true;
   }else if(B.bankHold>0&&B.bankAim!=null&&!vis){
-    I.aim=B.bankAim+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1)*.25;mx*=.2;my*=.2;
+    I.aim=B.bankAim+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1)*.25;mx*=.5;my*=.5;
     if(Math.abs(angDiff(t.tur,B.bankAim))<.04&&ready){I.fire=true;B.bankHold=0;B.bankAim=null}
+  }else if(B.preHold>0&&B.preAim!=null&&!vis){
+    I.aim=B.preAim+B.aimOff*S.aimErr*.6;
+    if(ready&&Math.abs(angDiff(t.tur,I.aim))<.09&&safeShot(t.tur)){I.fire=true;B.preHold=0;B.preAim=null}
   }else if(vis){
     const p=t.bob?bobPredict(B,f,t.x,t.y):predict(f,t.x,t.y,S.lead);
     I.aim=Math.atan2(p.y-t.y,p.x-t.x)+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1);
     const tol=S.fireTol*(1.3-St.patience*.6)+Math.atan2(TUNE.radius*.6,Math.max(dist,60));
     const clearMuzzle=hitsShell(t.x+Math.cos(t.tur)*40,t.y+Math.sin(t.tur)*40,TUNE.shellR+2)===-1;
-    if(ready&&clearMuzzle&&Math.abs(angDiff(t.tur,I.aim))<tol&&(!S.safe||shotSafe(t,t.tur))){
+    if(ready&&clearMuzzle&&Math.abs(angDiff(t.tur,I.aim))<tol&&safeShot(t.tur)){
       if(dist<St.keep*1.6||Math.random()>St.patience*.5)I.fire=true;
     }
   }else if(S.preaim&&B.lastSeen){I.aim=Math.atan2(f.y-t.y,f.x-t.x)}// aim where the target will come from
@@ -2399,7 +2414,7 @@ function startRound(){
 // the round is decided: every shell still flying pops, so nobody dies after the winner is known
 function popShells(){if(!shells.length)return;for(const s of shells)sparkBurst(s.x,s.y,9,'#ffd27a',260);try{SFX.pop(shells[0].x)}catch(_){}shells.length=0}
 function roundOver(){const al=tanks.filter(t=>t.alive);if(!cfg||!cfg.teams)return al.length<=1;return new Set(al.map(t=>t.team)).size<=1}
-function endRound(){store.set('learn',LEARN);
+function endRound(){store.set('learn',LEARN);recLast();
   const alive=tanks.filter(t=>t.alive);
   for(const t of tanks){const m=MST[t.slot]||(MST[t.slot]={shots:0,hits:0,kills:0,best:0,rico:0,taken:0,deaths:0});m.taken+=t.st.taken|0;m.deaths+=t.alive?0:1;m.shots+=t.st.shots;m.hits+=t.st.hits;m.kills+=t.st.kills;m.rico+=t.st.rico;m.best=Math.max(m.best,t.st.best)}
   RR.k=cfg.teams&&alive.length?[1,alive[0].team,round]:alive.length===1?[2,alive[0].slot,round]:[0,0,round];
@@ -3218,6 +3233,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.50','Dec 17','More human bots',['Bots now play more like people, based on a recording of real matches: they fire into corners and lanes where they last saw you, aim more at where you are than where you are going, and sometimes forget their own shot can bounce back','Each bot level is still as hard as before (checked with bot-vs-bot tests)','Bots shoot while moving more','Play recorder: round results now include the final kill']],
 ['0.49','Dec 17','Quick play hosting',['Quick play picks the player with the best connection to everyone as the host','If the quick play host leaves or drops, another player takes over and the match carries on with the same scores (the unfinished round starts again)','Players test their connection to each other in the quick play lobby','Rounds end cleanly: shells still flying disappear once the round is decided']],
 ['0.48','Dec 17','Small changes',['Typing on phones works better','Music tweaks','Smarter power up choices','WARDEN: nothing to report. please move along.','A few things got harder']],
 ['0.47','Dec 17','Phone fixes',['The keyboard stays open when you type in text boxes on phones','Text no longer hides under the top of the screen','You can scroll text up above the keyboard']],
@@ -4088,6 +4104,7 @@ const REC_RULES=()=>{const o={};for(const k of RKEYS)o[k]=eval(k);o.puOff=puOff.
 const recEv=(...a)=>{if(REC.on&&cfg&&(state==='play'||state==='slowmo'||state==='roundEnd')&&REC.ev.length<400000)REC.ev.push([r2(REC.t),...a])};
 // what tank t can actually see right now: bitmask of tank slots (Blind: its cone and small circle; Normal: clear line of sight)
 function recSeen(t){let m=0;for(const o of tanks){if(o===t||!o.alive)continue;if(cfg.blind?blindSeesPt(t,o.x,o.y,10):los(t.x,t.y,o.x,o.y,0))m|=1<<o.slot}return m}
+function recLast(){if(REC.on&&cfg)REC.last=tanks.filter(t=>t.st).map(t=>[t.slot,pname(t.slot),t.st.shots,t.st.hits,t.st.kills,t.alive?1:0,t.hp])}
 function recSample(dt){if(!REC.on||!cfg)return;REC.acc+=dt;REC.t+=dt;if(REC.acc<.025)return;REC.acc=0;if(REC.rows.length>300000)return;// ~30 min cap
   const ping=t=>t.ctrl==='Online'?((NET.info.get(t.peer)||{}).rt|0):0;
   if(round!==REC.lastRound){if(REC.last)REC.rows.push(['S',REC.lastRound,REC.last]);REC.lastRound=round;REC.rounds++;
@@ -4095,7 +4112,7 @@ function recSample(dt){if(!REC.on||!cfg)return;REC.acc+=dt;REC.t+=dt;if(REC.acc<
     REC.rows.push(['R',round,map.n||'',tanks.length,cfg.aim===false?0:1,tanks.filter(t=>t.human).map(t=>[t.slot,pname(t.slot),t.ctrl==='Online'?'Online '+(t.gctl||''):t.ctrl,ping(t),recTag(pname(t.slot))]),tanks.filter(t=>t.bot).map(t=>[t.slot,t.bot.level,t.bot.style]),cfg.blind?1:0,REC_RULES(),
       {gw:GW,gh:GH,cell:CELL,g:REC.grid.join(''),shp:REC.grid.map((v,c)=>v===T_SHAPE?[c,map.shp[c]]:null).filter(Boolean),teams:cfg.teams?tanks.map(t=>[t.slot,t.team]):null,pk:pickups.map(p=>[p.k,r1(p.x),r1(p.y)])}])}
   if(map.bver!==REC.bver){REC.bver=map.bver;const ch=[];for(let c=0;c<map.grid.length;c++)if(map.grid[c]!==REC.grid[c]){ch.push([c,map.grid[c]]);REC.grid[c]=map.grid[c]}if(ch.length)REC.ev.push([r2(REC.t),'G',ch])}
-  REC.last=tanks.filter(t=>t.st).map(t=>[t.slot,pname(t.slot),t.st.shots,t.st.hits,t.st.kills,t.alive?1:0,t.hp]);
+  recLast();
   for(const t of tanks){if(!t.alive)continue;const I=t.lastI||{};
     REC.rows.push([r2(REC.t),t.slot,r1(t.x),r1(t.y),r1(t.vx),r1(t.vy),r2(t.ang),r2(t.tur),r2(I.mx||0),r2(I.my||0),I.aim==null?null:r2(I.aim),I.fire?1:0,t.hp,puOf(t)||'',t.bot?(t.bot.mode||'')[0]||'':'',recSeen(t),t.cd>0?1:0,ping(t)])}}
 const REC_TAGS=['New','Casual','Good','Expert'];
