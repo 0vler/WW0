@@ -108,6 +108,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .lmTile button{grid-column:1/-1;height:40px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-weight:700}
 .presets{display:flex;gap:4px;padding:0 12px 8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--dim)}.presets button{height:28px;padding:0 10px;border:1px dashed var(--line);border-radius:14px;background:transparent;font-size:13px;font-weight:700}.presets button.on{border-style:solid;border-color:var(--acc);color:var(--acc)}
 .rtabs{display:flex;gap:4px;padding:0 12px 8px;flex-wrap:wrap}.rtabs button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:#2a3121;font-size:14px;font-weight:700;color:var(--dim)}
+.rtabs .lmTab{border-style:dashed;color:var(--ink)}.presets{padding:8px 12px 10px!important}
 .rtabs button.on{background:#3d3420;border-color:var(--acc);color:var(--acc)}
 #rGrid[data-show=m]>[data-c]:not([data-c=m]),#rGrid[data-show=t]>[data-c]:not([data-c=t]),#rGrid[data-show=a]>[data-c]:not([data-c=a]),#rGrid[data-show=p]>[data-c]:not([data-c=p]){display:none}
 .rulesBox summary::before{content:'▸';color:var(--acc);transition:transform .15s}.rulesBox[open] summary::before{transform:rotate(90deg)}
@@ -130,6 +131,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .gcard .gt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.gcard .gt b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcard small{color:var(--dim)}
 .gcard .gb{display:flex;flex-wrap:wrap;gap:4px}.gcard .gb button{height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:13px;font-weight:700}
 .gcard.sel{border-color:var(--acc)}
+.gcard .gb button.like{color:#ff8fa8}.gcard .gb button.like.on{background:#3a2028;border-color:#ff8fa8}
 .gcard .gb button.del{margin-left:auto;color:#ff8a7a}.gcard .gb button.done{color:#9fe08a}
 .guck{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:14px;margin:12px 0 4px;color:var(--dim)}.guck input{width:20px;height:20px;flex:none;margin-top:2px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;padding:0 12px 12px}
@@ -141,7 +143,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .chip{white-space:nowrap;display:flex;align-items:center;gap:calc(8px * var(--k,1));padding:calc(5px * var(--k,1)) calc(12px * var(--k,1));border-radius:30px;background:rgba(10,12,8,.72);border:1px solid rgba(255,255,255,.08);font-weight:700;font-size:calc(14px * var(--k,1));transition:transform .15s}
 .chip small{opacity:.6;font-weight:500}
 #hud.many{gap:5px}#hud.many .chip{font-size:calc(12px * var(--k,1));padding:calc(3px * var(--k,1)) calc(8px * var(--k,1));gap:calc(5px * var(--k,1))}#hud.many .chip small{display:none}
-.chip.dead{opacity:.4}
+.chip.dead{opacity:.55}.chip .dsk{display:flex;color:#e8e2d0}.chip .dsk svg{width:1.1em;height:1.1em}
 .chip.bump{animation:bump .45s}
 @keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.25)}100%{transform:scale(1)}}
 .chip.hurt{animation:hurt .35s}
@@ -151,6 +153,8 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .pips i.on{background:currentColor;box-shadow:0 0 6px currentColor}
 #feed{position:absolute;right:10px;top:8px;display:grid;justify-items:end;gap:calc(6px * var(--k,1));pointer-events:none}
 #feed div{display:flex;align-items:center;gap:.45em;background:rgba(10,12,8,.8);border:1px solid rgba(255,255,255,.08);padding:.3em .7em;border-radius:10px;font-weight:700;font-size:calc(18px * var(--k,1));animation:kfin .25s ease-out;transition:opacity .4s,transform .4s}
+#feed div.kill{box-shadow:0 0 0 1px var(--gc),0 0 14px var(--gc);border-color:transparent}#feed div.hit{font-size:calc(14px * var(--k,1));opacity:.85;background:rgba(10,12,8,.6)}
+#banner .roster{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:10px;font-size:calc(17px * var(--k,1));letter-spacing:0;text-transform:none}#banner .roster i{font-style:normal;font-weight:500;opacity:.75;font-size:.85em}
 #feed div.old{opacity:0;transform:translateX(20px)}
 @keyframes kfin{from{transform:translateX(30px) scale(1.15);opacity:0}to{transform:none;opacity:1}}
 #feed .sk svg{width:1.25em;height:1.25em;display:block;filter:drop-shadow(0 0 4px currentColor)}
@@ -270,6 +274,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
     <button id="bMus" title="Music (M)">♪</button>
     <button id="bSfx" title="Sound effects">SFX</button>
     <button id="bFull" title="Full screen (F11 on a computer)">⛶</button>
+    <button id="bPause" class="hide" title="Pause (P)"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="7.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg></button>
     <button id="bChat" class="hide" title="Chat (T, or View/Select on a gamepad)">💬</button>
   </div>
   <div id="codeTag" class="hide" title="Copy the invite link"></div>
@@ -284,8 +289,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
       <div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
       <details class="rulesBox" id="rulesBox"><summary><b>Game rules</b><span id="rulesSum"></span></summary>
-      <div class="presets" id="presets"></div>
-      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
+      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button><button id="lmOpen2" class="lmTab">📁 Manage levels</button></div>
       <div class="rgrid" id="rGrid">
         <div class="opt" data-c="m"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
         <div class="opt" data-c="m" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
@@ -296,7 +300,6 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div class="opt" data-c="t"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
-        <div class="opt lmTile" data-c="a"><label>Levels</label><button id="lmOpen2">📁 Manage levels…</button></div>
         <div class="opt" data-c="a"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Power ups</label><button data-o="pu" data-d="-1">‹</button><span id="o-pu"></span><button data-o="pu" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Power up spots</label><button data-o="pum" data-d="-1">‹</button><span id="o-pum"></span><button data-o="pum" data-d="1">›</button></div>
@@ -305,7 +308,8 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <div class="opt" data-c="m"><label>Vision</label><button data-o="vis" data-d="-1">‹</button><span id="o-vis"></span><button data-o="vis" data-d="1">›</button></div>
         <div class="opt" data-c="m"><label>Online pause</label><button data-o="pz" data-d="-1">‹</button><span id="o-pz"></span><button data-o="pz" data-d="1">›</button></div>
         <div class="puPick" data-c="p" id="puPick"></div>
-      </div></details>
+      </div>
+      <div class="presets" id="presets"></div></details>
       <div class="row playRow">
         <div class="tools"><button class="ghost" id="edOpen" title="Make your own arenas">🛠 Editor</button><button class="ghost" id="lmOpen" title="All levels on this device: play, edit, shuffle, share">📁 Levels</button><button class="ghost" id="galOpen" title="Browse and download levels other people made">🌐 Gallery</button><button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">⚙ Settings</button><button class="ghost" id="howOpen" title="How to play">❓ Help</button></div>
         <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
@@ -377,7 +381,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
   </section>
   <section id="gallery" class="screen hide" style="z-index:70">
     <div class="box" style="max-width:1060px">
-      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option></select><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button><button class="go" id="galBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option></select><select id="galSort" aria-label="Sort"><option value="new">Newest</option><option value="lk">Most liked</option></select><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button><button class="go" id="galBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
       <p class="sub" id="galMsg" style="margin:6px 0">Loading…</p>
       <div class="galgrid" id="galGrid"></div>
       <div class="row"><button class="ghost hide" id="galMore">Load more</button></div>
@@ -757,6 +761,19 @@ const cam={z:1,x:800,y:450,on:localStorage.getItem('ww0.cam')!=='0'};let lastPtr
 // blind vision: you see a cone in front of your turret (walls and crates block it) and a small circle round your tank, with soft edges
 const BLIND={half:.62,near:105,rays:56,mask:document.createElement('canvas'),poly:null};
 // who you see as: your own tank while it lives (everything outside its view is black), otherwise every living tank (the rest only dimmed)
+// explosions (crates, tanks) stay visible in the dark
+for(const nm of ['fxKill','blastFx','blockFx']){const o=eval(nm);const w=function(...a){const n0=parts.length,r=o.apply(this,a);if(nm!=='blockFx'||a[2]<=0)for(let i=n0;i<parts.length;i++)parts[i].boom=1;return r};eval(nm+'=w')}
+function drawBooms(g){for(const p of parts){if(!p.boom)continue;const a=1-p.age/p.life;
+    if(p.k==='smoke'){g.globalAlpha=a*(p.dark?.75:.6);const r=p.r+p.g*p.age;g.drawImage(p.dark?SPR.dark:SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
+    else if(p.k==='debris'){g.globalAlpha=1;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}}
+  g.globalCompositeOperation='lighter';
+  for(const p of parts){if(!p.boom)continue;const a=1-p.age/p.life;
+    if(p.k==='spark'){g.globalAlpha=a;g.strokeStyle=p.c;g.lineWidth=2;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);g.stroke()}
+    else if(p.k==='fire'){g.globalAlpha=a*.9;const r=p.r*(1+p.age*1.5);g.drawImage(SPR.fire,p.x-r,p.y-r,r*2,r*2)}
+    else if(p.k==='flash'){g.globalAlpha=FLASH_LOW?a*.35:a;g.drawImage(SPR.fire,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
+    else if(p.k==='light'){g.globalAlpha=a*a;g.drawImage(SPR.light,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
+    else if(p.k==='ring'){g.globalAlpha=a*.7;g.strokeStyle='#ffe3b0';g.lineWidth=7*a+1;g.beginPath();g.arc(p.x,p.y,lerp(p.r,p.R,1-a*a),0,7);g.stroke()}}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1}
 function blindState(){if(!cfg||!cfg.blind||!(INGAME.includes(state)||state==='paused'))return null;
   const mine=NET.mode==='guest'?tanks.filter(t=>t.slot===NET.mySlot):tanks.filter(t=>t.human&&t.ctrl!=='Online');const me=mine.find(t=>t.alive);
   if(me)return {v:me,eyes:[me],full:true};return {v:null,eyes:tanks.filter(t=>t.alive),full:false}}
@@ -775,13 +792,15 @@ function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.he
     const L=B.full?[1,.9,.8,.7,.6]:[1];for(const k of L){const lo=Math.round(N/2*(1-k)),hi=N-lo;c.globalAlpha=B.full?.22:1;c.beginPath();c.moveTo(v.x,v.y);for(let i=lo;i<=hi;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fill()}
     c.globalAlpha=1;const R=BLIND.near*1.2,rg=c.createRadialGradient(v.x,v.y,BLIND.near*.55,v.x,v.y,R);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;c.beginPath();c.arc(v.x,v.y,R,0,7);c.fill()}
   c.globalCompositeOperation='source-over';g.drawImage(m,0,0,W,H)}
+function introTank(){if(state!=='countdown'||stTimer<CD_LEN-.75)return null;const mine=tanks.filter(t=>t.human&&t.ctrl!=='Online');return mine.length===1&&mine[0].alive?mine[0]:null}
 function camTarget(){const live=tanks.filter(t=>t.alive);
+  {const it=introTank();if(it){const z=2.4,hw=W/2/z,hh=H/2/z;return {z,x:clamp(it.x,hw,W-hw),y:clamp(it.y,hh,H-hh),intro:1}}}
   {const bv=cam.on&&blindViewer();if(bv){const z=W>1600?1.32:1.14,hw=W/2/z,hh=H/2/z;return {z,x:clamp(bv.x,hw,W-hw),y:clamp(bv.y,hh,H-hh)}}}
   if(!cam.on||state==='edit'||state==='menu'||live.length<1||!['play','countdown','slowmo','roundEnd','matchEnd','paused','net'].includes(state))return {z:1,x:W/2,y:H/2};
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const t of live){x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x);y1=Math.max(y1,t.y)}
   const pad=260,zmax=W>1600?1.32:1.14;const z=clamp(Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2)),1,zmax);
   const hw=W/2/z,hh=H/2/z;return {z,x:clamp((x0+x1)/2,hw,W-hw),y:clamp((y0+y1)/2,hh,H-hh)}}
-function updateCam(dt){const T=camTarget();if(cam.W!==W||cam.snap){cam.W=W;cam.snap=false;cam.z=1;cam.x=W/2;cam.y=H/2}const k=state==='edit'||state==='menu'?1:Math.min(1,dt*(T.z<cam.z?5:1.2));cam.z+=(T.z-cam.z)*k;
+function updateCam(dt){const T=camTarget();if(cam.W!==W||cam.snap){cam.W=W;cam.snap=false;cam.z=T.intro?T.z:1;cam.x=T.intro?T.x:W/2;cam.y=T.intro?T.y:H/2}const k=state==='edit'||state==='menu'?1:Math.min(1,dt*(T.z<cam.z?(cam.z>1.6?3.2:5):1.2));cam.z+=(T.z-cam.z)*k;
   const hw=W/2/cam.z,hh=H/2/cam.z;cam.x=clamp(cam.x+(T.x-cam.x)*k,hw,W-hw);cam.y=clamp(cam.y+(T.y-cam.y)*k,hh,H-hh);
   if(lastPtr&&state!=='edit'){const p=scr2w(lastPtr.x,lastPtr.y);mouse.x=p.x;mouse.y=p.y}}
 // screen point -> arena point (with the camera)
@@ -1186,6 +1205,7 @@ function damage(t,s,by,n){
   fxHit(t,s.x,s.y,s.vx,s.vy,lethal,n);rumble(t,.25,.8,1);
   if(t.bot)t.bot.hurtT=1.5;
   if(lethal)kill(t,by||s.owner,s);
+  else{const B=by||s.owner,m=s.age!=null?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0;feed(B,t,m,s.b|0,1);NET.kf.push([++NET.kfSeq,B?B.slot:-1,t.slot,m,s.b|0,1]);if(NET.kf.length>6)NET.kf.shift()}
 }
 function fxShield(t,s){SFX.shield(t.x);sparkBurst(s.x,s.y,18,PU.shield.c,420);parts.push({k:'ring',x:t.x,y:t.y,life:.4,age:0,r:30,R:80});parts.push({k:'text',x:t.x,y:t.y-50,vx:0,vy:-60,life:.8,age:0,s:'Blocked!',c:PU.shield.c});addShake(.2)}
 function fxHit(t,sx,sy,svx,svy,lethal,n){
@@ -1206,7 +1226,7 @@ function kill(t,by,s){
   rumble(t,.6,1,1);if(by&&by!==t){by.kills++;rumble(by,.15,.6,.2)}
   const m=s?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0,b=s?s.b:0;// 10 px = 1 m (a tank is about 4.5 m long)
   if(by&&by!==t&&by.st){by.st.kills++;by.st.best=Math.max(by.st.best,m);if(b>0)by.st.rico++}
-  feed(by,t,m,b);NET.kf.push([++NET.kfSeq,by?by.slot:-1,t.slot,m,b]);if(NET.kf.length>4)NET.kf.shift();
+  feed(by,t,m,b);NET.kf.push([++NET.kfSeq,by?by.slot:-1,t.slot,m,b]);if(NET.kf.length>6)NET.kf.shift();hud();
 }
 function fxKill(t){
   SFX.boom(t.x);addShake(.9);hitStop=.13;punch=.06;punchX=t.x;punchY=t.y;screenFlash=.35;
@@ -1223,16 +1243,17 @@ function fxKill(t){
 const SKULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.7 3 10.4c0 2.7 1.3 5 3.4 6.4V20c0 1.1.9 2 2 2h1v-2.4h1.6V22h2V19.6H14.6V22h1c1.1 0 2-.9 2-2v-3.2c2.1-1.4 3.4-3.7 3.4-6.4C21 5.7 17.1 2 12 2zM8.5 14.2a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6zm7 0a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6zM12 15.2l-1.3 2h2.6z"/></svg>';
 const SHELL_IC='<svg viewBox="0 0 30 14" aria-hidden="true"><path fill="currentColor" d="M2 4h14c5 0 9 1.5 12 3-3 1.5-7 3-12 3H2z"/><rect x="0" y="3.5" width="3" height="7" rx="1" fill="currentColor"/></svg>';
 const BOUNCE_IC='<svg viewBox="0 0 26 22" aria-hidden="true"><rect x="0" y="18" width="26" height="4" fill="currentColor" opacity=".5"/><path d="M2 2 L13 16 L24 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 2.5"/><circle cx="24" cy="2.5" r="2.4" fill="currentColor"/></svg>';
-function feed(by,t,m,b){
-  const el=document.createElement('div');el.className='kf';
+function feed(by,t,m,b,hit){
+  const el=document.createElement('div');el.className=hit?'kf hit':'kf kill';if(!hit)el.style.setProperty('--gc',t.col.c);
   const nm=x=>`<b style="color:${x.col.c}">${esc(pname(x.slot))}</b>`;
   const sk=`<span class="sk" style="color:${t.col.c}">${SKULL}</span>`;
   if(by&&by!==t)chipFx(by.slot,'bump');
   const how=`${b>0?`<span class="ic bo" title="Ricochet">${BOUNCE_IC}${b>1?`<i>×${b}</i>`:''}</span>`:`<span class="ic" style="color:${(by||t).col.l}">${SHELL_IC}</span>`}${m?`<small>${m} m</small>`:''}`;
+  if(hit){el.innerHTML=by&&by!==t?`${nm(by)}${how}${nm(t)}<small>hit</small>`:`${nm(t)}<small class="own">hit by own shell</small>`;$('feed').appendChild(el);setTimeout(()=>el.classList.add('old'),2200);setTimeout(()=>el.remove(),2700);while($('feed').children.length>6)$('feed').firstChild.remove();return}
   el.innerHTML=!by||by===t?`${sk}${nm(t)}<small class="own">own shell</small>${b>0?`<span class="ic bo">${BOUNCE_IC}</span>`:''}`:`${nm(by)}${how}${sk}${nm(t)}`;
   $('feed').appendChild(el);SFX.feed();
-  setTimeout(()=>el.classList.add('old'),6000);setTimeout(()=>el.remove(),6500);
-  while($('feed').children.length>5)$('feed').firstChild.remove();
+  setTimeout(()=>el.classList.add('old'),9000);setTimeout(()=>el.remove(),9500);
+  while($('feed').children.length>6)$('feed').firstChild.remove();
 }
 
 // ================= input =================
@@ -1883,7 +1904,7 @@ function render(){
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   for(const s of shells)drawShell(ctx,s);
   drawLasers(ctx);
-  const BS=blindState();if(BS)drawBlind(ctx,BS);const bv=BS&&BS.full?BS.v:null;
+  const BS=blindState();if(BS){drawBlind(ctx,BS);if(BS.full)drawBooms(ctx)}const bv=BS&&BS.full?BS.v:null;
   if(state==='edit')drawEdOverlay(ctx);
   if(cfg){tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawTags(ctx,t)});tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawBadge(ctx,t)})}
   for(const p of parts){if(p.k!=='text')continue;if(bv&&!blindSeesPt(bv,p.x,p.y+30,20))continue;const a=1-p.age/p.life;ctx.globalAlpha=a;ctx.font='700 20px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(p.s,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.s,p.x,p.y)}
@@ -2057,8 +2078,10 @@ $('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(
 function hud(){
   $('hud').classList.toggle('many',tanks.length>4);
   const many=tanks.length>4;
-  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;box-shadow:inset 4px 0 0 ${TEAM_C[t.team].c}`:''}"><span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span>${many?`<b class="sc">${scores[t.slot]|0}</b>`:''}<span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
+  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;box-shadow:inset 4px 0 0 ${TEAM_C[t.team].c}`:''}">${t.alive?'':`<span class="dsk">${SKULL}</span>`}<span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span>${many?`<b class="sc">${scores[t.slot]|0}</b>`:''}<span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
 }
+function blindRoster(){const me=NET.mode==='guest'?NET.mySlot:(tanks.find(t=>t.human&&t.ctrl!=='Online')||{}).slot;
+  const L=tanks.filter(t=>t.slot!==me).map(t=>`<span>${cspan(t.slot)} <i>${esc(descOf(t))}</i></span>`).join('');return L?`<div class="roster">${L}</div>`:''}
 let bannerT=null;
 function banner(html,ms){const b=$('banner');b.innerHTML=html;b.classList.remove('off');clearTimeout(bannerT);if(ms)bannerT=setTimeout(()=>b.classList.add('off'),ms)}
 const cspan=slot=>{const c=COLORS[slot];return c?`<span style="color:${c.c}">${esc(pname(slot))}</span>`:''};
@@ -2066,7 +2089,7 @@ const cspan=slot=>{const c=COLORS[slot];return c?`<span style="color:${c.c}">${e
 function announce(k,a,b){NET.bn=[++NET.bnSeq,k,a,b];showAnnounce(k,a,b)}
 function showAnnounce(k,a,b){
   if(k==='round'){banner(`Round ${a|0}<small>${esc(typeof b==='string'?b.slice(0,24):'')}</small>`,950);SFX.round()}
-  else if(k==='cd'){banner(`<span class="cdn">${a|0}</span>`,760);SFX.tick(a|0)}
+  else if(k==='cd'){banner(`<span class="cdn">${a|0}</span>${cfg&&cfg.blind?blindRoster():''}`,760);SFX.tick(a|0)}
   else if(k==='go'){banner('<span class="cdn cdgo">Go!</span>',650);SFX.go()}
   else if(k==='rwin'){banner(`${cspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
   else if(k==='mwin'){banner(`${cspan(a|0)} wins it all`,2400);SFX.matchWin()}
@@ -2323,11 +2346,11 @@ const RKEYS=['modeIdx','ffIdx','winIdx','hpIdx','spdIdx','aimIdx','bncIdx','self
 const PRESETS=[{n:'Classic',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
   {n:'Chaos',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:2,aimIdx:0,bncIdx:3,selfIdx:0,puIdx:3,pumIdx:1,blastIdx:2,chainIdx:2,visIdx:0}},
   {n:'One shot',v:{modeIdx:0,winIdx:2,hpIdx:0,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:0,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
-  {n:'Blind hunt',v:{modeIdx:0,winIdx:1,hpIdx:1,spdIdx:0,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:1,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:1}}];
+  {n:'Hide and seek',v:{modeIdx:0,winIdx:1,hpIdx:1,spdIdx:0,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:1,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:1}}];
 function rulesNow(){const o={};for(const k of RKEYS)o[k]=eval(k);return o}
 function rulesSet(v){for(const k of RKEYS)if(k in v){const x=v[k]|0;eval(k+'='+x)}saveLobby();renderLobby();hostSend(performance.now(),true)}
 function renderPresets(){const cur=JSON.stringify(rulesNow()),mine=store.get('myRules',null);const same=v=>Object.keys(v).every(k=>rulesNow()[k]===v[k]);
-  const html='<span>Quick set:</span>'+PRESETS.map((p,i)=>`<button data-ps="${i}" class="${same(p.v)?'on':''}">${p.n}</button>`).join('')+(mine?`<button data-ps="m" class="${same(mine)?'on':''}">★ Mine</button>`:'')+`<button data-ps="save" title="Remember the rules you have now as ★ Mine">Save as mine</button>`;
+  const html='<span>Quick set:</span>'+PRESETS.map((p,i)=>`<button data-ps="${i}" class="${same(p.v)?'on':''}">${p.n}</button>`).join('')
   const el=$('presets');if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;const k=b.dataset.ps;
   if(k==='save'){store.set('myRules',rulesNow());showNotice('Saved these rules as ★ Mine.',-1);renderPresets();return}
@@ -2498,11 +2521,11 @@ async function galAuth(){let a=store.get('galAuth',null);
   if(!j.idToken)throw new Error('signin');a={uid:j.localId,id:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};store.set('galAuth',a);return a}
 const galMyUid=()=>(store.get('galAuth',null)||{}).uid||'';
 function galDoc(d){const f=d.fields||{},S=k=>f[k]&&f[k].stringValue||'';const rows=lvUnpack(S('p'));if(!rows)return null;
-  return {id:d.name.split('/').pop(),n:cleanLvName(S('n')),by:cleanName(S('by')),rows,w:rows[0].length,uid:S('uid'),t:Date.parse(d.createTime)||0}}
+  return {id:d.name.split('/').pop(),n:cleanLvName(S('n')),by:cleanName(S('by')),rows,w:rows[0].length,uid:S('uid'),t:Date.parse(d.createTime)||0,lk:Math.max(0,+(f.lk&&f.lk.integerValue)||0)}}
 async function galLoad(more){if(GAL.busy)return;GAL.busy=true;$('galMsg').textContent='Loading…';
   try{const u=GAL_DOCS()+'/levels?pageSize=100&key='+GAL.key+(more&&GAL.next?'&pageToken='+encodeURIComponent(GAL.next):'');const r=await fetch(u);const j=await r.json();
     if(!r.ok)throw new Error(j.error&&j.error.message||'load');const add=(j.documents||[]).map(galDoc).filter(Boolean);
-    GAL.list=more?GAL.list.concat(add):add;GAL.list.sort((a,b)=>b.t-a.t);GAL.next=j.nextPageToken||null;galRender()}
+    GAL.list=more?GAL.list.concat(add):add;galSort();GAL.next=j.nextPageToken||null;galRender()}
   catch(e){$('galMsg').textContent=location.hostname.endsWith('github.io')||location.hostname==='localhost'?'Couldn\'t reach the gallery. Check your internet and press Refresh.':'The gallery works on the WW0 website (0vler.github.io/WW0), not here.';$('galGrid').innerHTML=''}
   GAL.busy=false}
 // a small top-down picture of a level, drawn with the game's own block art
@@ -2517,13 +2540,22 @@ function drawMini(cv,rows){const gh=rows.length,gw=rows[0].length;MINI.width=gw*
     else if(ch==='S'){const C=COLORS[k++%MAXP];g.fillStyle=C.c;g.beginPath();g.arc(X+25,Y+25,16,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}
   seed=sd;const c=cv.getContext('2d');c.imageSmoothingQuality='high';c.clearRect(0,0,cv.width,cv.height);
   const sc=Math.min(cv.width/MINI.width,cv.height/MINI.height),w=MINI.width*sc,h=MINI.height*sc;c.drawImage(MINI,(cv.width-w)/2,(cv.height-h)/2,w,h)}
-function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize').value||0,me=galMyUid();const mineIds=new Set(store.get('galMine',[]));const adm=!!me&&GAL.admins.includes(me);
+function galSort(){const by=$('galSort').value;GAL.list.sort((a,b)=>by==='lk'?(b.lk-a.lk)||(b.t-a.t):b.t-a.t)}
+// likes: one per browser (anonymous id); the level's count and your like are written together so they always match
+async function galLike(l,btn){const liked=new Set(store.get('galLiked',[])),on=!liked.has(l.id);btn.disabled=true;
+  try{const au=await galAuth(),base=`projects/${GAL.pid}/databases/(default)/documents/levels/${l.id}`;
+    const writes=[{transform:{document:base,fieldTransforms:[{fieldPath:'lk',increment:{integerValue:on?'1':'-1'}}]}},on?{update:{name:base+'/likes/'+au.uid,fields:{}},currentDocument:{exists:false}}:{delete:base+'/likes/'+au.uid,currentDocument:{exists:true}}];
+    const r=await fetch(`https://firestore.googleapis.com/v1/projects/${GAL.pid}/databases/(default)/documents:commit?key=${GAL.key}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+au.id},body:JSON.stringify({writes})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));if(/ALREADY_EXISTS|NOT_FOUND|FAILED_PRECONDITION/.test(JSON.stringify(j))){if(on)liked.add(l.id);else liked.delete(l.id);store.set('galLiked',[...liked]);galRender();return}throw 0}
+    l.lk=Math.max(0,l.lk+(on?1:-1));if(on)liked.add(l.id);else liked.delete(l.id);store.set('galLiked',[...liked].slice(-1000));galRender()}
+  catch(e){btn.textContent='Couldn\'t like';btn.disabled=false}}
+function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize').value||0,me=galMyUid();const mineIds=new Set(store.get('galMine',[]));const adm=!!me&&GAL.admins.includes(me);const liked=new Set(store.get('galLiked',[]));
   const L=GAL.list.filter(l=>(!q||l.n.toLowerCase().includes(q)||l.by.toLowerCase().includes(q))&&(!sz||l.w===sz)&&(!GAL.mine||(me&&l.uid===me)||mineIds.has(l.id)));
   $('galMine').classList.toggle('on',GAL.mine);$('galMine').textContent=GAL.mine?'Mine ✓':'Mine';
   $('galMsg').textContent=GAL.list.length?`${L.length} level${L.length===1?'':'s'}${GAL.next?' so far':''}.`:'No levels yet. Make one in the Level editor and upload it from its Share menu.';
   const have=new Set(userLevels().map(l=>l.rows.join()));
   $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard" data-id="${l.id}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b></div><small>${l.w>32?'Big':'Normal'} · ${l.rows.join('').split('S').length-1} spawns · ${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
-    <div class="gb"><button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div></div>`).join('');
+    <div class="gb"><button data-g="like" class="like${liked.has(l.id)?' on':''}" title="${liked.has(l.id)?'Unlike':'Like'}">${liked.has(l.id)?'♥':'♡'} ${l.lk}</button><button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div></div>`).join('');
   $('galGrid').querySelectorAll('.gcard').forEach(el=>{const l=GAL.list.find(x=>x.id===el.dataset.id);if(l)drawMini(el.querySelector('canvas'),l.rows)});
   $('galMore').classList.toggle('hide',!GAL.next)}
 function galSave(l){const ls=userLevels();let i=ls.findIndex(x=>x.rows.join()===l.rows.join());
@@ -2560,8 +2592,9 @@ function closeGallery(){$('gallery').classList.add('hide');$('menu').classList.r
 $('galOpen').addEventListener('click',openGallery);$('galBack').addEventListener('click',closeGallery);
 $('galRef').addEventListener('click',()=>galLoad(false));$('galMore').addEventListener('click',()=>galLoad(true));
 $('galIdB').addEventListener('click',async()=>{const o=$('galId');o.textContent='…';try{const au=await galAuth();o.textContent=au.uid+(GAL.admins.includes(au.uid)?' (admin)':'');try{await navigator.clipboard.writeText(au.uid);o.textContent+=' copied'}catch(e){}}catch(e){o.textContent='Couldn\'t reach the gallery.'}});
-$('galQ').addEventListener('input',galRender);$('galSize').addEventListener('change',galRender);$('galMine').addEventListener('click',()=>{GAL.mine=!GAL.mine;galRender()});
+$('galQ').addEventListener('input',galRender);$('galSort').addEventListener('change',()=>{galSort();galRender()});$('galSize').addEventListener('change',galRender);$('galMine').addEventListener('click',()=>{GAL.mine=!GAL.mine;galRender()});
 $('galGrid').addEventListener('click',async e=>{const b=e.target.closest('button[data-g]');if(!b)return;const id=b.closest('.gcard').dataset.id,l=GAL.list.find(x=>x.id===id);if(!l)return;const a=b.dataset.g;
+  if(a==='like'){galLike(l,b);return}
   if(a==='save'){galSave(l);galRender()}
   else if(a==='play'){mapIdx=galSave(l);saveLobby();closeGallery();$('rulesBox').open=true;$('err').textContent='';showNotice(`Arena set to "${allMaps()[mapIdx].n}". Press Play!`,-1);hostSend(performance.now(),true)}
   else if(a==='edit'){$('gallery').classList.add('hide');openEditor(false);edLoadLevel({rows:l.rows},l.n+' remix'.slice(0,Math.max(0,20-l.n.length)));edMsg(`Opened "${l.n}". Change it and save it as your own.`,'good')}
@@ -2952,7 +2985,7 @@ function applySnap(g){
     prevSh.delete(s[0])}
   for(const p of prevSh.values()){const x=num(p[1],0,W),y=num(p[2],0,H);if(p[7]===2)blastFx(x,y,0,.8);else sparkBurst(x,y,8,'#ffd27a');NET.shellObjs.delete(p[0])}
   if(Array.isArray(g.bn)&&(g.bn[0]|0)>0&&(g.bn[0]|0)!==NET.bnShown){NET.bnShown=g.bn[0]|0;showAnnounce(String(g.bn[1]),g.bn[2],g.bn[3])}
-  if(Array.isArray(g.kf))for(const e of g.kf){if(Array.isArray(e)&&(e[0]|0)>NET.kfShown){NET.kfShown=e[0]|0;const by=tanks.find(t=>t.slot===e[1]),v=tanks.find(t=>t.slot===e[2]);if(v)feed(by,v,num(e[3],0,999)|0,num(e[4],0,9)|0)}}
+  if(Array.isArray(g.kf))for(const e of g.kf){if(Array.isArray(e)&&(e[0]|0)>NET.kfShown){NET.kfShown=e[0]|0;const by=tanks.find(t=>t.slot===e[1]),v=tanks.find(t=>t.slot===e[2]);if(v)feed(by,v,num(e[3],0,999)|0,num(e[4],0,9)|0,e[5]===1)}}
   if(!P||g.st!==P.st){
     if(g.st==='o')showOver(g);else $('over').classList.add('hide');
     if(g.st==='w')guestRoundStats(g);else $('rres').classList.add('hide');
@@ -3116,7 +3149,7 @@ function learnShot(t){const L=LEARN;L.shots++;const f=nearestFoe(t);if(f&&los(t.
 function engineSound(){if(AU.ac&&AU.eng){const sp=tanks.reduce((a,t)=>a+(t.alive?Math.hypot(t.vx,t.vy):0),0);const n=sp/TUNE.speed;AU.eng.gain.setTargetAtTime(Math.min(.16,n*.06),AU.ac.currentTime,.1);AU.engOsc.frequency.setTargetAtTime(34+Math.min(26,n*12),AU.ac.currentTime,.2);AU.engF.frequency.setTargetAtTime(110+Math.min(160,n*70),AU.ac.currentTime,.2)}}
 const INGAME=['play','countdown','roundEnd','slowmo','matchEnd','net','resuming'];
 function overlays(){
-  const ing=INGAME.includes(state);
+  const ing=INGAME.includes(state);$('bPause').classList.toggle('hide',!(ing||state==='net')||touchLayout);
   if(wantTouchLayout()!==touchLayout)resize();
   const port=isTouchDev&&ing&&innerHeight>innerWidth;
   $('rotate').classList.toggle('hide',!port);
@@ -3139,6 +3172,7 @@ function chatSend(v){const text=cleanChat(v);if(!text||!NET.mode)return;const no
   if(NET.mode==='host'){const t=tanks.find(t=>t.human&&t.ctrl!=='Online');const i=slotCfg.findIndex(s=>s.c!=='Off'&&s.c!=='Online'&&!isBotC(s.c));hostChat(myChatName(),t?t.slot:i,text)}
   else{NET.chOut.push([++NET.chSeq,text]);if(NET.chOut.length>5)NET.chOut.shift();NET.sendT=0;showChat(myChatName(),NET.mySlot,text);NET.chMine=(NET.chMine||0)+1}}
 function chatOpen(on){$('chatBox').classList.toggle('hide',!on);if(on){$('chatQ').innerHTML=QUICK.map(q=>`<button class="ghost" data-q="${esc(q)}">${esc(q)}</button>`).join('');keys.clear();if(inMode!=='pad')setTimeout(()=>$('chatIn').focus(),0);else setTimeout(()=>{const b=$('chatQ').querySelector('button');if(b)uiFocus(b)},0)}else{$('chatIn').value='';$('chatIn').blur()}}
+$('bPause').addEventListener('click',()=>togglePause());
 $('bChat').addEventListener('click',()=>chatOpen($('chatBox').classList.contains('hide')));
 $('chatSend').addEventListener('click',()=>{chatSend($('chatIn').value);chatOpen(false)});
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chatSend(e.target.value);chatOpen(false)}else if(e.key==='Escape'){e.preventDefault();chatOpen(false)}e.stopPropagation()});
