@@ -102,7 +102,10 @@ kbd{font:700 12px "Chakra Petch",monospace;border:1px solid var(--line);border-b
 #edMsg{flex-basis:100%;font-size:13px;color:var(--dim);min-height:1.3em;padding:0 2px 2px}
 #edMsg.bad{color:#ff7a6a}#edMsg.good{color:#9fe08a}
 body.editing #tools,body.editing #hud,body.editing #hint{display:none}
-.tmove{display:none}body.istouch .tmove{display:flex}
+.tmove{display:none}body.istouch .tmove{display:inline-flex;align-items:center;justify-content:center}
+#playFab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:20;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+/* short screens (phones): Play, Continue and Rematch stay in reach at the bottom of the box instead of below the scroll */
+@media (max-height:560px){#rrBtns,#overBtns{position:sticky;bottom:calc(-1 * clamp(16px,3vw,30px));z-index:3;background:rgba(24,28,19,.97);margin-bottom:calc(-1 * clamp(16px,3vw,30px));padding:8px 0 calc(clamp(16px,3vw,30px));box-shadow:0 -10px 16px rgba(24,28,19,.9)}}
 #tlay{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(14,16,11,.92);border:1px solid var(--line);pointer-events:auto;z-index:6;white-space:nowrap;font-weight:700;font-size:14px}
 #tlay button{height:40px;padding:0 16px;font-size:15px}#tlay .go{margin:0;box-shadow:none}
 @media (max-height:520px),(max-width:700px){.edpaint{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}.edpaint>*{flex:none}#edTools button{padding:0 6px}}
@@ -366,6 +369,7 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
         <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
         <button class="go" id="start">Play</button>
       </div>
+      <button class="go hide" id="playFab" aria-label="Play">▶ Play</button>
       <div class="err" id="err"></div>
       <div class="online" id="online"><b>Play online</b><span class="note">Connecting…</span></div>
       <div class="lvshare hide" id="lvShareH"></div>
@@ -1416,7 +1420,7 @@ addEventListener('keydown',e=>{
   if(state!=='menu'&&!e.metaKey&&!e.ctrlKey&&!/^F\d/.test(e.code)&&e.code!=='Tab')e.preventDefault();
   else if(GAMEKEYS.has(e.code)&&state!=='menu')e.preventDefault();
   keys.add(e.code);initAudio();
-  if(e.code==='Escape'){if(!$('chatBox').classList.contains('hide')){chatOpen(false);return}if(!$('settings').classList.contains('hide')){closeSettings();return}togglePause()}
+  if(e.code==='Escape'){if(!$('chatBox').classList.contains('hide')){chatOpen(false);return}if(state!=='menu'&&subScreenBack())return;{const sc=uiScreen();if(sc&&!['menu','pause','rres','over','guest','gleave'].includes(sc.id)&&uiBack(sc))return}togglePause()}
   if(state==='rwait'&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')&&NET.mode!=='guest'&&!NET.qp){continueRound();return}
   if(e.code==='KeyP'&&!localUsesKey('KeyP')&&state!=='menu'){togglePause();return}
   if(e.code==='KeyT'&&NET.mode&&!localUsesKey('KeyT')){e.preventDefault();chatOpen(true);return}
@@ -2301,7 +2305,7 @@ $('edFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files
 addEventListener('paste',e=>{if(state!=='edit'||(e.target&&e.target.tagName==='INPUT'))return;const l=parseLevel(e.clipboardData&&e.clipboardData.getData('text'));if(!l)return;e.preventDefault();ED.hist.push(ED.rows.slice());edLoadLevel(l,l.n);edMsg(`Loaded "${l.n}" from the clipboard. Save it to add it to your arenas.`,'good')});
 $('edDel').addEventListener('click',()=>{const ls=userLevels();const i=ls.findIndex(l=>l.n===ED.name);if(i<0){edMsg(ls.length?'Pick one of your saved levels (★) in "Load a level" first, then press Delete level.':'You have no saved levels yet.','bad');return}
   if(!ED.delArm||performance.now()-ED.delArm>3000){ED.delArm=performance.now();$('edDel').textContent=`Delete "${ED.name}"?`;edMsg('Press again to delete it for good.','bad');return}
-  ls.splice(i,1);store.set('levels',ls);if(mapIdx>=allMaps().length)mapIdx=-1;saveLobby();edMsg(`Deleted "${ED.name}". The level stays open here until you load another one.`);ED.name=ED.name+' copy';edFill()});
+  ls.splice(i,1);store.set('levels',ls);{const gi=MAPS.length+i;if(mapIdx===gi)mapIdx=-1;else if(mapIdx>gi)mapIdx--}store.set('lvOff',(store.get('lvOff',[])||[]).filter(x=>x!=='u:'+ED.name));saveLobby();edMsg(`Deleted "${ED.name}". The level stays open here until you load another one.`);ED.name=ED.name+' copy';edFill()});
 // share links: the whole level packed into the link (run-length coded), so no server is needed
 const SITE='https://0vler.github.io/WW0/';
 function packLevel(name,rows){const inner=rows.slice(1,rows.length-1).map(r=>r.slice(1,r.length-1)).join('').replace(/#/g,'W').replace(/\./g,'-');
@@ -2412,7 +2416,8 @@ function startRound(){
   $('hint').classList.toggle('hide',isTouchDev);
 }
 // the round is decided: every shell still flying pops, so nobody dies after the winner is known
-function popShells(){if(!shells.length)return;for(const s of shells)sparkBurst(s.x,s.y,9,'#ffd27a',260);try{SFX.pop(shells[0].x)}catch(_){}shells.length=0}
+function popShells(){if(map&&map.fuse)map.fuse.fill(0);// lit explosives go out too
+  if(!shells.length)return;for(const s of shells)sparkBurst(s.x,s.y,9,'#ffd27a',260);try{SFX.pop(shells[0].x)}catch(_){}shells.length=0}
 function roundOver(){const al=tanks.filter(t=>t.alive);if(!cfg||!cfg.teams)return al.length<=1;return new Set(al.map(t=>t.team)).size<=1}
 function endRound(){store.set('learn',LEARN);recLast();
   const alive=tanks.filter(t=>t.alive);
@@ -2463,15 +2468,20 @@ function pause(on){
   if(on&&state!=='paused'){state0=state;state='paused';pAsk=-1;renderPausePlayers();if(NET.mode==='host'&&!NET.pausedByKey)notice(`${myChatName()} paused the game`);
     $('pCode').innerHTML=NET.mode==='host'?`<span>Game code <b style="letter-spacing:.08em">${esc(NET.code.slice(4).toUpperCase())}</b></span><button class="ghost" id="pCopy">Copy invite link</button>`:'';const pc=$('pCopy');if(pc)pc.onclick=()=>copyLink(pc);
     $('rres').classList.add('hide');$('pause').classList.remove('hide')}else if(!on&&state==='paused'){NET.pausedBy='';NET.pausedByKey='';$('pause').classList.add('hide');
+    if(!$('settings').classList.contains('hide')){$('settings').classList.add('hide');setFrom=null}if(!$('howto').classList.contains('hide')){$('howto').classList.add('hide');howFrom=null}if(TS.edit){store.set('touchPos',TPOS);TS.fromSet=false;touchMoveMode(false);$('pause').classList.add('hide')}
     if(state0==='rwait'){state='rwait';$('rres').classList.remove('hide')}
     else if(state0==='play'||state0==='slowmo'||state0==='countdown'){state='resuming';RES.to=state0;RES.t=3;RES.n=0}// 3, 2, 1 before the action starts again
     else state=state0}
 }
+// a screen opened from the pause menu (Settings, How to play, moving touch controls) is closed first: back to the pause menu, never straight into the game
+function subScreenBack(){if(!$('tlay').classList.contains('hide')){$('tlDone').click();return true}
+  if(!$('settings').classList.contains('hide')){closeSettings();return true}if(!$('howto').classList.contains('hide')){$('hDone').click();return true}return false}
 function togglePause(){
+  if(state!=='menu'&&state!=='edit'&&subScreenBack())return;
   if(NET.qp&&NET.mode==='host'){$('qpEsc').classList.toggle('hide');return}
   if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');$('gPause').classList.toggle('hide',!!NET.qp);renderGuestPlayers();$('gRules2').innerHTML=rulesHTML(NET.lastLb);const g=NET.prev,mineP=g&&g.st==='z'&&typeof g.pk==='string'&&myKeys().includes(g.pk);$('gPause').textContent=mineP?'Resume game':g&&g.st==='z'?'Paused':NET.pz?'Pause game':'Ask host to pause';$('gPause').dataset.r=mineP?'1':'';$('gPing').textContent=NET.rtt?`Connection to the host: ${Math.round(NET.rtt)} ms`:''}return}
   if(state==='paused')pause(false);else if(state==='resuming'){state=RES.to;pause(true)}else if(['play','countdown','roundEnd','slowmo','matchEnd','rwait'].includes(state))pause(true)}
-function toMenu(){state='menu';NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
+function toMenu(){state='menu';NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}if(TS.edit&&!TS.fromSet)touchMoveMode(false);{const back=$('qp').classList.contains('hide')?'menu':'qp';if(!$('settings').classList.contains('hide')){setFrom=back;$(back).classList.add('hide')}if(!$('howto').classList.contains('hide')){howFrom=back;$(back).classList.add('hide')}}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
 
 // ================= lobby =================
 // Each of the 4 slots is locked to its color. A slot is Off, a Player (with a control) or an AI (level + style).
@@ -3233,6 +3243,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.51','Dec 19','Bug fixes',['Settings or How to play opened from the pause menu no longer stay on screen when the game starts again','Escape (and the gamepad back button) closes any open screen first','Deleting a level in the editor no longer changes which arena is picked in the lobby','When the AI takes over your tank, its shots no longer count in your profile stats','Lit explosive blocks go out once the round is decided, so they can\'t kill the winner','Phones: a Play button stays in reach while you scroll the menu, and Continue / Rematch stay at the bottom of the screen','Pause menu buttons line up on phones']],
 ['0.50','Dec 17','More human bots',['Bots now play more like people, based on a recording of real matches: they fire into corners and lanes where they last saw you, aim more at where you are than where you are going, and sometimes forget their own shot can bounce back','Each bot level is still as hard as before (checked with bot-vs-bot tests)','Bots shoot while moving more','Play recorder: round results now include the final kill']],
 ['0.49','Dec 17','Quick play hosting',['Quick play picks the player with the best connection to everyone as the host','If the quick play host leaves or drops, another player takes over and the match carries on with the same scores (the unfinished round starts again)','Players test their connection to each other in the quick play lobby','Rounds end cleanly: shells still flying disappear once the round is decided']],
 ['0.48','Dec 17','Small changes',['Typing on phones works better','Music tweaks','Smarter power up choices','WARDEN: nothing to report. please move along.','A few things got harder']],
@@ -3327,6 +3338,9 @@ $('tlDone').addEventListener('click',()=>{store.set('touchPos',TPOS);touchMoveMo
 $('tlReset').addEventListener('click',()=>{delete TPOS[tKey()];store.set('touchPos',TPOS)});
 $('rrReady').addEventListener('click',()=>{if(NET.mode==='guest'){NET.rrReady=NET.rrReady===NET.rrRound?0:NET.rrRound;NET.sendT=0;rrQpShow(NET.lastRq,NET.rrReady===NET.rrRound&&NET.rrRound>0)}else{QPV.rrd=QPV.rrd===round?0:round;rrQpTick()}SFX.blip(1.2)});
 $('rrQLeave').addEventListener('click',()=>{$('rres').classList.add('hide');qpLeave()});
+// phones: when the Play button is scrolled out of sight, a floating Play button stays in reach
+{const fab=$('playFab'),io=new IntersectionObserver(es=>{for(const e of es)fab.classList.toggle('hide',e.isIntersecting)},{threshold:.6});io.observe($('start'));
+  fab.addEventListener('click',()=>{$('start').click();if(state==='menu'&&$('err').textContent)$('start').scrollIntoView({block:'center',behavior:'smooth'})})}
 $('quit').addEventListener('click',toMenu);$('rquit').addEventListener('click',()=>{$('rres').classList.add('hide');toMenu()});$('rrLeave').addEventListener('click',()=>{$('rres').classList.add('hide');forgetGame();leaveGame()});
 $('again').addEventListener('click',()=>{initAudio();startMatch()});
 $('toMenu').addEventListener('click',toMenu);
@@ -3701,11 +3715,12 @@ function rekey(a,b){if(a===b)return;slotCfg.forEach(s=>{if(s.peer===a)s.peer=b})
   if(NET.seenAt&&NET.seenAt.has(a)){NET.seenAt.delete(a)}}
 function aiTakeover(t,auto){const st=pick(Object.keys(STYLES));const key=t.ctrl==='Online'?t.peer:null;
   t.back=key?{key,auto,s:{c:'Online',peer:key,name:NAMES[t.slot]||gName(key),ctl:t.gctl||gCtl(key),team:t.team}}:{local:1,s:Object.assign({},cfg.slots[t.slot]),pad:t.pad,keys:t.keys};
+  t.back.pf=t.pf;t.pf=null;// the AI's shots don't count in the player's profile
   t.ctrl='Bot: Normal';t.human=false;t.bot=newBrain('Normal',st);t.label=st;
   if(cfg&&cfg.slots)cfg.slots[t.slot]={c:'Bot: Normal',style:st,team:cfg.slots[t.slot]&&cfg.slots[t.slot].team,back:t.back};hud()}
 function giveBack(t){const b=t.back;if(!b)return;
   if(b.key){t.ctrl='Online';t.peer=b.key;t.gctl=gCtl(b.key)||b.s.ctl||'';if(NET.info.get(b.key)&&NET.info.get(b.key).nm)NAMES[t.slot]=NET.info.get(b.key).nm}
-  else{t.ctrl=b.s.c;t.pad=b.pad;t.keys=b.keys}
+  else{t.ctrl=b.s.c;t.pad=b.pad;t.keys=b.keys;if(b.pf)t.pf=b.pf}
   t.human=true;t.bot=null;delete t.label;t.back=null;t.fcSeen=null;if(cfg&&cfg.slots)cfg.slots[t.slot]=Object.assign({},b.s,b.key?{peer:b.key,ctl:t.gctl}:{});hud()}
 function giveTo(t,k){// a friend who is watching takes over this AI tank
   const old=tankOfKey(k);if(old)return;t.ctrl='Online';t.peer=k;t.gctl=gCtl(k);t.human=true;t.bot=null;delete t.label;t.back=null;t.fcSeen=null;NAMES[t.slot]=gName(k)==='A friend'?'':gName(k);
@@ -4229,7 +4244,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>
