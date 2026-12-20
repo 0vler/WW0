@@ -54,15 +54,17 @@ const maxHp=()=>!cfg?3:cfg.vm==='boats'&&cfg.hp>1?Math.ceil(cfg.hp*1.5):cfg.hp;
 function boatCrash(t,dx,dy,vx0,vy0){const d=Math.hypot(dx,dy);if(d<.01)return;const nx=dx/d,ny=dy/d,vn=vx0*nx+vy0*ny;if(vn>=0)return;
   const imp=-vn,sp=vk(t).speed()*spdK(t),vn1=t.vx*nx+t.vy*ny;t.vx+=(-.35*vn-vn1)*nx;t.vy+=(-.35*vn-vn1)*ny;// bounce back at a third of the speed it hit with
   if(imp>40)for(let i=0;i<Math.min(10,imp/14);i++)parts.push({k:'wake',a:rnd(0,3),x:t.x-nx*22+rnd(-8,8),y:t.y-ny*22+rnd(-8,8),vx:nx*rnd(20,70)+rnd(-30,30),vy:ny*rnd(20,70)+rnd(-30,30),life:rnd(.5,.9),age:0,r:rnd(3,6),g:12});
-  if(imp>sp*.55&&state==='play'&&!(t.crashT>SIMT)){t.crashT=SIMT+.7;damage(t,{x:t.x-nx*vk(t).radius(),y:t.y-ny*vk(t).radius(),vx:nx,vy:ny,owner:t,b:0,age:0,ram:1},t,1)}}
-// boats bumping boats: they trade momentum; a hard hit hurts both, the one hit hurts more when the rammer was going fast
+  if(imp>sp*.55&&state==='play'&&!(t.crashT>SIMT)){t.crashT=SIMT+.7;addShake(.12)}}// hitting walls and rocks never hurts a boat, it just bounces
+// boats bumping boats: they trade momentum. Only a bow (front) hurts: front into a side hurts the one hit, front into front hurts both
+const bowHit=(t,dx,dy)=>Math.cos(t.ang)*dx+Math.sin(t.ang)*dy>.72;// is the other boat (direction dx,dy) in front of this one's bow?
 function boatBump(t,o,nx,ny){// n points from o to t
   const cl=(t.vx-o.vx)*-nx+(t.vy-o.vy)*-ny;if(cl<=0)return;const j=cl*.65;t.vx+=nx*j;t.vy+=ny*j;o.vx-=nx*j;o.vy-=ny*j;
   const sp=Math.max(vk(t).speed()*spdK(t),vk(o).speed()*spdK(o));if(cl<sp*.5||state!=='play'||t.ramT>SIMT||o.ramT>SIMT)return;
-  t.ramT=o.ramT=SIMT+.8;const at=t.vx*-nx+t.vy*-ny,ao=o.vx*nx+o.vy*ny,ram=at>=ao?t:o,vic=ram===t?o:t,s=ram===t?1:-1;
-  const shellOf=(by,tg)=>({x:(t.x+o.x)/2,y:(t.y+o.y)/2,vx:(tg===o?-nx:nx)*s*s,vy:(tg===o?-ny:ny)*s*s,owner:by,b:0,age:0,ram:1});
-  if(canHurt({owner:ram},vic)){damage(vic,shellOf(ram,vic),ram,cl>sp*.85?2:1);if(ram.alive)damage(ram,shellOf(vic,ram),vic,1)}
-  addShake(.25)}
+  const tb=bowHit(t,-nx,-ny),ob=bowHit(o,nx,ny);t.ramT=o.ramT=SIMT+.8;addShake(.25);if(!tb&&!ob)return;// side scrapes do nothing
+  const shellOf=(by,tg)=>({x:(t.x+o.x)/2,y:(t.y+o.y)/2,vx:tg===o?-nx:nx,vy:tg===o?-ny:ny,owner:by,b:0,age:0,ram:1});
+  const hurt=(by,tg,n)=>{if(tg.alive&&canHurt({owner:by},tg))damage(tg,shellOf(by,tg),by,n)};
+  if(tb&&ob){hurt(t,o,1);hurt(o,t,1)}// head on: both take a hit
+  else if(tb)hurt(t,o,cl>sp*.85?2:1);else hurt(o,t,cl>sp*.85?2:1)}
 // a fast boat's wake pushes nearby boats away a little
 function boatWake(t,dt){const v=Math.hypot(t.vx,t.vy),sp=vk(t).speed()*spdK(t),k=(v/sp-.45)/.55;if(k<=0)return;
   for(const o of tanks){if(o===t||!o.alive||!vk(o).wake)continue;const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>95||d<1)continue;const f=170*k*(1-d/95)*dt;o.vx+=dx/d*f;o.vy+=dy/d*f}}

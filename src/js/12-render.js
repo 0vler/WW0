@@ -182,7 +182,8 @@ function render(){
   drawPickups(ctx);
   tanks.forEach(t=>{if(t.alive)drawTank(ctx,t)});
   tanks.forEach(t=>drawShieldFx(ctx,t));
-  if(cfg&&cfg.vm==='boats')for(const t of tanks){if(NET.mode==='guest'){if(t.slot===NET.mySlot)drawGunLag(ctx,t,NET.myAim)}else if(t.human&&t.ctrl!=='Online')drawGunLag(ctx,t,t.aimWant)}
+  if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=g?NET.myAim:t.aimWant;drawGunLag(ctx,t,aim);
+    if(t.alive&&aim!=null&&gunOff(t,aim)&&(g?GUEST_CTL[NET.ctlIdx]:t.ctrl)==='Gamepad')drawTouchPtr(ctx,t,aim)}// gamepad players also see where they are trying to aim while the gun catches up
   ctx.globalCompositeOperation='lighter';tanks.forEach(t=>{if(t.alive&&t.spawnT<1.1)drawSpawn(ctx,t)});ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   drawFindMe(ctx);
   ctx.drawImage(wallL,0,0,W,H);

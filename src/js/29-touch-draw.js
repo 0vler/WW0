@@ -1,5 +1,5 @@
 // ---- touch controls drawing ----
-function drawTouchPtr(g,t){const a=NET.mode==='guest'&&NET.myAim!=null?NET.myAim:t.tur,d=100,x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;
+function drawTouchPtr(g,t,aa){const a=aa!=null?aa:NET.mode==='guest'&&NET.myAim!=null?NET.myAim:vk(t).gate&&t.aimWant!=null?t.aimWant:t.tur,d=100,x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;
   g.save();g.translate(x,y);g.lineCap='round';for(const [w,c] of [[5,'rgba(0,0,0,.45)'],[2.2,t.col.l]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(0,0,8,0,7);
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(dx*12,dy*12);g.lineTo(dx*16,dy*16)}g.stroke()}
   g.fillStyle=t.col.l;g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore()}
