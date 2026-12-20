@@ -68,7 +68,7 @@ function applySnap(g){
     prevSh.delete(s[0])}
   for(const p of prevSh.values()){const x=num(p[1],0,W),y=num(p[2],0,H);if(p[7]===2)blastFx(x,y,0,.8);else sparkBurst(x,y,8,'#ffd27a');NET.shellObjs.delete(p[0])}
   if(Array.isArray(g.bn)&&(g.bn[0]|0)>0&&(g.bn[0]|0)!==NET.bnShown){NET.bnShown=g.bn[0]|0;showAnnounce(String(g.bn[1]),g.bn[2],g.bn[3])}
-  if(Array.isArray(g.kf))for(const e of g.kf){if(Array.isArray(e)&&(e[0]|0)>NET.kfShown){NET.kfShown=e[0]|0;const by=tanks.find(t=>t.slot===e[1]),v=tanks.find(t=>t.slot===e[2]);if(v)feed(by,v,num(e[3],0,999)|0,num(e[4],0,9)|0,e[5]===1,e[6]===1);guestPfFeed(e)}}
+  if(Array.isArray(g.kf))for(const e of g.kf){if(Array.isArray(e)&&(e[0]|0)>NET.kfShown){NET.kfShown=e[0]|0;const by=tanks.find(t=>t.slot===e[1]),v=tanks.find(t=>t.slot===e[2]);if(v)feed(by,v,num(e[3],0,999)|0,num(e[4],0,9)|0,e[5]===1,e[6]===2?2:e[6]===1);guestPfFeed(e)}}
   if(!P||g.st!==P.st){
     if(g.st==='c')guestPfStart(g);
     if(g.st==='o'){showOver(g);guestPfMatch(g)}else $('over').classList.add('hide');
