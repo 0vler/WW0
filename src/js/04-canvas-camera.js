@@ -24,12 +24,8 @@ function blindState(){if(!cfg||!cfg.blind||!(INGAME.includes(state)||state==='pa
 function blindViewer(){const b=blindState();return b&&b.full?b.v:null}
 function blindRay(x,y,a,max=2400){const ca=Math.cos(a),sa=Math.sin(a);let d=0,hit=-1;for(;d<max;d+=5){const px=x+ca*d,py=y+sa*d,cx=(px/CELL)|0,cy=(py/CELL)|0;if(cx<0||cy<0||cx>=GW||cy>=GH)break;const c=cy*GW+cx,v=map.grid[c];
     if(v===T_WALL||v===T_BLOCK){hit=c;break}if(v===T_SHAPE&&polyHit(px,py,.5,shapePts(map.shp[c],cx*CELL,cy*CELL))){hit=c;break}}return [x+ca*d,y+sa*d,hit]}
-function blindSeesPt(v,x,y,r=0){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+r)return d<CELL*.7||los(v.x,v.y,x,y,0);return Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half*.85&&los(v.x,v.y,x,y,0)}
-// is any part of tank o in view? (center, both sides, and for boats bow and stern) -> it shows the moment its edge enters the lit cone
-function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;const pts=[[o.x,o.y]],a=Math.atan2(o.y-v.y,o.x-v.x)+Math.PI/2,r=vk(o).radius()*.9;
-  pts.push([o.x+Math.cos(a)*r,o.y+Math.sin(a)*r],[o.x-Math.cos(a)*r,o.y-Math.sin(a)*r]);if(vk(o).cap){const e=capEnds(o);pts.push([e[0],e[1]],[e[2],e[3]])}
-  for(const [x,y] of pts){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+12){if(d<CELL*.7||los(v.x,v.y,x,y,0))return true;continue}
-    if(Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half&&los(v.x,v.y,x,y,0))return true}return false}// a tank half out from behind a wall counts as seen
+function blindSeesPt(v,x,y,r=0){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+r)return d<14||los(v.x,v.y,x,y,0);/* close up still needs a clear line: a player on the far side of a thin wall stays hidden */return Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half*.85&&los(v.x,v.y,x,y,0)}
+function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;return blindSeesPt(v,o.x,o.y,10)}
 // a sharp-edged mask with no blur (blur looks different on every browser): the cone fades out at its sides in steps
 function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.height!==Math.ceil(H/Q)){m.width=Math.ceil(W/Q);m.height=Math.ceil(H/Q)}const c=m.getContext('2d');
   c.setTransform(1/Q,0,0,1/Q,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);

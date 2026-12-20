@@ -930,12 +930,8 @@ function blindState(){if(!cfg||!cfg.blind||!(INGAME.includes(state)||state==='pa
 function blindViewer(){const b=blindState();return b&&b.full?b.v:null}
 function blindRay(x,y,a,max=2400){const ca=Math.cos(a),sa=Math.sin(a);let d=0,hit=-1;for(;d<max;d+=5){const px=x+ca*d,py=y+sa*d,cx=(px/CELL)|0,cy=(py/CELL)|0;if(cx<0||cy<0||cx>=GW||cy>=GH)break;const c=cy*GW+cx,v=map.grid[c];
     if(v===T_WALL||v===T_BLOCK){hit=c;break}if(v===T_SHAPE&&polyHit(px,py,.5,shapePts(map.shp[c],cx*CELL,cy*CELL))){hit=c;break}}return [x+ca*d,y+sa*d,hit]}
-function blindSeesPt(v,x,y,r=0){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+r)return d<CELL*.7||los(v.x,v.y,x,y,0);return Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half*.85&&los(v.x,v.y,x,y,0)}
-// is any part of tank o in view? (center, both sides, and for boats bow and stern) -> it shows the moment its edge enters the lit cone
-function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;const pts=[[o.x,o.y]],a=Math.atan2(o.y-v.y,o.x-v.x)+Math.PI/2,r=vk(o).radius()*.9;
-  pts.push([o.x+Math.cos(a)*r,o.y+Math.sin(a)*r],[o.x-Math.cos(a)*r,o.y-Math.sin(a)*r]);if(vk(o).cap){const e=capEnds(o);pts.push([e[0],e[1]],[e[2],e[3]])}
-  for(const [x,y] of pts){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+12){if(d<CELL*.7||los(v.x,v.y,x,y,0))return true;continue}
-    if(Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half&&los(v.x,v.y,x,y,0))return true}return false}// a tank half out from behind a wall counts as seen
+function blindSeesPt(v,x,y,r=0){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+r)return d<14||los(v.x,v.y,x,y,0);/* close up still needs a clear line: a player on the far side of a thin wall stays hidden */return Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half*.85&&los(v.x,v.y,x,y,0)}
+function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;return blindSeesPt(v,o.x,o.y,10)}
 // a sharp-edged mask with no blur (blur looks different on every browser): the cone fades out at its sides in steps
 function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.height!==Math.ceil(H/Q)){m.width=Math.ceil(W/Q);m.height=Math.ceil(H/Q)}const c=m.getContext('2d');
   c.setTransform(1/Q,0,0,1/Q,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
@@ -2340,7 +2336,7 @@ function render(){
   ctx.globalAlpha=1;
   if(cfg&&cfg.teams)tanks.forEach(t=>{if(t.alive&&TEAM_C[t.team]){ctx.globalAlpha=.85;ctx.strokeStyle=TEAM_C[t.team].c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t.x,t.y,31,0,7);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=TEAM_C[t.team].c;ctx.fill();ctx.globalAlpha=1}});
   drawPickups(ctx);
-  {const B0=blindState(),bv0=B0&&B0.full?B0.v:null;tanks.forEach(t=>{if(t.alive&&(!bv0||blindSees(bv0,t)))drawTank(ctx,t)})}// Blind: tanks you can't see aren't drawn at all
+  tanks.forEach(t=>{if(t.alive)drawTank(ctx,t)});
   tanks.forEach(t=>drawShieldFx(ctx,t));
   if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=frozenAim(t,g?NET.myAim:t.aimWant);drawGunLag(ctx,t,aim);
     if(t.alive&&aim!=null&&gunOff(t,aim)&&(g?GUEST_CTL[NET.ctlIdx]:t.ctrl)==='Gamepad')drawTouchPtr(ctx,t,aim)}// gamepad players also see where they are trying to aim while the gun catches up
@@ -3485,6 +3481,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.63','Dec 20','Blind close-up fix',['Blind: name tags and effects fade out smoothly again, like before','Blind: a player right behind a thin wall stays hidden, even when very close']],
 ['0.62','Dec 20','Bow waves, ripples, sinking',['Boats throw a wispy V of spray out to the sides of the nose','The water has small rings that spread and fade, like real ripples','Boats blow up with a splash, then slowly sink','Blind: other players show the moment any part of them comes into view','Blind: bots can no longer see farther than your own screen shows, and guess less well where you are','Boat bots react slower, aim sloppier, dodge less and cruise below full speed (more so on easier levels)','Aim pointer and red gun line stay still while the game is paused']],
 ['0.61','Dec 20','Blind fixes and boat polish',['Blind: players behind walls stay hidden, and only the actual shape of half and slanted blocks lights up','Calmer water that shimmers in place instead of sliding','Reversing boats leave their wake from the front','Bow spray only shows when going forward, as two thin curls','Rapid fire kicks back less, boats much less','Slimmer plane picture on the Planes card']],
 ['0.60','Dec 20','Boat rules and fixes',['Each mode has its own rules box: Boat rules adds Ramming (Off/On/Strong), Waves and Gun speed, and remembers its own power up picks','Profile stats are kept separately for Tanks and Boats','Boat hitbox now matches the hull: longer and a little narrower','Pulling straight back on a boat brakes and reverses instead of spinning you around','Speed power up gives boats much quicker acceleration','The water ripples and moves, and boat wakes are smooth for everyone','Online: boats no longer look like they drive sideways for other players','Online: kicking one copy of a friend who joined twice no longer kicks both']],
