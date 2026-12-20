@@ -195,7 +195,7 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
@@ -248,6 +248,7 @@ function guestPeersChange(){
   const me=NET.room.peers().find(p=>p.isMe&&p.sameTab);NET.myPeer=me?me.peer:null;
   if(h.presence===NET.lastHP)return;NET.lastHP=h.presence;
   const lb=h.presence.lb,g=h.presence.g;
+  if(lb&&Array.isArray(lb.pg))NET.pg=lb.pg;
   if(lb&&typeof lb.vm==='number'){const hv=lb.vm===1?'boats':'tanks';if(NET.hostVm!==hv){NET.hostVm=hv;musRefresh()}}// lobby music follows the host's mode
   {const av=g&&g.aim!=null?g.aim:lb&&lb.aim!=null?lb.aim:1;const was=NET.aim;NET.aim=av!==0;if(was!==NET.aim)renderGuestCtl()}
   const mk=myKeys();
@@ -329,3 +330,20 @@ function leaveGame(msg){
   if(!wasHost||state==='menu'){toMenu()}
   renderOnline();if(msg)$('err').textContent=msg;
 }
+
+// ---- bad connection warnings: a signal icon over laggy players, and a note saying whose internet it is ----
+const NETBAD_MS=230;
+function netHealth(){const bad=new Set();let msg='';
+  if(NET.mode==='host'){const on=tanks.filter(t=>t.ctrl==='Online');const isBad=t=>{const i=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return (i.rt|0)>NETBAD_MS||(sa&&Date.now()-sa>1500)};
+    const b=on.filter(isBad);b.forEach(t=>bad.add(t.slot));
+    if(on.length>=2&&b.length===on.length)msg='Your connection looks slow: every online player is lagging';
+    else if(b.length)msg=b.map(t=>pname(t.slot)).join(', ')+(b.length>1?' have':' has')+' a slow connection'}
+  else if(NET.mode==='guest'){const pg=Array.isArray(NET.pg)?NET.pg:[];for(const e of pg)if(Array.isArray(e)&&((e[1]|0)>NETBAD_MS||(e[2]|0)>15))bad.add(e[0]|0);
+    const silent=NET.snaps&&NET.snaps.length?performance.now()-NET.snaps[NET.snaps.length-1].t>1200:false;
+    const mine=(NET.rtt|0)>NETBAD_MS||silent||(NET.gapDev||0)>60;if(mine&&NET.mySlot>=0)bad.add(NET.mySlot);
+    const others=pg.filter(e=>Array.isArray(e)&&e[0]!==NET.mySlot);
+    if(mine){if(others.length&&others.every(e=>bad.has(e[0]|0)))msg="The host's connection looks slow (everyone is lagging)";else if(others.length)msg='Your connection looks slow (other players are fine)';else msg='Slow connection to the host'}}
+  NET.bad=bad;return msg}
+function netWarnTick(){const el=$('netWarn');if(!el)return;const on=NET.mode&&(INGAME.includes(state)||state==='paused'||state==='rwait'||state==='gwait');const m=on?netHealth():'';
+  if(!on)NET.bad=new Set();el.textContent=m?'📶 '+m:'';el.classList.toggle('hide',!m)}
+setInterval(netWarnTick,500);

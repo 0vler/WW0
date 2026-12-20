@@ -326,6 +326,7 @@ body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140
 @keyframes vflash{0%{opacity:.75}100%{opacity:0}}
 .pfvm{padding:4px 0 10px!important}
 body:not(.vm-boats) #rGrid .opt.bo{display:none!important}
+#netWarn{position:absolute;left:50%;bottom:calc(14px * var(--k,1));transform:translateX(-50%);z-index:61;pointer-events:none;background:rgba(40,12,8,.88);border:1px solid #ff5a4a;color:#ffd7cf;border-radius:9px;padding:5px 12px;font:700 calc(13px * var(--k,1)) "Chakra Petch",sans-serif;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -334,7 +335,7 @@ body:not(.vm-boats) #rGrid .opt.bo{display:none!important}
   <div id="hud"></div>
   <div id="feed"></div>
   <div id="banner" class="off"></div><div id="bobWin" class="off"></div>
-  <div id="toasts" aria-live="polite"></div>
+  <div id="toasts" aria-live="polite"></div><div id="netWarn" class="hide" role="status"></div>
   <div id="padCur" class="hide"></div><div id="padHint" class="hide"></div>
   <div id="hint" class="hide"><span class="hint-kb">Esc or P to pause</span><span class="hint-pad"><span class="gp" data-k="st"></span>pause · <span class="gp" data-k="sel"></span>chat</span></div>
   <div id="tools">
@@ -2337,6 +2338,7 @@ function drawTags(g,t){// health and name, drawn above the walls so they never h
     drawPuIcon(g,t.pu.k,ix,2,9);
     if(t.pu.n!=null){g.font='700 10px "Chakra Petch",sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText('×'+t.pu.n,ix+10,7)}
     else if(t.pu.t!=null){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.arc(ix,2,11.5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(t.pu.t/t.pu.T,0,1));g.stroke()}}
+  if(NET.bad&&NET.bad.has(t.slot)){const ix=tot/2+(t.pu?32:14);g.fillStyle='#ff5a4a';for(let i=0;i<3;i++){g.globalAlpha=i<1?1:.3;g.fillRect(ix+i*4,6-i*3-3,3,3+i*3)}g.globalAlpha=1}// laggy connection
   if(t.dz>0){const ix=-tot/2-(SYM_ON?30:15);g.save();g.translate(ix,2);g.rotate(performance.now()/160);drawPuIcon(g,'dizzy',0,0,9);g.restore()}
   g.font='700 11px "Chakra Petch",sans-serif';g.textAlign='center';g.fillStyle=C.l;g.globalAlpha=.85;
   g.fillText(fitText(g,t.tag!=null?t.tag:tagOf(t),TAG_MAXW),0,-8);
@@ -2488,7 +2490,7 @@ function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0]
 function openEditor(keep){
   if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){setDims(d.rows[0].length,d.rows.length);ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:'';ED.vm=d.vm==='boats'?'boats':'tanks'}else{setDims(32,18);ED.rows=blankRows();ED.name='';ED.vm=VMODE}}
   else setDims(ED.rows[0].length,ED.rows.length);
-  ED.z=1;state='edit';['menu','over','pause'].forEach(id=>$(id).classList.add('hide'));$('editor').classList.remove('hide');document.body.classList.add('editing');
+  ED.z=1;state='edit';pickups=[];shells=[];parts=[];['menu','over','pause'].forEach(id=>$(id).classList.add('hide'));$('editor').classList.remove('hide');document.body.classList.add('editing');
   edFill();resize();edRebuild()}
 function closeEditor(){$('editor').classList.add('hide');document.body.classList.remove('editing');state='menu';$('menu').classList.remove('hide');map=null;renderLobby();resize()}
 function okRows(r){return !!sizeOf(r)&&r.every(x=>LV_RE.test(x))}
@@ -2732,7 +2734,7 @@ function togglePause(){
   if(NET.qp&&NET.mode==='host'){$('qpEsc').classList.toggle('hide');return}
   if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');$('gPause').classList.toggle('hide',!!NET.qp);renderGuestPlayers();$('gRules2').innerHTML=rulesHTML(NET.lastLb);const g=NET.prev,mineP=g&&g.st==='z'&&typeof g.pk==='string'&&myKeys().includes(g.pk);$('gPause').textContent=mineP?'Resume game':g&&g.st==='z'?'Paused':NET.pz?'Pause game':'Ask host to pause';$('gPause').dataset.r=mineP?'1':'';$('gPing').textContent=NET.rtt?`Connection to the host: ${Math.round(NET.rtt)} ms`:''}return}
   if(state==='paused')pause(false);else if(state==='resuming'){state=RES.to;pause(true)}else if(['play','countdown','roundEnd','slowmo','matchEnd','rwait'].includes(state))pause(true)}
-function toMenu(){state='menu';NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}if(TS.edit&&!TS.fromSet)touchMoveMode(false);{const back=$('qp').classList.contains('hide')?'menu':'qp';if(!$('settings').classList.contains('hide')){setFrom=back;$(back).classList.add('hide')}if(!$('howto').classList.contains('hide')){howFrom=back;$(back).classList.add('hide')}}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
+function toMenu(){state='menu';NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];pickups=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}if(TS.edit&&!TS.fromSet)touchMoveMode(false);{const back=$('qp').classList.contains('hide')?'menu':'qp';if(!$('settings').classList.contains('hide')){setFrom=back;$(back).classList.add('hide')}if(!$('howto').classList.contains('hide')){howFrom=back;$(back).classList.add('hide')}}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
 
 // ================= lobby =================
 // Each of the 4 slots is locked to its color. A slot is Off, a Player (with a control) or an AI (level + style).
@@ -3511,6 +3513,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.66','Dec 20','Connection warnings',['Online: a red signal icon shows over players with a slow connection, and a note says whose internet it is (yours, the host\'s, or another player\'s)','Health power ups can be picked up at full health: they show "Full" and do nothing, so you still find out what a mystery power up was','Power ups left on the field no longer show up in the level editor or menu']],
 ['0.65','Dec 20','Bug fixes',['The ground always matches the mode: no more tank ground with ripples, or water without them, after switching Tanks/Boats','Level editor on phones and iPads: one finger always places blocks (a lost touch could make it think two fingers were down and pan or zoom)','Menu music starts on your first tap anywhere, instead of waiting for a match']],
 ['0.64','Dec 20','Boat music and sounds',['Boats have their own music: Harbor on the menu, Tide, Squall and Reef in battle, and Storm when a round gets close. Rolling sea rhythm, squeezebox lead and waves washing underneath','Music follows the mode you pick, and online guests hear the host\'s mode','Boat sounds: water rushing past the hull, splashes as you cruise, wood and water when you hit walls, a heavy crunch when ramming, a big splash and bubbles when a boat sinks, and shells plop into the water','Removed the dot on the boat\'s nose']],
 ['0.63','Dec 20','Blind close-up fix',['Blind: name tags and effects fade out smoothly again, like before','Blind: a player right behind a thin wall stays hidden, even when very close']],
@@ -4082,7 +4085,7 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
@@ -4135,6 +4138,7 @@ function guestPeersChange(){
   const me=NET.room.peers().find(p=>p.isMe&&p.sameTab);NET.myPeer=me?me.peer:null;
   if(h.presence===NET.lastHP)return;NET.lastHP=h.presence;
   const lb=h.presence.lb,g=h.presence.g;
+  if(lb&&Array.isArray(lb.pg))NET.pg=lb.pg;
   if(lb&&typeof lb.vm==='number'){const hv=lb.vm===1?'boats':'tanks';if(NET.hostVm!==hv){NET.hostVm=hv;musRefresh()}}// lobby music follows the host's mode
   {const av=g&&g.aim!=null?g.aim:lb&&lb.aim!=null?lb.aim:1;const was=NET.aim;NET.aim=av!==0;if(was!==NET.aim)renderGuestCtl()}
   const mk=myKeys();
@@ -4216,6 +4220,23 @@ function leaveGame(msg){
   if(!wasHost||state==='menu'){toMenu()}
   renderOnline();if(msg)$('err').textContent=msg;
 }
+
+// ---- bad connection warnings: a signal icon over laggy players, and a note saying whose internet it is ----
+const NETBAD_MS=230;
+function netHealth(){const bad=new Set();let msg='';
+  if(NET.mode==='host'){const on=tanks.filter(t=>t.ctrl==='Online');const isBad=t=>{const i=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return (i.rt|0)>NETBAD_MS||(sa&&Date.now()-sa>1500)};
+    const b=on.filter(isBad);b.forEach(t=>bad.add(t.slot));
+    if(on.length>=2&&b.length===on.length)msg='Your connection looks slow: every online player is lagging';
+    else if(b.length)msg=b.map(t=>pname(t.slot)).join(', ')+(b.length>1?' have':' has')+' a slow connection'}
+  else if(NET.mode==='guest'){const pg=Array.isArray(NET.pg)?NET.pg:[];for(const e of pg)if(Array.isArray(e)&&((e[1]|0)>NETBAD_MS||(e[2]|0)>15))bad.add(e[0]|0);
+    const silent=NET.snaps&&NET.snaps.length?performance.now()-NET.snaps[NET.snaps.length-1].t>1200:false;
+    const mine=(NET.rtt|0)>NETBAD_MS||silent||(NET.gapDev||0)>60;if(mine&&NET.mySlot>=0)bad.add(NET.mySlot);
+    const others=pg.filter(e=>Array.isArray(e)&&e[0]!==NET.mySlot);
+    if(mine){if(others.length&&others.every(e=>bad.has(e[0]|0)))msg="The host's connection looks slow (everyone is lagging)";else if(others.length)msg='Your connection looks slow (other players are fine)';else msg='Slow connection to the host'}}
+  NET.bad=bad;return msg}
+function netWarnTick(){const el=$('netWarn');if(!el)return;const on=NET.mode&&(INGAME.includes(state)||state==='paused'||state==='rwait'||state==='gwait');const m=on?netHealth():'';
+  if(!on)NET.bad=new Set();el.textContent=m?'📶 '+m:'';el.classList.toggle('hide',!m)}
+setInterval(netWarnTick,500);
 // ---- guest side: send controls, show the host's game ----
 function guestInputTick(){
   const me=tanks.find(t=>t.slot===NET.mySlot);
@@ -4451,7 +4472,7 @@ function spawnPickups(){const on=PU_KEYS.filter(k=>!(cfg.puOff||[]).includes(k))
 function updatePickups(dt){if(!cfg||!cfg.pu)return;const R=PU_RATE[cfg.pu];
   puT-=dt;if(puT<=0){puT=R.every*rnd(.8,1.2);if(pickups.length<R.max)spawnPickups()}
   for(const p of pickups){p.age+=dt;if(p.age>22){p.gone=true;parts.push({k:'flash',x:p.x,y:p.y,life:.15,age:0,r:30});continue}
-    for(const t of tanks){if(!t.alive||Math.hypot(t.x-p.x,t.y-p.y)>vk(t).radius()+16)continue;if(p.k==='repair'&&t.hp>=maxHp())continue;if(t.bob&&p.k==='laser'&&!cfg.mys)continue;grab(t,p.k);p.gone=true;break}}
+    for(const t of tanks){if(!t.alive||Math.hypot(t.x-p.x,t.y-p.y)>vk(t).radius()+16)continue;if(t.bob&&p.k==='laser'&&!cfg.mys)continue;if(p.k==='repair'&&t.hp>=maxHp()){p.gone=true;parts.push({k:'text',x:t.x,y:t.y-50,vx:0,vy:-60,life:.9,age:0,s:'Full',c:PU.repair.c});SFX.pick(t.x,.9);break}/* full health: you still pick it up (so you learn what it was), it just does nothing */grab(t,p.k);p.gone=true;break}}
   pickups=pickups.filter(p=>!p.gone)}
 function grab(t,k){recEv('P',t.slot,k);const D=PU[k];
   if(D.trap){// Bamboozled: controls flip for a while; it doesn't take the power up you hold

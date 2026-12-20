@@ -159,6 +159,7 @@ function drawTags(g,t){// health and name, drawn above the walls so they never h
     drawPuIcon(g,t.pu.k,ix,2,9);
     if(t.pu.n!=null){g.font='700 10px "Chakra Petch",sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText('×'+t.pu.n,ix+10,7)}
     else if(t.pu.t!=null){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.arc(ix,2,11.5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(t.pu.t/t.pu.T,0,1));g.stroke()}}
+  if(NET.bad&&NET.bad.has(t.slot)){const ix=tot/2+(t.pu?32:14);g.fillStyle='#ff5a4a';for(let i=0;i<3;i++){g.globalAlpha=i<1?1:.3;g.fillRect(ix+i*4,6-i*3-3,3,3+i*3)}g.globalAlpha=1}// laggy connection
   if(t.dz>0){const ix=-tot/2-(SYM_ON?30:15);g.save();g.translate(ix,2);g.rotate(performance.now()/160);drawPuIcon(g,'dizzy',0,0,9);g.restore()}
   g.font='700 11px "Chakra Petch",sans-serif';g.textAlign='center';g.fillStyle=C.l;g.globalAlpha=.85;
   g.fillText(fitText(g,t.tag!=null?t.tag:tagOf(t),TAG_MAXW),0,-8);

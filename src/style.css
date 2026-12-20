@@ -314,3 +314,4 @@ body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140
 @keyframes vflash{0%{opacity:.75}100%{opacity:0}}
 .pfvm{padding:4px 0 10px!important}
 body:not(.vm-boats) #rGrid .opt.bo{display:none!important}
+#netWarn{position:absolute;left:50%;bottom:calc(14px * var(--k,1));transform:translateX(-50%);z-index:61;pointer-events:none;background:rgba(40,12,8,.88);border:1px solid #ff5a4a;color:#ffd7cf;border-radius:9px;padding:5px 12px;font:700 calc(13px * var(--k,1)) "Chakra Petch",sans-serif;white-space:nowrap}
