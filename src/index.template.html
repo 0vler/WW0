@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="WW0"><meta name="theme-color" content="#0d0f0a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>WW0</title>
+<meta name="claude:search" content="WW0 is a top-down 2D tank party game played in the browser. Up to four tanks, driven by people on one keyboard, gamepads or bots with different personalities, fight in walled arenas with ricocheting shells. It looks like a lit tabletop battlefield with glowing shells, smoke and sparks, in the spirit of classic arcade tank games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="hud"></div>
+  <div id="feed"></div>
+  <div id="banner" class="off"></div><div id="bobWin" class="off"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="padCur" class="hide"></div><div id="padHint" class="hide"></div>
+  <div id="hint" class="hide"><span class="hint-kb">Esc or P to pause</span><span class="hint-pad"><span class="gp" data-k="st"></span>pause · <span class="gp" data-k="sel"></span>chat</span></div>
+  <div id="tools">
+    <button id="bMus" title="Music (M)">♪</button>
+    <button id="bSfx" title="Sound effects">SFX</button>
+    <button id="bFull" title="Full screen (F11 on a computer)">⛶</button>
+    <button id="bPause" class="hide" title="Pause (P)"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="7.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg></button>
+    <button id="bChat" class="hide" title="Chat (T, or View/Select on a gamepad)">💬</button>
+  </div>
+  <div id="codeTag" class="hide" title="Copy the invite link"></div>
+  <div id="recTag" class="hide" title="Play recorder is on (Settings)">⏺ REC</div>
+  <div id="chatLog"></div>
+  <div id="chatBox" class="hide"><div class="row"><input id="chatIn" maxlength="80" placeholder="Say something… (Enter sends, Esc closes)" autocomplete="off" spellcheck="false" aria-label="Chat message"><button class="go" id="chatSend" style="margin:0;padding:8px 14px">Send</button></div>
+    <div class="row qc" id="chatQ"></div></div>
+  <section id="menu" class="screen">
+    <div class="box">
+      <h1>WW<span id="bob0">0</span></h1>
+      <p class="sub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
+      <div class="askbox hide" id="askBox"></div><div class="pfbar" id="pfBar"></div><div class="slots" id="slots"></div>
+      <div class="pads" id="pads"></div>
+      <details class="rulesBox" id="rulesBox"><summary><b>Game rules</b><span id="rulesSum"></span></summary>
+      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
+      <div class="rgrid" id="rGrid">
+        <div class="opt" data-c="m"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
+        <div class="opt" data-c="m" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
+        <div class="opt" data-c="m"><label>First to</label><button data-o="wins" data-d="-1">‹</button><span id="o-wins"></span><button data-o="wins" data-d="1">›</button></div>
+        <div class="opt" data-c="t"><label>Health</label><button data-o="hp" data-d="-1">‹</button><span id="o-hp"></span><button data-o="hp" data-d="1">›</button></div>
+        <div class="opt" data-c="t"><label>Tank speed</label><button data-o="spd" data-d="-1">‹</button><span id="o-spd"></span><button data-o="spd" data-d="1">›</button></div>
+        <div class="opt" data-c="t"><label>Aiming</label><button data-o="aim" data-d="-1">‹</button><span id="o-aim"></span><button data-o="aim" data-d="1">›</button></div>
+        <div class="opt" data-c="t"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
+        <div class="opt" data-c="t"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
+        <div class="opt" data-c="a"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
+        <div class="opt" data-c="a"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
+        <div class="opt" data-c="p"><label>Power ups</label><button data-o="pu" data-d="-1">‹</button><span id="o-pu"></span><button data-o="pu" data-d="1">›</button></div>
+        <div class="opt" data-c="p"><label>Mystery power ups</label><button data-o="mys" data-d="-1">‹</button><span id="o-mys"></span><button data-o="mys" data-d="1">›</button></div>
+        <div class="opt" data-c="p"><label>Power up spots</label><button data-o="pum" data-d="-1">‹</button><span id="o-pum"></span><button data-o="pum" data-d="1">›</button></div>
+        <div class="opt" data-c="a"><label>Crate blast size</label><button data-o="blast" data-d="-1">‹</button><span id="o-blast"></span><button data-o="blast" data-d="1">›</button></div>
+        <div class="opt" data-c="a"><label>Crate chain reach</label><button data-o="chain" data-d="-1">‹</button><span id="o-chain"></span><button data-o="chain" data-d="1">›</button></div>
+        <div class="opt" data-c="m"><label>Vision</label><button data-o="vis" data-d="-1">‹</button><span id="o-vis"></span><button data-o="vis" data-d="1">›</button></div>
+        <div class="opt" data-c="m"><label>Online pause</label><button data-o="pz" data-d="-1">‹</button><span id="o-pz"></span><button data-o="pz" data-d="1">›</button></div>
+        <div class="puPick" data-c="p" id="puPick"></div>
+      </div>
+      <div class="presets" id="presets"></div></details>
+      <div class="row playRow">
+        <div class="tools"><button class="ghost" id="edOpen" title="Make your own arenas">🛠 Editor</button><button class="ghost" id="lmOpen" title="All levels on this device: play, edit, shuffle, share">📁 Levels</button><button class="ghost" id="galOpen" title="Browse and download levels other people made">🌐 Gallery</button><button class="ghost" id="pfOpen" title="Player profiles: names, colors, controls and stats">👤 Profiles</button><button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">⚙ Settings</button><button class="ghost" id="howOpen" title="How to play">❓ Help</button><button class="ver" id="verTag" title="Version log"></button></div>
+        <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
+        <button class="go" id="start">Play</button>
+      </div>
+      <button class="go hide" id="playFab" aria-label="Play">▶ Play</button>
+      <div class="err" id="err"></div>
+      <div class="online" id="online"><b>Play online</b><span class="note">Connecting…</span></div>
+      <div class="lvshare hide" id="lvShareH"></div>
+
+    </div>
+  </section>
+  <section id="guest" class="screen hide">
+    <div class="box center" style="max-width:560px">
+      <h1 style="font-size:clamp(44px,8vw,72px)">WW0</h1>
+      <p class="big" id="gStatus">Joining…</p>
+      <div class="askbox hide" id="gAsk"></div><div class="stand" id="gSlots"></div>
+      <div class="rules" id="gRules"></div>
+      <div class="row"><input id="gName" class="nm" maxlength="12" placeholder="Your name (optional)" autocomplete="off" spellcheck="false" aria-label="Your name" style="flex:1 1 160px"><div class="opt"><label>Your controls</label><button data-g="-1">‹</button><span id="gCtl"></span><button data-g="1">›</button></div><button class="ghost" id="gReady">I'm ready</button><button class="ghost" data-set="1">Settings</button><button class="ghost" data-how="1">How to play</button><button class="ghost" id="gLeave">Leave game</button></div>
+      <div class="row" id="gPfRow"><div class="opt"><label>Profile</label><select id="gPf" aria-label="Your profile"></select></div></div>
+      <div class="lvshare hide" id="gShare"></div>
+      <p class="sub" style="margin-top:12px;font-size:14px">The host picks the arena and rules and starts the match.</p>
+    </div>
+  </section>
+  <div id="gleave" class="hide"><p class="big">Menu</p><div class="plist" id="gPlayers" style="min-width:min(420px,90vw)"></div><div class="row"><button class="go" id="gStay" style="margin:0"><span class="gp" data-k="e"></span>Keep playing</button><button class="ghost" id="gPause">Ask host to pause</button><button class="ghost" id="gQuit">Leave game</button></div><div class="row"><button class="ghost" data-set="1">Settings</button><button class="ghost" data-how="1">How to play</button><button class="ghost tmove" data-tmove="1">Move touch controls</button></div><div class="rules" id="gRules2" style="max-width:560px"></div><p class="sub" id="gPing" style="margin:0;font-size:13px"></p></div>
+  <div id="rotate" class="hide"><b>Turn sideways</b><span id="rotSub">WW0 plays in landscape.</span></div>
+  <button id="tPause" class="hide" aria-label="Pause">II</button>
+  <section id="editor" class="hide">
+    <div class="edbar">
+      <div class="edrow">
+        <button id="edBack" title="Back to the menu">‹ Back</button>
+        <span class="edsep"></span>
+        <select id="edLoad" aria-label="Load a level"></select><input id="edName" maxlength="20" placeholder="Level name" autocomplete="off" spellcheck="false" aria-label="Level name">
+        <button id="edSave">Save</button>
+        <div class="edmenuw"><button id="edMore" aria-haspopup="true" title="Share, download, open or delete">Share / file ▾</button>
+          <div class="edmenu hide" id="edMenu"><button id="edUpload" title="Post this level to the public gallery">Upload to gallery</button><button id="edShare" title="Copy a link that opens this level">Copy share link</button><button id="edCopy" title="Copy the level as text">Copy level code</button><button id="edExport" title="Download a level file you can send">Download file</button><button id="edImport">Open a level file</button><button id="edDel" title="Delete this saved level">Delete level</button></div></div>
+        <input type="file" id="edFile" accept=".json,.txt,application/json,text/plain" hidden>
+        <button id="edTest" class="hot">▶ Test play</button>
+      </div>
+      <div class="edrow edpaint">
+        <span class="edlab">Paint</span><div class="edgrp" id="edTools"></div>
+      </div>
+      <div class="edrow edpaint">
+        <div class="edgrp" id="edMods"></div>
+        <span class="edsep"></span>
+        <button id="edMir" title="Paint on both halves at once">Mirror: Both</button><button id="edUndo" title="Ctrl+Z">Undo</button><button id="edClear">Clear</button><button id="edSize" title="Normal arenas suit up to 4 tanks, big ones up to 8">Size: Normal</button>
+        <span class="edsep"></span>
+        <button id="edZo" title="Zoom out (or pinch / mouse wheel)">－</button><button id="edZi" title="Zoom in (or pinch / mouse wheel)">＋</button>
+      </div>
+      <div id="edMsg"></div>
+    </div>
+  </section>
+  <div id="tlay" class="hide"><span>Drag the controls where you like them</span><button class="ghost" id="tlReset">Reset</button><button class="go" id="tlDone">Done</button></div>
+  <section id="pause" class="screen hide">
+    <div class="box center" style="max-width:560px">
+      <h1 style="font-size:64px">Paused</h1>
+      <div class="row"><button class="go" id="resume" style="margin:0"><span class="gp" data-k="st"></span>Resume</button><button class="ghost" id="quit">Quit to menu</button></div>
+      <div class="row"><button class="ghost" data-set="1">Settings</button><button class="ghost" data-how="1">How to play</button><button class="ghost tmove" data-tmove="1">Move touch controls</button></div>
+      <div class="row" id="pCode"></div>
+      <div class="plist" id="pList"></div>
+    </div>
+  </section>
+  <section id="rres" class="screen hide">
+    <div class="box center" style="max-width:620px">
+      <h1 id="rrT" style="font-size:clamp(32px,6vw,54px)"></h1>
+      <table class="rtab" id="rrTab"></table>
+      <div class="row" id="rrBtns"><button class="go" id="rcont" style="margin:0"><span class="gp" data-k="s"></span>Continue</button><button class="ghost" id="rquit">Quit game</button></div>
+      <div class="hide" id="rrQp"><p class="wait" id="rrQs"></p><div class="row" style="margin:6px 0 0"><button class="go" id="rrReady" style="margin:0">Ready</button><button class="ghost" id="rrQLeave">Leave</button></div></div>
+      <div class="hide" id="rrWait"><p class="wait">Waiting for host…</p><button class="ghost" id="rrLeave">Leave game</button></div>
+      <p class="sub" id="rrNote" style="margin:8px 0 0;font-size:13px"></p>
+    </div>
+  </section>
+  <section id="gallery" class="screen hide" style="z-index:70">
+    <div class="box" style="max-width:1060px">
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option></select><select id="galSort" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="lk">Most liked</option></select><button class="ghost hide" id="galRev" title="Levels that are hidden, reported or have a rude-looking name">Review</button><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button><button class="go" id="galBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="revbox hide" id="galRevBox"><span>Hide several at once: paste level IDs (from Claude's check), separated by spaces or commas.</span><input id="galIds" placeholder="Level IDs" autocomplete="off" spellcheck="false"><button class="ghost" id="galIdsGo">Hide these</button></div>
+      <p class="sub" id="galMsg" style="margin:6px 0">Loading…</p>
+      <div class="galgrid" id="galGrid"></div>
+      <div class="row"><button class="ghost hide" id="galMore">Load more</button></div>
+      <p class="sub" style="font-size:12px;margin-top:8px">Levels are made by players and posted as they are, without review. <button class="ghost" id="galIdB" style="font-size:12px;padding:2px 8px;margin:0 0 0 6px">Gallery ID</button> <span id="galId"></span></p>
+    </div>
+  </section>
+  <div id="bobT" class="hide"><div class="bt" id="bobScr"><pre id="bobLog"></pre></div><input id="bobKey" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal input"></div>
+  <section id="qp" class="screen hide" style="z-index:60">
+    <div class="box center" style="max-width:680px">
+      <h1 style="font-size:clamp(38px,7vw,60px);margin-bottom:4px">⚡ Quick play</h1>
+      <p class="big" id="qpStat">Looking for a match…</p>
+      <div class="qpgrid">
+        <div class="stand" id="qpPl" style="margin:6px auto"></div>
+        <div id="qpAsks" class="qpbox hide"></div>
+        <div id="qpMe" class="qpbox"></div>
+        <div id="qpVote" class="qpbox"></div>
+        <div id="qpAi" class="qpbox"></div>
+        <div id="qpRules" class="qpbox"></div>
+        <div id="qpReq" class="qpbox"></div>
+      </div>
+      <div class="row"><button class="go" id="qpReady" style="margin:0">I'm ready</button><button class="ghost" id="qpLeaveB">Leave</button></div>
+      <p class="sub" id="qpNote" style="font-size:13px;margin-top:8px"></p>
+    </div>
+  </section>
+  <div id="qpEsc" class="hide"><p class="big">Quick play</p><p class="sub">You're hosting this match, so it keeps going while this box is open.</p><div class="row"><button class="go" id="qpStay" style="margin:0">Keep playing</button><button class="ghost" id="qpQuit">Leave the match</button></div></div>
+  <section id="pfMgr" class="screen hide" style="z-index:70">
+    <div class="box" style="max-width:1060px">
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Profiles</h1><button class="ghost" id="pfNew">+ New profile</button><button class="go" id="pfBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <p class="sub" style="margin:6px 0">Profiles stay on this device. Each one keeps a name, a favorite color, controls and stats. Load one into a player slot in the lobby (👤), or load several at once with "Load profiles".</p>
+      <div class="pfgrid" id="pfGrid"></div>
+    </div>
+  </section>
+  <section id="lvMgr" class="screen hide" style="z-index:70">
+    <div class="box" style="max-width:1060px">
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Levels</h1><input id="lmQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="lmF" aria-label="Which levels"><option value="">All levels</option><option value="b">Built-in</option><option value="u">Made or downloaded</option></select><button class="ghost" id="lmNew">+ New level</button><button class="go" id="lmBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <p class="sub" id="lmMsg" style="margin:6px 0"></p>
+      <div class="galgrid" id="lmGrid"></div>
+      <p class="sub" style="font-size:12px;margin-top:8px">"In shuffle" levels can come up when the arena is Random. Levels with fewer spawns than your party are skipped automatically.</p>
+    </div>
+  </section>
+  <section id="galUp" class="screen hide" style="z-index:75">
+    <div class="box center" style="max-width:480px">
+      <h1 style="font-size:40px">Upload to gallery</h1>
+      <canvas id="galUpPrev" width="320" height="180" style="width:100%;max-width:320px;border-radius:8px"></canvas>
+      <div class="setgrid" style="text-align:left">
+        <label>Level name (required) <input id="guName" maxlength="20" autocomplete="off" spellcheck="false"></label>
+        <label>Your name (optional) <input id="guBy" maxlength="12" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <label class="guck"><input type="checkbox" id="guOk"><span>I understand I can only delete this level later from <b>this device and this browser</b>. If I clear my browser data or use another device, I can't remove it.</span></label>
+      <div class="err" id="guErr"></div>
+      <div class="row"><button class="go" id="guGo" style="margin:0">Upload</button><button class="ghost" id="guCancel">Cancel</button></div>
+    </div>
+  </section>
+  <section id="howto" class="screen hide" style="z-index:80">
+    <div class="box" style="max-width:720px">
+      <h1 style="font-size:48px">How to play</h1>
+      <p class="sub"><b>Goal:</b> be the last tank rolling. Each round you survive scores a win; first to the target wins the match. In Teams mode, the last team standing scores.</p>
+      <p class="sub"><b>Shells</b> bounce off walls and crates (watch your own ricochets). Cork blocks soak shells up. Red X blocks explode and can chain. Yellow corners mean a hole is under the block. Half and slanted walls bounce shells off their faces, so slants send shots round corners.</p>
+      <p class="sub" style="margin-bottom:2px"><b>Power ups</b> appear in pairs at mirrored spots. Drive over one to take it. You hold one at a time, and a new one replaces the old one. The icon over your health shows what you have, with a timer ring or the shots left.</p>
+      <div class="pulist" id="puList"></div>
+      <div class="keys" style="display:grid">
+        <div><b>WASD</b>: move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, fire <kbd>Space</kbd> or click, aim with the mouse</div>
+        <div><b>Arrows</b>: move <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>, fire <kbd>Enter</kbd> or click, aim with the mouse</div>
+        <div><b>Aiming off</b>: nobody aims, turrets follow where you drive (so several people can share a keyboard). Hold the lock key to keep the turret pointed while you back away.</div>
+        <div><b>Gamepad</b>: press <kbd>A</kbd> to join, <kbd>Start</kbd> plays. Left stick moves, right stick aims, <kbd>RT</kbd> fires</div>
+        <div><b>Touch</b>: left stick drives, right stick aims (a quick tap fires). The fire button shoots, and you can drag it to aim while you shoot</div>
+      </div>
+      <p class="sub" style="margin-top:12px"><b>Online:</b> Host a game and share the code or link. Friends can chat with <kbd>T</kbd> or 💬, ask to pause, and rejoin their own tank if they drop. <kbd>Esc</kbd> pauses (the host sees every player there).</p>
+      <div class="row"><button class="go" id="hDone" style="margin:0"><span class="gp" data-k="e"></span>Got it</button><button class="ghost" id="hLog">📜 Version log</button></div>
+      <div class="vlog hide" id="vlog"></div>
+    </div>
+  </section>
+  <section id="settings" class="screen hide" style="z-index:80">
+    <div class="box center" style="max-width:480px">
+      <h1 style="font-size:48px">Settings</h1>
+      <div class="setgrid">
+        <label>Music volume <input type="range" id="sMus" min="0" max="100" step="5"></label>
+        <label>Sound effects volume <input type="range" id="sSfx" min="0" max="100" step="5"></label>
+        <label>Screen shake <button class="ghost" id="sShake"></button></label>
+        <label>Camera zoom <button class="ghost" id="sCam"></button></label>
+        <label>Reduce flashes <button class="ghost" id="sFlash"></button></label>
+        <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
+        <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
+        <label>Updates <span id="sUpInfo" style="margin-left:auto;color:var(--dim);font-size:13px"></span><button class="ghost" id="sUp">Check now</button></label>
+      </div>
+      <div class="recbox"><b>Play recorder</b> <span id="recInfo"></span><div class="row" style="margin:6px 0 0"><button class="ghost" id="recOn"></button><button class="ghost" id="recDl">Download recording</button><button class="ghost" id="recClr">Clear</button></div><small>Records how everyone in your games plays (movement, aim, what they can see, shots, dodges, results), bots too, including friends who join online, tagged by the name shown in the game so each person gets their own profile. Friends get a notice, and ⏺ REC shows on screen. Send the file to Claude to tune the bots.</small><div id="recTags"></div><div id="recMsg"></div></div>
+      <div class="row"><button class="go" id="sDone" style="margin:0"><span class="gp" data-k="e"></span>Done</button></div>
+    </div>
+  </section>
+  <section id="over" class="screen hide">
+    <div class="box center" style="max-width:540px">
+      <h1 id="ovT" style="font-size:clamp(44px,8vw,76px)"></h1>
+      <div class="stand" id="stand"></div>
+      <table class="rtab" id="mstats"></table>
+      <div class="row" id="overBtns"><button class="go" id="again" style="margin:0"><span class="gp" data-k="st"></span>Rematch</button><button class="ghost" id="toMenu"><span class="gp" data-k="e"></span>Menu</button></div>
+      <p class="sub" id="overNote" style="margin:12px 0 0;font-size:14px">Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu</p>
+    </div>
+  </section>
+</div>
+<script>
+{
+@@JS@@
+}
+</script>
+</body>
+</html>
