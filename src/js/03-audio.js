@@ -147,7 +147,8 @@ function matchPoint(){return !!cfg&&cfg.wins>1&&scores.some(v=>v>=cfg.wins-1)}
 function musicCheck(){if(!cfg||!tanks.length)return;const al=tanks.filter(t=>t.alive);
   const close=(tanks.length>2&&al.length<=2&&al.length>0&&(!cfg.teams||new Set(al.map(t=>t.team)).size>1));
   if(close&&MUS.mode!=='tense'&&!tanks.some(t=>t.bob))setMusicMode('tense')}
-function schedMusic(){const a=AU.ac;if(!a||a.state!=='running')return;const sd=60/MUS.bpm/4;while(MUS.next<a.currentTime+.25){playStep(MUS.step,MUS.next,sd);MUS.next+=sd;MUS.step++}}
+function schedMusic(){const a=AU.ac;if(!a||a.state!=='running')return;const sd=60/MUS.bpm/4;if(MUS.next<a.currentTime-.5)MUS.next=a.currentTime+.05;// woke up late (sound was blocked or the tab slept): carry on from now
+  while(MUS.next<a.currentTime+.25){playStep(MUS.step,MUS.next,sd);MUS.next+=sd;MUS.step++}}
 function degNote(deg,oct){const T=MUS.T||TRACKS.drive;const k=((deg%7)+7)%7;return T.root+MUS.shift+T.scale[k]+12*(oct+Math.floor(deg/7))}
 function chord(deg){return [0,2,4].map(i=>degNote(deg+i,1))}
 function playStep(s,t,sd){

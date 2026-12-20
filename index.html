@@ -888,7 +888,8 @@ function matchPoint(){return !!cfg&&cfg.wins>1&&scores.some(v=>v>=cfg.wins-1)}
 function musicCheck(){if(!cfg||!tanks.length)return;const al=tanks.filter(t=>t.alive);
   const close=(tanks.length>2&&al.length<=2&&al.length>0&&(!cfg.teams||new Set(al.map(t=>t.team)).size>1));
   if(close&&MUS.mode!=='tense'&&!tanks.some(t=>t.bob))setMusicMode('tense')}
-function schedMusic(){const a=AU.ac;if(!a||a.state!=='running')return;const sd=60/MUS.bpm/4;while(MUS.next<a.currentTime+.25){playStep(MUS.step,MUS.next,sd);MUS.next+=sd;MUS.step++}}
+function schedMusic(){const a=AU.ac;if(!a||a.state!=='running')return;const sd=60/MUS.bpm/4;if(MUS.next<a.currentTime-.5)MUS.next=a.currentTime+.05;// woke up late (sound was blocked or the tab slept): carry on from now
+  while(MUS.next<a.currentTime+.25){playStep(MUS.step,MUS.next,sd);MUS.next+=sd;MUS.step++}}
 function degNote(deg,oct){const T=MUS.T||TRACKS.drive;const k=((deg%7)+7)%7;return T.root+MUS.shift+T.scale[k]+12*(oct+Math.floor(deg/7))}
 function chord(deg){return [0,2,4].map(i=>degNote(deg+i,1))}
 function playStep(s,t,sd){
@@ -1204,7 +1205,9 @@ function rippleTex(){const N=256,c=document.createElement('canvas');c.width=c.he
 function rippleClip(){const P=new Path2D();const inWall=(x,y)=>map.walls.some(w=>x>w.x&&x<w.x+w.w&&y>w.y&&y<w.y+w.h);
   for(let cy=0;cy<GH;cy++){let run=-1;for(let cx=0;cx<=GW;cx++){const ok=cx<GW&&map.grid[cy*GW+cx]===0&&!inWall(cx*CELL+CELL/2,cy*CELL+CELL/2);if(ok&&run<0)run=cx;else if(!ok&&run>=0){P.rect(run*CELL,cy*CELL,(cx-run)*CELL,CELL);run=-1}}}
   return P}
-function drawRipples(g){if(groundMode()!=='boats')return;
+// the ground must always match the mode on screen (switching Tanks/Boats in the menu or editor repaints it); ripples only on water
+function syncGround(){if(map&&G_MODE&&G_MODE!==groundMode()){const sd=seed;drawGround();seed=sd}}
+function drawRipples(g){if(G_MODE!=='boats')return;
   const key=W+'x'+H+':'+(map.bver||0)+':'+map.grid.length+':'+(map.n||'');if(RIP.key!==key||RIP.map!==map){RIP.key=key;RIP.map=map;RIP.clip=rippleClip();RIP.cells=[];for(let i=0;i<map.grid.length;i++)if(map.grid[i]===0)RIP.cells.push(i);RIP.rings=[]}
   if(!RIP.cells.length)return;const now=performance.now()/1000,R=RIP.rings,want=Math.round(RIP.cells.length/14);
   // little rings spread out across the water and fade, like a breeze or drops on the surface
@@ -1216,9 +1219,10 @@ function drawRipples(g){if(groundMode()!=='boats')return;
     if(k>.18){const e2=1-(1-(k-.18)/.82)**2;g.strokeStyle=`rgba(200,245,250,${.1*fade})`;g.beginPath();g.ellipse(q.x,q.y,q.r*.62*e2,q.r*.62*e2*.82,0,0,7);g.stroke()}
     g.strokeStyle=`rgba(0,25,35,${.12*fade})`;g.beginPath();g.ellipse(q.x+1.5,q.y+2,q.r*e,q.r*e*.82,0,0,7);g.stroke()}
   g.restore()}
+let G_MODE='';// which ground (tanks/boats) the ground layer was last painted with
 function drawGround(){
-  const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;
-  if(groundMode()==='boats')drawWaterBase(g);else{
+  const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;G_MODE=groundMode();
+  if(G_MODE==='boats')drawWaterBase(g);else{
   g.fillStyle='#2d3326';g.fillRect(0,0,W,H);
   for(let i=0;i<70;i++){const x=srnd()*W,y=srnd()*H,r=40+srnd()*160;const gr=g.createRadialGradient(x,y,0,x,y,r);const lt=srnd()<.5;gr.addColorStop(0,lt?'rgba(80,90,60,.18)':'rgba(15,18,10,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
   g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=1.5;
@@ -1679,7 +1683,7 @@ function touchInput(I){const G=touchGeo(),A=G.A?stick(TS.R,G.A,G.R):null,F=fireS
 cv.addEventListener('pointerdown',e=>{initAudio();if(state==='edit'){edDown(e);return}if(e.pointerType==='touch'){e.preventDefault();tStart(e)}else{mouse.down=true}});
 cv.addEventListener('pointermove',e=>{if(state==='edit'){edMove(e);return}if(e.pointerType==='touch')tMove(e);else{lastPtr={x:e.clientX,y:e.clientY};const p=scr2w(e.clientX,e.clientY);mouse.x=p.x;mouse.y=p.y}});
 addEventListener('pointerup',e=>{if(state==='edit'){edUp(e);return}if(e.pointerType==='touch')tEnd(e);else mouse.down=false});
-addEventListener('pointercancel',e=>{if(e.pointerType==='touch')tEnd(e)});
+addEventListener('pointercancel',e=>{if(state==='edit'){edUp(e);return}if(e.pointerType==='touch')tEnd(e)});
 document.addEventListener('touchmove',e=>{if(e.target===cv)e.preventDefault()},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function kb(up,dn,lf,rt){return {x:(keys.has(rt)?1:0)-(keys.has(lf)?1:0),y:(keys.has(dn)?1:0)-(keys.has(up)?1:0)}}
@@ -2350,7 +2354,7 @@ function render(){
   ctx.save();if(VW.r||cam.z>1.001||Math.abs(cam.x-W/2)>.5||Math.abs(cam.y-H/2)>.5){ctx.beginPath();if(VW.r)ctx.rect(VW.r[0],VW.r[1],VW.r[2],VW.r[3]);else ctx.rect(v.x,v.y,W*v.s,H*v.s);ctx.clip()}
   {const S=v.s*VW.z,ox=VW.scx-VW.cx*S,oy=VW.scy-VW.cy*S;ctx.setTransform(v.dpr*S,0,0,v.dpr*S,v.dpr*(ox+sx),v.dpr*(oy+sy))}
   ctx.translate(punchX,punchY);ctx.scale(z,z);ctx.translate(-punchX,-punchY);
-  ctx.drawImage(groundL,0,0,W,H);
+  syncGround();ctx.drawImage(groundL,0,0,W,H);
   drawRipples(ctx);
   ctx.drawImage(decalL,0,0,W,H);
   ctx.drawImage(blkL,0,0,W,H);
@@ -2441,7 +2445,7 @@ function edPinchStart(){const [a,b]=[...EDP.values()];edPinch={d:Math.hypot(a.x-
 function edPinchMove(){const [a,b]=[...EDP.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
   edZoom(d/edPinch.d,edPinch.mx,edPinch.my,mx,my);edPinch={d,mx,my}}
 cv.addEventListener('wheel',e=>{if(state!=='edit')return;e.preventDefault();edZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
-function edDown(e){e.preventDefault();if(e.button===1){ED.pan={x:e.clientX,y:e.clientY,cx:ED.cx??W/2,cy:ED.cy??H/2};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}if(e.pointerType==='touch'){EDP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(EDP.size===2){edPinchStart();return}if(EDP.size>2)return}
+function edDown(e){e.preventDefault();if(e.button===1){ED.pan={x:e.clientX,y:e.clientY,cx:ED.cx??W/2,cy:ED.cy??H/2};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}if(e.pointerType==='touch'){if(e.isPrimary){EDP.clear();edPinch=null}/* first finger of a new touch: forget fingers whose lift we never heard about (they made one finger act like a pinch) */EDP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(EDP.size===2){edPinchStart();return}if(EDP.size>2)return}
   const c=edCell(e);if(!c)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ED.hist.push(ED.rows.slice());if(ED.hist.length>60)ED.hist.shift();
   const cur=ED.rows[c.y][c.x],br=edBrush();const fam=edFam(br);if(e.button!==2&&fam&&edFam(cur)===fam){ED.rot=(fam.indexOf(cur)+1)%4;ED.paint=fam[ED.rot];edFill()}else
@@ -3507,6 +3511,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.65','Dec 20','Bug fixes',['The ground always matches the mode: no more tank ground with ripples, or water without them, after switching Tanks/Boats','Level editor on phones and iPads: one finger always places blocks (a lost touch could make it think two fingers were down and pan or zoom)','Menu music starts on your first tap anywhere, instead of waiting for a match']],
 ['0.64','Dec 20','Boat music and sounds',['Boats have their own music: Harbor on the menu, Tide, Squall and Reef in battle, and Storm when a round gets close. Rolling sea rhythm, squeezebox lead and waves washing underneath','Music follows the mode you pick, and online guests hear the host\'s mode','Boat sounds: water rushing past the hull, splashes as you cruise, wood and water when you hit walls, a heavy crunch when ramming, a big splash and bubbles when a boat sinks, and shells plop into the water','Removed the dot on the boat\'s nose']],
 ['0.63','Dec 20','Blind close-up fix',['Blind: name tags and effects fade out smoothly again, like before','Blind: a player right behind a thin wall stays hidden, even when very close']],
 ['0.62','Dec 20','Bow waves, ripples, sinking',['Boats throw a wispy V of spray out to the sides of the nose','The water has small rings that spread and fade, like real ripples','Boats blow up with a splash, then slowly sink','Blind: other players show the moment any part of them comes into view','Blind: bots can no longer see farther than your own screen shows, and guess less well where you are','Boat bots react slower, aim sloppier, dodge less and cruise below full speed (more so on easier levels)','Aim pointer and red gun line stay still while the game is paused']],
@@ -4530,10 +4535,11 @@ function frame(now){
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(!AU.ac)return;if(document.hidden)AU.ac.suspend();else AU.ac.resume().catch(()=>{})});
 addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
-['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
+// iPhone/iPad only let sound start from a finished tap (touchend/click): start audio on the very first one anywhere, not just on buttons
+['touchend','click','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(document.hidden)return;if(!AU.ac&&ev!=='pointerdown'){initAudio();return}if(AU.ac&&AU.ac.state!=='running')AU.ac.resume().catch(()=>{})},{passive:true,capture:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={SFX,AU,MUS,BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>

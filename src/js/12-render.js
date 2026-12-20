@@ -176,7 +176,7 @@ function render(){
   ctx.save();if(VW.r||cam.z>1.001||Math.abs(cam.x-W/2)>.5||Math.abs(cam.y-H/2)>.5){ctx.beginPath();if(VW.r)ctx.rect(VW.r[0],VW.r[1],VW.r[2],VW.r[3]);else ctx.rect(v.x,v.y,W*v.s,H*v.s);ctx.clip()}
   {const S=v.s*VW.z,ox=VW.scx-VW.cx*S,oy=VW.scy-VW.cy*S;ctx.setTransform(v.dpr*S,0,0,v.dpr*S,v.dpr*(ox+sx),v.dpr*(oy+sy))}
   ctx.translate(punchX,punchY);ctx.scale(z,z);ctx.translate(-punchX,-punchY);
-  ctx.drawImage(groundL,0,0,W,H);
+  syncGround();ctx.drawImage(groundL,0,0,W,H);
   drawRipples(ctx);
   ctx.drawImage(decalL,0,0,W,H);
   ctx.drawImage(blkL,0,0,W,H);

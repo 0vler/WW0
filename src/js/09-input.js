@@ -67,7 +67,7 @@ function touchInput(I){const G=touchGeo(),A=G.A?stick(TS.R,G.A,G.R):null,F=fireS
 cv.addEventListener('pointerdown',e=>{initAudio();if(state==='edit'){edDown(e);return}if(e.pointerType==='touch'){e.preventDefault();tStart(e)}else{mouse.down=true}});
 cv.addEventListener('pointermove',e=>{if(state==='edit'){edMove(e);return}if(e.pointerType==='touch')tMove(e);else{lastPtr={x:e.clientX,y:e.clientY};const p=scr2w(e.clientX,e.clientY);mouse.x=p.x;mouse.y=p.y}});
 addEventListener('pointerup',e=>{if(state==='edit'){edUp(e);return}if(e.pointerType==='touch')tEnd(e);else mouse.down=false});
-addEventListener('pointercancel',e=>{if(e.pointerType==='touch')tEnd(e)});
+addEventListener('pointercancel',e=>{if(state==='edit'){edUp(e);return}if(e.pointerType==='touch')tEnd(e)});
 document.addEventListener('touchmove',e=>{if(e.target===cv)e.preventDefault()},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function kb(up,dn,lf,rt){return {x:(keys.has(rt)?1:0)-(keys.has(lf)?1:0),y:(keys.has(dn)?1:0)-(keys.has(up)?1:0)}}
