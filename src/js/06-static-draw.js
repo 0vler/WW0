@@ -60,8 +60,23 @@ function drawBlock(g,c,f,hp,hp0=BLOCK_HP,ox,oy){
     g.strokeStyle=f&B_ONE?'rgba(35,18,6,.6)':f&B_CORK?'rgba(40,22,8,.85)':'rgba(30,15,5,.85)';g.lineWidth=f&B_ONE?1.1:1.6;g.lineJoin='round';
     for(let k=0;k<dmg*2;k++){let px=x+w*(.2+srnd()*.6),py=y+th*(.2+srnd()*.6),a=srnd()*6.28;g.beginPath();g.moveTo(px,py);for(let n=0;n<4;n++){a+=srnd()-.5;px=clamp(px+Math.cos(a)*(5+srnd()*7),x+2,x+w-2);py=clamp(py+Math.sin(a)*(5+srnd()*7),y+2,y+th-2);g.lineTo(px,py)}g.stroke()}}
 }
+// the arena floor follows the vehicles: dirt for tanks, water for boats
+const groundMode=()=>state==='menu'||state==='edit'?VMODE:vmOf();
+function drawWaterBase(g){
+  g.fillStyle='#17434f';g.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){const x=srnd()*W,y=srnd()*H,r=60+srnd()*200;const gr=g.createRadialGradient(x,y,0,x,y,r);const lt=srnd()<.5;gr.addColorStop(0,lt?'rgba(60,140,150,.22)':'rgba(5,25,35,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+  g.lineCap='round';
+  for(let i=0;i<420;i++){const x=srnd()*W,y=srnd()*H,w=8+srnd()*22;g.strokeStyle=srnd()<.6?`rgba(190,240,245,${.05+srnd()*.1})`:`rgba(0,20,30,${.12+srnd()*.15})`;g.lineWidth=1+srnd()*1.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+w/2,y-3-srnd()*3,x+w,y);g.stroke()}
+  for(let i=0;i<1600;i++){const x=srnd()*W,y=srnd()*H;g.fillStyle=`rgba(200,245,250,${.02+srnd()*.05})`;g.fillRect(x,y,1.5,1.5)}
+  // foam where water meets walls and shapes
+  g.strokeStyle='rgba(225,248,250,.22)';g.lineWidth=7;g.lineJoin='round';
+  map.walls.forEach(w=>{if(w.border)return;g.strokeRect(w.x-2,w.y-2,w.w+4,w.h+4)});
+  if(map.shapes)for(const q of map.shapes){g.beginPath();q.pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke()}
+  g.strokeStyle='rgba(225,248,250,.16)';g.lineWidth=10;g.strokeRect(CELL-3,CELL-3,W-CELL*2+6,H-CELL*2+6);
+}
 function drawGround(){
   const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;
+  if(groundMode()==='boats')drawWaterBase(g);else{
   g.fillStyle='#2d3326';g.fillRect(0,0,W,H);
   for(let i=0;i<70;i++){const x=srnd()*W,y=srnd()*H,r=40+srnd()*160;const gr=g.createRadialGradient(x,y,0,x,y,r);const lt=srnd()<.5;gr.addColorStop(0,lt?'rgba(80,90,60,.18)':'rgba(15,18,10,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
   g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=1.5;
@@ -75,6 +90,7 @@ function drawGround(){
   g.strokeStyle='rgba(10,12,6,.35)';g.lineWidth=1.2;
   for(let i=0;i<26;i++){let x=srnd()*W,y=srnd()*H,a=srnd()*6.28;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){a+=srnd()-.5;x+=Math.cos(a)*(8+srnd()*14);y+=Math.sin(a)*(8+srnd()*14);g.lineTo(x,y)}g.stroke()}
   for(let i=0;i<60;i++){const x=srnd()*W,y=srnd()*H;g.strokeStyle=`rgba(${110+srnd()*40|0},${140+srnd()*40|0},70,.35)`;g.lineWidth=1.2;for(let k=0;k<5;k++){const a=-Math.PI/2+(srnd()-.5)*1.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*(4+srnd()*5),y+Math.sin(a)*(4+srnd()*5));g.stroke()}}
+  }
   map.spawns.forEach(s=>{if(s.extra)return;g.save();g.translate(s.x,s.y);g.strokeStyle='rgba(255,255,230,.12)';g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.arc(0,0,34,0,7);g.stroke();g.restore()});
   g.fillStyle='rgba(0,0,0,.42)';
   map.walls.forEach(w=>{g.save();g.filter='blur(6px)';g.fillRect(w.x+10,w.y+14,w.w,w.h);g.restore()});

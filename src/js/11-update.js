@@ -56,17 +56,17 @@ function afterMove(t,I,dt){
   const moved=Math.hypot(t.x-ox,t.y-oy);t.tread+=moved;
   if(I.aim!=null)t.aimWant=I.aim;
   else if(t.bot&&aimOn()&&Math.hypot(I.mx,I.my)>.1)t.aimWant=Math.atan2(I.my,I.mx);
-  if(t.aimWant!=null){if(t.bot&&t.bot.S.aimV){const d=angDiff(t.tur,t.aimWant),v=clamp(d*9,-t.bot.S.aimV,t.bot.S.aimV);t.tur+=Math.abs(v*dt)>Math.abs(d)?d:v*dt}// bots ease into their aim instead of snapping
+  if(t.aimWant!=null){if(t.bot&&t.bot.S.aimV){const d=angDiff(t.tur,t.aimWant),av=vk(t).gate?Math.min(t.bot.S.aimV,vk(t).turret()):t.bot.S.aimV,v=clamp(d*9,-av,av);t.tur+=Math.abs(v*dt)>Math.abs(d)?d:v*dt}// bots ease into their aim instead of snapping
     else t.tur=rotTo(t.tur,t.aimWant,vk(t).turret()*dt)}
   t.lastI=I;
   if(I.fire&&fire(t)&&t.human&&state==='play'){learnShot(t)}
   t.cd-=dt;t.flash=Math.max(0,t.flash-dt*4);t.recoil=Math.max(0,t.recoil-dt*6);t.hurtV=Math.max(0,t.hurtV-dt*2.2);
-  if(t.pu&&t.pu.t!=null&&state==='play'){t.pu.t-=dt;if(t.pu.t<=0){if(t.pu.k==='repair'&&t.hp<cfg.hp){t.hp++;parts.push({k:'text',x:t.x,y:t.y-50,vx:0,vy:-60,life:.9,age:0,s:'+1',c:PU.repair.c});SFX.pick(t.x,1.3);sparkBurst(t.x,t.y,14,PU.repair.c,260);hud()}t.pu=null}}
+  if(t.pu&&t.pu.t!=null&&state==='play'){t.pu.t-=dt;if(t.pu.t<=0){if(t.pu.k==='repair'&&t.hp<maxHp()){t.hp++;parts.push({k:'text',x:t.x,y:t.y-50,vx:0,vy:-60,life:.9,age:0,s:'+1',c:PU.repair.c});SFX.pick(t.x,1.3);sparkBurst(t.x,t.y,14,PU.repair.c,260);hud()}t.pu=null}}
   if(puOf(t)==='speed'&&Math.hypot(t.vx,t.vy)>120&&Math.random()<.5)parts.push({k:'spark',x:t.x-t.vx*.08+rnd(-8,8),y:t.y-t.vy*.08+rnd(-8,8),vx:-t.vx*.6,vy:-t.vy*.6,life:.15,age:0,c:PU.speed.c});
   treadFx(t,moved);
-  if(t.hp===1&&cfg.hp>1){t.smokeT-=dt;if(t.smokeT<0){t.smokeT=.1;parts.push({k:'smoke',x:t.x+rnd(-6,6),y:t.y+rnd(-6,6),vx:rnd(-10,10),vy:rnd(-30,-10),life:rnd(.6,1),age:0,r:rnd(5,9),g:18,dark:true});if(Math.random()<.3)parts.push({k:'fire',x:t.x+rnd(-6,6),y:t.y+rnd(-6,6),vx:0,vy:-20,life:.25,age:0,r:7})}}
+  if(t.hp===1&&maxHp()>1){t.smokeT-=dt;if(t.smokeT<0){t.smokeT=.1;parts.push({k:'smoke',x:t.x+rnd(-6,6),y:t.y+rnd(-6,6),vx:rnd(-10,10),vy:rnd(-30,-10),life:rnd(.6,1),age:0,r:rnd(5,9),g:18,dark:true});if(Math.random()<.3)parts.push({k:'fire',x:t.x+rnd(-6,6),y:t.y+rnd(-6,6),vx:0,vy:-20,life:.25,age:0,r:7})}}
 }
-function treadFx(t,moved){
+function treadFx(t,moved){if(vk(t).wake){wakeFx(t,moved);return}
   t.trk=(t.trk||0)+moved;if(t.trk>30){t.trk=0;SFX.tread(t.x,clamp(Math.hypot(t.vx,t.vy)/TUNE.speed,0,1))}
   t.tread+=0;t.lastMark+=moved;
   if(t.lastMark>7){t.lastMark=0;const ca=Math.cos(t.ang),sa=Math.sin(t.ang);dctx.fillStyle='rgba(10,12,6,.16)';for(const side of [-1,1]){const px=t.x-sa*side*14,py=t.y+ca*side*14;dctx.save();dctx.translate(px,py);dctx.rotate(t.ang);dctx.fillRect(-4,-3.5,8,7);dctx.restore()}}

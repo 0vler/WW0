@@ -32,6 +32,33 @@ function drawTankBody(g,t){
   g.restore();
   if(t.flash>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=t.flash;g.drawImage(SPR.glow,t.x-40,t.y-40,80,80);g.globalAlpha=t.flash*.6;g.drawImage(SPR.glow,t.x-40,t.y-40,80,80);g.restore()}
 }
+// boats: a pointed hull in the player's color, small cabin at the stern, a long slow gun on a low turret
+function boatHull(g,o){g.beginPath();g.moveTo(31+o,0);g.quadraticCurveTo(24+o,-14,4+o,-14);g.lineTo(-23+o,-13);g.quadraticCurveTo(-28+o,-13,-28+o,-8);g.lineTo(-28+o,8);g.quadraticCurveTo(-28+o,13,-23+o,13);g.lineTo(4+o,14);g.quadraticCurveTo(24+o,14,31+o,0);g.closePath()}
+function drawBoatBody(g,t){const C=t.col;
+  g.save();g.translate(t.x,t.y);
+  if(!t.alive){g.rotate(t.ang);g.globalAlpha=.55;g.fillStyle='#1c2a2e';boatHull(g,0);g.fill();g.fillStyle='#2a3336';rr(g,-20,-7,12,14,3);g.fill();g.restore();return}
+  if(t.hurtV>0)g.translate(rnd(-1,1)*t.hurtV*3,rnd(-1,1)*t.hurtV*3);
+  const rock=Math.sin(SIMT*2.3+t.slot*1.7)*.03;// a gentle roll on the water
+  g.save();g.rotate(t.ang+rock);
+  g.save();g.translate(4,6);g.fillStyle='rgba(0,20,30,.35)';boatHull(g,0);g.fill();g.restore();
+  const v=Math.hypot(t.vx,t.vy),fo=Math.min(1,v/TUNE.speed);
+  if(fo>.15){g.fillStyle=`rgba(235,250,255,${.25+fo*.35})`;g.beginPath();g.moveTo(36,0);g.quadraticCurveTo(26,-17,14,-16);g.lineTo(14,16);g.quadraticCurveTo(26,17,36,0);g.fill()}
+  const hg=g.createLinearGradient(0,-14,0,14);hg.addColorStop(0,C.l);hg.addColorStop(.5,C.c);hg.addColorStop(1,C.d);
+  g.fillStyle=hg;boatHull(g,0);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.6;g.stroke();
+  g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(25,0);g.quadraticCurveTo(19,-9,4,-9);g.lineTo(-18,-8.5);g.lineTo(-18,8.5);g.lineTo(4,9);g.quadraticCurveTo(19,9,25,0);g.fill();
+  g.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<3;i++)g.fillRect(-4+i*7,-6,1.6,12);
+  g.fillStyle=C.d;rr(g,-25,-8,11,16,3);g.fill();g.fillStyle='rgba(180,230,255,.5)';g.fillRect(-16,-6,2,12);
+  g.restore();
+  g.rotate(t.tur);
+  const rc=t.recoil*t.recoil*7;
+  g.fillStyle='rgba(0,0,0,.3)';g.fillRect(3-rc+3,-2.8+5,34,5.6);
+  g.fillStyle='#2b2c27';g.fillRect(4-rc,-3,34,6);g.fillStyle='#4a4b43';g.fillRect(4-rc,-3,34,1.8);
+  g.fillStyle='#1b1c18';g.fillRect(35-rc,-4,5,8);
+  const tg=g.createRadialGradient(-3,-3,1,0,0,10);tg.addColorStop(0,C.l);tg.addColorStop(1,C.c);
+  g.fillStyle=tg;g.beginPath();g.arc(-rc*.3,0,9.5,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.4;g.stroke();
+  g.restore();
+  if(t.flash>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=t.flash;g.drawImage(SPR.glow,t.x-40,t.y-40,80,80);g.restore()}
+}
 // Bob: a black tank with glowing red seams
 function drawBob(g,t){g.save();g.translate(t.x,t.y);if(t.hurtV>0)g.translate(rnd(-1,1)*t.hurtV*3,rnd(-1,1)*t.hurtV*3);const pul=.65+.35*Math.sin(SIMT*3.2);
   g.save();g.rotate(t.ang);g.fillStyle='rgba(0,0,0,.5)';rr(g,-23+5,-20+7,46,40,9);g.fill();
@@ -116,7 +143,7 @@ function drawShieldFx(g,t){if(!t.alive||puOf(t)!=='shield')return;const now=perf
 function drawTags(g,t){// health and name, drawn above the walls so they never hide
   if(!t.alive)return;const C=t.col;
   g.save();g.translate(t.x,t.y-38);
-  const n=cfg.hp,w=n>3?9:12,gap=3,tot=n*w+(n-1)*gap;
+  const n=maxHp(),w=n>3?9:12,gap=3,tot=n*w+(n-1)*gap;
   g.fillStyle='rgba(0,0,0,.55)';rr(g,-tot/2-4,-4,tot+8,12,5);g.fill();
   for(let i=0;i<n;i++){g.fillStyle=i<t.hp?C.c:'rgba(255,255,255,.12)';rr(g,-tot/2+i*(w+gap),-1,w,6,2);g.fill()}
   if(t.hurtV>.3&&t.hp<n){g.globalAlpha=(t.hurtV-.3)/.7;g.fillStyle='#fff';rr(g,-tot/2+t.hp*(w+gap)-2,-3,w+4,10,3);g.fill();g.globalAlpha=1}
@@ -149,11 +176,13 @@ function render(){
   if(map.fuse)for(const c of map.blocks)if(map.fuse[c]>0){const x=(c%GW)*CELL+2,y=((c/GW)|0)*CELL+2,k=.5+.5*Math.sin(performance.now()/40);ctx.globalAlpha=.25+.45*k;ctx.fillStyle='#ff5a2a';ctx.fillRect(x,y,CELL-4,CELL-11);ctx.globalAlpha=1}
   tanks.forEach(t=>{if(!t.alive)drawTank(ctx,t)});
   for(const p of parts)if(p.dust){const a=1-p.age/p.life;ctx.globalAlpha=a*.35;const r=p.r+p.g*p.age;ctx.drawImage(SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
+  for(const p of parts)if(p.k==='wake'){const a=1-p.age/p.life,r=p.r+p.g*p.age;ctx.globalAlpha=a*a*.22;ctx.fillStyle='#e8fbff';ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.55,p.a||0,0,7);ctx.fill()}
   ctx.globalAlpha=1;
   if(cfg&&cfg.teams)tanks.forEach(t=>{if(t.alive&&TEAM_C[t.team]){ctx.globalAlpha=.85;ctx.strokeStyle=TEAM_C[t.team].c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t.x,t.y,31,0,7);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=TEAM_C[t.team].c;ctx.fill();ctx.globalAlpha=1}});
   drawPickups(ctx);
   tanks.forEach(t=>{if(t.alive)drawTank(ctx,t)});
   tanks.forEach(t=>drawShieldFx(ctx,t));
+  if(cfg&&cfg.vm==='boats')for(const t of tanks){if(NET.mode==='guest'){if(t.slot===NET.mySlot)drawGunLag(ctx,t,NET.myAim)}else if(t.human&&t.ctrl!=='Online')drawGunLag(ctx,t,t.aimWant)}
   ctx.globalCompositeOperation='lighter';tanks.forEach(t=>{if(t.alive&&t.spawnT<1.1)drawSpawn(ctx,t)});ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   drawFindMe(ctx);
   ctx.drawImage(wallL,0,0,W,H);
@@ -185,7 +214,7 @@ function render(){
   ctx.globalAlpha=1;
   const mt=!aimOn()?null:NET.mode==='guest'?(isKeysOnly(GUEST_CTL[NET.ctlIdx])?tanks.find(t=>t.slot===NET.mySlot&&t.alive):null):tanks.find(t=>isKeysOnly(t.ctrl)&&t.alive);
   if(mt&&(state==='play'||state==='net')){ctx.strokeStyle=mt.col.c;ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,9,0,7);ctx.moveTo(mouse.x-14,mouse.y);ctx.lineTo(mouse.x-5,mouse.y);ctx.moveTo(mouse.x+5,mouse.y);ctx.lineTo(mouse.x+14,mouse.y);ctx.moveTo(mouse.x,mouse.y-14);ctx.lineTo(mouse.x,mouse.y-5);ctx.moveTo(mouse.x,mouse.y+5);ctx.lineTo(mouse.x,mouse.y+14);ctx.stroke();ctx.globalAlpha=1}
-  if(touchLayout&&cfg&&['play','countdown','slowmo','paused','resuming'].includes(state)){// touch players get a pointer like the mouse one, 2 blocks ahead of the turret
+  if(PTR_ON&&touchLayout&&cfg&&(['play','countdown','slowmo','paused','resuming'].includes(state)||(state==='net'&&NET.prev&&'pcsuz'.includes(NET.prev.st)))){// touch players get a pointer like the mouse one, 2 blocks ahead of the turret
     const me=NET.mode==='guest'?tanks.find(t=>t.slot===NET.mySlot):tanks.find(t=>t.ctrl==='Touch');if(me&&me.alive)drawTouchPtr(ctx,me)}
   if(AIM_GUIDE&&touchLayout&&TS.R){const me=NET.mode==='guest'?tanks.find(t=>t.slot===NET.mySlot):tanks.find(t=>t.ctrl==='Touch');if(me){if(NET.mode==='guest'&&NET.myAim!=null)me.tur=NET.myAim;drawAimGuide(me)}}
   ctx.drawImage(vigL,0,0,W,H);

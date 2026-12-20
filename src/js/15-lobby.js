@@ -201,3 +201,16 @@ function openProfiles(){initAudio();PFM.del=PFM.rst=null;$('menu').classList.add
 function closeProfiles(){$('pfMgr').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 $('pfOpen').addEventListener('click',openProfiles);$('pfBack').addEventListener('click',closeProfiles);
 $('pfNew').addEventListener('click',()=>{pfNew();SFX.blip(1.3);pfRender();const c=$('pfGrid').lastElementChild;if(c){const i=c.querySelector('input');if(i){i.focus();i.select()}}});
+// ---- vehicles: Tanks / Boats (Planes later). Switching keeps every player, color, name, team and bot; each mode remembers its own rules ----
+const VSUB={tanks:'Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).',
+  boats:'Boat party. Last one afloat takes the round. Boats drift and turn slowly, the guns are heavy, and ramming hurts both of you.'};
+function renderVModes(){document.querySelectorAll('#vModes [data-vm]').forEach(b=>{const on=b.dataset.vm===VMODE;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
+  document.body.classList.toggle('vm-boats',VMODE==='boats');const el=$('menuSub');if(el)el.textContent=VSUB[VMODE]||VSUB.tanks}
+function vflash(m){let el=$('vflash');if(!el){el=document.createElement('div');el.id='vflash';el.className='vflash';document.body.appendChild(el)}
+  el.style.background=m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
+function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;
+  store.set('rules_'+VMODE,rulesNow());VMODE=m;store.set('vmode',m);vflash(m);SFX.blip(m==='boats'?.8:1.3);renderVModes();
+  const r=store.get('rules_'+m,null);if(r&&typeof r==='object')rulesSet(r);else{saveLobby();renderLobby();hostSend(performance.now(),true)}
+  if(map)buildStatic(false)}
+$('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(b&&!b.disabled){initAudio();setVMode(b.dataset.vm)}});
+renderVModes();

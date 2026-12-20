@@ -300,3 +300,15 @@ body.tlb #tools{margin-left:24px}
 body.tlb #feed{right:8px;top:8px}body.tlb #feed div{font-size:15px}
 body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
 @media (prefers-reduced-motion:reduce){#banner,#feed div{transition:none;animation:none}.cdn{animation:none}.chip.bump,.chip.hurt{animation:none}}
+.vmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
+.vmodes button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 9px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s,background .2s}
+.vmodes button svg{width:64px;height:40px;color:#7c8270}
+.vmodes button b{font:400 calc(22px * var(--k,1))/1.1 "Saira Stencil One",sans-serif;color:var(--ink);letter-spacing:.03em}
+.vmodes button small{font-size:12px;line-height:1.2;text-align:center}
+.vmodes button.on{border-color:var(--acc);background:#2a2e1d;transform:translateY(-1px)}.vmodes button.on svg{color:var(--acc)}
+.vmodes button[data-vm="boats"].on{border-color:#5fd0e0;background:#16323a}.vmodes button[data-vm="boats"].on svg{color:#5fd0e0}
+.vmodes button:disabled{opacity:.45;cursor:default}
+body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140,.14),rgba(0,0,0,0) 280px)}
+@media(max-width:520px){.vmodes{gap:6px}.vmodes button small{display:none}.vmodes button svg{width:48px;height:30px}}
+.vflash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}.vflash.go{animation:vflash .7s ease-out}
+@keyframes vflash{0%{opacity:.75}100%{opacity:0}}
