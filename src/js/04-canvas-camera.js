@@ -25,7 +25,8 @@ function blindViewer(){const b=blindState();return b&&b.full?b.v:null}
 function blindRay(x,y,a,max=2400){const ca=Math.cos(a),sa=Math.sin(a);let d=0,hit=-1;for(;d<max;d+=5){const px=x+ca*d,py=y+sa*d,cx=(px/CELL)|0,cy=(py/CELL)|0;if(cx<0||cy<0||cx>=GW||cy>=GH)break;const c=cy*GW+cx,v=map.grid[c];
     if(v===T_WALL||v===T_BLOCK){hit=c;break}if(v===T_SHAPE&&polyHit(px,py,.5,shapePts(map.shp[c],cx*CELL,cy*CELL))){hit=c;break}}return [x+ca*d,y+sa*d,hit]}
 function blindSeesPt(v,x,y,r=0){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+r)return d<CELL*.7||los(v.x,v.y,x,y,0);return Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half*.85&&los(v.x,v.y,x,y,0)}
-function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;return blindSeesPt(v,o.x,o.y,10)}
+function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;if(blindSeesPt(v,o.x,o.y,10))return true;
+  const a=Math.atan2(o.y-v.y,o.x-v.x)+Math.PI/2,r=vk(o).radius()*.8;return blindSeesPt(v,o.x+Math.cos(a)*r,o.y+Math.sin(a)*r,0)||blindSeesPt(v,o.x-Math.cos(a)*r,o.y-Math.sin(a)*r,0)}// a tank half out from behind a wall counts as seen
 // a sharp-edged mask with no blur (blur looks different on every browser): the cone fades out at its sides in steps
 function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.height!==Math.ceil(H/Q)){m.width=Math.ceil(W/Q);m.height=Math.ceil(H/Q)}const c=m.getContext('2d');
   c.setTransform(1/Q,0,0,1/Q,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
@@ -44,7 +45,8 @@ function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.he
    if(!BLIND.soft){const k=document.createElement('canvas');k.width=k.height=96;const x=k.getContext('2d');x.shadowColor='#000';x.shadowBlur=14;x.fillStyle='#000';x.fillRect(22,22,52,52);BLIND.soft=k}
    const V=BLIND.vis,top=B.full?.7:1;c.fillStyle='#000';
    for(let i=0;i<V.length;i++){const on=BLIND.hit.has(i);if(!on&&V[i]<=0)continue;V[i]=on?Math.min(1,V[i]+dt*3.2):Math.max(0,V[i]-dt*1.6);if(V[i]<=0)continue;
-     const hx=(i%GW)*CELL,hy=((i/GW)|0)*CELL,e=V[i]*V[i]*(3-2*V[i]);c.globalAlpha=top*e;c.drawImage(BLIND.soft,hx-CELL*.42,hy-CELL*.42,CELL*1.84,CELL*1.84)}
+     const hx=(i%GW)*CELL,hy=((i/GW)|0)*CELL,e=V[i]*V[i]*(3-2*V[i]);c.globalAlpha=top*e;/* light up exactly the block's own shape: no glow spilling past it (that showed tanks behind walls) */
+     if(map.grid[i]===T_SHAPE){c.beginPath();shapePts(map.shp[i],hx,hy).forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}else c.fillRect(hx,hy,CELL,CELL)}
    c.globalAlpha=1;BLIND.hit.clear()}
   c.globalCompositeOperation='source-over';g.drawImage(m,0,0,W,H)}
 // several players on one device: at the start of a round the screen splits, one section zoomed on each tank, then they zoom out and merge
