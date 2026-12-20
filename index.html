@@ -1427,7 +1427,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyM')setMus(!AU.musOn);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
-addEventListener('blur',()=>{keys.clear();mouse.down=false;TS.L=TS.R=TS.F=null;if((state==='play'||state==='countdown')&&NET.mode!=='host'&&NET.mode!=='guest')pause(true)});
+addEventListener('blur',()=>{keys.clear();mouse.down=false;TS.L=TS.R=TS.F=null;if(NET.mode!=='host'&&NET.mode!=='guest'){if(state==='resuming'){state=RES.to;pause(true)}else if(state==='play'||state==='countdown'||state==='slowmo')pause(true)}});
 // ---- touch controls: fixed sticks in the side margins, separate fire button ----
 const TS={L:null,R:null,F:null,ftap:0,aimed:false,seen:false};
 const isTouchDev=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
@@ -2470,7 +2470,8 @@ function pause(on){
     $('rres').classList.add('hide');$('pause').classList.remove('hide')}else if(!on&&state==='paused'){NET.pausedBy='';NET.pausedByKey='';$('pause').classList.add('hide');
     if(!$('settings').classList.contains('hide')){$('settings').classList.add('hide');setFrom=null}if(!$('howto').classList.contains('hide')){$('howto').classList.add('hide');howFrom=null}if(TS.edit){store.set('touchPos',TPOS);TS.fromSet=false;touchMoveMode(false);$('pause').classList.add('hide')}
     if(state0==='rwait'){state='rwait';$('rres').classList.remove('hide')}
-    else if(state0==='play'||state0==='slowmo'||state0==='countdown'){state='resuming';RES.to=state0;RES.t=3;RES.n=0}// 3, 2, 1 before the action starts again
+    else if(state0==='countdown'){state='countdown';stTimer=CD_LEN;announce('round',round,map.n)}// paused before the round began: the round's own countdown starts over
+    else if(state0==='play'||state0==='slowmo'){state='resuming';RES.to=state0;RES.t=3;RES.n=0}// 3, 2, 1 before the action starts again
     else state=state0}
 }
 // a screen opened from the pause menu (Settings, How to play, moving touch controls) is closed first: back to the pause menu, never straight into the game
@@ -3243,6 +3244,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.52','Dec 19','More bug fixes',['Pausing during the countdown at the start of a round now starts that countdown over, instead of playing two countdowns','Switching to another window during the 3, 2, 1 after unpausing now pauses the game again']],
 ['0.51','Dec 19','Bug fixes',['Settings or How to play opened from the pause menu no longer stay on screen when the game starts again','Escape (and the gamepad back button) closes any open screen first','Deleting a level in the editor no longer changes which arena is picked in the lobby','When the AI takes over your tank, its shots no longer count in your profile stats','Lit explosive blocks go out once the round is decided, so they can\'t kill the winner','Phones: a Play button stays in reach while you scroll the menu, and Continue / Rematch stay at the bottom of the screen','Pause menu buttons line up on phones']],
 ['0.50','Dec 17','More human bots',['Bots now play more like people, based on a recording of real matches: they fire into corners and lanes where they last saw you, aim more at where you are than where you are going, and sometimes forget their own shot can bounce back','Each bot level is still as hard as before (checked with bot-vs-bot tests)','Bots shoot while moving more','Play recorder: round results now include the final kill']],
 ['0.49','Dec 17','Quick play hosting',['Quick play picks the player with the best connection to everyone as the host','If the quick play host leaves or drops, another player takes over and the match carries on with the same scores (the unfinished round starts again)','Players test their connection to each other in the quick play lobby','Rounds end cleanly: shells still flying disappear once the round is decided']],
@@ -4244,7 +4246,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={SFX,BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>
