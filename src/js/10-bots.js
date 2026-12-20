@@ -170,9 +170,9 @@ function botThink0(t,FO){
   const myCell=cellOf(t.x,t.y);
   const danger=dangerFor(t,foes);const field=bfsField(myCell,danger);
   // a power up nearby? go and grab it (better bots go further for one)
-  let pg=-1;{let bc=1e9;for(const p of pickups){if(p.k==='repair'&&t.hp>=cfg.hp&&!cfg.mys)continue;if(t.bob&&!cfg.mys&&(p.k==='laser'||(p.k==='shield'&&t.hp>=cfg.hp&&cfg.hp>1&&vis)))continue;if(p.k==='dizzy'&&!cfg.mys)continue;const c=cellOf(p.x,p.y),fc=field[c];if(fc<0)continue;const lim=(vis?3:10)*(.45+S.choke*.55);if(fc<lim&&fc<bc){bc=fc;pg=c}}}
+  let pg=-1;{let bc=1e9;for(const p of pickups){if(p.k==='repair'&&t.hp>=maxHp()&&!cfg.mys)continue;if(t.bob&&!cfg.mys&&(p.k==='laser'||(p.k==='shield'&&t.hp>=maxHp()&&maxHp()>1&&vis)))continue;if(p.k==='dizzy'&&!cfg.mys)continue;const c=cellOf(p.x,p.y),fc=field[c];if(fc<0)continue;const lim=(vis?3:10)*(.45+S.choke*.55);if(fc<lim&&fc<bc){bc=fc;pg=c}}}
   const exposed=foes.filter(o=>map.vis[myCell*NC+cellOf(o.x,o.y)]).length;
-  const low=cfg.hp>1&&t.hp<=Math.ceil(cfg.hp/3);
+  const low=maxHp()>1&&t.hp<=Math.ceil(maxHp()/3);
   B.aimOffT-=S.react;if(B.aimOffT<0){B.aimOffT=rnd(.3,.8);B.aimOff=rnd(-1,1)}
   if(vis){B.lastSeen={x:f.x,y:f.y,vx:f.vx,vy:f.vy,f};B.lastSeenT=SIMT}
   // people forget that their own shot can bounce back at them: some stretches of play this bot doesn't check

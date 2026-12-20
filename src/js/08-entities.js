@@ -2,17 +2,17 @@
 let shellId=0,tanks=[],shells=[],parts=[],state='menu',round=0,scores=[],cfg=null,stTimer=0,timeScale=1,hitStop=0,shake=0,punch=0,punchX=W/2,punchY=H/2,screenFlash=0;
 function makeTank(slot,sc,sp){
   const a=Math.atan2(H/2-sp.y,W/2-sp.x);
-  const t={slot,ctrl:sc.c,col:COLORS[slot],x:sp.x,y:sp.y,vx:0,vy:0,ang:a,tur:a,hp:cfg.hp,alive:true,cd:.5,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:!sc.c.startsWith('Bot'),kills:0,st:{shots:0,hits:0,kills:0,best:0,rico:0,taken:0},pf:sc.c!=='Online'&&!sc.c.startsWith('Bot')&&sc.pf?sc.pf:null,vk:VEHICLES[sc.vk]?sc.vk:'tank',spawnT:0,team:cfg.teams?(sc.team??slot%2):-1,gctl:sc.ctl||'',pad:sc.c==='Gamepad'?sc.pad:null,keys:sc.c==='Custom keys'?keysOf('Custom keys',sc.keys):null};
+  const t={slot,ctrl:sc.c,col:COLORS[slot],x:sp.x,y:sp.y,vx:0,vy:0,ang:a,tur:a,hp:maxHp(),alive:true,cd:.5,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:!sc.c.startsWith('Bot'),kills:0,st:{shots:0,hits:0,kills:0,best:0,rico:0,taken:0},pf:sc.c!=='Online'&&!sc.c.startsWith('Bot')&&sc.pf?sc.pf:null,vk:VMODES[cfg.vm]?VMODES[cfg.vm].vk:'tank',spawnT:0,team:cfg.teams?(sc.team??slot%2):-1,gctl:sc.ctl||'',pad:sc.c==='Gamepad'?sc.pad:null,keys:sc.c==='Custom keys'?keysOf('Custom keys',sc.keys):null};
   t.heat=new Float32Array(NC);
   if(!t.human){const lvl=sc.c.slice(5);const style=sc.style==='Random'||!(STYLES[sc.style]||sc.style==='Copycat')?pick(stylePool()):sc.style;t.bot=newBrain(lvl,style);t.label=style;if(lvl==='Bob'){t.bot=newBrain('Bob','Bob');t.label='BOB';t.bob=true;t.col=BOB_COL;t.desc='Bob'}}
   return t;
 }
 function fire(t){
-  if(t.cd>0||!t.alive)return false;t.firedT=SIMT;
+  if(t.cd>0||!t.alive)return false;if(gunOff(t,t.aimWant))return false;t.firedT=SIMT;
   const P=puOf(t);
   if(shells.filter(s=>s.owner===t).length>=maxSh(t))return false;
   const kind=P==='big'||P==='boom'||P==='triple'||P==='rapid'?P:'n';
-  t.cd=TUNE.cooldown*(kind==='rapid'?.5:kind==='boom'?1.5:1);if(t.st)t.st.shots++;if(t.pf)pfAdd(t.pf,{shots:1});
+  t.cd=TUNE.cooldown*(vk(t).reload||1)*(kind==='rapid'?.5:kind==='boom'?1.5:1);if(t.st)t.st.shots++;if(t.pf)pfAdd(t.pf,{shots:1});
   if(t.pu&&t.pu.n!=null){t.pu.n--;if(t.pu.n<=0)t.pu=null}
   const ca=Math.cos(t.tur),sa=Math.sin(t.tur);
   const rk=kind==='big'?1.6:kind==='boom'?1.4:1;t.vx-=ca*TUNE.recoil*rk;t.vy-=sa*TUNE.recoil*rk;
@@ -103,7 +103,7 @@ function blastFx(x,y,depth=0,sc){
   sparkBurst(x,y,26,'#ffd27a',620);sparkBurst(x,y,12,'#fff',420);
 }
 function sparkBurst(x,y,n,c,sp=300){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(sp*.3,sp);parts.push({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.12,.3),age:0,c})}}
-let SHAKE_LV=localStorage.getItem('ww0.shake')==='0'?0:localStorage.getItem('ww0.shake')==='low'?.5:1,SHAKE_ON=SHAKE_LV>0,FLASH_LOW=localStorage.getItem('ww0.flash')==='1',SYM_ON=localStorage.getItem('ww0.sym')==='1';
+let SHAKE_LV=localStorage.getItem('ww0.shake')==='0'?0:localStorage.getItem('ww0.shake')==='low'?.5:1,SHAKE_ON=SHAKE_LV>0,FLASH_LOW=localStorage.getItem('ww0.flash')==='1',SYM_ON=localStorage.getItem('ww0.sym')==='1',PTR_ON=localStorage.getItem('ww0.tptr')!=='0';
 const SYMS=['●','▲','■','◆','★','✚','♥','✖'];
 function addShake(v){if(SHAKE_ON)shake=Math.min(1,shake+v*(1-shake*.75))}// each extra boom adds less, so big chains don't go crazy
 function rumble(t,dur,weak,strong){if(t.ctrl!=='Gamepad'||t.pad==null)return;const gp=pads()[t.pad];try{gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect('dual-rumble',{duration:dur*1000,weakMagnitude:weak,strongMagnitude:strong})}catch(e){}}

@@ -2,12 +2,14 @@
 let setFrom=null;
 function openSettings(){recUI();const from=['menu','pause','gleave','guest'].find(id=>!$(id).classList.contains('hide'));setFrom=from||null;if(from)$(from).classList.add('hide');
   $('sMus').value=Math.round(VOLM*100);$('sSfx').value=Math.round(VOLS*100);renderSettings();{const b=$('sUp');b.textContent='Check now';delete b.dataset.ready;$('sUpInfo').textContent='v'+VERSIONS[0][0]}$('settings').classList.remove('hide')}
-function renderSettings(){$('sShake').textContent=SHAKE_LV>=1?'Full':SHAKE_LV>0?'Low':'Off';$('sCam').textContent=cam.on?'On':'Off';$('sFlash').textContent=FLASH_LOW?'On':'Off';$('sSym').textContent=SYM_ON?'On':'Off'}
+function renderSettings(){$('sShake').textContent=SHAKE_LV>=1?'Full':SHAKE_LV>0?'Low':'Off';$('sCam').textContent=cam.on?'On':'Off';$('sFlash').textContent=FLASH_LOW?'On':'Off';$('sSym').textContent=SYM_ON?'On':'Off';$('sPtr').textContent=PTR_ON?'On':'Off'}
 $('sFlash').addEventListener('click',()=>{FLASH_LOW=!FLASH_LOW;localStorage.setItem('ww0.flash',FLASH_LOW?'1':'0');renderSettings()});
+$('sPtr').addEventListener('click',()=>{PTR_ON=!PTR_ON;localStorage.setItem('ww0.tptr',PTR_ON?'1':'0');renderSettings()});
 $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0.sym',SYM_ON?'1':'0');renderSettings();if(tanks.length)hud()});
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.55','Dec 19','Boats (first try)',['New: pick Tanks or Boats at the top of the menu. Switching keeps every player, color, name and AI, and each mode remembers its own rules','Boats glide and drift, steer best when moving, and have half as much health again','Boat guns turn slowly and only fire once they line up with your aim. A red dotted line shows where the gun points until then','Water arenas for boats (the same maps for now; boat maps come later)','The touch aim pointer now shows up for friends playing online, and can be turned off in Settings']],
 ['0.54','Dec 19','Groundwork',['Under the hood: the game is now built from smaller pieces and has a vehicle system, ready for boats and planes. Tanks play exactly the same']],
 ['0.53','Dec 19','Aim before Go',['You can turn your turret during the countdown at the start of a round (no driving or shooting until Go!). Works the same for everyone online, and nothing moves while the game is paused']],
 ['0.52','Dec 19','More bug fixes',['Pausing during the countdown at the start of a round now starts that countdown over, instead of playing two countdowns','Switching to another window during the 3, 2, 1 after unpausing now pauses the game again']],

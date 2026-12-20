@@ -37,7 +37,12 @@
   <section id="menu" class="screen">
     <div class="box">
       <h1>WW<span id="bob0">0</span></h1>
-      <p class="sub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
+      <div class="vmodes" id="vModes" role="radiogroup" aria-label="Vehicles">
+        <button data-vm="tanks" role="radio"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="8" y="4" width="44" height="7" rx="3" fill="#1d1e1a"/><rect x="8" y="29" width="44" height="7" rx="3" fill="#1d1e1a"/><rect x="10" y="10" width="40" height="20" rx="5" fill="currentColor"/><rect x="30" y="17" width="30" height="6" fill="#2b2c27"/><circle cx="30" cy="20" r="9" fill="currentColor" stroke="#0006" stroke-width="2"/></svg><b>Tanks</b><small>Walls, ricochets, quick turns</small></button>
+        <button data-vm="boats" role="radio"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 24c6 4 10 4 16 0s10-4 16 0 10 4 16 0 10-4 14-1" fill="none" stroke="#9fe3ef" stroke-width="2.5" stroke-linecap="round" opacity=".7"/><path d="M60 18Q54 8 40 8H10Q6 8 6 12V24Q6 28 10 28H40Q54 28 60 18Z" fill="currentColor"/><rect x="8" y="12" width="9" height="12" rx="2" fill="#0005"/><rect x="30" y="15" width="30" height="5" fill="#2b2c27"/><circle cx="30" cy="17.5" r="7.5" fill="currentColor" stroke="#0006" stroke-width="2"/></svg><b>Boats</b><small>Drift, ram, slow heavy guns</small></button>
+        <button data-vm="planes" disabled><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M58 20 44 17 30 4h-6l6 13H14l-5-6H5l3 9-3 9h4l5-6h16l-6 13h6l14-13 14-3Z" fill="currentColor" opacity=".5"/></svg><b>Planes</b><small>Coming soon</small></button>
+      </div>
+      <p class="sub" id="menuSub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
       <div class="askbox hide" id="askBox"></div><div class="pfbar" id="pfBar"></div><div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
       <details class="rulesBox" id="rulesBox"><summary><b>Game rules</b><span id="rulesSum"></span></summary>
@@ -47,7 +52,7 @@
         <div class="opt" data-c="m" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
         <div class="opt" data-c="m"><label>First to</label><button data-o="wins" data-d="-1">‹</button><span id="o-wins"></span><button data-o="wins" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Health</label><button data-o="hp" data-d="-1">‹</button><span id="o-hp"></span><button data-o="hp" data-d="1">›</button></div>
-        <div class="opt" data-c="t"><label>Tank speed</label><button data-o="spd" data-d="-1">‹</button><span id="o-spd"></span><button data-o="spd" data-d="1">›</button></div>
+        <div class="opt" data-c="t"><label>Speed</label><button data-o="spd" data-d="-1">‹</button><span id="o-spd"></span><button data-o="spd" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Aiming</label><button data-o="aim" data-d="-1">‹</button><span id="o-aim"></span><button data-o="aim" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
@@ -221,6 +226,7 @@
         <label>Camera zoom <button class="ghost" id="sCam"></button></label>
         <label>Reduce flashes <button class="ghost" id="sFlash"></button></label>
         <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
+        <label>Touch aim pointer <button class="ghost" id="sPtr"></button></label>
         <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
         <label>Updates <span id="sUpInfo" style="margin-left:auto;color:var(--dim);font-size:13px"></span><button class="ghost" id="sUp">Check now</button></label>
       </div>
