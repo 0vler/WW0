@@ -109,6 +109,6 @@ function updateParts(dt){
     if(p.vx!=null){const f=p.k==='spark'?Math.exp(-4*dt):p.k==='debris'?Math.exp(-3*dt):p.k==='text'?1:Math.exp(-2.5*dt);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt}
     if(p.k==='debris'){p.rot+=p.vr*dt;p.vr*=Math.exp(-2*dt);if(p.age>=p.life-dt*1.5){dctx.save();dctx.translate(p.x,p.y);dctx.rotate(p.rot);dctx.fillStyle='rgba(20,20,16,.55)';dctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);dctx.restore()}}
   }
-  if(parts.length>1500)parts.splice(0,parts.length-1500);
+  if(parts.length>2500)parts.splice(0,parts.length-2500);
 }
 

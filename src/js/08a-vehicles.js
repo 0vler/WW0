@@ -60,7 +60,11 @@ const gunOff=(t,aim)=>{const V=vk(t);return !!V.gate&&aim!=null&&Math.abs(angDif
 function drawGunLag(g,t,aim){if(!t.alive||!gunOff(t,aim))return;const ca=Math.cos(t.tur),sa=Math.sin(t.tur);
   g.save();g.strokeStyle='rgba(255,70,60,.85)';g.lineWidth=2.5;g.setLineDash([5,6]);g.lineCap='round';g.beginPath();g.moveTo(t.x+ca*36,t.y+sa*36);g.lineTo(t.x+ca*96,t.y+sa*96);g.stroke();g.restore()}
 // boats leave a wake instead of tread marks: two lines of foam spreading out behind the stern
-function wakeFx(t,moved){t.lastMark+=moved;const v=Math.hypot(t.vx,t.vy);if(t.lastMark<3.5||v<25)return;t.lastMark=0;
+// bow wave: spray thrown out to both sides of the nose, peeling back as the boat cuts through
+function bowFx(t,moved){const ca=Math.cos(t.ang),sa=Math.sin(t.ang),fw=t.vx*ca+t.vy*sa,k=fw/TUNE.speed;t.bowM=(t.bowM||0)+moved;if(k<.2||t.bowM<3)return;t.bowM=0;
+  // the foam is left behind in the water and drifts outward, so it draws a V of wisps spreading from the nose
+  for(const s of [-1,1]){const out=30+k*45+rnd(-8,8);parts.push({k:'bow',a:t.ang-s*.42,x:t.x+ca*25-sa*s*(6+rnd(0,2)),y:t.y+sa*25+ca*s*(6+rnd(0,2)),vx:-sa*s*out,vy:ca*s*out,life:.6+k*.5,age:0,r:1.3+k*1.3,g:4.5})}}
+function wakeFx(t,moved){bowFx(t,moved);t.lastMark+=moved;const v=Math.hypot(t.vx,t.vy);if(t.lastMark<4.5||v<25)return;t.lastMark=0;
   const ca=Math.cos(t.ang),sa=Math.sin(t.ang),k=Math.min(1,v/TUNE.speed),bk=t.vx*ca+t.vy*sa<0?-1:1,e=bk>0?24:30;// reversing: the wake trails from the bow
   for(const s of [-1,1])parts.push({k:'wake',a:t.ang-bk*s*.5,x:t.x-ca*e*bk-sa*s*8,y:t.y-sa*e*bk+ca*s*8,vx:-sa*s*40*k-ca*12*bk,vy:ca*s*40*k-sa*12*bk,life:1.1+k*.6,age:0,r:4+k*4,g:9})}
 // full health: boats get half as much again (the "One shot" rule stays one shot)
@@ -86,7 +90,7 @@ function boatBump(t,o,nx,ny,cx,cy){// n points from o to t, (cx,cy) = where they
 function boatWake(t,dt){const v=Math.hypot(t.vx,t.vy),sp=vk(t).speed()*spdK(t),k=(v/sp-.45)/.55;if(k<=0)return;
   for(const o of tanks){if(o===t||!o.alive||!vk(o).wake)continue;const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>95||d<1)continue;const f=170*k*(1-d/95)*dt*(cfg&&cfg.wave!=null?cfg.wave:1);o.vx+=dx/d*f;o.vy+=dy/d*f}}
 // AI boats drive like a careful skipper: ease off for sharp turns, brake when a wall or rock is coming up
-function boatSkipper(t,thr,f,sp,steer){const v=Math.hypot(t.vx,t.vy),R=vk(t).radius();
+function boatSkipper(t,thr,f,sp,steer){const v=Math.hypot(t.vx,t.vy),R=vk(t).radius();if(thr>0&&t.bot&&t.bot.S&&t.bot.S.bthr)thr*=t.bot.S.bthr;
   if(Math.abs(steer)>.6&&f>sp*.45)thr=Math.min(thr,.25);
   if(v>25){const ux=t.vx/v,uy=t.vy/v,look=Math.min(150,v*.9);
     for(const k of [.35,.7,1]){if(hitsWall(t.x+ux*look*k,t.y+uy*look*k,R*.85)){thr=Math.min(thr,k<.5?-1:-.45);break}}}

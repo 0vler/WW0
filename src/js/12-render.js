@@ -36,14 +36,19 @@ function drawTankBody(g,t){
 function boatHull(g,o){g.beginPath();g.moveTo(31+o,0);g.quadraticCurveTo(24+o,-14,4+o,-14);g.lineTo(-23+o,-13);g.quadraticCurveTo(-28+o,-13,-28+o,-8);g.lineTo(-28+o,8);g.quadraticCurveTo(-28+o,13,-23+o,13);g.lineTo(4+o,14);g.quadraticCurveTo(24+o,14,31+o,0);g.closePath()}
 function drawBoatBody(g,t){const C=t.col;
   g.save();g.translate(t.x,t.y);
-  if(!t.alive){g.rotate(t.ang);g.globalAlpha=.55;g.fillStyle='#1c2a2e';boatHull(g,0);g.fill();g.fillStyle='#2a3336';rr(g,-20,-7,12,14,3);g.fill();g.restore();return}
+  if(!t.alive){// blown up, then it slowly sinks: darkens, shrinks a little, tilts and fades away with bubbles
+    const now=performance.now();if(!t.sinkT)t.sinkT=now;const k=Math.min(1,(now-t.sinkT)/4200);if(k>=1){g.restore();return}
+    g.rotate(t.ang+k*.35);const sc=1-k*.22;g.scale(sc,sc*(1-k*.15));g.globalAlpha=.7*(1-k)*(1-k*.3);
+    g.fillStyle='#1c2a2e';boatHull(g,0);g.fill();g.fillStyle='#2a3336';rr(g,-20,-7,12,14,3);g.fill();g.fillStyle=t.col.d;g.globalAlpha*=.5;boatHull(g,0);g.fill();
+    g.globalAlpha=.45*(1-k);g.strokeStyle='#dff8fc';g.lineWidth=1.2;for(let i=0;i<5;i++){const ph=(now/700+i*.37)%1,bx=-22+((i*37)%44),by=((i*23)%20)-10-ph*6;g.beginPath();g.arc(bx,by,1.5+ph*2.5,0,7);g.stroke()}
+    g.restore();return}
+  t.sinkT=0;
   if(t.hurtV>0)g.translate(rnd(-1,1)*t.hurtV*3,rnd(-1,1)*t.hurtV*3);
   const rock=Math.sin(SIMT*2.3+t.slot*1.7)*.03;// a gentle roll on the water
   g.save();g.rotate(t.ang+rock);
   g.save();g.translate(4,6);g.fillStyle='rgba(0,20,30,.35)';boatHull(g,0);g.fill();g.restore();
   const fw=t.vx*Math.cos(t.ang)+t.vy*Math.sin(t.ang),fo=Math.min(1,fw/TUNE.speed);// only going forward: two thin curls of spray peel off the bow
-  if(fo>.15){const a=.18+fo*.4;g.lineCap='round';for(const s of [-1,1]){g.strokeStyle=`rgba(235,250,255,${a})`;g.lineWidth=1.5+fo*2.2;g.beginPath();g.moveTo(31,0);g.quadraticCurveTo(24,s*13,12+Math.sin(SIMT*9+s)*1.2,s*(17+fo*4));g.stroke();
-    g.strokeStyle=`rgba(235,250,255,${a*.45})`;g.lineWidth=1;g.beginPath();g.moveTo(26,s*8);g.quadraticCurveTo(16,s*18,4,s*(20+fo*6));g.stroke()}}
+  if(fo>.15){g.fillStyle=`rgba(235,250,255,${.12+fo*.25})`;g.beginPath();g.ellipse(31,0,3+fo*2,4+fo*3,0,0,7);g.fill()}// a little white water right at the nose; the spray itself is particles (bowFx)
   const hg=g.createLinearGradient(0,-14,0,14);hg.addColorStop(0,C.l);hg.addColorStop(.5,C.c);hg.addColorStop(1,C.d);
   g.fillStyle=hg;boatHull(g,0);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.6;g.stroke();
   g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(25,0);g.quadraticCurveTo(19,-9,4,-9);g.lineTo(-18,-8.5);g.lineTo(-18,8.5);g.lineTo(4,9);g.quadraticCurveTo(19,9,25,0);g.fill();
@@ -179,12 +184,13 @@ function render(){
   tanks.forEach(t=>{if(!t.alive)drawTank(ctx,t)});
   for(const p of parts)if(p.dust){const a=1-p.age/p.life;ctx.globalAlpha=a*.35;const r=p.r+p.g*p.age;ctx.drawImage(SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   for(const p of parts)if(p.k==='wake'){const a=1-p.age/p.life,r=p.r+p.g*p.age;ctx.globalAlpha=a*a*.22;ctx.fillStyle='#e8fbff';ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.55,p.a||0,0,7);ctx.fill()}
+    else if(p.k==='bow'){const a=1-p.age/p.life,r=p.r+p.g*p.age;ctx.globalAlpha=a*a*.3;ctx.fillStyle='#f2fdff';ctx.beginPath();ctx.ellipse(p.x,p.y,r*2.4,r*.6,p.a,0,7);ctx.fill()}
   ctx.globalAlpha=1;
   if(cfg&&cfg.teams)tanks.forEach(t=>{if(t.alive&&TEAM_C[t.team]){ctx.globalAlpha=.85;ctx.strokeStyle=TEAM_C[t.team].c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t.x,t.y,31,0,7);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=TEAM_C[t.team].c;ctx.fill();ctx.globalAlpha=1}});
   drawPickups(ctx);
   {const B0=blindState(),bv0=B0&&B0.full?B0.v:null;tanks.forEach(t=>{if(t.alive&&(!bv0||blindSees(bv0,t)))drawTank(ctx,t)})}// Blind: tanks you can't see aren't drawn at all
   tanks.forEach(t=>drawShieldFx(ctx,t));
-  if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=g?NET.myAim:t.aimWant;drawGunLag(ctx,t,aim);
+  if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=frozenAim(t,g?NET.myAim:t.aimWant);drawGunLag(ctx,t,aim);
     if(t.alive&&aim!=null&&gunOff(t,aim)&&(g?GUEST_CTL[NET.ctlIdx]:t.ctrl)==='Gamepad')drawTouchPtr(ctx,t,aim)}// gamepad players also see where they are trying to aim while the gun catches up
   ctx.globalCompositeOperation='lighter';tanks.forEach(t=>{if(t.alive&&t.spawnT<1.1)drawSpawn(ctx,t)});ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   drawFindMe(ctx);

@@ -83,12 +83,17 @@ function rippleTex(){const N=256,c=document.createElement('canvas');c.width=c.he
 function rippleClip(){const P=new Path2D();const inWall=(x,y)=>map.walls.some(w=>x>w.x&&x<w.x+w.w&&y>w.y&&y<w.y+w.h);
   for(let cy=0;cy<GH;cy++){let run=-1;for(let cx=0;cx<=GW;cx++){const ok=cx<GW&&map.grid[cy*GW+cx]===0&&!inWall(cx*CELL+CELL/2,cy*CELL+CELL/2);if(ok&&run<0)run=cx;else if(!ok&&run>=0){P.rect(run*CELL,cy*CELL,(cx-run)*CELL,CELL);run=-1}}}
   return P}
-function drawRipples(g){if(groundMode()!=='boats')return;if(!RIP.tex){RIP.tex=rippleTex();RIP.pat=g.createPattern(RIP.tex,'repeat')}
-  const key=W+'x'+H+':'+(map.bver||0)+':'+map.grid.length+':'+(map.n||'');if(RIP.key!==key||RIP.map!==map){RIP.key=key;RIP.map=map;RIP.clip=rippleClip()}
-  // ripples don't slide: each layer bobs a little on the spot and fades in and out, so the surface shimmers
-  const t=performance.now()/1000;g.save();g.clip(RIP.clip);
-  for(const [ox,oy,sc,ph,sp] of [[0,0,1,0,.55],[97,41,1.25,2.1,.47],[173,131,.85,4.2,.62]]){const al=.3+.7*Math.max(0,Math.sin(t*sp+ph));
-    g.save();g.globalAlpha=al*.6;g.translate(ox+Math.sin(t*.4+ph)*5+(t*1.5)%(256*sc),oy+Math.cos(t*.33+ph)*4);g.scale(sc,sc);g.fillStyle=RIP.pat;g.fillRect(-256,-256,W/sc+512,H/sc+512);g.restore()}
+function drawRipples(g){if(groundMode()!=='boats')return;
+  const key=W+'x'+H+':'+(map.bver||0)+':'+map.grid.length+':'+(map.n||'');if(RIP.key!==key||RIP.map!==map){RIP.key=key;RIP.map=map;RIP.clip=rippleClip();RIP.cells=[];for(let i=0;i<map.grid.length;i++)if(map.grid[i]===0)RIP.cells.push(i);RIP.rings=[]}
+  if(!RIP.cells.length)return;const now=performance.now()/1000,R=RIP.rings,want=Math.round(RIP.cells.length/14);
+  // little rings spread out across the water and fade, like a breeze or drops on the surface
+  while(R.length<want){const c=RIP.cells[(Math.random()*RIP.cells.length)|0];R.push({x:(c%GW+Math.random())*CELL,y:(((c/GW)|0)+Math.random())*CELL,t0:now+Math.random()*(R.length?3:0),d:2.4+Math.random()*2,r:18+Math.random()*34})}
+  g.save();g.clip(RIP.clip);g.lineWidth=1.4;
+  for(let i=R.length-1;i>=0;i--){const q=R[i],k=(now-q.t0)/q.d;if(k<0)continue;if(k>=1){R.splice(i,1);continue}
+    const e=1-(1-k)*(1-k),fade=Math.sin(k*Math.PI)*(1-k*.4);
+    g.strokeStyle=`rgba(200,245,250,${.16*fade})`;g.beginPath();g.ellipse(q.x,q.y,q.r*e,q.r*e*.82,0,0,7);g.stroke();
+    if(k>.18){const e2=1-(1-(k-.18)/.82)**2;g.strokeStyle=`rgba(200,245,250,${.1*fade})`;g.beginPath();g.ellipse(q.x,q.y,q.r*.62*e2,q.r*.62*e2*.82,0,0,7);g.stroke()}
+    g.strokeStyle=`rgba(0,25,35,${.12*fade})`;g.beginPath();g.ellipse(q.x+1.5,q.y+2,q.r*e,q.r*e*.82,0,0,7);g.stroke()}
   g.restore()}
 function drawGround(){
   const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;

@@ -144,7 +144,8 @@ function kill(t,by,s){
 }
 function fxKill(t){
   SFX.boom(t.x);addShake(.9);hitStop=.13;punch=.06;punchX=t.x;punchY=t.y;screenFlash=.35;
-  dctx.globalAlpha=1;dctx.drawImage(SPR.scorch,t.x-80,t.y-80,160,160);
+  if(vk(t).wake){for(let i=0;i<26;i++){const a=i/26*Math.PI*2,s=rnd(60,150);parts.push({k:'wake',a,x:t.x+Math.cos(a)*14,y:t.y+Math.sin(a)*14,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(1,1.6),age:0,r:rnd(5,9),g:14})}}// boats: a ring of splash instead of a scorch mark on the water
+  else{dctx.globalAlpha=1;dctx.drawImage(SPR.scorch,t.x-80,t.y-80,160,160)}
   parts.push({k:'flash',x:t.x,y:t.y,life:.22,age:0,r:180});
   parts.push({k:'light',x:t.x,y:t.y,life:.9,age:0,r:320});
   parts.push({k:'ring',x:t.x,y:t.y,life:.5,age:0,r:20,R:170});

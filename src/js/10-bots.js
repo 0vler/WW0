@@ -1,6 +1,6 @@
 // ================= bots =================
 function newBrain(level,style){
-  const S0=SKILL[level]||SKILL.Normal,S=aimOn()?S0:aimOffSkill(S0,SKILL[level]?level:'Normal'),St=style==='Bob'?BOB_STYLE:style==='Copycat'?(learnedStyle()||STYLES.Duelist):STYLES[style];
+  const S0=SKILL[level]||SKILL.Normal,S1=aimOn()?S0:aimOffSkill(S0,SKILL[level]?level:'Normal'),S=cfg&&cfg.vm==='boats'?boatSkill(S1,style==='Bob'?'Bob':SKILL[level]?level:'Normal'):S1,St=style==='Bob'?BOB_STYLE:style==='Copycat'?(learnedStyle()||STYLES.Duelist):STYLES[style];
   const j=v=>v*rnd(.85,1.15);// small per-bot variety
   return {level:SKILL[level]?level:'Normal',style,S,St:{pf:St.pf??.8,aggro:j(St.aggro),keep:j(St.keep),cover:St.cover,bankLove:St.bankLove,strafe:St.strafe,patience:St.patience},
     t:rnd(0,.3),I:{mx:0,my:0,aim:null,fire:false,lock:false},mode:'hunt',modeT:0,goal:-1,goalT:0,path:null,target:null,
@@ -138,14 +138,16 @@ function bobWatch(t,B){// tag new shots, and see what the target did when each o
 const NOHEAT=null;
 function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   const B=t.bot,now=SIMT;B.seen=B.seen||new Map();
-  for(const o of tanks){if(!o.alive||!isFoe(t,o))continue;const d=Math.hypot(o.x-t.x,o.y-t.y);
-    if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<900)||(Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)))B.seen.set(o,now)}
+  // a bot sees no farther than a player's Blind camera shows round their own tank (that view is zoomed in on you)
+  const z=W>1600?1.32:1.14,hw=W/2/z-20,hh=H/2/z-20;
+  for(const o of tanks){if(!o.alive||!isFoe(t,o))continue;const d=Math.hypot(o.x-t.x,o.y-t.y),onScr=Math.abs(o.x-t.x)<hw&&Math.abs(o.y-t.y)<hh;
+    if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<650)||(onScr&&Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)))B.seen.set(o,now)}
   const known=tanks.filter(o=>o.alive&&isFoe(t,o)&&now-(B.seen.get(o)||-99)<2.5);
   if(known.length)return botThink0(t,known);
   // nobody in sight: wander toward a rough guess of where someone is (like hearing them), without shooting
   const real=tanks.filter(o=>o.alive&&isFoe(t,o));if(!real.length)return botThink0(t,null);
   if(!B.decoy||now>B.decoyT||Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<90){const f=pick(real),cx=(f.x/CELL)|0,cy=(f.y/CELL)|0,opts=[];
-    for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
+    for(let y=cy-9;y<=cy+9;y++)for(let x=cx-9;x<=cx+9;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
     const c=opts.length?pick(opts):cellOf(f.x,f.y);B.decoy={x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,vx:0,vy:0,hp:1,alive:true,human:false,team:-1,decoy:true};B.decoyT=now+rnd(3,6)}
   const I=botThink0(t,[B.decoy]);I.fire=false;I.aim=Math.atan2(I.my||Math.sin(t.tur),I.mx||Math.cos(t.tur));return I}
 function botThink0(t,FO){
