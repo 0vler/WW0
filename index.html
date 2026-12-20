@@ -1865,6 +1865,7 @@ function updateTank(t,dt){
     if(t.wreckSmoke>0){t.wreckSmoke-=dt;t.smokeT-=dt;if(t.smokeT<0){t.smokeT=.09;parts.push({k:'smoke',x:t.x+rnd(-8,8),y:t.y+rnd(-8,8),vx:rnd(-10,10)+12,vy:rnd(-25,-10),life:rnd(1,1.8),age:0,r:rnd(8,14),g:26,dark:true})}}return}
   if(state!=='play')drainFire(t);
   let I=(state==='play')?readInput(t):{mx:0,my:0,aim:null,fire:false};
+  if(state==='countdown'&&t.human){const R=readInput(t);I={mx:0,my:0,aim:R.aim,fire:false,lock:R.lock}}// before Go! players can already turn their turret, but not drive or shoot
   if(t.dz>0&&state==='play')I=dizzyIn(t,I,dt);
   if(t.bot&&t.bot.S.smooth){const k=Math.min(1,dt*t.bot.S.smooth);t.smx=(t.smx||0)+(I.mx-(t.smx||0))*k;t.smy=(t.smy||0)+(I.my-(t.smy||0))*k;I={...I,mx:t.smx,my:t.smy}}
   driveVel(t,I,dt);afterMove(t,I,dt);
@@ -3244,6 +3245,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.53','Dec 19','Aim before Go',['You can turn your turret during the countdown at the start of a round (no driving or shooting until Go!). Works the same for everyone online, and nothing moves while the game is paused']],
 ['0.52','Dec 19','More bug fixes',['Pausing during the countdown at the start of a round now starts that countdown over, instead of playing two countdowns','Switching to another window during the 3, 2, 1 after unpausing now pauses the game again']],
 ['0.51','Dec 19','Bug fixes',['Settings or How to play opened from the pause menu no longer stay on screen when the game starts again','Escape (and the gamepad back button) closes any open screen first','Deleting a level in the editor no longer changes which arena is picked in the lobby','When the AI takes over your tank, its shots no longer count in your profile stats','Lit explosive blocks go out once the round is decided, so they can\'t kill the winner','Phones: a Play button stays in reach while you scroll the menu, and Continue / Rematch stay at the bottom of the screen','Pause menu buttons line up on phones']],
 ['0.50','Dec 17','More human bots',['Bots now play more like people, based on a recording of real matches: they fire into corners and lanes where they last saw you, aim more at where you are than where you are going, and sometimes forget their own shot can bounce back','Each bot level is still as hard as before (checked with bot-vs-bot tests)','Bots shoot while moving more','Play recorder: round results now include the final kill']],
@@ -4026,7 +4028,7 @@ function clientStep(dt){
     const nx=lerp(num(ta[1],0,W),num(tb[1],0,W),k),ny=lerp(num(ta[2],0,H),num(tb[2],0,H),k);const moved=Math.hypot(nx-t.x,ny-t.y);
     t.x=nx;t.y=ny;const a0=num(ta[3],-2e3,2e3)/100,a1=num(tb[3],-2e3,2e3)/100,u0=num(ta[4],-2e3,2e3)/100,u1=num(tb[4],-2e3,2e3)/100;
     t.ang=a0+angDiff(a0,a1)*k;t.tur=u0+angDiff(u0,u1)*k;t.vx=num(ta[7],-999,999);t.vy=num(ta[8],-999,999);
-    if(ta[0]===NET.mySlot&&NET.myAim!=null)t.tur=NET.myAim;// your own turret answers instantly
+    if(ta[0]===NET.mySlot&&NET.myAim!=null&&NET.prev&&(NET.prev.st==='p'||NET.prev.st==='c'))t.tur=NET.myAim;// your own turret answers instantly (not while paused)// your own turret answers instantly
     if(ta[0]===NET.mySlot&&NET.pred){const m2=predStep(dt,t);if(m2!=null&&m2<40){t.tread+=m2;treadFx(t,m2)}}
     else if(moved<40){t.tread+=moved;treadFx(t,moved)}
     if(ta[0]===NET.mySlot&&!NET.pred)predStep(dt,t);
