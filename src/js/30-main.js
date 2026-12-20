@@ -65,7 +65,7 @@ function spawnPickups(){const on=PU_KEYS.filter(k=>!(cfg.puOff||[]).includes(k))
 function updatePickups(dt){if(!cfg||!cfg.pu)return;const R=PU_RATE[cfg.pu];
   puT-=dt;if(puT<=0){puT=R.every*rnd(.8,1.2);if(pickups.length<R.max)spawnPickups()}
   for(const p of pickups){p.age+=dt;if(p.age>22){p.gone=true;parts.push({k:'flash',x:p.x,y:p.y,life:.15,age:0,r:30});continue}
-    for(const t of tanks){if(!t.alive||Math.hypot(t.x-p.x,t.y-p.y)>vk(t).radius()+16)continue;if(p.k==='repair'&&t.hp>=maxHp())continue;if(t.bob&&p.k==='laser'&&!cfg.mys)continue;grab(t,p.k);p.gone=true;break}}
+    for(const t of tanks){if(!t.alive||Math.hypot(t.x-p.x,t.y-p.y)>vk(t).radius()+16)continue;if(t.bob&&p.k==='laser'&&!cfg.mys)continue;if(p.k==='repair'&&t.hp>=maxHp()){p.gone=true;parts.push({k:'text',x:t.x,y:t.y-50,vx:0,vy:-60,life:.9,age:0,s:'Full',c:PU.repair.c});SFX.pick(t.x,.9);break}/* full health: you still pick it up (so you learn what it was), it just does nothing */grab(t,p.k);p.gone=true;break}}
   pickups=pickups.filter(p=>!p.gone)}
 function grab(t,k){recEv('P',t.slot,k);const D=PU[k];
   if(D.trap){// Bamboozled: controls flip for a while; it doesn't take the power up you hold
