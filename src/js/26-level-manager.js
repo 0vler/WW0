@@ -38,8 +38,8 @@ $('galGrid').addEventListener('click',async e=>{const b=e.target.closest('button
   if(a==='unrep'){galClearRep(l);return}
   if(a==='rep'){if(new Set(store.get('galRep',[])).has(l.id))return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Report it?';setTimeout(()=>{if(b.isConnected&&b.textContent==='Report it?'){b.dataset.arm='';b.textContent='🚩'}},3500);return}galReport(l,b);return}
   if(a==='save'){galSave(l);galRender()}
-  else if(a==='play'){mapIdx=galSave(l);saveLobby();closeGallery();$('rulesBox').open=true;$('err').textContent='';showNotice(`Arena set to "${allMaps()[mapIdx].n}". Press Play!`,-1);hostSend(performance.now(),true)}
-  else if(a==='edit'){$('gallery').classList.add('hide');openEditor(false);edLoadLevel({rows:l.rows},l.n+' remix'.slice(0,Math.max(0,20-l.n.length)));edMsg(`Opened "${l.n}". Change it and save it as your own.`,'good')}
+  else if(a==='play'){const gi=galSave(l);if(mapMode(l)!==VMODE)setVMode(mapMode(l));mapIdx=gi;saveLobby();closeGallery();$('rulesBox').open=true;$('err').textContent='';showNotice(`Arena set to "${allMaps()[mapIdx].n}". Press Play!`,-1);hostSend(performance.now(),true)}
+  else if(a==='edit'){$('gallery').classList.add('hide');openEditor(false);edLoadLevel({rows:l.rows,vm:l.vm},l.n+' remix'.slice(0,Math.max(0,20-l.n.length)));edMsg(`Opened "${l.n}". Change it and save it as your own.`,'good')}
   else if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Delete for good?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Delete'}},3500);return}
     b.textContent='Deleting…';try{const au=await galAuth();const r=await fetch(`https://firestore.googleapis.com/v1/projects/${GAL.pid}/databases/(default)/documents/levels/${encodeURIComponent(id)}?key=${GAL.key}`,{method:'DELETE',headers:{Authorization:'Bearer '+au.id}});
       if(!r.ok)throw 0;GAL.list=GAL.list.filter(x=>x.id!==id);galRender();showNotice(`Deleted "${l.n}" from the gallery.`,-1)}catch(err){b.textContent='Couldn\'t delete';}}});
@@ -51,9 +51,9 @@ function openUpload(rows,name,from){$('edMenu').classList.add('hide');
   if(!Array.isArray(rows)){const p=edProblem();if(p){edMsg('Fix this before uploading: '+p,'bad');return}rows=ED.rows;name=ED.name;from='ed'}
   const say=(t)=>from==='ed'?edMsg(t,'bad'):($('lmMsg').textContent=t);
   if(isBuiltin(rows)){say('Built-in levels come with every copy of WW0, so they can\'t be uploaded. Change something first to make it your own.');return}
-  GAL.up={rows:rows.slice(),from};
+  GAL.up={rows:rows.slice(),from,vm:from==='ed'?ED.vm:(rows.vm||(allMaps().find(m=>m.user&&m.rows.join()===rows.join())||{}).vm)};
   $('guName').value=galNameOk(name)?name:'';$('guBy').value=store.get('galBy','')||'';$('guOk').checked=false;$('guErr').textContent='';drawMini($('galUpPrev'),rows);guCheck();$('galUp').classList.remove('hide');
-  galExists(lvPack(rows)).then(n=>{if(n&&GAL.up&&GAL.up.rows===GAL.up.rows){GAL.up.dupe=n;guCheck()}})}
+  galExists(lvPack(rows,GAL.up.vm)).then(n=>{if(n&&GAL.up&&GAL.up.rows===GAL.up.rows){GAL.up.dupe=n;guCheck()}})}
 function guCheck(){const n=$('guName').value.trim(),dupe=GAL.up&&GAL.up.dupe;const ok=galNameOk(n)&&$('guOk').checked&&!dupe;$('guGo').disabled=!ok;$('guGo').style.opacity=ok?1:.5;
   $('guErr').textContent=dupe?`This exact level is already in the gallery (as "${dupe}").`:!n?'Give your level a name first.':rudeName(n)?'That name isn\'t allowed in the gallery. Pick another one.':!galNameOk(n)?'Pick a real name (3 to 20 letters), not "My level" or "Untitled".':!$('guOk').checked?'Tick the box to confirm.':''}
 ['guName','guBy'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=id==='guName'?e.target.value.replace(/[^\w .'!?-]/g,'').slice(0,20):cleanName(e.target.value);guCheck()}));
@@ -61,7 +61,7 @@ $('guOk').addEventListener('change',guCheck);$('guCancel').addEventListener('cli
 $('edUpload').addEventListener('click',()=>openUpload());
 $('guGo').addEventListener('click',async()=>{guCheck();if($('guGo').disabled)return;const n=$('guName').value.trim(),by=cleanName($('guBy').value).trim();store.set('galBy',by);
   $('guGo').disabled=true;$('guGo').textContent='Uploading…';
-  try{const au=await galAuth();const body={fields:{n:{stringValue:n},by:{stringValue:by},p:{stringValue:lvPack(GAL.up.rows)},w:{integerValue:String(GAL.up.rows[0].length)},uid:{stringValue:au.uid}}};
+  try{const au=await galAuth();const body={fields:{n:{stringValue:n},by:{stringValue:by},p:{stringValue:lvPack(GAL.up.rows,GAL.up.vm)},w:{integerValue:String(GAL.up.rows[0].length)},uid:{stringValue:au.uid}}};
     const r=await fetch(GAL_DOCS()+'/levels?key='+GAL.key,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+au.id},body:JSON.stringify(body)});const j=await r.json();
     if(!r.ok)throw new Error(j.error&&j.error.message||'upload');const id=j.name.split('/').pop();store.set('galMine',[...store.get('galMine',[]),id].slice(-200));
     $('galUp').classList.add('hide');if(GAL.up.from==='ed'){ED.name=n;edSave();edMsg(`Uploaded "${n}" to the gallery. Anyone can find it in Level gallery now.`,'good')}else{$('lmMsg').textContent=`Uploaded "${n}" to the gallery.`;lmRender()}}
