@@ -36,7 +36,7 @@ function edMove(e){if(ED.pan){if((ED.z||1)>1.001){ED.cx=ED.pan.cx-(e.clientX-ED.
   // fill the gap if the pointer skipped cells
   const lx=ED.last%GW,ly=(ED.last/GW)|0,n=Math.max(Math.abs(c.x-lx),Math.abs(c.y-ly));for(let i=1;i<=n;i++)edPaint(Math.round(lx+(c.x-lx)*i/n),Math.round(ly+(c.y-ly)*i/n));ED.last=k}
 function edUp(e){if(ED.pan){ED.pan=null;return}if(e&&e.pointerType==='touch'){EDP.delete(e.pointerId);if(EDP.size<2)edPinch=null}if(!ED.down)return;ED.down=false;edRebuild()}
-function edRebuild(){buildMap(-1,{n:ED.name||'Untitled',rows:ED.rows},true);buildStatic(false);store.set('edDraft',{n:ED.name,rows:ED.rows});edCheck()}
+function edRebuild(){buildMap(-1,{n:ED.name||'Untitled',rows:ED.rows},true);buildStatic(false);store.set('edDraft',{n:ED.name,rows:ED.rows,vm:ED.vm});edCheck()}
 // is the level playable? 4 spawns, and every spawn can reach the others (crates count as open, they can be shot)
 function edProblem(rows=ED.rows){const sp=[];rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch in SP_CH)sp.push(y*GW+x)}));
   if(isTeamLv(rows)){const J=rows.join('');if(!J.includes('R'))return 'A team level needs at least 1 red spawn.';if(!J.includes('U'))return 'A team level needs at least 1 blue spawn.'}
@@ -64,17 +64,17 @@ function edFill(){const sel=$('edLoad');const ul=userLevels();
     +`<button data-m="spc" class="${ED.spc?'on':''}" title="Paint spawns for a team: a level with red and blue spawns is a team level (C)"><span class="swt" style="background:${ED.spc?TEAM_C[ED.spc-1].c:'#ffb020'};border-radius:50%"></span>Spawn team: ${['Any','Red','Blue'][ED.spc|0]}</button>`
     +`<button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)"><span class="swt" style="background:#e8b02a"></span>Hole under: ${ED.under?'On':'Off'}</button>`
     +`<button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)"><span class="swt" style="background:#d8322a"></span>Explosive: ${ED_EXP[ED.exp]}</button>`;
-  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big':'Size: Normal';$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
-function edLoadLevel(l,name){{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];edFill();edRebuild()}
+  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big':'Size: Normal';$('edVm').textContent='For: '+(ED.vm==='boats'?'Boats':'Tanks');$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
+function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];edFill();edRebuild()}
 function openEditor(keep){
-  if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){setDims(d.rows[0].length,d.rows.length);ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:''}else{setDims(32,18);ED.rows=blankRows();ED.name=''}}
+  if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){setDims(d.rows[0].length,d.rows.length);ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:'';ED.vm=d.vm==='boats'?'boats':'tanks'}else{setDims(32,18);ED.rows=blankRows();ED.name='';ED.vm=VMODE}}
   else setDims(ED.rows[0].length,ED.rows.length);
   ED.z=1;state='edit';['menu','over','pause'].forEach(id=>$(id).classList.add('hide'));$('editor').classList.remove('hide');document.body.classList.add('editing');
   edFill();resize();edRebuild()}
 function closeEditor(){$('editor').classList.add('hide');document.body.classList.remove('editing');state='menu';$('menu').classList.remove('hide');map=null;renderLobby();resize()}
 function okRows(r){return !!sizeOf(r)&&r.every(x=>LV_RE.test(x))}
 function edSave(){const p=edProblem();if(p){edMsg(p,'bad');return false}
-  const n=(ED.name||'').trim()||'My level';ED.name=n;const ls=userLevels();const i=ls.findIndex(l=>l.n===n);const lv={n,rows:ED.rows.slice()};if(i>=0)ls[i]=lv;else ls.push(lv);store.set('levels',ls);edFill();return true}
+  const n=(ED.name||'').trim()||'My level';ED.name=n;const ls=userLevels();const i=ls.findIndex(l=>l.n===n);const lv={n,rows:ED.rows.slice()};if(ED.vm==='boats')lv.vm='boats';if(i>=0)ls[i]=lv;else ls.push(lv);store.set('levels',ls);edFill();return true}
 function parseLevel(txt){txt=String(txt||'').trim();let o=null;try{o=JSON.parse(txt)}catch(e){}
   if(o&&okRows(o.rows))return {n:typeof o.n==='string'?o.n.slice(0,20):'Imported',rows:o.rows};
   const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(okRows(lines))return {n:'Imported',rows:lines};return null}
@@ -109,6 +109,7 @@ const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datas
 cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('auxclick',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('mousedown',e=>{if(state==='edit'&&e.button===1)e.preventDefault()});
 $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
 $('edUndo').addEventListener('click',edUndo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
+$('edVm').addEventListener('click',()=>{ED.vm=ED.vm==='boats'?'tanks':'boats';edFill();edRebuild();edMsg(ED.vm==='boats'?'This level is for boats: it shows up when Boats is picked.':'This level is for tanks.','good')});
 $('edSize').addEventListener('click',()=>{// switch between a normal and a big arena: keeps what fits, centered
   const old=ED.rows,ow=GW,oh=GH,big=GW<=32;ED.hist=[];setDims(big?40:32,big?22:18);const dx=(GW-ow)>>1,dy=(GH-oh)>>1;
   const r=blankRows().map(row=>[...row]);for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const ox=x-dx,oy=y-dy;if(ox>0&&oy>0&&ox<ow-1&&oy<oh-1&&r[y][x]!=='S'){const ch=old[oy][ox];if(!(ch in SP_CH))r[y][x]=ch}}
@@ -138,17 +139,17 @@ $('edDel').addEventListener('click',()=>{const ls=userLevels();const i=ls.findIn
   ls.splice(i,1);store.set('levels',ls);{const gi=MAPS.length+i;if(mapIdx===gi)mapIdx=-1;else if(mapIdx>gi)mapIdx--}store.set('lvOff',(store.get('lvOff',[])||[]).filter(x=>x!=='u:'+ED.name));saveLobby();edMsg(`Deleted "${ED.name}". The level stays open here until you load another one.`);ED.name=ED.name+' copy';edFill()});
 // share links: the whole level packed into the link (run-length coded), so no server is needed
 const SITE='https://0vler.github.io/WW0/';
-function packLevel(name,rows){const inner=rows.slice(1,rows.length-1).map(r=>r.slice(1,r.length-1)).join('').replace(/#/g,'W').replace(/\./g,'-');
+function packLevel(name,rows,vm){const inner=rows.slice(1,rows.length-1).map(r=>r.slice(1,r.length-1)).join('').replace(/#/g,'W').replace(/\./g,'-');
   let out='';for(let i=0;i<inner.length;){let j=i;while(j<inner.length&&inner[j]===inner[i])j++;const n=j-i;out+=inner[i]+(n>1?n:'');i=j}
-  return 'L='+encodeURIComponent(name.slice(0,20))+'~'+out}
-function unpackLevel(h){const m=/^L=([^~]*)~([A-Za-z\-0-9]+)$/.exec(h);if(!m)return null;let inner='';const re=/([A-Za-z\-])(\d*)/g;let t;
+  return 'L='+encodeURIComponent(name.slice(0,20))+'~'+out+(vm==='boats'?'~b':'')}
+function unpackLevel(h){const m=/^L=([^~]*)~([A-Za-z\-0-9]+)(~b)?$/.exec(h);if(!m)return null;let inner='';const re=/([A-Za-z\-])(\d*)/g;let t;
   while((t=re.exec(m[2]))){inner+=t[1].repeat(t[2]?Math.min(+t[2],760):1);if(inner.length>760)return null}
   const z=SIZES.find(z=>inner.length===(z.w-2)*(z.h-2));if(!z)return null;const gw=z.w,gh=z.h;inner=inner.replace(/W/g,'#').replace(/-/g,'.');
   const rows=[];for(let y=0;y<gh;y++){if(y===0||y===gh-1){rows.push('#'.repeat(gw));continue}rows.push('#'+inner.slice((y-1)*(gw-2),y*(gw-2))+'#')}
   let n='Shared level';try{n=decodeURIComponent(m[1]).slice(0,20)||n}catch(e){}
-  return okRows(rows)?{n:n.replace(/[^\w .'!?-]/g,''),rows}:null}
+  return okRows(rows)?{n:n.replace(/[^\w .'!?-]/g,''),rows,vm:m[3]?'boats':undefined}:null}
 $('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(p,'bad');return}
-  const base=/^https?:/.test(location.protocol)&&!window.claude?location.href.split('#')[0]:SITE;const link=base+'#'+packLevel((ED.name||'My level').trim(),ED.rows);let ok=false;
+  const base=/^https?:/.test(location.protocol)&&!window.claude?location.href.split('#')[0]:SITE;const link=base+'#'+packLevel((ED.name||'My level').trim(),ED.rows,ED.vm);let ok=false;
   try{await navigator.clipboard.writeText(link);ok=true}catch(e){}
   if(!ok){const ta=document.createElement('textarea');ta.value=link;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
   edMsg(ok?'Link copied! Anyone who opens it gets this level in their editor, ready to save and play.':'Could not copy the link here. Try Copy code instead.',ok?'good':'bad')});
