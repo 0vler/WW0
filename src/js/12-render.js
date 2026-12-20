@@ -1,6 +1,7 @@
 // ================= render =================
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function drawTank(g,t){
+function drawTank(g,t){vk(t).draw(g,t)}
+function drawTankBody(g,t){
   if(t.bob&&t.alive)return drawBob(g,t);
   const C=t.col;
   g.save();g.translate(t.x,t.y);

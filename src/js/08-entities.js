@@ -2,7 +2,7 @@
 let shellId=0,tanks=[],shells=[],parts=[],state='menu',round=0,scores=[],cfg=null,stTimer=0,timeScale=1,hitStop=0,shake=0,punch=0,punchX=W/2,punchY=H/2,screenFlash=0;
 function makeTank(slot,sc,sp){
   const a=Math.atan2(H/2-sp.y,W/2-sp.x);
-  const t={slot,ctrl:sc.c,col:COLORS[slot],x:sp.x,y:sp.y,vx:0,vy:0,ang:a,tur:a,hp:cfg.hp,alive:true,cd:.5,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:!sc.c.startsWith('Bot'),kills:0,st:{shots:0,hits:0,kills:0,best:0,rico:0,taken:0},pf:sc.c!=='Online'&&!sc.c.startsWith('Bot')&&sc.pf?sc.pf:null,spawnT:0,team:cfg.teams?(sc.team??slot%2):-1,gctl:sc.ctl||'',pad:sc.c==='Gamepad'?sc.pad:null,keys:sc.c==='Custom keys'?keysOf('Custom keys',sc.keys):null};
+  const t={slot,ctrl:sc.c,col:COLORS[slot],x:sp.x,y:sp.y,vx:0,vy:0,ang:a,tur:a,hp:cfg.hp,alive:true,cd:.5,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:!sc.c.startsWith('Bot'),kills:0,st:{shots:0,hits:0,kills:0,best:0,rico:0,taken:0},pf:sc.c!=='Online'&&!sc.c.startsWith('Bot')&&sc.pf?sc.pf:null,vk:VEHICLES[sc.vk]?sc.vk:'tank',spawnT:0,team:cfg.teams?(sc.team??slot%2):-1,gctl:sc.ctl||'',pad:sc.c==='Gamepad'?sc.pad:null,keys:sc.c==='Custom keys'?keysOf('Custom keys',sc.keys):null};
   t.heat=new Float32Array(NC);
   if(!t.human){const lvl=sc.c.slice(5);const style=sc.style==='Random'||!(STYLES[sc.style]||sc.style==='Copycat')?pick(stylePool()):sc.style;t.bot=newBrain(lvl,style);t.label=style;if(lvl==='Bob'){t.bot=newBrain('Bob','Bob');t.label='BOB';t.bob=true;t.col=BOB_COL;t.desc='Bob'}}
   return t;
@@ -34,9 +34,9 @@ function launch(t,a,kind,vol){
 // explosive shell: a 3x3 blast where it lands (blocks too), hurts everyone in it, the shooter included unless Self-hits is off
 function shellBoom(s){
   const x=s.x,y=s.y,by=s.owner,area={x:x-CELL*1.5,y:y-CELL*1.5,w:CELL*3,h:CELL*3};
-  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,TUNE.radius-2,area))continue;if(!canHurt(s,t))continue;
+  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,vk(t).radius()-2,area))continue;if(!canHurt(s,t))continue;
     const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
-    damage(t,{x:t.x-dx/d*TUNE.radius,y:t.y-dy/d*TUNE.radius,vx:dx/d*400,vy:dy/d*400,owner:by,b:s.b||0,age:s.age||0},by,1);t.vx+=dx/d*380;t.vy+=dy/d*380}
+    damage(t,{x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*400,vy:dy/d*400,owner:by,b:s.b||0,age:s.age||0},by,1);t.vx+=dx/d*380;t.vy+=dy/d*380}
   const cx=Math.floor(x/CELL),cy=Math.floor(y/CELL);
   for(let ny=cy-1;ny<=cy+1;ny++)for(let nx=cx-1;nx<=cx+1;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(map.grid[k]!==T_BLOCK)continue;
     if(map.bf[k]&B_EXP){if(!(map.fuse[k]>0)){map.fuse[k]=BLAST_GAP*.5;map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=1}}
@@ -65,10 +65,10 @@ function blast(c,by,vx=0,vy=0,depth=0){
   map.bhp[c]=0;map.fuse[c]=0;map.grid[c]=f&B_HOLE?T_HOLE:0;syncBlocks();
   blockFx(c,f,0,x,y,vx,vy,depth);
   const R=blastR(),area={x:(cx-R)*CELL,y:(cy-R)*CELL,w:CELL*(2*R+1),h:CELL*(2*R+1)};
-  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,TUNE.radius-2,area))continue;
+  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,vk(t).radius()-2,area))continue;
     if(by&&by!==t&&cfg&&cfg.teams&&cfg.ff===false&&by.team===t.team)continue;
     const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
-    const fake={x:t.x-dx/d*TUNE.radius,y:t.y-dy/d*TUNE.radius,vx:dx/d*TUNE.shellSpeed,vy:dy/d*TUNE.shellSpeed,owner:by||t,b:0,age:0,crate:1};
+    const fake={x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*TUNE.shellSpeed,vy:dy/d*TUNE.shellSpeed,owner:by||t,b:0,age:0,crate:1};
     damage(t,fake,by||t);t.vx+=dx/d*420;t.vy+=dy/d*420}
   const C=chainR(),M=Math.max(R,C);
   for(let ny=cy-M;ny<=cy+M;ny++)for(let nx=cx-M;nx<=cx+M;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(k===c||map.grid[k]!==T_BLOCK)continue;

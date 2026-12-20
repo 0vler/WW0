@@ -8,6 +8,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.54','Dec 19','Groundwork',['Under the hood: the game is now built from smaller pieces and has a vehicle system, ready for boats and planes. Tanks play exactly the same']],
 ['0.53','Dec 19','Aim before Go',['You can turn your turret during the countdown at the start of a round (no driving or shooting until Go!). Works the same for everyone online, and nothing moves while the game is paused']],
 ['0.52','Dec 19','More bug fixes',['Pausing during the countdown at the start of a round now starts that countdown over, instead of playing two countdowns','Switching to another window during the 3, 2, 1 after unpausing now pauses the game again']],
 ['0.51','Dec 19','Bug fixes',['Settings or How to play opened from the pause menu no longer stay on screen when the game starts again','Escape (and the gamepad back button) closes any open screen first','Deleting a level in the editor no longer changes which arena is picked in the lobby','When the AI takes over your tank, its shots no longer count in your profile stats','Lit explosive blocks go out once the round is decided, so they can\'t kill the winner','Phones: a Play button stays in reach while you scroll the menu, and Continue / Rematch stay at the bottom of the screen','Pause menu buttons line up on phones']],
