@@ -16,11 +16,11 @@ function netJitter(){const S=NET.snaps,n=S.length;if(n<2)return;const d=S[n-1].t
 // your own tank moves on your screen right away (prediction); when the host's view disagrees it is nudged back smoothly
 function predStep(dt,me){const st=NET.prev&&NET.prev.st;
   if(!me||!me.alive||st!=='p'||!NET.in){NET.pred=null;return}
-  let P=NET.pred;if(!P)P=NET.pred={x:me.x,y:me.y,vx:me.vx,vy:me.vy,ang:me.ang,tur:me.tur,human:true,hist:[],cx:0,cy:0};
+  let P=NET.pred;if(!P)P=NET.pred={vk:me.vk,x:me.x,y:me.y,vx:me.vx,vy:me.vy,ang:me.ang,tur:me.tur,human:true,hist:[],cx:0,cy:0};
   P.pu=me.pu;const I={...NET.in};if(me.dz>0){I.mx=-I.mx;I.my=-I.my}driveVel(P,I,dt);
-  const ox=P.x,oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;pushOut(P,TUNE.radius);
-  for(const o of tanks){if(o===me||!o.alive)continue;const dx=P.x-o.x,dy=P.y-o.y,d=Math.hypot(dx,dy),m=TUNE.radius*2;if(d<m&&d>0){P.x+=dx/d*(m-d);P.y+=dy/d*(m-d)}}
-  const k=Math.min(1,dt*7),ax=P.cx*k,ay=P.cy*k;P.cx-=ax;P.cy-=ay;P.x+=ax;P.y+=ay;for(const h of P.hist){h.x+=ax;h.y+=ay}pushOut(P,TUNE.radius);
+  const ox=P.x,oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;pushOut(P,vk(me).radius());
+  for(const o of tanks){if(o===me||!o.alive||vk(o).layer!==vk(me).layer)continue;const dx=P.x-o.x,dy=P.y-o.y,d=Math.hypot(dx,dy),m=vk(me).radius()+vk(o).radius();if(d<m&&d>0){P.x+=dx/d*(m-d);P.y+=dy/d*(m-d)}}
+  const k=Math.min(1,dt*7),ax=P.cx*k,ay=P.cy*k;P.cx-=ax;P.cy-=ay;P.x+=ax;P.y+=ay;for(const h of P.hist){h.x+=ax;h.y+=ay}pushOut(P,vk(me).radius());
   const now=performance.now();P.hist.push({t:now,x:P.x,y:P.y});while(P.hist.length&&P.hist[0].t<now-1500)P.hist.shift();
   const last=NET.snaps[NET.snaps.length-1];
   if(last&&last!==NET.predSnap){NET.predSnap=last;const e=last.g.tk.find(x=>Array.isArray(x)&&x[0]===NET.mySlot);
@@ -37,7 +37,7 @@ function applySnap(g){
   if(Array.isArray(g.nm))for(let i=0;i<MAXP;i++)NAMES[i]=cleanName(g.nm[i]);scores=Array.isArray(g.sc)?g.sc.slice(0,MAXP).map(v=>v|0):Array(MAXP).fill(0);
   if(newRound){cam.snap=true;NET.introT=performance.now();
     buildMap(mi,lvl);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();
-    tanks=g.tk.filter(x=>Array.isArray(x)&&COLORS[x[0]]).map(x=>({slot:x[0],col:COLORS[x[0]],x:num(x[1],0,W),y:num(x[2],0,H),ang:num(x[3],-2e3,2e3)/100,tur:num(x[4],-2e3,2e3)/100,hp:x[5]|0,alive:!!x[6],vx:0,vy:0,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:true,ctrl:'',kills:0,spawnT:0}));if(typeof g.bob==='number'&&g.bob>=0){const b=tanks.find(t=>t.slot===g.bob);if(b){b.bob=true;b.col=BOB_COL}}
+    tanks=g.tk.filter(x=>Array.isArray(x)&&COLORS[x[0]]).map(x=>({slot:x[0],col:COLORS[x[0]],x:num(x[1],0,W),y:num(x[2],0,H),ang:num(x[3],-2e3,2e3)/100,tur:num(x[4],-2e3,2e3)/100,vk:VEHICLES[x[16]]?x[16]:'tank',hp:x[5]|0,alive:!!x[6],vx:0,vy:0,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:true,ctrl:'',kills:0,spawnT:0}));if(typeof g.bob==='number'&&g.bob>=0){const b=tanks.find(t=>t.slot===g.bob);if(b){b.bob=true;b.col=BOB_COL}}
     setMusicMode('game');tanks.forEach((t,i)=>SFX.spawn(t.x,i));
     pickups=[];
     if(!P){NET.kfShown=Math.max(0,...(Array.isArray(g.kf)?g.kf.map(e=>Array.isArray(e)?e[0]|0:0):[0]))}

@@ -12,8 +12,9 @@ function updateTank(t,dt){
   if(t.bot&&t.bot.S.smooth){const k=Math.min(1,dt*t.bot.S.smooth);t.smx=(t.smx||0)+(I.mx-(t.smx||0))*k;t.smy=(t.smy||0)+(I.my-(t.smy||0))*k;I={...I,mx:t.smx,my:t.smy}}
   driveVel(t,I,dt);afterMove(t,I,dt);
 }
-function driveVel(t,I,dt){
-  if(!aimOn()){tankDrive(t,I,dt);return}
+function driveVel(t,I,dt){vk(t).drive(t,I,dt)}
+// Aiming on: drive in the direction you push; the hull turns to face it (forwards or backwards, whichever is closer)
+function freeDrive(t,I,dt){const V=vk(t);
   let mx=I.mx,my=I.my;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
   const mag=Math.min(1,ml);
   let tvx=0,tvy=0;
@@ -21,17 +22,17 @@ function driveVel(t,I,dt){
     const want=Math.atan2(my,mx);
     const d1=Math.abs(angDiff(t.ang,want)),d2=Math.abs(angDiff(t.ang,want+Math.PI));
     const face=d1<=d2?want:want+Math.PI;
-    t.ang=rotTo(t.ang,face,TUNE.turn*dt);
+    t.ang=rotTo(t.ang,face,V.turn()*dt);
     const align=Math.max(0,Math.cos(angDiff(t.ang,face)));
-    const sp=TUNE.speed*spdK(t)*mag*align*align;
+    const sp=V.speed()*spdK(t)*mag*align*align;
     tvx=Math.cos(want)*sp;tvy=Math.sin(want)*sp;
     if(I.aim==null&&!I.lock&&t.human)t.aimWant=want;
   }
-  const k=1-Math.exp(-TUNE.accel*dt);
+  const k=1-Math.exp(-V.accel()*dt);
   t.vx+=(tvx-t.vx)*k;t.vy+=(tvy-t.vy)*k;
 }
 // Aiming off: classic tank controls. Up/down drive forward and back, left/right turn on the spot; the gun faces forward.
-function tankDrive(t,I,dt){
+function tankDrive(t,I,dt){const V=vk(t);
   let thr,turn;
   if(t.bot){// bots think in directions, so turn that into throttle and steering; to shoot they swing the whole tank
     const mv=Math.min(1,Math.hypot(I.mx,I.my)),md=Math.atan2(I.my,I.mx);
@@ -41,8 +42,8 @@ function tankDrive(t,I,dt){
     const d=angDiff(t.ang,face);turn=clamp(d*4,-1,1)*(t.bot.S.turnK||1);
     thr=mv>.1?mv*Math.cos(angDiff(t.ang,md)):0;if(!shoot)thr*=Math.max(0,Math.cos(d));
   }else{thr=clamp(-I.my,-1,1);turn=clamp(I.mx,-1,1)}
-  t.ang+=turn*TUNE.turn*.42*dt;
-  const sp=TUNE.speed*spdK(t)*thr*(thr<0?.75:1),k=1-Math.exp(-TUNE.accel*dt);
+  t.ang+=turn*V.turn()*.42*dt;
+  const sp=V.speed()*spdK(t)*thr*(thr<0?.75:1),k=1-Math.exp(-V.accel()*dt);
   t.vx+=(Math.cos(t.ang)*sp-t.vx)*k;t.vy+=(Math.sin(t.ang)*sp-t.vy)*k;
   if(!I.lock)t.aimWant=t.ang;
   I.aim=null;
@@ -50,13 +51,13 @@ function tankDrive(t,I,dt){
 function afterMove(t,I,dt){
   const ox=t.x,oy=t.y;
   t.x+=t.vx*dt;t.y+=t.vy*dt;
-  pushOut(t,TUNE.radius);
-  for(const o of tanks){if(o===t||!o.alive)continue;const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy),m=TUNE.radius*2;if(d<m&&d>0){const p=(m-d)/2;t.x+=dx/d*p;t.y+=dy/d*p;o.x-=dx/d*p;o.y-=dy/d*p}}
+  pushOut(t,vk(t).radius());
+  for(const o of tanks){if(o===t||!o.alive||vk(o).layer!==vk(t).layer)continue;const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy),m=vk(t).radius()+vk(o).radius();if(d<m&&d>0){const p=(m-d)/2;t.x+=dx/d*p;t.y+=dy/d*p;o.x-=dx/d*p;o.y-=dy/d*p}}
   const moved=Math.hypot(t.x-ox,t.y-oy);t.tread+=moved;
   if(I.aim!=null)t.aimWant=I.aim;
   else if(t.bot&&aimOn()&&Math.hypot(I.mx,I.my)>.1)t.aimWant=Math.atan2(I.my,I.mx);
   if(t.aimWant!=null){if(t.bot&&t.bot.S.aimV){const d=angDiff(t.tur,t.aimWant),v=clamp(d*9,-t.bot.S.aimV,t.bot.S.aimV);t.tur+=Math.abs(v*dt)>Math.abs(d)?d:v*dt}// bots ease into their aim instead of snapping
-    else t.tur=rotTo(t.tur,t.aimWant,TUNE.turretTurn*dt)}
+    else t.tur=rotTo(t.tur,t.aimWant,vk(t).turret()*dt)}
   t.lastI=I;
   if(I.fire&&fire(t)&&t.human&&state==='play'){learnShot(t)}
   t.cd-=dt;t.flash=Math.max(0,t.flash-dt*4);t.recoil=Math.max(0,t.recoil-dt*6);t.hurtV=Math.max(0,t.hurtV-dt*2.2);
@@ -88,7 +89,7 @@ function updateShells(dt){
       if(hb===-2){s.vy=-s.vy;by=true}else s.y=ny;
       if(map.nsh&&shapeBounce(s,s.r))bx=true;
       if(bx||by){s.b++;recEv('B',s.id,r1(s.x),r1(s.y),r1(s.vx),r1(s.vy));if(s.b>s.mb){dead=true;s.how='bounces';if(!boom){sparkBurst(s.x,s.y,10,'#ffd27a');SFX.pop(s.x)}break}SFX.bounce(s.x);sparkBurst(s.x,s.y,7,s.owner.col.l,240);s.fut=tracePath(s.x,s.y,s.vx,s.vy,s.b,s.mb,1);s.fut.forEach(p=>p.t+=s.age)}
-      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(TUNE.radius+s.r-2)**2){s.how=t===s.owner?'self':canHurt(s,t)?'tank':'team';s.hit=t.slot;if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
+      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(vk(t).radius()+s.r-2)**2){s.how=t===s.owner?'self':canHurt(s,t)?'tank':'team';s.hit=t.slot;if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
     }
     if(!dead&&s.age>TUNE.shellLife*(s.k==='boom'?1.6:1)){dead=true;s.how='expire';if(s.k!=='boom')parts.push({k:'flash',x:s.x,y:s.y,life:.1,age:0,r:16})}
     s.dead=dead;if(dead&&s.k==='boom')s.pop=true;
