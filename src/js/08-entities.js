@@ -15,7 +15,7 @@ function fire(t){
   t.cd=TUNE.cooldown*(vk(t).reload||1)*(kind==='rapid'?.5:kind==='boom'?1.5:1);if(t.st)t.st.shots++;if(t.pf)pfAdd(t.pf,{shots:1});
   if(t.pu&&t.pu.n!=null){t.pu.n--;if(t.pu.n<=0)t.pu=null}
   const ca=Math.cos(t.tur),sa=Math.sin(t.tur);
-  const rk=kind==='big'?1.6:kind==='boom'?1.4:1;t.vx-=ca*TUNE.recoil*rk;t.vy-=sa*TUNE.recoil*rk;
+  const rk=kind==='big'?1.6:kind==='boom'?1.4:kind==='rapid'?(vk(t).wake?.35:.6):1;/* rapid fire kicks less, boats (which glide) much less */t.vx-=ca*TUNE.recoil*rk;t.vy-=sa*TUNE.recoil*rk;
   fxShot(t,kind);rumble(t,.06,.25,.5);
   const vol=++shellId;for(const a of kind==='triple'?[t.tur,t.tur-.17,t.tur+.17]:[t.tur])launch(t,a,kind,vol);
   return true;

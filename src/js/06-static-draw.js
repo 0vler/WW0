@@ -85,8 +85,10 @@ function rippleClip(){const P=new Path2D();const inWall=(x,y)=>map.walls.some(w=
   return P}
 function drawRipples(g){if(groundMode()!=='boats')return;if(!RIP.tex){RIP.tex=rippleTex();RIP.pat=g.createPattern(RIP.tex,'repeat')}
   const key=W+'x'+H+':'+(map.bver||0)+':'+map.grid.length+':'+(map.n||'');if(RIP.key!==key||RIP.map!==map){RIP.key=key;RIP.map=map;RIP.clip=rippleClip()}
+  // ripples don't slide: each layer bobs a little on the spot and fades in and out, so the surface shimmers
   const t=performance.now()/1000;g.save();g.clip(RIP.clip);
-  for(const [sx,sy,sc,ph] of [[9,3.5,1,0],[-6.5,5,1.35,2.1]]){g.save();g.globalAlpha=.75+.25*Math.sin(t*.9+ph);g.translate((t*sx)%(256*sc),(t*sy)%(256*sc));g.scale(sc,sc);g.fillStyle=RIP.pat;g.fillRect(-256,-256,W/sc+512,H/sc+512);g.restore()}
+  for(const [ox,oy,sc,ph,sp] of [[0,0,1,0,.55],[97,41,1.25,2.1,.47],[173,131,.85,4.2,.62]]){const al=.3+.7*Math.max(0,Math.sin(t*sp+ph));
+    g.save();g.globalAlpha=al*.6;g.translate(ox+Math.sin(t*.4+ph)*5+(t*1.5)%(256*sc),oy+Math.cos(t*.33+ph)*4);g.scale(sc,sc);g.fillStyle=RIP.pat;g.fillRect(-256,-256,W/sc+512,H/sc+512);g.restore()}
   g.restore()}
 function drawGround(){
   const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;

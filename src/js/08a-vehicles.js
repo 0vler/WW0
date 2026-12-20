@@ -61,8 +61,8 @@ function drawGunLag(g,t,aim){if(!t.alive||!gunOff(t,aim))return;const ca=Math.co
   g.save();g.strokeStyle='rgba(255,70,60,.85)';g.lineWidth=2.5;g.setLineDash([5,6]);g.lineCap='round';g.beginPath();g.moveTo(t.x+ca*36,t.y+sa*36);g.lineTo(t.x+ca*96,t.y+sa*96);g.stroke();g.restore()}
 // boats leave a wake instead of tread marks: two lines of foam spreading out behind the stern
 function wakeFx(t,moved){t.lastMark+=moved;const v=Math.hypot(t.vx,t.vy);if(t.lastMark<3.5||v<25)return;t.lastMark=0;
-  const ca=Math.cos(t.ang),sa=Math.sin(t.ang),k=Math.min(1,v/TUNE.speed);
-  for(const s of [-1,1])parts.push({k:'wake',a:t.ang+s*.5,x:t.x-ca*24-sa*s*8,y:t.y-sa*24+ca*s*8,vx:-sa*s*40*k-ca*12,vy:ca*s*40*k-sa*12,life:1.1+k*.6,age:0,r:4+k*4,g:9})}
+  const ca=Math.cos(t.ang),sa=Math.sin(t.ang),k=Math.min(1,v/TUNE.speed),bk=t.vx*ca+t.vy*sa<0?-1:1,e=bk>0?24:30;// reversing: the wake trails from the bow
+  for(const s of [-1,1])parts.push({k:'wake',a:t.ang-bk*s*.5,x:t.x-ca*e*bk-sa*s*8,y:t.y-sa*e*bk+ca*s*8,vx:-sa*s*40*k-ca*12*bk,vy:ca*s*40*k-sa*12*bk,life:1.1+k*.6,age:0,r:4+k*4,g:9})}
 // full health: boats get half as much again (the "One shot" rule stays one shot)
 const maxHp=()=>!cfg?3:cfg.vm==='boats'&&cfg.hp>1?Math.ceil(cfg.hp*1.5):cfg.hp;
 // ---- boats: crashes, ramming and wake ----

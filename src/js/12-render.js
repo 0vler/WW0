@@ -41,8 +41,9 @@ function drawBoatBody(g,t){const C=t.col;
   const rock=Math.sin(SIMT*2.3+t.slot*1.7)*.03;// a gentle roll on the water
   g.save();g.rotate(t.ang+rock);
   g.save();g.translate(4,6);g.fillStyle='rgba(0,20,30,.35)';boatHull(g,0);g.fill();g.restore();
-  const v=Math.hypot(t.vx,t.vy),fo=Math.min(1,v/TUNE.speed);
-  if(fo>.15){g.fillStyle=`rgba(235,250,255,${.25+fo*.35})`;g.beginPath();g.moveTo(36,0);g.quadraticCurveTo(26,-17,14,-16);g.lineTo(14,16);g.quadraticCurveTo(26,17,36,0);g.fill()}
+  const fw=t.vx*Math.cos(t.ang)+t.vy*Math.sin(t.ang),fo=Math.min(1,fw/TUNE.speed);// only going forward: two thin curls of spray peel off the bow
+  if(fo>.15){const a=.18+fo*.4;g.lineCap='round';for(const s of [-1,1]){g.strokeStyle=`rgba(235,250,255,${a})`;g.lineWidth=1.5+fo*2.2;g.beginPath();g.moveTo(31,0);g.quadraticCurveTo(24,s*13,12+Math.sin(SIMT*9+s)*1.2,s*(17+fo*4));g.stroke();
+    g.strokeStyle=`rgba(235,250,255,${a*.45})`;g.lineWidth=1;g.beginPath();g.moveTo(26,s*8);g.quadraticCurveTo(16,s*18,4,s*(20+fo*6));g.stroke()}}
   const hg=g.createLinearGradient(0,-14,0,14);hg.addColorStop(0,C.l);hg.addColorStop(.5,C.c);hg.addColorStop(1,C.d);
   g.fillStyle=hg;boatHull(g,0);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.6;g.stroke();
   g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(25,0);g.quadraticCurveTo(19,-9,4,-9);g.lineTo(-18,-8.5);g.lineTo(-18,8.5);g.lineTo(4,9);g.quadraticCurveTo(19,9,25,0);g.fill();
@@ -181,7 +182,7 @@ function render(){
   ctx.globalAlpha=1;
   if(cfg&&cfg.teams)tanks.forEach(t=>{if(t.alive&&TEAM_C[t.team]){ctx.globalAlpha=.85;ctx.strokeStyle=TEAM_C[t.team].c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t.x,t.y,31,0,7);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=TEAM_C[t.team].c;ctx.fill();ctx.globalAlpha=1}});
   drawPickups(ctx);
-  tanks.forEach(t=>{if(t.alive)drawTank(ctx,t)});
+  {const B0=blindState(),bv0=B0&&B0.full?B0.v:null;tanks.forEach(t=>{if(t.alive&&(!bv0||blindSees(bv0,t)))drawTank(ctx,t)})}// Blind: tanks you can't see aren't drawn at all
   tanks.forEach(t=>drawShieldFx(ctx,t));
   if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=g?NET.myAim:t.aimWant;drawGunLag(ctx,t,aim);
     if(t.alive&&aim!=null&&gunOff(t,aim)&&(g?GUEST_CTL[NET.ctlIdx]:t.ctrl)==='Gamepad')drawTouchPtr(ctx,t,aim)}// gamepad players also see where they are trying to aim while the gun catches up
