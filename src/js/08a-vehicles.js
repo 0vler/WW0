@@ -13,7 +13,7 @@ const VEHICLES={
   boat:{n:'Boat',
     radius:()=>TUNE.radius,
     speed:()=>TUNE.speed*.72,turn:()=>TUNE.turn,accel:()=>2.1,turret:()=>TUNE.turretTurn*.24,
-    layer:0,reload:1.45,gate:.1,crash:true,// gate: the gun only fires when it points within this many radians of where you aim
+    layer:0,reload:1.45,gate:.1,crash:true,knock:.6,// gate: the gun only fires when it points within this many radians of where you aim
     wake:true,
     drive(t,I,dt){boatDrive(t,I,dt)},
     draw(g,t){drawBoatBody(g,t)}}
@@ -30,6 +30,7 @@ function boatDrive(t,I,dt){const V=vk(t),sp=V.speed()*spdK(t),ca=Math.cos(t.ang)
     let mx=I.mx,my=I.my;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}const mag=Math.min(1,ml);
     if(mag>.1){const want=Math.atan2(my,mx),d=angDiff(t.ang,want);steer=clamp(d*2.2,-1,1);thr=mag*Math.max(.3,Math.cos(d));if(I.aim==null&&!I.lock&&t.human)t.aimWant=want}
   }else{thr=clamp(-I.my,-1,1);steer=clamp(I.mx,-1,1)}
+  if(t.bot)thr=boatSkipper(t,thr,f,sp,steer);
   const rud=.3+.7*Math.min(1,Math.abs(f)/(sp*.55));
   t.ang+=steer*V.turn()*.3*rud*(f<-8?-1:1)*dt;
   const want=thr>=0?thr*sp:thr*sp*.4,k=1-Math.exp(-V.accel()*dt);
@@ -65,3 +66,9 @@ function boatBump(t,o,nx,ny){// n points from o to t
 // a fast boat's wake pushes nearby boats away a little
 function boatWake(t,dt){const v=Math.hypot(t.vx,t.vy),sp=vk(t).speed()*spdK(t),k=(v/sp-.45)/.55;if(k<=0)return;
   for(const o of tanks){if(o===t||!o.alive||!vk(o).wake)continue;const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>95||d<1)continue;const f=170*k*(1-d/95)*dt;o.vx+=dx/d*f;o.vy+=dy/d*f}}
+// AI boats drive like a careful skipper: ease off for sharp turns, brake when a wall or rock is coming up
+function boatSkipper(t,thr,f,sp,steer){const v=Math.hypot(t.vx,t.vy),R=vk(t).radius();
+  if(Math.abs(steer)>.6&&f>sp*.45)thr=Math.min(thr,.25);
+  if(v>25){const ux=t.vx/v,uy=t.vy/v,look=Math.min(150,v*.9);
+    for(const k of [.35,.7,1]){if(hitsWall(t.x+ux*look*k,t.y+uy*look*k,R*.85)){thr=Math.min(thr,k<.5?-1:-.45);break}}}
+  return thr}

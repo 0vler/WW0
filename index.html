@@ -1393,7 +1393,7 @@ function damage(t,s,by,n){
   if(puOf(t)==='shield'){t.pu=null;fxShield(t,s);return}
   if(puOf(t)==='repair')t.pu=null;
   n=n||s.dmg||1;t.hp-=n;if(t.st)t.st.taken=(t.st.taken||0)+1;if(t.pf)pfAdd(t.pf,{taken:1});const lethal=t.hp<=0;{const B=by||s.owner;if(B&&B!==t&&B.st){B.st.hits++;if(B.pf)pfAdd(B.pf,{hits:1})}}
-  const sp=Math.hypot(s.vx,s.vy)||1;t.vx+=s.vx/sp*TUNE.knock;t.vy+=s.vy/sp*TUNE.knock;
+  const sp=Math.hypot(s.vx,s.vy)||1,kn=TUNE.knock*(vk(t).knock||1);t.vx+=s.vx/sp*kn;t.vy+=s.vy/sp*kn;if(vk(t).crash)t.crashT=SIMT+.8;// being knocked into a wall doesn't count as a crash
   fxHit(t,s.x,s.y,s.vx,s.vy,lethal,n);rumble(t,.25,.8,1);
   if(t.bot)t.bot.hurtT=1.5;
   if(t.bob&&!lethal&&(by||s.owner)&&(by||s.owner).human)bobChat('hit');
@@ -1467,7 +1467,7 @@ const VEHICLES={
   boat:{n:'Boat',
     radius:()=>TUNE.radius,
     speed:()=>TUNE.speed*.72,turn:()=>TUNE.turn,accel:()=>2.1,turret:()=>TUNE.turretTurn*.24,
-    layer:0,reload:1.45,gate:.1,crash:true,// gate: the gun only fires when it points within this many radians of where you aim
+    layer:0,reload:1.45,gate:.1,crash:true,knock:.6,// gate: the gun only fires when it points within this many radians of where you aim
     wake:true,
     drive(t,I,dt){boatDrive(t,I,dt)},
     draw(g,t){drawBoatBody(g,t)}}
@@ -1484,6 +1484,7 @@ function boatDrive(t,I,dt){const V=vk(t),sp=V.speed()*spdK(t),ca=Math.cos(t.ang)
     let mx=I.mx,my=I.my;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}const mag=Math.min(1,ml);
     if(mag>.1){const want=Math.atan2(my,mx),d=angDiff(t.ang,want);steer=clamp(d*2.2,-1,1);thr=mag*Math.max(.3,Math.cos(d));if(I.aim==null&&!I.lock&&t.human)t.aimWant=want}
   }else{thr=clamp(-I.my,-1,1);steer=clamp(I.mx,-1,1)}
+  if(t.bot)thr=boatSkipper(t,thr,f,sp,steer);
   const rud=.3+.7*Math.min(1,Math.abs(f)/(sp*.55));
   t.ang+=steer*V.turn()*.3*rud*(f<-8?-1:1)*dt;
   const want=thr>=0?thr*sp:thr*sp*.4,k=1-Math.exp(-V.accel()*dt);
@@ -1519,6 +1520,12 @@ function boatBump(t,o,nx,ny){// n points from o to t
 // a fast boat's wake pushes nearby boats away a little
 function boatWake(t,dt){const v=Math.hypot(t.vx,t.vy),sp=vk(t).speed()*spdK(t),k=(v/sp-.45)/.55;if(k<=0)return;
   for(const o of tanks){if(o===t||!o.alive||!vk(o).wake)continue;const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>95||d<1)continue;const f=170*k*(1-d/95)*dt;o.vx+=dx/d*f;o.vy+=dy/d*f}}
+// AI boats drive like a careful skipper: ease off for sharp turns, brake when a wall or rock is coming up
+function boatSkipper(t,thr,f,sp,steer){const v=Math.hypot(t.vx,t.vy),R=vk(t).radius();
+  if(Math.abs(steer)>.6&&f>sp*.45)thr=Math.min(thr,.25);
+  if(v>25){const ux=t.vx/v,uy=t.vy/v,look=Math.min(150,v*.9);
+    for(const k of [.35,.7,1]){if(hitsWall(t.x+ux*look*k,t.y+uy*look*k,R*.85)){thr=Math.min(thr,k<.5?-1:-.45);break}}}
+  return thr}
 // ================= input =================
 const keys=new Set();let mouse={x:W/2,y:H/2,down:false};
 const GAMEKEYS=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','ShiftLeft','ShiftRight','ControlRight','KeyW','KeyA','KeyS','KeyD']);
@@ -3402,6 +3409,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.58','Dec 19','Smarter boat AI',['AI boats slow down for sharp turns and brake before walls, so they crash far less','Getting knocked into a wall by a shell no longer counts as a crash, and boats get pushed less when hit']],
 ['0.57','Dec 19','Boat arenas',['4 boat arenas: Harbor, Archipelago, Docks and Lagoon (big). Tanks and boats each have their own arena list','Level editor: a For: Tanks / Boats button, so your levels show up in the right mode. Share links remember it too','The level manager marks boat levels, and Play switches to the right mode']],
 ['0.56','Dec 19','Boats: crashes and waves',['Boats: hitting a wall fast costs 1 health (light bumps are free) and you bounce off','Ramming another boat hurts both of you, and the one that gets hit takes more when you come in fast. New ram icon in the kill feed','Fast boats leave a wake that pushes nearby boats around']],
 ['0.55','Dec 19','Boats (first try)',['New: pick Tanks or Boats at the top of the menu. Switching keeps every player, color, name and AI, and each mode remembers its own rules','Boats glide and drift, steer best when moving, and have half as much health again','Boat guns turn slowly and only fire once they line up with your aim. A red dotted line shows where the gun points until then','Water arenas for boats (the same maps for now; boat maps come later)','The touch aim pointer now shows up for friends playing online, and can be turned off in Settings']],
