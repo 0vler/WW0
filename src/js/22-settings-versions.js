@@ -9,6 +9,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.56','Dec 19','Boats: crashes and waves',['Boats: hitting a wall fast costs 1 health (light bumps are free) and you bounce off','Ramming another boat hurts both of you, and the one that gets hit takes more when you come in fast. New ram icon in the kill feed','Fast boats leave a wake that pushes nearby boats around']],
 ['0.55','Dec 19','Boats (first try)',['New: pick Tanks or Boats at the top of the menu. Switching keeps every player, color, name and AI, and each mode remembers its own rules','Boats glide and drift, steer best when moving, and have half as much health again','Boat guns turn slowly and only fire once they line up with your aim. A red dotted line shows where the gun points until then','Water arenas for boats (the same maps for now; boat maps come later)','The touch aim pointer now shows up for friends playing online, and can be turned off in Settings']],
 ['0.54','Dec 19','Groundwork',['Under the hood: the game is now built from smaller pieces and has a vehicle system, ready for boats and planes. Tanks play exactly the same']],
 ['0.53','Dec 19','Aim before Go',['You can turn your turret during the countdown at the start of a round (no driving or shooting until Go!). Works the same for everyone online, and nothing moves while the game is paused']],

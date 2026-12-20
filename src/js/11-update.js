@@ -51,8 +51,10 @@ function tankDrive(t,I,dt){const V=vk(t);
 function afterMove(t,I,dt){
   const ox=t.x,oy=t.y;
   t.x+=t.vx*dt;t.y+=t.vy*dt;
-  pushOut(t,vk(t).radius());
-  for(const o of tanks){if(o===t||!o.alive||vk(o).layer!==vk(t).layer)continue;const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy),m=vk(t).radius()+vk(o).radius();if(d<m&&d>0){const p=(m-d)/2;t.x+=dx/d*p;t.y+=dy/d*p;o.x-=dx/d*p;o.y-=dy/d*p}}
+  const px=t.x,py=t.y,pvx=t.vx,pvy=t.vy,V=vk(t);
+  pushOut(t,V.radius());if(V.crash)boatCrash(t,t.x-px,t.y-py,pvx,pvy);
+  for(const o of tanks){if(o===t||!o.alive||vk(o).layer!==V.layer)continue;const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy),m=V.radius()+vk(o).radius();if(d<m&&d>0){const p=(m-d)/2;t.x+=dx/d*p;t.y+=dy/d*p;o.x-=dx/d*p;o.y-=dy/d*p;if(V.crash&&vk(o).crash)boatBump(t,o,dx/d,dy/d)}}
+  if(V.wake&&t.alive)boatWake(t,dt);
   const moved=Math.hypot(t.x-ox,t.y-oy);t.tread+=moved;
   if(I.aim!=null)t.aimWant=I.aim;
   else if(t.bot&&aimOn()&&Math.hypot(I.mx,I.my)>.1)t.aimWant=Math.atan2(I.my,I.mx);
