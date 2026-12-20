@@ -171,6 +171,7 @@ function render(){
   {const S=v.s*VW.z,ox=VW.scx-VW.cx*S,oy=VW.scy-VW.cy*S;ctx.setTransform(v.dpr*S,0,0,v.dpr*S,v.dpr*(ox+sx),v.dpr*(oy+sy))}
   ctx.translate(punchX,punchY);ctx.scale(z,z);ctx.translate(-punchX,-punchY);
   ctx.drawImage(groundL,0,0,W,H);
+  drawRipples(ctx);
   ctx.drawImage(decalL,0,0,W,H);
   ctx.drawImage(blkL,0,0,W,H);
   if(map.fuse)for(const c of map.blocks)if(map.fuse[c]>0){const x=(c%GW)*CELL+2,y=((c/GW)|0)*CELL+2,k=.5+.5*Math.sin(performance.now()/40);ctx.globalAlpha=.25+.45*k;ctx.fillStyle='#ff5a2a';ctx.fillRect(x,y,CELL-4,CELL-11);ctx.globalAlpha=1}

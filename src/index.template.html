@@ -45,8 +45,8 @@
       <p class="sub" id="menuSub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
       <div class="askbox hide" id="askBox"></div><div class="pfbar" id="pfBar"></div><div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
-      <details class="rulesBox" id="rulesBox"><summary><b>Game rules</b><span id="rulesSum"></span></summary>
-      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
+      <details class="rulesBox" id="rulesBox"><summary><b id="rTitle">Game rules</b><span id="rulesSum"></span></summary>
+      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t" id="rTabT">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
       <div class="rgrid" id="rGrid">
         <div class="opt" data-c="m"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
         <div class="opt" data-c="m" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
@@ -56,6 +56,9 @@
         <div class="opt" data-c="t"><label>Aiming</label><button data-o="aim" data-d="-1">‹</button><span id="o-aim"></span><button data-o="aim" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
+        <div class="opt bo" data-c="t"><label>Ramming</label><button data-o="ram" data-d="-1">‹</button><span id="o-ram"></span><button data-o="ram" data-d="1">›</button></div>
+        <div class="opt bo" data-c="t"><label>Waves</label><button data-o="wave" data-d="-1">‹</button><span id="o-wave"></span><button data-o="wave" data-d="1">›</button></div>
+        <div class="opt bo" data-c="t"><label>Gun speed</label><button data-o="gun" data-d="-1">‹</button><span id="o-gun"></span><button data-o="gun" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Power ups</label><button data-o="pu" data-d="-1">‹</button><span id="o-pu"></span><button data-o="pu" data-d="1">›</button></div>
@@ -173,6 +176,7 @@
     <div class="box" style="max-width:1060px">
       <div class="galhead"><h1 style="font-size:44px;margin:0">Profiles</h1><button class="ghost" id="pfNew">+ New profile</button><button class="go" id="pfBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
       <p class="sub" style="margin:6px 0">Profiles stay on this device. Each one keeps a name, a favorite color, controls and stats. Load one into a player slot in the lobby (👤), or load several at once with "Load profiles".</p>
+      <div class="rtabs pfvm" id="pfVm" role="tablist" aria-label="Stats for"><button data-vm="tanks">Tank stats</button><button data-vm="boats">Boat stats</button></div>
       <div class="pfgrid" id="pfGrid"></div>
     </div>
   </section>

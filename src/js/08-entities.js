@@ -34,7 +34,7 @@ function launch(t,a,kind,vol){
 // explosive shell: a 3x3 blast where it lands (blocks too), hurts everyone in it, the shooter included unless Self-hits is off
 function shellBoom(s){
   const x=s.x,y=s.y,by=s.owner,area={x:x-CELL*1.5,y:y-CELL*1.5,w:CELL*3,h:CELL*3};
-  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,vk(t).radius()-2,area))continue;if(!canHurt(s,t))continue;
+  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,(vk(t).reach||vk(t).radius())-2,area))continue;if(!canHurt(s,t))continue;
     const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
     damage(t,{x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*400,vy:dy/d*400,owner:by,b:s.b||0,age:s.age||0},by,1);t.vx+=dx/d*380;t.vy+=dy/d*380}
   const cx=Math.floor(x/CELL),cy=Math.floor(y/CELL);
@@ -65,7 +65,7 @@ function blast(c,by,vx=0,vy=0,depth=0){
   map.bhp[c]=0;map.fuse[c]=0;map.grid[c]=f&B_HOLE?T_HOLE:0;syncBlocks();
   blockFx(c,f,0,x,y,vx,vy,depth);
   const R=blastR(),area={x:(cx-R)*CELL,y:(cy-R)*CELL,w:CELL*(2*R+1),h:CELL*(2*R+1)};
-  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,vk(t).radius()-2,area))continue;
+  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,(vk(t).reach||vk(t).radius())-2,area))continue;
     if(by&&by!==t&&cfg&&cfg.teams&&cfg.ff===false&&by.team===t.team)continue;
     const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
     const fake={x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*TUNE.shellSpeed,vy:dy/d*TUNE.shellSpeed,owner:by||t,b:0,age:0,crate:1};

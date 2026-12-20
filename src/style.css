@@ -312,3 +312,5 @@ body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140
 @media(max-width:520px){.vmodes{gap:6px}.vmodes button small{display:none}.vmodes button svg{width:48px;height:30px}}
 .vflash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}.vflash.go{animation:vflash .7s ease-out}
 @keyframes vflash{0%{opacity:.75}100%{opacity:0}}
+.pfvm{padding:4px 0 10px!important}
+body:not(.vm-boats) #rGrid .opt.bo{display:none!important}

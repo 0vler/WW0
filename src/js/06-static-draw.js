@@ -66,7 +66,7 @@ function drawWaterBase(g){
   g.fillStyle='#17434f';g.fillRect(0,0,W,H);
   for(let i=0;i<60;i++){const x=srnd()*W,y=srnd()*H,r=60+srnd()*200;const gr=g.createRadialGradient(x,y,0,x,y,r);const lt=srnd()<.5;gr.addColorStop(0,lt?'rgba(60,140,150,.22)':'rgba(5,25,35,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
   g.lineCap='round';
-  for(let i=0;i<420;i++){const x=srnd()*W,y=srnd()*H,w=8+srnd()*22;g.strokeStyle=srnd()<.6?`rgba(190,240,245,${.05+srnd()*.1})`:`rgba(0,20,30,${.12+srnd()*.15})`;g.lineWidth=1+srnd()*1.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+w/2,y-3-srnd()*3,x+w,y);g.stroke()}
+  for(let i=0;i<420;i++){srnd();srnd();srnd();srnd();srnd();srnd();srnd()}// (the ripples used to be painted here; now they move, see drawRipples)
   for(let i=0;i<1600;i++){const x=srnd()*W,y=srnd()*H;g.fillStyle=`rgba(200,245,250,${.02+srnd()*.05})`;g.fillRect(x,y,1.5,1.5)}
   // foam where water meets walls and shapes
   g.strokeStyle='rgba(225,248,250,.22)';g.lineWidth=7;g.lineJoin='round';
@@ -74,6 +74,20 @@ function drawWaterBase(g){
   if(map.shapes)for(const q of map.shapes){g.beginPath();q.pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke()}
   g.strokeStyle='rgba(225,248,250,.16)';g.lineWidth=10;g.strokeRect(CELL-3,CELL-3,W-CELL*2+6,H-CELL*2+6);
 }
+// moving water: two tiling ripple layers drift past each other, clipped to open water so walls and islands stay clean
+const RIP={tex:null,clip:null,key:''};
+function rippleTex(){const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.lineCap='round';let sd=7;const r=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
+  for(let i=0;i<34;i++){const x=r()*N,y=r()*N,w=10+r()*24,lt=r()<.6,a=lt?.07+r()*.11:.12+r()*.14,lw=1+r()*1.4,bend=3+r()*3;
+    for(const ox of [-N,0,N])for(const oy of [-N,0,N]){g.strokeStyle=lt?`rgba(190,240,245,${a})`:`rgba(0,20,30,${a})`;g.lineWidth=lw;g.beginPath();g.moveTo(x+ox,y+oy);g.quadraticCurveTo(x+ox+w/2,y+oy-bend,x+ox+w,y+oy);g.stroke()}}
+  return c}
+function rippleClip(){const P=new Path2D();const inWall=(x,y)=>map.walls.some(w=>x>w.x&&x<w.x+w.w&&y>w.y&&y<w.y+w.h);
+  for(let cy=0;cy<GH;cy++){let run=-1;for(let cx=0;cx<=GW;cx++){const ok=cx<GW&&map.grid[cy*GW+cx]===0&&!inWall(cx*CELL+CELL/2,cy*CELL+CELL/2);if(ok&&run<0)run=cx;else if(!ok&&run>=0){P.rect(run*CELL,cy*CELL,(cx-run)*CELL,CELL);run=-1}}}
+  return P}
+function drawRipples(g){if(groundMode()!=='boats')return;if(!RIP.tex){RIP.tex=rippleTex();RIP.pat=g.createPattern(RIP.tex,'repeat')}
+  const key=W+'x'+H+':'+(map.bver||0)+':'+map.grid.length+':'+(map.n||'');if(RIP.key!==key||RIP.map!==map){RIP.key=key;RIP.map=map;RIP.clip=rippleClip()}
+  const t=performance.now()/1000;g.save();g.clip(RIP.clip);
+  for(const [sx,sy,sc,ph] of [[9,3.5,1,0],[-6.5,5,1.35,2.1]]){g.save();g.globalAlpha=.75+.25*Math.sin(t*.9+ph);g.translate((t*sx)%(256*sc),(t*sy)%(256*sc));g.scale(sc,sc);g.fillStyle=RIP.pat;g.fillRect(-256,-256,W/sc+512,H/sc+512);g.restore()}
+  g.restore()}
 function drawGround(){
   const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;
   if(groundMode()==='boats')drawWaterBase(g);else{

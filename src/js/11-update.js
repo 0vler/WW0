@@ -52,8 +52,8 @@ function afterMove(t,I,dt){
   const ox=t.x,oy=t.y;
   t.x+=t.vx*dt;t.y+=t.vy*dt;
   const px=t.x,py=t.y,pvx=t.vx,pvy=t.vy,V=vk(t);
-  pushOut(t,V.radius());if(V.crash)boatCrash(t,t.x-px,t.y-py,pvx,pvy);
-  for(const o of tanks){if(o===t||!o.alive||vk(o).layer!==V.layer)continue;const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy),m=V.radius()+vk(o).radius();if(d<m&&d>0){const p=(m-d)/2;t.x+=dx/d*p;t.y+=dy/d*p;o.x-=dx/d*p;o.y-=dy/d*p;if(V.crash&&vk(o).crash)boatBump(t,o,dx/d,dy/d)}}
+  pushBody(t,V.radius());if(V.crash)boatCrash(t,t.x-px,t.y-py,pvx,pvy);
+  for(const o of tanks){if(o===t||!o.alive||vk(o).layer!==V.layer)continue;if(V.cap||vk(o).cap){const G=bodyGap(t,o);if(G.gap<0){const p=-G.gap/2;t.x+=G.nx*p;t.y+=G.ny*p;o.x-=G.nx*p;o.y-=G.ny*p;if(V.crash&&vk(o).crash)boatBump(t,o,G.nx,G.ny,G.cx,G.cy)}continue}const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy),m=V.radius()+vk(o).radius();if(d<m&&d>0){const p=(m-d)/2;t.x+=dx/d*p;t.y+=dy/d*p;o.x-=dx/d*p;o.y-=dy/d*p;if(V.crash&&vk(o).crash)boatBump(t,o,dx/d,dy/d)}}
   if(V.wake&&t.alive)boatWake(t,dt);
   const moved=Math.hypot(t.x-ox,t.y-oy);t.tread+=moved;
   if(I.aim!=null)t.aimWant=I.aim;
@@ -91,7 +91,7 @@ function updateShells(dt){
       if(hb===-2){s.vy=-s.vy;by=true}else s.y=ny;
       if(map.nsh&&shapeBounce(s,s.r))bx=true;
       if(bx||by){s.b++;recEv('B',s.id,r1(s.x),r1(s.y),r1(s.vx),r1(s.vy));if(s.b>s.mb){dead=true;s.how='bounces';if(!boom){sparkBurst(s.x,s.y,10,'#ffd27a');SFX.pop(s.x)}break}SFX.bounce(s.x);sparkBurst(s.x,s.y,7,s.owner.col.l,240);s.fut=tracePath(s.x,s.y,s.vx,s.vy,s.b,s.mb,1);s.fut.forEach(p=>p.t+=s.age)}
-      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(vk(t).radius()+s.r-2)**2){s.how=t===s.owner?'self':canHurt(s,t)?'tank':'team';s.hit=t.slot;if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
+      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if(bodyD2(t,s.x,s.y)<(vk(t).radius()+s.r-2)**2){s.how=t===s.owner?'self':canHurt(s,t)?'tank':'team';s.hit=t.slot;if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
     }
     if(!dead&&s.age>TUNE.shellLife*(s.k==='boom'?1.6:1)){dead=true;s.how='expire';if(s.k!=='boom')parts.push({k:'flash',x:s.x,y:s.y,life:.1,age:0,r:16})}
     s.dead=dead;if(dead&&s.k==='boom')s.pop=true;
