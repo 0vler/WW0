@@ -212,7 +212,7 @@ function renderVModes(){document.querySelectorAll('#vModes [data-vm]').forEach(b
 function vflash(m){let el=$('vflash');if(!el){el=document.createElement('div');el.id='vflash';el.className='vflash';document.body.appendChild(el)}
   el.style.background=m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;
-  store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mapMode(AM[mi])===m?mi:-1}vflash(m);SFX.blip(m==='boats'?.8:1.3);renderVModes();
+  store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mapMode(AM[mi])===m?mi:-1}vflash(m);musRefresh();SFX.blip(m==='boats'?.8:1.3);renderVModes();
   const r=store.get('rules_'+m,null);if(r&&typeof r==='object')rulesSet(r);else{saveLobby();renderLobby();hostSend(performance.now(),true)}
   if(map)buildStatic(false)}
 $('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(b&&!b.disabled){initAudio();setVMode(b.dataset.vm)}});

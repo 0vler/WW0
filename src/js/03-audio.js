@@ -1,6 +1,6 @@
 // ================= audio =================
 const AU={ac:null,sfxOn:store.get('sfx',true),musOn:store.get('mus',true),buf:{}};
-const SAMPLES=['body','tink1','tink2','tink3','clack','metal','boom','rumble','deep','drum','slam','click','lock','tick','ratchet','latch','gobig','spawnw','sting','stinglong','fireworks','slambig','shutter','whoosh','impact','wood','thud','crash','woodslide','winS','winL','crown','clap','popper','drumbig'];
+const SAMPLES=['body','tink1','tink2','tink3','clack','metal','boom','rumble','deep','drum','slam','click','lock','tick','ratchet','latch','gobig','spawnw','sting','stinglong','fireworks','slambig','shutter','whoosh','impact','wood','thud','crash','woodslide','winS','winL','crown','clap','popper','splash','drip','bubble','bubble2','drumbig'];
 const MUSVOL_=.55,SFXVOL_=.9;let VOLM=clamp(+(localStorage.getItem('ww0.musV')??1)||0,0,1),VOLS=clamp(+(localStorage.getItem('ww0.sfxV')??1)||0,0,1);
 const VOL={get mus(){return MUSVOL_*VOLM},get sfx(){return SFXVOL_*VOLS}};
 function initAudio(){
@@ -76,6 +76,12 @@ const SFX={
   over(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slambig',t,AU.sfx,1,.45);SFX.crown(.15,1)},
   feed(){if(!AU.ac)return;const t=AU.ac.currentTime+.18;samp('shutter',t,AU.sfx,.9,.6);samp('impact',t,AU.sfx,1.3,.25)},
   tread(x,sp){if(!AU.ac||!AU.buf.ratchet)return;const t=AU.ac.currentTime;const p=AU.ac.createStereoPanner?AU.ac.createStereoPanner():null;const g=AU.ac.createGain();g.gain.value=.05+.09*sp;if(p){p.pan.value=clamp((x/W)*2-1,-1,1)*.5;g.connect(p);p.connect(AU.trk)}else g.connect(AU.trk);samp('ratchet',t,g,rnd(.6,.8),1,rnd(0,.28),.06)},
+  // ---- boats (CC0 recordings: splash, drip, bubbles) ----
+  slap(x,sp){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.35);samp('splash',t,o,rnd(1.35,1.75),.05+.1*sp,0,.35)},// hull slapping the water while cruising
+  bump(x,k){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.8);samp('wood',t,o,rnd(.55,.7),.5+.4*k);samp('thud',t,o,rnd(.8,.95),.5*k);samp('splash',t+.02,o,rnd(.85,1.05),.4+.4*k)},// bouncing off a wall or rock
+  ram(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,1);samp('impact',t,o,.8,.8);samp('wood',t,o,rnd(.5,.6),.9);samp('crash',t+.01,o,rnd(.8,.9),.45);samp('splash',t+.03,o,.8,.8)},
+  sink(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.9);samp('splash',t+.05,o,.6,1);samp('splash',t+.25,o,.75,.6);[.9,1.5,2.1,2.8,3.4].forEach((d,i)=>samp(i%2?'bubble2':'bubble',t+d,o,rnd(.55,.8),.35-i*.05))},
+  plop(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.4);samp('drip',t,o,rnd(.75,.95),.35)},// a shell that runs out drops into the water
   join(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('lock',t,AU.sfx,1,.8);tone(t,'triangle',660,660,.1,.12,AU.sfx);tone(t+.08,'triangle',990,990,.15,.12,AU.sfx)},
   round(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('whoosh',t,AU.sfx,.8,.5);samp('lock',t+.12,AU.sfx,.9,.8)},
   win(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slam',t,AU.sfx,1,.9);[523,659,784,1047].forEach((f,i)=>tone(t+.1+i*.11,'triangle',f,f,.4,.12,AU.sfx))}
@@ -98,7 +104,21 @@ const TRACKS={
     basses:[[[0,0,1],[1,0,1],[2,12,1],[3,0,1],[4,0,1],[5,0,1],[6,1,1],[7,0,1],[8,0,1],[9,0,1],[10,12,1],[11,0,1],[12,3,1],[13,0,1],[14,1,1],[15,0,1]],[[0,0,2],[2,0,1],[3,0,1],[4,12,1],[6,0,2],[8,1,2],[10,0,1],[11,0,1],[12,12,1],[14,7,2]]],lead:'sawtooth',pent:[0,1,5,7,10],hat:1.5,toms:true},
   boss:{bpm:138,swing:0,root:38,scale:[0,1,3,5,6,8,10],kicks:[[0,3,6,8,11,14],[0,2,3,8,10,11],[0,6,8,14]],snares:[[8],[8,15],[8,13]],
     basses:[[[0,0,1],[1,0,1],[2,0,1],[3,1,1],[4,0,1],[5,0,1],[6,0,1],[7,-2,1],[8,0,1],[9,0,1],[10,0,1],[11,1,1],[12,0,1],[13,0,1],[14,6,1],[15,1,1]],[[0,0,3],[3,1,1],[4,0,2],[6,0,2],[8,-2,3],[11,1,1],[12,0,2],[14,6,2]]],lead:'sawtooth',pent:[0,1,3,6,8],hat:.8,toms:true},
-  menu:{bpm:92,swing:.1,root:48,scale:[0,2,4,5,7,9,11],kicks:KICKS,snares:SNARES,basses:BASSES,lead:'triangle',pent:[0,2,4,7,9],hat:.6}};
+  menu:{bpm:92,swing:.1,root:48,scale:[0,2,4,5,7,9,11],kicks:KICKS,snares:SNARES,basses:BASSES,lead:'triangle',pent:[0,2,4,7,9],hat:.6},
+  // ---- boats: same engine, but a rolling sea feel: heavy lilt (swing), squeezebox lead, a big floor drum and waves washing under it all ----
+  tide:{bpm:112,swing:.3,root:50,scale:[0,2,3,5,7,9,10],kicks:[[0,6],[0,6,10],[0,3,6]],snares:[[4,12],[12],[4,12,14]],
+    basses:[[[0,0,3],[6,7,2],[8,0,3],[14,7,2]],[[0,0,2],[3,0,1],[6,12,2],[8,0,2],[11,0,1],[14,7,2]]],lead:'acc',pent:[0,2,5,7,9],hat:.5,wash:1},
+  squall:{bpm:132,swing:.22,root:45,scale:[0,2,3,5,7,8,11],kicks:[[0,6,8],[0,6,8,14],[0,3,6,8]],snares:[[4,12],[4,12,15],[4,10,12]],
+    basses:[[[0,0,2],[2,0,1],[3,7,1],[6,0,2],[8,0,2],[10,0,1],[11,7,1],[14,12,2]],[[0,0,1],[2,7,1],[4,0,1],[6,12,1],[8,0,1],[10,7,1],[12,0,1],[14,11,1]]],lead:'acc',pent:[0,3,5,7,11],hat:.9,toms:true,wash:.8},
+  reef:{bpm:96,swing:.26,root:47,scale:[0,2,3,5,7,8,10],kicks:[[0,10],[0,7,10],[0,6,10]],snares:[[8],[8,14],[8,15]],
+    basses:[[[0,0,5],[6,0,2],[8,-2,4],[14,0,2]],[[0,0,3],[3,7,3],[8,0,3],[11,5,3]]],lead:'triangle',pent:[0,3,5,7,10],hat:.6,toms:true,wash:1.2},
+  storm:{bpm:148,swing:.12,root:43,scale:[0,1,3,5,7,8,10],kicks:[[0,4,8,12],[0,3,6,8,12,14],[0,6,8,14]],snares:[[4,12],[4,12,15],[4,7,12,15]],
+    basses:[[[0,0,1],[1,0,1],[2,12,1],[3,0,1],[4,0,1],[5,0,1],[6,1,1],[7,0,1],[8,0,1],[9,0,1],[10,12,1],[11,0,1],[12,3,1],[13,0,1],[14,1,1],[15,0,1]]],lead:'acc',pent:[0,1,5,7,10],hat:1.3,toms:true,wash:1.5},
+  harbor:{bpm:84,swing:.28,root:50,scale:[0,2,4,5,7,9,10],kicks:[[0,8]],snares:[[12]],basses:BASSES,lead:'acc',pent:[0,2,4,7,9],hat:.35,wash:1.3}};
+// which music set plays: the menu follows the mode you picked (a guest follows the host's), a match follows the match
+function musVM(){if(MUS.mode==='menu')return NET.mode==='guest'?(NET.hostVm||'tanks'):VMODE;return cfg&&cfg.vm==='boats'?'boats':'tanks'}
+const BATTLES={tanks:['drive','blitz','siege'],boats:['tide','squall','reef']};
+function musRefresh(){if(MUS.mode!=='menu')return;const want=musVM()==='boats'?'harbor':'menu';if(MUS.tn!==want){MUS.mode='';setMusicMode('menu')}}
 let lastBattle='drive';
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 const ac=()=>AU.ac;
@@ -113,10 +133,10 @@ function newSection(){
   if(!MUS.motif||Math.random()<.4)MUS.motif=newMotif();
   const T=MUS.T||TRACKS.drive;MUS.sec={kind,prog:pick(PROGS),kick:pick(T.kicks),snare:pick(T.snares),bass:pick(T.basses),hat16:Math.random()<.45,arp:Array.from({length:16},()=>Math.random()<.5?Math.floor(Math.random()*5):-1),bars:0,fill:Math.random()<.6};
 }
-function startMusic(){setTrack(MUS.mode==='menu'?'menu':lastBattle);MUS.secN=0;newSection();MUS.next=AU.ac.currentTime+.1;MUS.step=0;clearInterval(MUS.timer);MUS.timer=setInterval(schedMusic,40)}
-function setTrack(name){const T=TRACKS[name]||TRACKS.drive;MUS.T=T;MUS.bpm=T.bpm;if(AU.dly)AU.dly.delayTime.setTargetAtTime(60/T.bpm*.75,AU.ac.currentTime,.05)}
+function startMusic(){setTrack(MUS.mode==='menu'?(musVM()==='boats'?'harbor':'menu'):BATTLES[musVM()].includes(lastBattle)?lastBattle:BATTLES[musVM()][0]);MUS.secN=0;newSection();MUS.next=AU.ac.currentTime+.1;MUS.step=0;clearInterval(MUS.timer);MUS.timer=setInterval(schedMusic,40)}
+function setTrack(name){const T=TRACKS[name]||TRACKS.drive;MUS.T=T;MUS.tn=TRACKS[name]?name:'drive';MUS.bpm=T.bpm;if(AU.dly)AU.dly.delayTime.setTargetAtTime(60/T.bpm*.75,AU.ac.currentTime,.05)}
 function setMusicMode(m){if(MUS.mode===m)return;MUS.mode=m;
-  const pickTrack=()=>{if(m==='menu')return 'menu';if(tanks.some(t=>t.bob))return 'boss';if(m==='tense')return 'clash';const opts=['drive','blitz','siege'].filter(x=>x!==lastBattle);lastBattle=pick(opts);return lastBattle};
+  const pickTrack=()=>{const B=musVM()==='boats';if(m==='menu')return B?'harbor':'menu';if(tanks.some(t=>t.bob))return 'boss';if(m==='tense')return B?'storm':'clash';const opts=BATTLES[B?'boats':'tanks'].filter(x=>x!==lastBattle);lastBattle=pick(opts);return lastBattle};
   if(!AU.ac){MUS.T=TRACKS[pickTrack()];return}
   // fade out, switch, fade back in on a fresh bar
   const a=AU.ac,now=a.currentTime;const tr=pickTrack();clearTimeout(MUS.swT);
@@ -136,6 +156,7 @@ function playStep(s,t,sd){
   const S=MUS.sec,bar=Math.floor(s/16),deg=S.prog[bar%4],K=S.kind,full=K==='groove'||K==='lead';
   const T=MUS.T||TRACKS.drive;if(st%2===1)t+=sd*T.swing;// swing
   const lastBar=S.bars===7;
+  if(T.wash&&st===0&&bar%2===0)washAt(t,sd*32,T.wash*(K==='calm'||K==='intro'?1.2:1));
   const kickOn=(full||(K==='intro'&&S.bars>=4))&&S.kick.includes(st)&&!(lastBar&&st>=12&&S.fill);
   if(kickOn){AU.duck.gain.setValueAtTime(.45,t);AU.duck.gain.linearRampToValueAtTime(1,t+sd*2.5);
     tone(t,'sine',150,44,.3,.9,AU.mus);noise(t,.02,'highpass',3000,2000,.25,AU.mus)}
@@ -155,11 +176,16 @@ function playStep(s,t,sd){
   }
   // lead motif: phrase A on even bars, answer B on the next pair
   if(K==='lead'&&bar%2===0){const mot=MUS.motif[Math.floor(bar/2)%2];const ev=mot.find(e=>e.s===st);
-    if(ev){const m=T.root+MUS.shift+24+T.pent[ev.d%5]+12*Math.floor(ev.d/5);const L=ev.len*sd*1.6;const o=ac().createOscillator();o.type=T.lead;o.frequency.value=mtof(m);const o2=ac().createOscillator();o2.type='triangle';o2.frequency.value=mtof(m+12);const lfo=ac().createOscillator();lfo.frequency.value=5.5;const lg=ac().createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(8,t+L);lfo.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);const f=ac().createBiquadFilter();f.frequency.value=2400;const g=ac().createGain();g.gain.setValueAtTime(0.0001,t);const lv=T.lead==='sawtooth'?.032:T.lead==='triangle'?.08:.05;g.gain.linearRampToValueAtTime(lv,t+.01);g.gain.setValueAtTime(lv*.9,t+L);g.gain.linearRampToValueAtTime(0.0001,t+L+.12);const g2=ac().createGain();g2.gain.value=.5;o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(AU.mus);g.connect(AU.dly);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+L+.2)})}
+    if(ev){const m=T.root+MUS.shift+24+T.pent[ev.d%5]+12*Math.floor(ev.d/5);const L=ev.len*sd*1.6;const acc=T.lead==='acc';const o=ac().createOscillator();o.type=acc?'square':T.lead;o.frequency.value=mtof(m);const o2=ac().createOscillator();o2.type=acc?'square':'triangle';o2.frequency.value=mtof(acc?m:m+12);if(acc)o2.detune.value=16;/* squeezebox: two reeds slightly out of tune */const lfo=ac().createOscillator();lfo.frequency.value=5.5;const lg=ac().createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(8,t+L);lfo.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);const f=ac().createBiquadFilter();f.frequency.value=acc?1700:2400;const g=ac().createGain();g.gain.setValueAtTime(0.0001,t);const lv=T.lead==='sawtooth'?.032:T.lead==='triangle'?.08:acc?.034:.05;g.gain.linearRampToValueAtTime(lv,t+.01);g.gain.setValueAtTime(lv*.9,t+L);g.gain.linearRampToValueAtTime(0.0001,t+L+.12);const g2=ac().createGain();g2.gain.value=.5;o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(AU.mus);g.connect(AU.dly);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+L+.2)})}
   }
   // plucked arp
   if((K==='arp'||K==='break'||(K==='calm'&&st%4===0)||(K==='groove'&&S.bars>=4))&&S.arp[st]>=0){const ch=chord(deg);const pool=[ch[0],ch[1],ch[2],ch[0]+12,ch[1]+12];const m=pool[S.arp[st]]+12;const o=ac().createOscillator();o.type='triangle';o.frequency.value=mtof(m);const g=ac().createGain();env(g,t,.003,K==='groove'?.035:.06,.3);o.connect(g);g.connect(AU.mus);g.connect(AU.dly);o.start(t);o.stop(t+.4)}
 }
+// a wave washing in and out under the music (filtered noise that swells and fades)
+function washAt(t,dur,k){const a=ac();if(!AU.noise)return;const s=a.createBufferSource();s.buffer=AU.noise;s.loop=true;s.playbackRate.value=rnd(.5,.7);const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=.7;
+  f.frequency.setValueAtTime(280,t);f.frequency.exponentialRampToValueAtTime(950,t+dur*.4);f.frequency.exponentialRampToValueAtTime(300,t+dur);const g=a.createGain();const pk=.05*k;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+dur*.38);g.gain.exponentialRampToValueAtTime(pk*.35,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(AU.mus);g.connect(AU.verb);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
 function setMus(on){AU.musOn=on;store.set('mus',on);if(AU.mus)AU.mus.gain.setTargetAtTime(on?VOL.mus:0,AU.ac.currentTime,.2);$('bMus').classList.toggle('muted',!on)}
 function setSfx(on){AU.sfxOn=on;store.set('sfx',on);if(AU.sfx)AU.sfx.gain.setTargetAtTime(on?VOL.sfx:0,AU.ac.currentTime,.05);$('bSfx').classList.toggle('muted',!on)}
 

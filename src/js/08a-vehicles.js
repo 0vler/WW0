@@ -74,13 +74,13 @@ const maxHp=()=>!cfg?3:cfg.vm==='boats'&&cfg.hp>1?Math.ceil(cfg.hp*1.5):cfg.hp;
 function boatCrash(t,dx,dy,vx0,vy0){const d=Math.hypot(dx,dy);if(d<.01)return;const nx=dx/d,ny=dy/d,vn=vx0*nx+vy0*ny;if(vn>=0)return;
   const imp=-vn,sp=vk(t).speed()*spdK(t),vn1=t.vx*nx+t.vy*ny;t.vx+=(-.35*vn-vn1)*nx;t.vy+=(-.35*vn-vn1)*ny;// bounce back at a third of the speed it hit with
   if(imp>40)for(let i=0;i<Math.min(10,imp/14);i++)parts.push({k:'wake',a:rnd(0,3),x:t.x-nx*22+rnd(-8,8),y:t.y-ny*22+rnd(-8,8),vx:nx*rnd(20,70)+rnd(-30,30),vy:ny*rnd(20,70)+rnd(-30,30),life:rnd(.5,.9),age:0,r:rnd(3,6),g:12});
-  if(imp>sp*.55&&state==='play'&&!(t.crashT>SIMT)){t.crashT=SIMT+.7;addShake(.12)}}// hitting walls and rocks never hurts a boat, it just bounces
+  if(imp>sp*.3&&!(t.crashT>SIMT)){SFX.bump(t.x,Math.min(1,imp/sp))}if(imp>sp*.55&&state==='play'&&!(t.crashT>SIMT)){t.crashT=SIMT+.7;addShake(.12)}}// hitting walls and rocks never hurts a boat, it just bounces
 // boats bumping boats: they trade momentum. Only a bow (front) hurts: front into a side hurts the one hit, front into front hurts both
 const bowHit=(t,cx,cy)=>{const dx=cx-t.x,dy=cy-t.y,d=Math.hypot(dx,dy)||1;return (Math.cos(t.ang)*dx+Math.sin(t.ang)*dy)/d>.72};// is the contact point (cx,cy) at this boat's bow?
 function boatBump(t,o,nx,ny,cx,cy){// n points from o to t, (cx,cy) = where they touch
   const cl=(t.vx-o.vx)*-nx+(t.vy-o.vy)*-ny;if(cl<=0)return;const j=cl*.65;t.vx+=nx*j;t.vy+=ny*j;o.vx-=nx*j;o.vy-=ny*j;
   const sp=Math.max(vk(t).speed()*spdK(t),vk(o).speed()*spdK(o));if(cl<sp*.5||state!=='play'||t.ramT>SIMT||o.ramT>SIMT)return;
-  const tb=bowHit(t,cx,cy),ob=bowHit(o,cx,cy);t.ramT=o.ramT=SIMT+.8;addShake(.25);if(!tb&&!ob||cfg&&cfg.ram===0)return;// side scrapes do nothing (and the Ramming rule can turn damage off)
+  const tb=bowHit(t,cx,cy),ob=bowHit(o,cx,cy);t.ramT=o.ramT=SIMT+.8;addShake(.25);SFX.ram((t.x+o.x)/2);if(!tb&&!ob||cfg&&cfg.ram===0)return;// side scrapes do nothing (and the Ramming rule can turn damage off)
   const xr=cfg&&cfg.ram===2?1:0;// Strong ramming: one extra hit
   const shellOf=(by,tg)=>({x:(t.x+o.x)/2,y:(t.y+o.y)/2,vx:tg===o?-nx:nx,vy:tg===o?-ny:ny,owner:by,b:0,age:0,ram:1});
   const hurt=(by,tg,n)=>{if(tg.alive&&canHurt({owner:by},tg))damage(tg,shellOf(by,tg),by,n)};
