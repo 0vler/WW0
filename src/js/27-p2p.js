@@ -248,6 +248,7 @@ function guestPeersChange(){
   const me=NET.room.peers().find(p=>p.isMe&&p.sameTab);NET.myPeer=me?me.peer:null;
   if(h.presence===NET.lastHP)return;NET.lastHP=h.presence;
   const lb=h.presence.lb,g=h.presence.g;
+  if(lb&&typeof lb.vm==='number'){const hv=lb.vm===1?'boats':'tanks';if(NET.hostVm!==hv){NET.hostVm=hv;musRefresh()}}// lobby music follows the host's mode
   {const av=g&&g.aim!=null?g.aim:lb&&lb.aim!=null?lb.aim:1;const was=NET.aim;NET.aim=av!==0;if(was!==NET.aim)renderGuestCtl()}
   const mk=myKeys();
   // removed? only if the host kicked THIS connection. Kicked by id while that kicked connection is still here = a second copy of me was removed, not me

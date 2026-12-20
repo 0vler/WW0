@@ -741,7 +741,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 // ================= audio =================
 const AU={ac:null,sfxOn:store.get('sfx',true),musOn:store.get('mus',true),buf:{}};
-const SAMPLES=['body','tink1','tink2','tink3','clack','metal','boom','rumble','deep','drum','slam','click','lock','tick','ratchet','latch','gobig','spawnw','sting','stinglong','fireworks','slambig','shutter','whoosh','impact','wood','thud','crash','woodslide','winS','winL','crown','clap','popper','drumbig'];
+const SAMPLES=['body','tink1','tink2','tink3','clack','metal','boom','rumble','deep','drum','slam','click','lock','tick','ratchet','latch','gobig','spawnw','sting','stinglong','fireworks','slambig','shutter','whoosh','impact','wood','thud','crash','woodslide','winS','winL','crown','clap','popper','splash','drip','bubble','bubble2','drumbig'];
 const MUSVOL_=.55,SFXVOL_=.9;let VOLM=clamp(+(localStorage.getItem('ww0.musV')??1)||0,0,1),VOLS=clamp(+(localStorage.getItem('ww0.sfxV')??1)||0,0,1);
 const VOL={get mus(){return MUSVOL_*VOLM},get sfx(){return SFXVOL_*VOLS}};
 function initAudio(){
@@ -817,6 +817,12 @@ const SFX={
   over(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slambig',t,AU.sfx,1,.45);SFX.crown(.15,1)},
   feed(){if(!AU.ac)return;const t=AU.ac.currentTime+.18;samp('shutter',t,AU.sfx,.9,.6);samp('impact',t,AU.sfx,1.3,.25)},
   tread(x,sp){if(!AU.ac||!AU.buf.ratchet)return;const t=AU.ac.currentTime;const p=AU.ac.createStereoPanner?AU.ac.createStereoPanner():null;const g=AU.ac.createGain();g.gain.value=.05+.09*sp;if(p){p.pan.value=clamp((x/W)*2-1,-1,1)*.5;g.connect(p);p.connect(AU.trk)}else g.connect(AU.trk);samp('ratchet',t,g,rnd(.6,.8),1,rnd(0,.28),.06)},
+  // ---- boats (CC0 recordings: splash, drip, bubbles) ----
+  slap(x,sp){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.35);samp('splash',t,o,rnd(1.35,1.75),.05+.1*sp,0,.35)},// hull slapping the water while cruising
+  bump(x,k){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.8);samp('wood',t,o,rnd(.55,.7),.5+.4*k);samp('thud',t,o,rnd(.8,.95),.5*k);samp('splash',t+.02,o,rnd(.85,1.05),.4+.4*k)},// bouncing off a wall or rock
+  ram(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,1);samp('impact',t,o,.8,.8);samp('wood',t,o,rnd(.5,.6),.9);samp('crash',t+.01,o,rnd(.8,.9),.45);samp('splash',t+.03,o,.8,.8)},
+  sink(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.9);samp('splash',t+.05,o,.6,1);samp('splash',t+.25,o,.75,.6);[.9,1.5,2.1,2.8,3.4].forEach((d,i)=>samp(i%2?'bubble2':'bubble',t+d,o,rnd(.55,.8),.35-i*.05))},
+  plop(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.4);samp('drip',t,o,rnd(.75,.95),.35)},// a shell that runs out drops into the water
   join(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('lock',t,AU.sfx,1,.8);tone(t,'triangle',660,660,.1,.12,AU.sfx);tone(t+.08,'triangle',990,990,.15,.12,AU.sfx)},
   round(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('whoosh',t,AU.sfx,.8,.5);samp('lock',t+.12,AU.sfx,.9,.8)},
   win(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slam',t,AU.sfx,1,.9);[523,659,784,1047].forEach((f,i)=>tone(t+.1+i*.11,'triangle',f,f,.4,.12,AU.sfx))}
@@ -839,7 +845,21 @@ const TRACKS={
     basses:[[[0,0,1],[1,0,1],[2,12,1],[3,0,1],[4,0,1],[5,0,1],[6,1,1],[7,0,1],[8,0,1],[9,0,1],[10,12,1],[11,0,1],[12,3,1],[13,0,1],[14,1,1],[15,0,1]],[[0,0,2],[2,0,1],[3,0,1],[4,12,1],[6,0,2],[8,1,2],[10,0,1],[11,0,1],[12,12,1],[14,7,2]]],lead:'sawtooth',pent:[0,1,5,7,10],hat:1.5,toms:true},
   boss:{bpm:138,swing:0,root:38,scale:[0,1,3,5,6,8,10],kicks:[[0,3,6,8,11,14],[0,2,3,8,10,11],[0,6,8,14]],snares:[[8],[8,15],[8,13]],
     basses:[[[0,0,1],[1,0,1],[2,0,1],[3,1,1],[4,0,1],[5,0,1],[6,0,1],[7,-2,1],[8,0,1],[9,0,1],[10,0,1],[11,1,1],[12,0,1],[13,0,1],[14,6,1],[15,1,1]],[[0,0,3],[3,1,1],[4,0,2],[6,0,2],[8,-2,3],[11,1,1],[12,0,2],[14,6,2]]],lead:'sawtooth',pent:[0,1,3,6,8],hat:.8,toms:true},
-  menu:{bpm:92,swing:.1,root:48,scale:[0,2,4,5,7,9,11],kicks:KICKS,snares:SNARES,basses:BASSES,lead:'triangle',pent:[0,2,4,7,9],hat:.6}};
+  menu:{bpm:92,swing:.1,root:48,scale:[0,2,4,5,7,9,11],kicks:KICKS,snares:SNARES,basses:BASSES,lead:'triangle',pent:[0,2,4,7,9],hat:.6},
+  // ---- boats: same engine, but a rolling sea feel: heavy lilt (swing), squeezebox lead, a big floor drum and waves washing under it all ----
+  tide:{bpm:112,swing:.3,root:50,scale:[0,2,3,5,7,9,10],kicks:[[0,6],[0,6,10],[0,3,6]],snares:[[4,12],[12],[4,12,14]],
+    basses:[[[0,0,3],[6,7,2],[8,0,3],[14,7,2]],[[0,0,2],[3,0,1],[6,12,2],[8,0,2],[11,0,1],[14,7,2]]],lead:'acc',pent:[0,2,5,7,9],hat:.5,wash:1},
+  squall:{bpm:132,swing:.22,root:45,scale:[0,2,3,5,7,8,11],kicks:[[0,6,8],[0,6,8,14],[0,3,6,8]],snares:[[4,12],[4,12,15],[4,10,12]],
+    basses:[[[0,0,2],[2,0,1],[3,7,1],[6,0,2],[8,0,2],[10,0,1],[11,7,1],[14,12,2]],[[0,0,1],[2,7,1],[4,0,1],[6,12,1],[8,0,1],[10,7,1],[12,0,1],[14,11,1]]],lead:'acc',pent:[0,3,5,7,11],hat:.9,toms:true,wash:.8},
+  reef:{bpm:96,swing:.26,root:47,scale:[0,2,3,5,7,8,10],kicks:[[0,10],[0,7,10],[0,6,10]],snares:[[8],[8,14],[8,15]],
+    basses:[[[0,0,5],[6,0,2],[8,-2,4],[14,0,2]],[[0,0,3],[3,7,3],[8,0,3],[11,5,3]]],lead:'triangle',pent:[0,3,5,7,10],hat:.6,toms:true,wash:1.2},
+  storm:{bpm:148,swing:.12,root:43,scale:[0,1,3,5,7,8,10],kicks:[[0,4,8,12],[0,3,6,8,12,14],[0,6,8,14]],snares:[[4,12],[4,12,15],[4,7,12,15]],
+    basses:[[[0,0,1],[1,0,1],[2,12,1],[3,0,1],[4,0,1],[5,0,1],[6,1,1],[7,0,1],[8,0,1],[9,0,1],[10,12,1],[11,0,1],[12,3,1],[13,0,1],[14,1,1],[15,0,1]]],lead:'acc',pent:[0,1,5,7,10],hat:1.3,toms:true,wash:1.5},
+  harbor:{bpm:84,swing:.28,root:50,scale:[0,2,4,5,7,9,10],kicks:[[0,8]],snares:[[12]],basses:BASSES,lead:'acc',pent:[0,2,4,7,9],hat:.35,wash:1.3}};
+// which music set plays: the menu follows the mode you picked (a guest follows the host's), a match follows the match
+function musVM(){if(MUS.mode==='menu')return NET.mode==='guest'?(NET.hostVm||'tanks'):VMODE;return cfg&&cfg.vm==='boats'?'boats':'tanks'}
+const BATTLES={tanks:['drive','blitz','siege'],boats:['tide','squall','reef']};
+function musRefresh(){if(MUS.mode!=='menu')return;const want=musVM()==='boats'?'harbor':'menu';if(MUS.tn!==want){MUS.mode='';setMusicMode('menu')}}
 let lastBattle='drive';
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 const ac=()=>AU.ac;
@@ -854,10 +874,10 @@ function newSection(){
   if(!MUS.motif||Math.random()<.4)MUS.motif=newMotif();
   const T=MUS.T||TRACKS.drive;MUS.sec={kind,prog:pick(PROGS),kick:pick(T.kicks),snare:pick(T.snares),bass:pick(T.basses),hat16:Math.random()<.45,arp:Array.from({length:16},()=>Math.random()<.5?Math.floor(Math.random()*5):-1),bars:0,fill:Math.random()<.6};
 }
-function startMusic(){setTrack(MUS.mode==='menu'?'menu':lastBattle);MUS.secN=0;newSection();MUS.next=AU.ac.currentTime+.1;MUS.step=0;clearInterval(MUS.timer);MUS.timer=setInterval(schedMusic,40)}
-function setTrack(name){const T=TRACKS[name]||TRACKS.drive;MUS.T=T;MUS.bpm=T.bpm;if(AU.dly)AU.dly.delayTime.setTargetAtTime(60/T.bpm*.75,AU.ac.currentTime,.05)}
+function startMusic(){setTrack(MUS.mode==='menu'?(musVM()==='boats'?'harbor':'menu'):BATTLES[musVM()].includes(lastBattle)?lastBattle:BATTLES[musVM()][0]);MUS.secN=0;newSection();MUS.next=AU.ac.currentTime+.1;MUS.step=0;clearInterval(MUS.timer);MUS.timer=setInterval(schedMusic,40)}
+function setTrack(name){const T=TRACKS[name]||TRACKS.drive;MUS.T=T;MUS.tn=TRACKS[name]?name:'drive';MUS.bpm=T.bpm;if(AU.dly)AU.dly.delayTime.setTargetAtTime(60/T.bpm*.75,AU.ac.currentTime,.05)}
 function setMusicMode(m){if(MUS.mode===m)return;MUS.mode=m;
-  const pickTrack=()=>{if(m==='menu')return 'menu';if(tanks.some(t=>t.bob))return 'boss';if(m==='tense')return 'clash';const opts=['drive','blitz','siege'].filter(x=>x!==lastBattle);lastBattle=pick(opts);return lastBattle};
+  const pickTrack=()=>{const B=musVM()==='boats';if(m==='menu')return B?'harbor':'menu';if(tanks.some(t=>t.bob))return 'boss';if(m==='tense')return B?'storm':'clash';const opts=BATTLES[B?'boats':'tanks'].filter(x=>x!==lastBattle);lastBattle=pick(opts);return lastBattle};
   if(!AU.ac){MUS.T=TRACKS[pickTrack()];return}
   // fade out, switch, fade back in on a fresh bar
   const a=AU.ac,now=a.currentTime;const tr=pickTrack();clearTimeout(MUS.swT);
@@ -877,6 +897,7 @@ function playStep(s,t,sd){
   const S=MUS.sec,bar=Math.floor(s/16),deg=S.prog[bar%4],K=S.kind,full=K==='groove'||K==='lead';
   const T=MUS.T||TRACKS.drive;if(st%2===1)t+=sd*T.swing;// swing
   const lastBar=S.bars===7;
+  if(T.wash&&st===0&&bar%2===0)washAt(t,sd*32,T.wash*(K==='calm'||K==='intro'?1.2:1));
   const kickOn=(full||(K==='intro'&&S.bars>=4))&&S.kick.includes(st)&&!(lastBar&&st>=12&&S.fill);
   if(kickOn){AU.duck.gain.setValueAtTime(.45,t);AU.duck.gain.linearRampToValueAtTime(1,t+sd*2.5);
     tone(t,'sine',150,44,.3,.9,AU.mus);noise(t,.02,'highpass',3000,2000,.25,AU.mus)}
@@ -896,11 +917,16 @@ function playStep(s,t,sd){
   }
   // lead motif: phrase A on even bars, answer B on the next pair
   if(K==='lead'&&bar%2===0){const mot=MUS.motif[Math.floor(bar/2)%2];const ev=mot.find(e=>e.s===st);
-    if(ev){const m=T.root+MUS.shift+24+T.pent[ev.d%5]+12*Math.floor(ev.d/5);const L=ev.len*sd*1.6;const o=ac().createOscillator();o.type=T.lead;o.frequency.value=mtof(m);const o2=ac().createOscillator();o2.type='triangle';o2.frequency.value=mtof(m+12);const lfo=ac().createOscillator();lfo.frequency.value=5.5;const lg=ac().createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(8,t+L);lfo.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);const f=ac().createBiquadFilter();f.frequency.value=2400;const g=ac().createGain();g.gain.setValueAtTime(0.0001,t);const lv=T.lead==='sawtooth'?.032:T.lead==='triangle'?.08:.05;g.gain.linearRampToValueAtTime(lv,t+.01);g.gain.setValueAtTime(lv*.9,t+L);g.gain.linearRampToValueAtTime(0.0001,t+L+.12);const g2=ac().createGain();g2.gain.value=.5;o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(AU.mus);g.connect(AU.dly);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+L+.2)})}
+    if(ev){const m=T.root+MUS.shift+24+T.pent[ev.d%5]+12*Math.floor(ev.d/5);const L=ev.len*sd*1.6;const acc=T.lead==='acc';const o=ac().createOscillator();o.type=acc?'square':T.lead;o.frequency.value=mtof(m);const o2=ac().createOscillator();o2.type=acc?'square':'triangle';o2.frequency.value=mtof(acc?m:m+12);if(acc)o2.detune.value=16;/* squeezebox: two reeds slightly out of tune */const lfo=ac().createOscillator();lfo.frequency.value=5.5;const lg=ac().createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(8,t+L);lfo.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);const f=ac().createBiquadFilter();f.frequency.value=acc?1700:2400;const g=ac().createGain();g.gain.setValueAtTime(0.0001,t);const lv=T.lead==='sawtooth'?.032:T.lead==='triangle'?.08:acc?.034:.05;g.gain.linearRampToValueAtTime(lv,t+.01);g.gain.setValueAtTime(lv*.9,t+L);g.gain.linearRampToValueAtTime(0.0001,t+L+.12);const g2=ac().createGain();g2.gain.value=.5;o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(AU.mus);g.connect(AU.dly);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+L+.2)})}
   }
   // plucked arp
   if((K==='arp'||K==='break'||(K==='calm'&&st%4===0)||(K==='groove'&&S.bars>=4))&&S.arp[st]>=0){const ch=chord(deg);const pool=[ch[0],ch[1],ch[2],ch[0]+12,ch[1]+12];const m=pool[S.arp[st]]+12;const o=ac().createOscillator();o.type='triangle';o.frequency.value=mtof(m);const g=ac().createGain();env(g,t,.003,K==='groove'?.035:.06,.3);o.connect(g);g.connect(AU.mus);g.connect(AU.dly);o.start(t);o.stop(t+.4)}
 }
+// a wave washing in and out under the music (filtered noise that swells and fades)
+function washAt(t,dur,k){const a=ac();if(!AU.noise)return;const s=a.createBufferSource();s.buffer=AU.noise;s.loop=true;s.playbackRate.value=rnd(.5,.7);const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=.7;
+  f.frequency.setValueAtTime(280,t);f.frequency.exponentialRampToValueAtTime(950,t+dur*.4);f.frequency.exponentialRampToValueAtTime(300,t+dur);const g=a.createGain();const pk=.05*k;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+dur*.38);g.gain.exponentialRampToValueAtTime(pk*.35,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(AU.mus);g.connect(AU.verb);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
 function setMus(on){AU.musOn=on;store.set('mus',on);if(AU.mus)AU.mus.gain.setTargetAtTime(on?VOL.mus:0,AU.ac.currentTime,.2);$('bMus').classList.toggle('muted',!on)}
 function setSfx(on){AU.sfxOn=on;store.set('sfx',on);if(AU.sfx)AU.sfx.gain.setTargetAtTime(on?VOL.sfx:0,AU.ac.currentTime,.05);$('bSfx').classList.toggle('muted',!on)}
 
@@ -1458,7 +1484,7 @@ function kill(t,by,s){
 }
 function fxKill(t){
   SFX.boom(t.x);addShake(.9);hitStop=.13;punch=.06;punchX=t.x;punchY=t.y;screenFlash=.35;
-  if(vk(t).wake){for(let i=0;i<26;i++){const a=i/26*Math.PI*2,s=rnd(60,150);parts.push({k:'wake',a,x:t.x+Math.cos(a)*14,y:t.y+Math.sin(a)*14,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(1,1.6),age:0,r:rnd(5,9),g:14})}}// boats: a ring of splash instead of a scorch mark on the water
+  if(vk(t).wake){SFX.sink(t.x);for(let i=0;i<26;i++){const a=i/26*Math.PI*2,s=rnd(60,150);parts.push({k:'wake',a,x:t.x+Math.cos(a)*14,y:t.y+Math.sin(a)*14,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(1,1.6),age:0,r:rnd(5,9),g:14})}}// boats: a ring of splash instead of a scorch mark on the water
   else{dctx.globalAlpha=1;dctx.drawImage(SPR.scorch,t.x-80,t.y-80,160,160)}
   parts.push({k:'flash',x:t.x,y:t.y,life:.22,age:0,r:180});
   parts.push({k:'light',x:t.x,y:t.y,life:.9,age:0,r:320});
@@ -1563,13 +1589,13 @@ const maxHp=()=>!cfg?3:cfg.vm==='boats'&&cfg.hp>1?Math.ceil(cfg.hp*1.5):cfg.hp;
 function boatCrash(t,dx,dy,vx0,vy0){const d=Math.hypot(dx,dy);if(d<.01)return;const nx=dx/d,ny=dy/d,vn=vx0*nx+vy0*ny;if(vn>=0)return;
   const imp=-vn,sp=vk(t).speed()*spdK(t),vn1=t.vx*nx+t.vy*ny;t.vx+=(-.35*vn-vn1)*nx;t.vy+=(-.35*vn-vn1)*ny;// bounce back at a third of the speed it hit with
   if(imp>40)for(let i=0;i<Math.min(10,imp/14);i++)parts.push({k:'wake',a:rnd(0,3),x:t.x-nx*22+rnd(-8,8),y:t.y-ny*22+rnd(-8,8),vx:nx*rnd(20,70)+rnd(-30,30),vy:ny*rnd(20,70)+rnd(-30,30),life:rnd(.5,.9),age:0,r:rnd(3,6),g:12});
-  if(imp>sp*.55&&state==='play'&&!(t.crashT>SIMT)){t.crashT=SIMT+.7;addShake(.12)}}// hitting walls and rocks never hurts a boat, it just bounces
+  if(imp>sp*.3&&!(t.crashT>SIMT)){SFX.bump(t.x,Math.min(1,imp/sp))}if(imp>sp*.55&&state==='play'&&!(t.crashT>SIMT)){t.crashT=SIMT+.7;addShake(.12)}}// hitting walls and rocks never hurts a boat, it just bounces
 // boats bumping boats: they trade momentum. Only a bow (front) hurts: front into a side hurts the one hit, front into front hurts both
 const bowHit=(t,cx,cy)=>{const dx=cx-t.x,dy=cy-t.y,d=Math.hypot(dx,dy)||1;return (Math.cos(t.ang)*dx+Math.sin(t.ang)*dy)/d>.72};// is the contact point (cx,cy) at this boat's bow?
 function boatBump(t,o,nx,ny,cx,cy){// n points from o to t, (cx,cy) = where they touch
   const cl=(t.vx-o.vx)*-nx+(t.vy-o.vy)*-ny;if(cl<=0)return;const j=cl*.65;t.vx+=nx*j;t.vy+=ny*j;o.vx-=nx*j;o.vy-=ny*j;
   const sp=Math.max(vk(t).speed()*spdK(t),vk(o).speed()*spdK(o));if(cl<sp*.5||state!=='play'||t.ramT>SIMT||o.ramT>SIMT)return;
-  const tb=bowHit(t,cx,cy),ob=bowHit(o,cx,cy);t.ramT=o.ramT=SIMT+.8;addShake(.25);if(!tb&&!ob||cfg&&cfg.ram===0)return;// side scrapes do nothing (and the Ramming rule can turn damage off)
+  const tb=bowHit(t,cx,cy),ob=bowHit(o,cx,cy);t.ramT=o.ramT=SIMT+.8;addShake(.25);SFX.ram((t.x+o.x)/2);if(!tb&&!ob||cfg&&cfg.ram===0)return;// side scrapes do nothing (and the Ramming rule can turn damage off)
   const xr=cfg&&cfg.ram===2?1:0;// Strong ramming: one extra hit
   const shellOf=(by,tg)=>({x:(t.x+o.x)/2,y:(t.y+o.y)/2,vx:tg===o?-nx:nx,vy:tg===o?-ny:ny,owner:by,b:0,age:0,ram:1});
   const hurt=(by,tg,n)=>{if(tg.alive&&canHurt({owner:by},tg))damage(tg,shellOf(by,tg),by,n)};
@@ -2103,7 +2129,7 @@ function afterMove(t,I,dt){
   if(t.hp===1&&maxHp()>1){t.smokeT-=dt;if(t.smokeT<0){t.smokeT=.1;parts.push({k:'smoke',x:t.x+rnd(-6,6),y:t.y+rnd(-6,6),vx:rnd(-10,10),vy:rnd(-30,-10),life:rnd(.6,1),age:0,r:rnd(5,9),g:18,dark:true});if(Math.random()<.3)parts.push({k:'fire',x:t.x+rnd(-6,6),y:t.y+rnd(-6,6),vx:0,vy:-20,life:.25,age:0,r:7})}}
 }
 function treadFx(t,moved){if(vk(t).wake){wakeFx(t,moved);return}
-  t.trk=(t.trk||0)+moved;if(t.trk>30){t.trk=0;SFX.tread(t.x,clamp(Math.hypot(t.vx,t.vy)/TUNE.speed,0,1))}
+  t.trk=(t.trk||0)+moved;if(vk(t).wake){if(t.trk>85){t.trk=0;SFX.slap(t.x,clamp(Math.hypot(t.vx,t.vy)/TUNE.speed,0,1))}}else if(t.trk>30){t.trk=0;SFX.tread(t.x,clamp(Math.hypot(t.vx,t.vy)/TUNE.speed,0,1))}
   t.tread+=0;t.lastMark+=moved;
   if(t.lastMark>7){t.lastMark=0;const ca=Math.cos(t.ang),sa=Math.sin(t.ang);dctx.fillStyle='rgba(10,12,6,.16)';for(const side of [-1,1]){const px=t.x-sa*side*14,py=t.y+ca*side*14;dctx.save();dctx.translate(px,py);dctx.rotate(t.ang);dctx.fillRect(-4,-3.5,8,7);dctx.restore()}}
   if(moved>2&&Math.random()<.25){const ca=Math.cos(t.ang),sa=Math.sin(t.ang);const sg=Math.sign(t.vx*ca+t.vy*sa||1);parts.push({k:'smoke',x:t.x-ca*20*sg,y:t.y-sa*20*sg,vx:rnd(-15,15),vy:rnd(-15,15),life:rnd(.4,.7),age:0,r:rnd(4,7),g:14,dust:true})}
@@ -2127,7 +2153,7 @@ function updateShells(dt){
       if(bx||by){s.b++;recEv('B',s.id,r1(s.x),r1(s.y),r1(s.vx),r1(s.vy));if(s.b>s.mb){dead=true;s.how='bounces';if(!boom){sparkBurst(s.x,s.y,10,'#ffd27a');SFX.pop(s.x)}break}SFX.bounce(s.x);sparkBurst(s.x,s.y,7,s.owner.col.l,240);s.fut=tracePath(s.x,s.y,s.vx,s.vy,s.b,s.mb,1);s.fut.forEach(p=>p.t+=s.age)}
       for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if(bodyD2(t,s.x,s.y)<(vk(t).radius()+s.r-2)**2){s.how=t===s.owner?'self':canHurt(s,t)?'tank':'team';s.hit=t.slot;if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
     }
-    if(!dead&&s.age>TUNE.shellLife*(s.k==='boom'?1.6:1)){dead=true;s.how='expire';if(s.k!=='boom')parts.push({k:'flash',x:s.x,y:s.y,life:.1,age:0,r:16})}
+    if(!dead&&s.age>TUNE.shellLife*(s.k==='boom'?1.6:1)){dead=true;s.how='expire';if(cfg&&cfg.vm==='boats')SFX.plop(s.x);if(s.k!=='boom')parts.push({k:'flash',x:s.x,y:s.y,life:.1,age:0,r:16})}
     s.dead=dead;if(dead&&s.k==='boom')s.pop=true;
   }
   for(let i=0;i<shells.length;i++){const s=shells[i];if(s.dead)continue;for(let j=i+1;j<shells.length;j++){const o=shells[j];if(o.dead||(s.vol&&s.vol===o.vol))continue;if((o.x-s.x)**2+(o.y-s.y)**2<(s.r+o.r+1)**2){
@@ -2196,7 +2222,7 @@ function drawBoatBody(g,t){const C=t.col;
   g.save();g.rotate(t.ang+rock);
   g.save();g.translate(4,6);g.fillStyle='rgba(0,20,30,.35)';boatHull(g,0);g.fill();g.restore();
   const fw=t.vx*Math.cos(t.ang)+t.vy*Math.sin(t.ang),fo=Math.min(1,fw/TUNE.speed);// only going forward: two thin curls of spray peel off the bow
-  if(fo>.15){g.fillStyle=`rgba(235,250,255,${.12+fo*.25})`;g.beginPath();g.ellipse(31,0,3+fo*2,4+fo*3,0,0,7);g.fill()}// a little white water right at the nose; the spray itself is particles (bowFx)
+
   const hg=g.createLinearGradient(0,-14,0,14);hg.addColorStop(0,C.l);hg.addColorStop(.5,C.c);hg.addColorStop(1,C.d);
   g.fillStyle=hg;boatHull(g,0);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.6;g.stroke();
   g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(25,0);g.quadraticCurveTo(19,-9,4,-9);g.lineTo(-18,-8.5);g.lineTo(-18,8.5);g.lineTo(4,9);g.quadraticCurveTo(19,9,25,0);g.fill();
@@ -2918,7 +2944,7 @@ function renderVModes(){document.querySelectorAll('#vModes [data-vm]').forEach(b
 function vflash(m){let el=$('vflash');if(!el){el=document.createElement('div');el.id='vflash';el.className='vflash';document.body.appendChild(el)}
   el.style.background=m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;
-  store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mapMode(AM[mi])===m?mi:-1}vflash(m);SFX.blip(m==='boats'?.8:1.3);renderVModes();
+  store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mapMode(AM[mi])===m?mi:-1}vflash(m);musRefresh();SFX.blip(m==='boats'?.8:1.3);renderVModes();
   const r=store.get('rules_'+m,null);if(r&&typeof r==='object')rulesSet(r);else{saveLobby();renderLobby();hostSend(performance.now(),true)}
   if(map)buildStatic(false)}
 $('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(b&&!b.disabled){initAudio();setVMode(b.dataset.vm)}});
@@ -3481,6 +3507,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.64','Dec 20','Boat music and sounds',['Boats have their own music: Harbor on the menu, Tide, Squall and Reef in battle, and Storm when a round gets close. Rolling sea rhythm, squeezebox lead and waves washing underneath','Music follows the mode you pick, and online guests hear the host\'s mode','Boat sounds: water rushing past the hull, splashes as you cruise, wood and water when you hit walls, a heavy crunch when ramming, a big splash and bubbles when a boat sinks, and shells plop into the water','Removed the dot on the boat\'s nose']],
 ['0.63','Dec 20','Blind close-up fix',['Blind: name tags and effects fade out smoothly again, like before','Blind: a player right behind a thin wall stays hidden, even when very close']],
 ['0.62','Dec 20','Bow waves, ripples, sinking',['Boats throw a wispy V of spray out to the sides of the nose','The water has small rings that spread and fade, like real ripples','Boats blow up with a splash, then slowly sink','Blind: other players show the moment any part of them comes into view','Blind: bots can no longer see farther than your own screen shows, and guess less well where you are','Boat bots react slower, aim sloppier, dodge less and cruise below full speed (more so on easier levels)','Aim pointer and red gun line stay still while the game is paused']],
 ['0.61','Dec 20','Blind fixes and boat polish',['Blind: players behind walls stay hidden, and only the actual shape of half and slanted blocks lights up','Calmer water that shimmers in place instead of sliding','Reversing boats leave their wake from the front','Bow spray only shows when going forward, as two thin curls','Rapid fire kicks back less, boats much less','Slimmer plane picture on the Planes card']],
@@ -4103,6 +4130,7 @@ function guestPeersChange(){
   const me=NET.room.peers().find(p=>p.isMe&&p.sameTab);NET.myPeer=me?me.peer:null;
   if(h.presence===NET.lastHP)return;NET.lastHP=h.presence;
   const lb=h.presence.lb,g=h.presence.g;
+  if(lb&&typeof lb.vm==='number'){const hv=lb.vm===1?'boats':'tanks';if(NET.hostVm!==hv){NET.hostVm=hv;musRefresh()}}// lobby music follows the host's mode
   {const av=g&&g.aim!=null?g.aim:lb&&lb.aim!=null?lb.aim:1;const was=NET.aim;NET.aim=av!==0;if(was!==NET.aim)renderGuestCtl()}
   const mk=myKeys();
   // removed? only if the host kicked THIS connection. Kicked by id while that kicked connection is still here = a second copy of me was removed, not me
@@ -4440,7 +4468,11 @@ function learnSample(){
   learnSaveT+=.25;if(learnSaveT>10){learnSaveT=0;store.set('learn',L)}
 }
 function learnShot(t){const L=LEARN;L.shots++;const f=nearestFoe(t);if(f&&los(t.x,t.y,f.x,f.y,TUNE.shellR))L.visShots++;else if(!tanks.some(o=>o!==t&&o.alive&&los(t.x,t.y,o.x,o.y,TUNE.shellR)))L.blind++}
-function engineSound(){if(AU.ac&&AU.eng){const sp=tanks.reduce((a,t)=>a+(t.alive?Math.hypot(t.vx,t.vy):0),0);const n=sp/TUNE.speed;AU.eng.gain.setTargetAtTime(Math.min(.16,n*.06),AU.ac.currentTime,.1);AU.engOsc.frequency.setTargetAtTime(34+Math.min(26,n*12),AU.ac.currentTime,.2);AU.engF.frequency.setTargetAtTime(110+Math.min(160,n*70),AU.ac.currentTime,.2)}}
+function engineSound(){if(AU.ac&&AU.eng){const sp=tanks.reduce((a,t)=>a+(t.alive?Math.hypot(t.vx,t.vy):0),0);const n=sp/TUNE.speed,B=cfg&&cfg.vm==='boats'&&INGAME.includes(state),T=AU.ac.currentTime;
+  // boats: a softer, lower outboard hum plus the rush of water past the hulls
+  AU.eng.gain.setTargetAtTime(Math.min(B?.09:.16,n*(B?.035:.06)),T,.1);AU.engOsc.frequency.setTargetAtTime(B?24+Math.min(18,n*9):34+Math.min(26,n*12),T,.2);AU.engF.frequency.setTargetAtTime(B?90+Math.min(110,n*50):110+Math.min(160,n*70),T,.2);
+  if(B&&!AU.wat&&AU.noise){const s=AU.ac.createBufferSource();s.buffer=AU.noise;s.loop=true;s.playbackRate.value=.6;const f=AU.ac.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.6;const g=AU.ac.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(AU.sfx);s.start();AU.wat=g;AU.watF=f}
+  if(AU.wat){AU.wat.gain.setTargetAtTime(B?Math.min(.07,n*.025):0,T,.25);AU.watF.frequency.setTargetAtTime(500+Math.min(700,n*220),T,.3)}}}
 const INGAME=['play','countdown','roundEnd','slowmo','matchEnd','net','resuming'];
 function overlays(){
   const ing=INGAME.includes(state);$('bPause').classList.toggle('hide',!(ing||state==='net')||touchLayout);
@@ -4501,7 +4533,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AU.ac&&AU.ac.state!=='running'&&!document.hidden)AU.ac.resume().catch(()=>{})},{passive:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={SFX,BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={SFX,AU,MUS,BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>

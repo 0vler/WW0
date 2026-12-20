@@ -48,7 +48,7 @@ function drawBoatBody(g,t){const C=t.col;
   g.save();g.rotate(t.ang+rock);
   g.save();g.translate(4,6);g.fillStyle='rgba(0,20,30,.35)';boatHull(g,0);g.fill();g.restore();
   const fw=t.vx*Math.cos(t.ang)+t.vy*Math.sin(t.ang),fo=Math.min(1,fw/TUNE.speed);// only going forward: two thin curls of spray peel off the bow
-  if(fo>.15){g.fillStyle=`rgba(235,250,255,${.12+fo*.25})`;g.beginPath();g.ellipse(31,0,3+fo*2,4+fo*3,0,0,7);g.fill()}// a little white water right at the nose; the spray itself is particles (bowFx)
+
   const hg=g.createLinearGradient(0,-14,0,14);hg.addColorStop(0,C.l);hg.addColorStop(.5,C.c);hg.addColorStop(1,C.d);
   g.fillStyle=hg;boatHull(g,0);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.6;g.stroke();
   g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(25,0);g.quadraticCurveTo(19,-9,4,-9);g.lineTo(-18,-8.5);g.lineTo(-18,8.5);g.lineTo(4,9);g.quadraticCurveTo(19,9,25,0);g.fill();
