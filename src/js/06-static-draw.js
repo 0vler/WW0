@@ -83,7 +83,9 @@ function rippleTex(){const N=256,c=document.createElement('canvas');c.width=c.he
 function rippleClip(){const P=new Path2D();const inWall=(x,y)=>map.walls.some(w=>x>w.x&&x<w.x+w.w&&y>w.y&&y<w.y+w.h);
   for(let cy=0;cy<GH;cy++){let run=-1;for(let cx=0;cx<=GW;cx++){const ok=cx<GW&&map.grid[cy*GW+cx]===0&&!inWall(cx*CELL+CELL/2,cy*CELL+CELL/2);if(ok&&run<0)run=cx;else if(!ok&&run>=0){P.rect(run*CELL,cy*CELL,(cx-run)*CELL,CELL);run=-1}}}
   return P}
-function drawRipples(g){if(groundMode()!=='boats')return;
+// the ground must always match the mode on screen (switching Tanks/Boats in the menu or editor repaints it); ripples only on water
+function syncGround(){if(map&&G_MODE&&G_MODE!==groundMode()){const sd=seed;drawGround();seed=sd}}
+function drawRipples(g){if(G_MODE!=='boats')return;
   const key=W+'x'+H+':'+(map.bver||0)+':'+map.grid.length+':'+(map.n||'');if(RIP.key!==key||RIP.map!==map){RIP.key=key;RIP.map=map;RIP.clip=rippleClip();RIP.cells=[];for(let i=0;i<map.grid.length;i++)if(map.grid[i]===0)RIP.cells.push(i);RIP.rings=[]}
   if(!RIP.cells.length)return;const now=performance.now()/1000,R=RIP.rings,want=Math.round(RIP.cells.length/14);
   // little rings spread out across the water and fade, like a breeze or drops on the surface
@@ -95,9 +97,10 @@ function drawRipples(g){if(groundMode()!=='boats')return;
     if(k>.18){const e2=1-(1-(k-.18)/.82)**2;g.strokeStyle=`rgba(200,245,250,${.1*fade})`;g.beginPath();g.ellipse(q.x,q.y,q.r*.62*e2,q.r*.62*e2*.82,0,0,7);g.stroke()}
     g.strokeStyle=`rgba(0,25,35,${.12*fade})`;g.beginPath();g.ellipse(q.x+1.5,q.y+2,q.r*e,q.r*e*.82,0,0,7);g.stroke()}
   g.restore()}
+let G_MODE='';// which ground (tanks/boats) the ground layer was last painted with
 function drawGround(){
-  const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;
-  if(groundMode()==='boats')drawWaterBase(g);else{
+  const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;G_MODE=groundMode();
+  if(G_MODE==='boats')drawWaterBase(g);else{
   g.fillStyle='#2d3326';g.fillRect(0,0,W,H);
   for(let i=0;i<70;i++){const x=srnd()*W,y=srnd()*H,r=40+srnd()*160;const gr=g.createRadialGradient(x,y,0,x,y,r);const lt=srnd()<.5;gr.addColorStop(0,lt?'rgba(80,90,60,.18)':'rgba(15,18,10,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
   g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=1.5;
