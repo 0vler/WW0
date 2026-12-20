@@ -113,7 +113,7 @@ function damage(t,s,by,n){
   if(puOf(t)==='shield'){t.pu=null;fxShield(t,s);return}
   if(puOf(t)==='repair')t.pu=null;
   n=n||s.dmg||1;t.hp-=n;if(t.st)t.st.taken=(t.st.taken||0)+1;if(t.pf)pfAdd(t.pf,{taken:1});const lethal=t.hp<=0;{const B=by||s.owner;if(B&&B!==t&&B.st){B.st.hits++;if(B.pf)pfAdd(B.pf,{hits:1})}}
-  const sp=Math.hypot(s.vx,s.vy)||1;t.vx+=s.vx/sp*TUNE.knock;t.vy+=s.vy/sp*TUNE.knock;
+  const sp=Math.hypot(s.vx,s.vy)||1,kn=TUNE.knock*(vk(t).knock||1);t.vx+=s.vx/sp*kn;t.vy+=s.vy/sp*kn;if(vk(t).crash)t.crashT=SIMT+.8;// being knocked into a wall doesn't count as a crash
   fxHit(t,s.x,s.y,s.vx,s.vy,lethal,n);rumble(t,.25,.8,1);
   if(t.bot)t.bot.hurtT=1.5;
   if(t.bob&&!lethal&&(by||s.owner)&&(by||s.owner).human)bobChat('hit');
