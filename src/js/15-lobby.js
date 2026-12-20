@@ -13,7 +13,7 @@ if(!store.get('lv5',0)){const up=v=>v==='Bot: Hard'?'Bot: Insane':v==='Bot: Norm
   slotCfg=slotCfg.map(x=>typeof x==='string'?up(x):x&&typeof x==='object'?{...x,c:up(x.c),lb:up(x.lb)}:x);store.set('lv5',1);store.set('slots3',slotCfg)}
 slotCfg=slotCfg.map(normSlot);slotCfg.forEach((s,i)=>{if(s.team==null)s.team=i%2});
 if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>isKeysOnly(s.c));if(i>=0)slotCfg[i].c='Touch'}
-pzIdx=store.get('pz',0)===1?1:0;let modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=store.get('map',-1),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=store.get('vis',0)===1?1:0,bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
+pzIdx=store.get('pz',0)===1?1:0;let modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=(m=>{if(!store.get('mapv2',0)){store.set('mapv2',1);if(m>=8){m+=4;store.set('map',m)}}return m})(store.get('map',-1)),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=store.get('vis',0)===1?1:0,bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
 let mysIdx=store.get('mys',0)===1?1:0;const ONOFF2=['Off','On'];
 // ---- player profiles: kept on this device only (no accounts) ----
 const PF_STATS=['started','matches','wins','rounds','rwins','kills','deaths','hits','taken','shots','best','bob'];
@@ -87,13 +87,13 @@ function slotHTML(s,i){
 const lvKey=m=>(m.user?'u:':'b:')+m.n,lvOut=m=>(store.get('lvOff',[])||[]).includes(lvKey(m));
 const spawnsOf=m=>spN(levelRows(m).join(''));
 function renderLobby(){
-  if(mapIdx>=allMaps().length)mapIdx=-1;
+  if(mapIdx>=allMaps().length||(mapIdx>=0&&mapMode(allMaps()[mapIdx])!==VMODE))mapIdx=-1;
   const ae=document.activeElement,focusName=ae&&ae.classList&&ae.classList.contains('nm')?+ae.dataset.s:-1;
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
   $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=HPS[hpIdx].n;$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?'blind':''].filter(Boolean).join(' · ');
-  const pm=mapIdx<0?0:mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
+  const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mapMode(m)===VMODE)):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();renderPresets();renderAsks();renderPfBar();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
 }
@@ -141,7 +141,7 @@ $('slots').addEventListener('change',e=>{const el=e.target;if(!el.classList.cont
   if(!v){s.pf=null;saveLobby();renderLobby();return}pfLoad(i,v)});
 const OPTS={mys:[()=>mysIdx,v=>mysIdx=v,2],pu:[()=>puIdx,v=>puIdx=v,PU_RATES.length],blast:[()=>blastIdx,v=>blastIdx=v,BLASTS.length],chain:[()=>chainIdx,v=>chainIdx=v,CHAINS.length],pum:[()=>pumIdx,v=>pumIdx=v,PUMODES.length],vis:[()=>visIdx,v=>visIdx=v,VISM.length],big:[()=>bigIdx,v=>bigIdx=v,BIGRND.length],pz:[()=>pzIdx,v=>pzIdx=v,2],mode:[()=>modeIdx,v=>modeIdx=v,MODES.length],bnc:[()=>bncIdx,v=>bncIdx=v,BOUNCES.length],self:[()=>selfIdx,v=>selfIdx=v,2],ff:[()=>ffIdx,v=>ffIdx=v,2],aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
 document.querySelectorAll('.opt button[data-o]').forEach(b=>b.addEventListener('click',()=>{initAudio();SFX.blip(1.2);const d=+b.dataset.d,o=b.dataset.o;
-  if(o==='map'){const n=allMaps().length;mapIdx=((mapIdx+1+d+n+1)%(n+1))-1}else{const [g,s,n]=OPTS[o];s((g()+d+n)%n)}
+  if(o==='map'){const AM=allMaps(),L=[-1,...AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===VMODE)];const k=L.indexOf(mapIdx);mapIdx=L[((k<0?0:k)+d+L.length)%L.length]}else{const [g,s,n]=OPTS[o];s((g()+d+n)%n)}
   saveLobby();renderLobby()}));
 // ---- colors: swap two slots; ask the owner first when a real player has the color ----
 function swapSlots(j,i){const A=slotCfg[j],B=slotCfg[i];slotCfg[j]=B;slotCfg[i]=A;if(MODES[modeIdx].v&&B.c!=='Off'){const ta=A.team;A.team=B.team;B.team=ta}
@@ -209,7 +209,7 @@ function renderVModes(){document.querySelectorAll('#vModes [data-vm]').forEach(b
 function vflash(m){let el=$('vflash');if(!el){el=document.createElement('div');el.id='vflash';el.className='vflash';document.body.appendChild(el)}
   el.style.background=m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;
-  store.set('rules_'+VMODE,rulesNow());VMODE=m;store.set('vmode',m);vflash(m);SFX.blip(m==='boats'?.8:1.3);renderVModes();
+  store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mapMode(AM[mi])===m?mi:-1}vflash(m);SFX.blip(m==='boats'?.8:1.3);renderVModes();
   const r=store.get('rules_'+m,null);if(r&&typeof r==='object')rulesSet(r);else{saveLobby();renderLobby();hostSend(performance.now(),true)}
   if(map)buildStatic(false)}
 $('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(b&&!b.disabled){initAudio();setVMode(b.dataset.vm)}});

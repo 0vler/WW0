@@ -61,7 +61,7 @@ function drawBlock(g,c,f,hp,hp0=BLOCK_HP,ox,oy){
     for(let k=0;k<dmg*2;k++){let px=x+w*(.2+srnd()*.6),py=y+th*(.2+srnd()*.6),a=srnd()*6.28;g.beginPath();g.moveTo(px,py);for(let n=0;n<4;n++){a+=srnd()-.5;px=clamp(px+Math.cos(a)*(5+srnd()*7),x+2,x+w-2);py=clamp(py+Math.sin(a)*(5+srnd()*7),y+2,y+th-2);g.lineTo(px,py)}g.stroke()}}
 }
 // the arena floor follows the vehicles: dirt for tanks, water for boats
-const groundMode=()=>state==='menu'||state==='edit'?VMODE:vmOf();
+const groundMode=()=>state==='edit'?(ED.vm||VMODE):state==='menu'?VMODE:vmOf();
 function drawWaterBase(g){
   g.fillStyle='#17434f';g.fillRect(0,0,W,H);
   for(let i=0;i<60;i++){const x=srnd()*W,y=srnd()*H,r=60+srnd()*200;const gr=g.createRadialGradient(x,y,0,x,y,r);const lt=srnd()<.5;gr.addColorStop(0,lt?'rgba(60,140,150,.22)':'rgba(5,25,35,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}

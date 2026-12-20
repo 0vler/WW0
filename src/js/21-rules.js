@@ -10,7 +10,7 @@ function tryStart(){
     $('playAny').onclick=()=>{playAnyway=true;try{tryStart()}finally{playAnyway=false}};return}
   if(mapIdx>=0&&allMaps()[mapIdx]&&!playAnyway){const m=allMaps()[mapIdx],n=spawnsOf(m);if(n<on.length){err('');$('err').innerHTML=`${esc(m.n)} only has ${n} spawns for ${on.length} tanks. <button class="ghost" id="playAny" style="height:30px;padding:0 10px;margin-left:6px">Play anyway</button>`;
     $('playAny').onclick=()=>{playAnyway=true;try{tryStart()}finally{playAnyway=false}};return}}
-  if(mapIdx<0&&!allMaps().some(m=>spawnsOf(m)>=on.length))return err(`No arena has ${on.length} spawns.`);
+  if(mapIdx<0&&!allMaps().some(m=>mapMode(m)===VMODE&&spawnsOf(m)>=on.length))return err(`No arena has ${on.length} spawns.`);
   if(MODES[modeIdx].v&&new Set(on.map(o=>o.s.team)).size<2)return err('Teams mode needs at least one tank on each team.');
   const used=new Map();
   for(const o of on){const c=o.s.c;const k=keysOf(c,o.s.keys);if(!k)continue;
