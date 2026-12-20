@@ -18,15 +18,15 @@ function predStep(dt,me){const st=NET.prev&&NET.prev.st;
   if(!me||!me.alive||st!=='p'||!NET.in){NET.pred=null;return}
   let P=NET.pred;if(!P)P=NET.pred={vk:me.vk,x:me.x,y:me.y,vx:me.vx,vy:me.vy,ang:me.ang,tur:me.tur,human:true,hist:[],cx:0,cy:0};
   P.pu=me.pu;const I={...NET.in};if(me.dz>0){I.mx=-I.mx;I.my=-I.my}driveVel(P,I,dt);
-  const ox=P.x,oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;pushOut(P,vk(me).radius());
+  const ox=P.x,oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;pushBody(P,vk(me).radius());
   for(const o of tanks){if(o===me||!o.alive||vk(o).layer!==vk(me).layer)continue;const dx=P.x-o.x,dy=P.y-o.y,d=Math.hypot(dx,dy),m=vk(me).radius()+vk(o).radius();if(d<m&&d>0){P.x+=dx/d*(m-d);P.y+=dy/d*(m-d)}}
-  const k=Math.min(1,dt*7),ax=P.cx*k,ay=P.cy*k;P.cx-=ax;P.cy-=ay;P.x+=ax;P.y+=ay;for(const h of P.hist){h.x+=ax;h.y+=ay}pushOut(P,vk(me).radius());
-  const now=performance.now();P.hist.push({t:now,x:P.x,y:P.y});while(P.hist.length&&P.hist[0].t<now-1500)P.hist.shift();
+  const k=Math.min(1,dt*7),ax=P.cx*k,ay=P.cy*k,aa=(P.ca||0)*k;P.cx-=ax;P.cy-=ay;P.x+=ax;P.y+=ay;P.ca=(P.ca||0)-aa;P.ang+=aa;for(const h of P.hist){h.x+=ax;h.y+=ay;h.a+=aa}pushBody(P,vk(me).radius());
+  const now=performance.now();P.hist.push({t:now,x:P.x,y:P.y,a:P.ang});while(P.hist.length&&P.hist[0].t<now-1500)P.hist.shift();
   const last=NET.snaps[NET.snaps.length-1];
   if(last&&last!==NET.predSnap){NET.predSnap=last;const e=last.g.tk.find(x=>Array.isArray(x)&&x[0]===NET.mySlot);
     if(e){const tt=last.t-clamp(NET.rtt||100,20,900)-20;let h=null;for(const q of P.hist){if(q.t<=tt)h=q;else break}
       if(h){const ex=num(e[1],0,W)-h.x,ey=num(e[2],0,H)-h.y,d=Math.hypot(ex,ey);
-        if(window.__predLog)__predLog.push([Math.round(performance.now()),Math.round(ex),Math.round(ey),Math.round(P.x),Math.round(h.x)]);if(d>140){P.x+=ex;P.y+=ey;P.cx=P.cy=0;for(const q of P.hist){q.x+=ex;q.y+=ey}}else if(d>1.5){P.cx=ex;P.cy=ey}}}}
+        if(window.__predLog)__predLog.push([Math.round(performance.now()),Math.round(ex),Math.round(ey),Math.round(P.x),Math.round(h.x)]);if(d>140){P.x+=ex;P.y+=ey;P.cx=P.cy=0;for(const q of P.hist){q.x+=ex;q.y+=ey}}else if(d>1.5){P.cx=ex;P.cy=ey}const ea=angDiff(h.a,num(e[3],-2e3,2e3)/100);P.ca=Math.abs(ea)>.03?ea:0;/* heading drifts too: nudge it back like the position */}}}
   const moved=Math.hypot(P.x-me.x,P.y-me.y);me.x=P.x;me.y=P.y;me.vx=P.vx;me.vy=P.vy;me.ang=P.ang;return moved}
 function applySnap(g){
   const P=NET.prev;

@@ -67,7 +67,7 @@ async function hostGame(forceCode){
   const hc=forceCode?null:store.get('hostCode',null);let code=forceCode||(hc&&/^ww0-[a-z0-9]{4}$/.test(hc.c)&&Date.now()-hc.t<1800000?hc.c:fresh());
   let room;try{room=await NET.lobby.join(code,'host')}catch(e){if(hc&&code===hc.c){code=fresh();try{room=await NET.lobby.join(code,'host')}catch(e2){netErr(e2);return}}else{if(!forceCode)netErr(e);return}}
   if(!forceCode)store.set('hostCode',{c:code,t:Date.now()});
-  NET.room=room;NET.mode='host';NET.code=code;NET.kicked.clear();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
+  NET.room=room;NET.mode='host';NET.code=code;NET.kicked.clear();NET.kickP=new Map();NET.kickSpare=new Set();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
   NET.unsub.push(room.onPeers(()=>hostPeers(),e=>netErr(e)));
   {let n=0;const iv=setInterval(()=>{if(NET.mode!=='host')return;hostPeers();if(++n%30===0)store.set('hostCode',{c:NET.code,t:Date.now()})},1000);NET.unsub.push(()=>clearInterval(iv))}
   hostSend(performance.now(),true);renderOnline();
@@ -79,7 +79,8 @@ const freshP=p=>!NET.p2p||Date.now()-(p.updatedAt||0)<2500;
 const myKeys=()=>['g:'+NET.gid,NET.myPeer].filter(Boolean);
 // each friend is known by their own id (kept across reloads), not by their connection: a second tab with the same id is treated as someone new
 function refreshKeys(){const gp=guestPeers(),m=new Map(),used=new Set();
-  for(const p of gp){const rk=rawKey(p);if(freshP(p)&&NET.peerKey.get(p.peer)===rk&&!used.has(rk)){m.set(p.peer,rk);used.add(rk)}}
+  if(NET.kickSpare)for(const p of gp)if(NET.kickSpare.has(p.peer)){m.set(p.peer,p.peer);used.add(p.peer)}
+  for(const p of gp){if(m.has(p.peer))continue;const rk=rawKey(p);if(freshP(p)&&NET.peerKey.get(p.peer)===rk&&!used.has(rk)){m.set(p.peer,rk);used.add(rk)}}
   for(const p of gp){if(m.has(p.peer))continue;const rk=rawKey(p);if(!freshP(p)){m.set(p.peer,NET.peerKey.get(p.peer)||rk);continue}
     const k=used.has(rk)?p.peer:rk;m.set(p.peer,k);used.add(k)}
   NET.peerKey=m}
@@ -165,7 +166,8 @@ function pauseReq(k){const nm=gName(k);
   else if(state==='paused')notice(`${nm} wants to stay paused`);else notice(`${nm} asks to pause`)}
 const pingC=ms=>!ms?'#777':ms<90?'#6fdc5a':ms<200?'#ffcc33':'#ff5a4a';
 function pingHTML(k){const i=NET.info.get(k);const ms=i&&i.rt;return `<i class="png" style="background:${pingC(ms)}" title="Connection"></i><small>${ms?ms+' ms':''}</small>`}
-function kickKey(k){if(!k)return;const nm=gName(k);NET.kicked.add(k);if(NET.watchOnly)NET.watchOnly.delete(k);
+function kickKey(k){if(!k)return;const nm=gName(k);NET.kicked.add(k);const kp=(NET.keyPeer&&NET.keyPeer.get(k))||'',tg=guestPeers().find(q=>q.peer===kp),rk=tg?rawKey(tg):k,spare=guestPeers().filter(p=>p.peer!==kp&&rawKey(p)===rk).map(p=>p.peer);
+  (NET.kickP||(NET.kickP=new Map())).set(k,[kp,spare]);NET.kickSpare=NET.kickSpare||new Set();spare.forEach(q=>NET.kickSpare.add(q));// other copies of the same person (second tab) stayif(NET.watchOnly)NET.watchOnly.delete(k);
   const i=slotOfKey(k);if(i>=0)slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb,team:slotCfg[i].team}));
   const t=tankOfKey(k);if(t){aiTakeover(t,false);t.back=null;if(cfg&&cfg.slots)cfg.slots[t.slot].back=null}
   tanks.forEach(q=>{if(q.back&&q.back.key===k){q.back=null;if(cfg&&cfg.slots)cfg.slots[q.slot].back=null}});
@@ -193,10 +195,10 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kick:[...NET.kicked].slice(-20),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
-    tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(t.ang*100),Math.round(t.tur*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
+    tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
     bl:cfg&&cfg.blind?1:0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff()};
   if(g&&map.user)g.lv=map.key;
   if(g&&state==='rwait'){g.rs=rRows();g.rt=RR.k;if(NET.qp)g.rq=RR.q}
@@ -248,7 +250,8 @@ function guestPeersChange(){
   const lb=h.presence.lb,g=h.presence.g;
   {const av=g&&g.aim!=null?g.aim:lb&&lb.aim!=null?lb.aim:1;const was=NET.aim;NET.aim=av!==0;if(was!==NET.aim)renderGuestCtl()}
   const mk=myKeys();
-  if(lb&&Array.isArray(lb.kick)&&lb.kick.some(k=>mk.includes(k))){forgetGame();leaveGame('The host removed you from this game.');return}
+  // removed? only if the host kicked THIS connection. Kicked by id while that kicked connection is still here = a second copy of me was removed, not me
+  if(lb&&Array.isArray(lb.kp)&&lb.kp.some(e=>Array.isArray(e)&&(e[1]?e[1]===NET.myPeer||(e[0]==='g:'+NET.gid&&!(Array.isArray(e[2])&&e[2].includes(NET.myPeer))):mk.includes(e[0])))){forgetGame();leaveGame('The host removed you from this game.');return}
   if(lb&&Array.isArray(lb.ch)){const top=lb.ch.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
     if(NET.chShown<0)NET.chShown=top;else for(const e of lb.ch)if(Array.isArray(e)&&(e[0]|0)>NET.chShown){NET.chShown=e[0]|0;const mine=(NET.chMine||0)>0&&cleanName(e[1])===cleanName(myChatName());if(mine)NET.chMine--;else showChat(cleanName(e[1])||'Friend',e[2]|0,cleanChat(e[3]))}}
   if(lb&&lb.mg&&typeof lb.mg==='object')NET.gen=Math.max(NET.gen|0,lb.mg.g|0);
@@ -281,7 +284,7 @@ function renderGuest(lb){
 '');setHTML('gRules',rulesHTML(lb));
 }
 function setHTML(id,h){const el=$(id);if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
-function rulesHTML(lb){if(!lb)return '';const r=[['Vehicles',lb.vm===1?'Boats':'Tanks'],['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
+function rulesHTML(lb){if(!lb)return '';const r=[['Vehicles',lb.vm===1?'Boats':'Tanks'],...(lb.vm===1?[['Ramming',(RAMS[lb.rm|0]||RAMS[1]).n],['Waves',(WAVES[lb.wv|0]||WAVES[1]).n],['Gun speed',(GUNS[lb.gn|0]||GUNS[1]).n]]:[]),['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
   r.push(['First to',num(lb.w,1,10)],['Health',String(lb.hp||'')],['Speed',String(lb.sp||'')],['Aiming',lb.aim===0?'Off':'On'],['Ricochets',num(lb.bnc,0,3)],['Self-hits',lb.self===1?'Off':'On'],['Arena',String(lb.m||'')],['Power ups',(PU_RATES[lb.pu|0]||PU_RATES[2]).n+(Array.isArray(lb.puo)&&lb.puo.length&&lb.pu?' (not '+lb.puo.filter(k=>PU[k]).map(k=>PU[k].n.toLowerCase()).join(', ')+')':'')],['Vision',lb.vi===1?'Blind':'Normal'],['Mystery power ups',lb.my===1?'On':'Off'],['Power up spots',(PUMODES[lb.pm|0]||PUMODES[0]).n],['Crate blast size',(BLASTS[lb.br|0]||BLASTS[0]).n],['Crate chain reach',(CHAINS[lb.cr|0]||CHAINS[0]).n],['Online pause',lb.pz?'Anyone':'Host only']);
   return r.map(([a,b])=>`<div><span>${esc(a)}:</span> <b>${esc(String(b))}</b></div>`).join('')}
 function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)&&NET.aim!==false?' + mouse':'')}

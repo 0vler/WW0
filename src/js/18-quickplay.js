@@ -4,7 +4,7 @@ var lastAct=performance.now();['pointerdown','keydown','touchstart','wheel'].for
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&Math.abs(e.movementX)+Math.abs(e.movementY)>3)lastAct=performance.now()},{passive:true});
 const idleSec=()=>Math.min(99,(performance.now()-lastAct)/1000|0);
 const QP_IDLE=15,QP_CAP=120,QP_GO=5;
-const QP_DEF={mysIdx:0,modeIdx:0,ffIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0,bigIdx:0};
+const QP_DEF={mysIdx:0,modeIdx:0,ffIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0,bigIdx:0,ramIdx:1,waveIdx:1,gunIdx:1};
 const QP={t:-1,wait:0,idle:new Map(),votes:new Map(),req:[],ov:{},aiLvl:'Normal',seq:0,overT:0,beat:0,saved:null,busy:false,iv:null,gone:new Set(),pp:new Map(),mv:null,mig:false,myPings:null};
 const QPV={p:-1,a:-1,rd:false,cseq:0,ans:[],ask:null,open:null};// this device's own votes
 const QP_PRE=['Classic','Chaos','One shot','Hide and seek','Teams'];

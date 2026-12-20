@@ -11,8 +11,8 @@ const VEHICLES={
     draw(g,t){drawTankBody(g,t)}},
   // boats: glide and drift, only steer well while moving, slow gun that must line up before it fires, more health
   boat:{n:'Boat',
-    radius:()=>TUNE.radius,
-    speed:()=>TUNE.speed*.72,turn:()=>TUNE.turn,accel:()=>2.1,turret:()=>TUNE.turretTurn*.24,
+    radius:()=>13,cap:[-16,18],reach:29,// hitbox: a capsule (rounded stick) along the hull, 13 wide each side, nose to stern ~60 long
+    speed:()=>TUNE.speed*.72,turn:()=>TUNE.turn,accel:()=>2.1,turret:()=>TUNE.turretTurn*(cfg&&cfg.gun||.24),
     layer:0,reload:1.45,gate:.1,crash:true,knock:.6,// gate: the gun only fires when it points within this many radians of where you aim
     wake:true,
     drive(t,I,dt){boatDrive(t,I,dt)},
@@ -28,23 +28,39 @@ function boatDrive(t,I,dt){const V=vk(t),sp=V.speed()*spdK(t),ca=Math.cos(t.ang)
   let f=t.vx*ca+t.vy*sa,l=-t.vx*sa+t.vy*ca,thr=0,steer=0;
   if(aimOn()||t.bot){// push the way you want to go: the boat swings round to face it
     let mx=I.mx,my=I.my;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}const mag=Math.min(1,ml);
-    if(mag>.1){const want=Math.atan2(my,mx),d=angDiff(t.ang,want);steer=clamp(d*2.2,-1,1);thr=mag*Math.max(.3,Math.cos(d));if(I.aim==null&&!I.lock&&t.human)t.aimWant=want}
+    if(mag>.1){const want=Math.atan2(my,mx),d=angDiff(t.ang,want);steer=clamp(d*2.2,-1,1);thr=mag*Math.max(.3,Math.cos(d));if(I.aim==null&&!I.lock&&t.human)t.aimWant=want;
+      if(!t.bot&&Math.abs(d)>2.45){// pulling (nearly) straight back brakes, then reverses; it only steers a little, so the stern swings toward the stick
+        const e=angDiff(t.ang+Math.PI,want);thr=-mag;steer=clamp(e*1.6,-.6,.6)*(f<-8?-1:1)}}
   }else{thr=clamp(-I.my,-1,1);steer=clamp(I.mx,-1,1)}
   if(t.bot)thr=boatSkipper(t,thr,f,sp,steer);
   const rud=.3+.7*Math.min(1,Math.abs(f)/(sp*.55));
-  t.ang+=steer*V.turn()*.3*rud*(f<-8?-1:1)*dt;
-  const want=thr>=0?thr*sp:thr*sp*.4,k=1-Math.exp(-V.accel()*dt);
+  t.ang+=steer*V.turn()*.3*rud*(f<-8?-1:1)*dt;if(t.ang>Math.PI)t.ang-=2*Math.PI;else if(t.ang<-Math.PI)t.ang+=2*Math.PI;
+  const want=thr>=0?thr*sp:thr*sp*.4,k=1-Math.exp(-V.accel()*(puOf(t)==='speed'?1.9:1)*dt);// the speed power up also gives boats a much quicker pickup
   f+=(want-f)*k;l*=Math.exp(-1.7*dt);
   t.vx=ca*f-sa*l;t.vy=sa*f+ca*l;
   if(!aimOn()&&!t.bot){if(!I.lock)t.aimWant=t.ang;I.aim=null}
 }
+// hitbox helpers: tanks are circles; boats are capsules (a line from stern to bow, with a radius)
+function capEnds(t){const c=vk(t).cap,ca=Math.cos(t.ang),sa=Math.sin(t.ang);return [t.x+ca*c[0],t.y+sa*c[0],t.x+ca*c[1],t.y+sa*c[1]]}
+function segPt(ax,ay,bx,by,x,y){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,k=L?clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1):0;return [ax+dx*k,ay+dy*k]}
+function bodyD2(t,x,y){if(!vk(t).cap){const dx=t.x-x,dy=t.y-y;return dx*dx+dy*dy}const e=capEnds(t),q=segPt(e[0],e[1],e[2],e[3],x,y);return (q[0]-x)**2+(q[1]-y)**2}
+// push a body out of walls; a capsule is pushed at its stern, middle and bow
+function pushBody(t,r){const c=vk(t).cap;if(!c){pushOut(t,r);return}const ca=Math.cos(t.ang),sa=Math.sin(t.ang);
+  for(const k of [c[1],c[1]/2,0,c[0]/2,c[0]]){const p={x:t.x+ca*k,y:t.y+sa*k,vx:t.vx,vy:t.vy};pushOut(p,r);t.x+=p.x-(t.x+ca*k);t.y+=p.y-(t.y+sa*k);t.vx=p.vx;t.vy=p.vy}}
+// closest points of two bodies: gap (negative = overlap), normal from o to t, contact point
+function bodyGap(t,o){const rt=vk(t).radius(),ro=vk(o).radius();
+  const A=vk(t).cap?capEnds(t):[t.x,t.y,t.x,t.y],B=vk(o).cap?capEnds(o):[o.x,o.y,o.x,o.y];let best=null;
+  const tryP=(px,py,sx0,sy0,sx1,sy1,flip)=>{const q=segPt(sx0,sy0,sx1,sy1,px,py),d=Math.hypot(px-q[0],py-q[1]);if(!best||d<best.d)best=flip?{d,ax:q[0],ay:q[1],bx:px,by:py}:{d,ax:px,ay:py,bx:q[0],by:q[1]}};
+  tryP(A[0],A[1],B[0],B[1],B[2],B[3],0);tryP(A[2],A[3],B[0],B[1],B[2],B[3],0);tryP(B[0],B[1],A[0],A[1],A[2],A[3],1);tryP(B[2],B[3],A[0],A[1],A[2],A[3],1);
+  let nx=best.ax-best.bx,ny=best.ay-best.by,d=best.d;if(d<.01){nx=t.x-o.x;ny=t.y-o.y;const m=Math.hypot(nx,ny)||1;nx/=m;ny/=m}else{nx/=d;ny/=d}
+  return {gap:d-rt-ro,nx,ny,cx:best.bx+nx*ro,cy:best.by+ny*ro}}
 // slow guns: true when this vehicle's gun is still swinging round to where its driver aims
 const gunOff=(t,aim)=>{const V=vk(t);return !!V.gate&&aim!=null&&Math.abs(angDiff(t.tur,aim))>V.gate};
 // the gap between where you aim and where the gun points: a short red dotted line out of the barrel until they line up
 function drawGunLag(g,t,aim){if(!t.alive||!gunOff(t,aim))return;const ca=Math.cos(t.tur),sa=Math.sin(t.tur);
   g.save();g.strokeStyle='rgba(255,70,60,.85)';g.lineWidth=2.5;g.setLineDash([5,6]);g.lineCap='round';g.beginPath();g.moveTo(t.x+ca*36,t.y+sa*36);g.lineTo(t.x+ca*96,t.y+sa*96);g.stroke();g.restore()}
 // boats leave a wake instead of tread marks: two lines of foam spreading out behind the stern
-function wakeFx(t,moved){t.lastMark+=moved;const v=Math.hypot(t.vx,t.vy);if(t.lastMark<9||v<25)return;t.lastMark=0;
+function wakeFx(t,moved){t.lastMark+=moved;const v=Math.hypot(t.vx,t.vy);if(t.lastMark<3.5||v<25)return;t.lastMark=0;
   const ca=Math.cos(t.ang),sa=Math.sin(t.ang),k=Math.min(1,v/TUNE.speed);
   for(const s of [-1,1])parts.push({k:'wake',a:t.ang+s*.5,x:t.x-ca*24-sa*s*8,y:t.y-sa*24+ca*s*8,vx:-sa*s*40*k-ca*12,vy:ca*s*40*k-sa*12,life:1.1+k*.6,age:0,r:4+k*4,g:9})}
 // full health: boats get half as much again (the "One shot" rule stays one shot)
@@ -56,18 +72,19 @@ function boatCrash(t,dx,dy,vx0,vy0){const d=Math.hypot(dx,dy);if(d<.01)return;co
   if(imp>40)for(let i=0;i<Math.min(10,imp/14);i++)parts.push({k:'wake',a:rnd(0,3),x:t.x-nx*22+rnd(-8,8),y:t.y-ny*22+rnd(-8,8),vx:nx*rnd(20,70)+rnd(-30,30),vy:ny*rnd(20,70)+rnd(-30,30),life:rnd(.5,.9),age:0,r:rnd(3,6),g:12});
   if(imp>sp*.55&&state==='play'&&!(t.crashT>SIMT)){t.crashT=SIMT+.7;addShake(.12)}}// hitting walls and rocks never hurts a boat, it just bounces
 // boats bumping boats: they trade momentum. Only a bow (front) hurts: front into a side hurts the one hit, front into front hurts both
-const bowHit=(t,dx,dy)=>Math.cos(t.ang)*dx+Math.sin(t.ang)*dy>.72;// is the other boat (direction dx,dy) in front of this one's bow?
-function boatBump(t,o,nx,ny){// n points from o to t
+const bowHit=(t,cx,cy)=>{const dx=cx-t.x,dy=cy-t.y,d=Math.hypot(dx,dy)||1;return (Math.cos(t.ang)*dx+Math.sin(t.ang)*dy)/d>.72};// is the contact point (cx,cy) at this boat's bow?
+function boatBump(t,o,nx,ny,cx,cy){// n points from o to t, (cx,cy) = where they touch
   const cl=(t.vx-o.vx)*-nx+(t.vy-o.vy)*-ny;if(cl<=0)return;const j=cl*.65;t.vx+=nx*j;t.vy+=ny*j;o.vx-=nx*j;o.vy-=ny*j;
   const sp=Math.max(vk(t).speed()*spdK(t),vk(o).speed()*spdK(o));if(cl<sp*.5||state!=='play'||t.ramT>SIMT||o.ramT>SIMT)return;
-  const tb=bowHit(t,-nx,-ny),ob=bowHit(o,nx,ny);t.ramT=o.ramT=SIMT+.8;addShake(.25);if(!tb&&!ob)return;// side scrapes do nothing
+  const tb=bowHit(t,cx,cy),ob=bowHit(o,cx,cy);t.ramT=o.ramT=SIMT+.8;addShake(.25);if(!tb&&!ob||cfg&&cfg.ram===0)return;// side scrapes do nothing (and the Ramming rule can turn damage off)
+  const xr=cfg&&cfg.ram===2?1:0;// Strong ramming: one extra hit
   const shellOf=(by,tg)=>({x:(t.x+o.x)/2,y:(t.y+o.y)/2,vx:tg===o?-nx:nx,vy:tg===o?-ny:ny,owner:by,b:0,age:0,ram:1});
   const hurt=(by,tg,n)=>{if(tg.alive&&canHurt({owner:by},tg))damage(tg,shellOf(by,tg),by,n)};
-  if(tb&&ob){hurt(t,o,1);hurt(o,t,1)}// head on: both take a hit
-  else if(tb)hurt(t,o,cl>sp*.85?2:1);else hurt(o,t,cl>sp*.85?2:1)}
+  if(tb&&ob){hurt(t,o,1+xr);hurt(o,t,1+xr)}// head on: both take a hit
+  else if(tb)hurt(t,o,(cl>sp*.85?2:1)+xr);else hurt(o,t,(cl>sp*.85?2:1)+xr)}
 // a fast boat's wake pushes nearby boats away a little
 function boatWake(t,dt){const v=Math.hypot(t.vx,t.vy),sp=vk(t).speed()*spdK(t),k=(v/sp-.45)/.55;if(k<=0)return;
-  for(const o of tanks){if(o===t||!o.alive||!vk(o).wake)continue;const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>95||d<1)continue;const f=170*k*(1-d/95)*dt;o.vx+=dx/d*f;o.vy+=dy/d*f}}
+  for(const o of tanks){if(o===t||!o.alive||!vk(o).wake)continue;const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>95||d<1)continue;const f=170*k*(1-d/95)*dt*(cfg&&cfg.wave!=null?cfg.wave:1);o.vx+=dx/d*f;o.vy+=dy/d*f}}
 // AI boats drive like a careful skipper: ease off for sharp turns, brake when a wall or rock is coming up
 function boatSkipper(t,thr,f,sp,steer){const v=Math.hypot(t.vx,t.vy),R=vk(t).radius();
   if(Math.abs(steer)>.6&&f>sp*.45)thr=Math.min(thr,.25);

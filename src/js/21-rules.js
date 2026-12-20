@@ -20,14 +20,14 @@ function tryStart(){
 }
 $('start').addEventListener('click',tryStart);
 // rule presets: one tap sets a group of rules; "Mine" is whatever you saved
-const RKEYS=['mysIdx','modeIdx','ffIdx','winIdx','hpIdx','spdIdx','aimIdx','bncIdx','selfIdx','puIdx','pumIdx','blastIdx','chainIdx','visIdx','bigIdx'];
+const RKEYS=['mysIdx','modeIdx','ffIdx','winIdx','hpIdx','spdIdx','aimIdx','bncIdx','selfIdx','puIdx','pumIdx','blastIdx','chainIdx','visIdx','bigIdx','ramIdx','waveIdx','gunIdx'];
 const PRESETS=[{n:'Classic',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
   {n:'Chaos',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:2,aimIdx:0,bncIdx:3,selfIdx:0,puIdx:3,pumIdx:1,blastIdx:2,chainIdx:2,visIdx:0}},
   {n:'One shot',v:{modeIdx:0,winIdx:2,hpIdx:0,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:0,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
   {n:'Hide and seek',v:{modeIdx:0,winIdx:1,hpIdx:1,spdIdx:0,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:1,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:1}}];
-function rulesNow(){const o={};for(const k of RKEYS)o[k]=eval(k);return o}
-function rulesSet(v){for(const k of RKEYS)if(k in v){const x=v[k]|0;eval(k+'='+x)}saveLobby();renderLobby();hostSend(performance.now(),true)}
-function renderPresets(){const cur=JSON.stringify(rulesNow()),mine=store.get('myRules',null);const same=v=>Object.keys(v).every(k=>rulesNow()[k]===v[k]);
+function rulesNow(){const o={};for(const k of RKEYS)o[k]=eval(k);o.puOff=puOff.slice();return o}
+function rulesSet(v){for(const k of RKEYS)if(k in v){const x=v[k]|0;eval(k+'='+x)}if(Array.isArray(v.puOff))puOff=v.puOff.filter(k=>PU[k]);saveLobby();renderLobby();hostSend(performance.now(),true)}
+function renderPresets(){const cur=JSON.stringify(rulesNow()),mine=store.get('myRules',null);const same=v=>Object.keys(v).every(k=>k==='puOff'||rulesNow()[k]===v[k]);
   const html='<span>Quick set:</span>'+PRESETS.map((p,i)=>`<button data-ps="${i}" class="${same(p.v)?'on':''}">${p.n}</button>`).join('')
   const el=$('presets');if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;const k=b.dataset.ps;
@@ -37,7 +37,7 @@ function rulesTab(k){if(!'mtap'.includes(k)||k.length!==1)k='m';$('rGrid').datas
 rulesTab(localStorage.getItem('ww0.rtab')||'m');$('rTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-rt]');if(b)rulesTab(b.dataset.rt)});
 {const rb=$('rulesBox');if(localStorage.getItem('ww0.rulesOpen')==='1')rb.open=true;rb.addEventListener('toggle',()=>{localStorage.setItem('ww0.rulesOpen',rb.open?'1':'0');SFX.blip&&SFX.blip(.5)})}
 $('reset').addEventListener('click',()=>{// settings back to default; players too, except friends who are connected online
-  pzIdx=0;aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;puIdx=2;blastIdx=0;chainIdx=0;pumIdx=0;visIdx=0;bigIdx=0;mysIdx=0;puOff=['dizzy'];binding=null;
+  pzIdx=0;aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;puIdx=2;blastIdx=0;chainIdx=0;pumIdx=0;visIdx=0;bigIdx=0;mysIdx=0;ramIdx=1;waveIdx=1;gunIdx=1;puOff=['dizzy'];binding=null;
   const def=[isTouchDev?'Touch':'WASD','Bot: Normal','Bot: Normal','Off','Off','Off','Off','Off'];
   slotCfg=slotCfg.map((s,i)=>s.c==='Online'?s:normSlot({c:def[i]}));
   saveLobby();renderLobby()});

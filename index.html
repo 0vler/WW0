@@ -324,6 +324,8 @@ body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140
 @media(max-width:520px){.vmodes{gap:6px}.vmodes button small{display:none}.vmodes button svg{width:48px;height:30px}}
 .vflash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}.vflash.go{animation:vflash .7s ease-out}
 @keyframes vflash{0%{opacity:.75}100%{opacity:0}}
+.pfvm{padding:4px 0 10px!important}
+body:not(.vm-boats) #rGrid .opt.bo{display:none!important}
 </style>
 </head>
 <body>
@@ -358,8 +360,8 @@ body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140
       <p class="sub" id="menuSub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
       <div class="askbox hide" id="askBox"></div><div class="pfbar" id="pfBar"></div><div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
-      <details class="rulesBox" id="rulesBox"><summary><b>Game rules</b><span id="rulesSum"></span></summary>
-      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
+      <details class="rulesBox" id="rulesBox"><summary><b id="rTitle">Game rules</b><span id="rulesSum"></span></summary>
+      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t" id="rTabT">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
       <div class="rgrid" id="rGrid">
         <div class="opt" data-c="m"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
         <div class="opt" data-c="m" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
@@ -369,6 +371,9 @@ body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140
         <div class="opt" data-c="t"><label>Aiming</label><button data-o="aim" data-d="-1">‹</button><span id="o-aim"></span><button data-o="aim" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
+        <div class="opt bo" data-c="t"><label>Ramming</label><button data-o="ram" data-d="-1">‹</button><span id="o-ram"></span><button data-o="ram" data-d="1">›</button></div>
+        <div class="opt bo" data-c="t"><label>Waves</label><button data-o="wave" data-d="-1">‹</button><span id="o-wave"></span><button data-o="wave" data-d="1">›</button></div>
+        <div class="opt bo" data-c="t"><label>Gun speed</label><button data-o="gun" data-d="-1">‹</button><span id="o-gun"></span><button data-o="gun" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Power ups</label><button data-o="pu" data-d="-1">‹</button><span id="o-pu"></span><button data-o="pu" data-d="1">›</button></div>
@@ -486,6 +491,7 @@ body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140
     <div class="box" style="max-width:1060px">
       <div class="galhead"><h1 style="font-size:44px;margin:0">Profiles</h1><button class="ghost" id="pfNew">+ New profile</button><button class="go" id="pfBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
       <p class="sub" style="margin:6px 0">Profiles stay on this device. Each one keeps a name, a favorite color, controls and stats. Load one into a player slot in the lobby (👤), or load several at once with "Load profiles".</p>
+      <div class="rtabs pfvm" id="pfVm" role="tablist" aria-label="Stats for"><button data-vm="tanks">Tank stats</button><button data-vm="boats">Boat stats</button></div>
       <div class="pfgrid" id="pfGrid"></div>
     </div>
   </section>
@@ -694,6 +700,8 @@ const MYS={n:'Mystery',c:'#e8c96a'};
 const PU_KEYS=Object.keys(PU);
 const PU_RATES=[{n:'Off',v:0},{n:'Few',v:1},{n:'Normal',v:2},{n:'Lots',v:3}];
 const PU_RATE=[null,{every:15,max:2,first:9},{every:9,max:2,first:5},{every:5,max:4,first:3}];
+// boat-only rules
+const RAMS=[{n:'Off',v:0},{n:'On',v:1},{n:'Strong',v:2}],WAVES=[{n:'Off',v:0},{n:'Light',v:1},{n:'Strong',v:1.8}],GUNS=[{n:'Very slow',v:.16},{n:'Slow',v:.24},{n:'Medium',v:.4}];
 const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],CHAINS=[{n:'1 block',v:1},{n:'2 blocks',v:2},{n:'3 blocks',v:3}],PUMODES=[{n:'Fair',v:0},{n:'Random',v:1}],VISM=[{n:'Normal',v:0},{n:'Blind',v:1}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
 // shell kinds: n normal, big, boom (explosive), triple, rapid
 function shellSpec(k){const r=TUNE.shellR,v=TUNE.shellSpeed,b=TUNE.bounces;
@@ -721,6 +729,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));// any angle -> -PI..PI
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
 const rotTo=(a,b,m)=>{const d=angDiff(a,b);return Math.abs(d)<=m?b:a+Math.sign(d)*m};
 let seed=1;const srnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
@@ -1148,7 +1157,7 @@ function drawWaterBase(g){
   g.fillStyle='#17434f';g.fillRect(0,0,W,H);
   for(let i=0;i<60;i++){const x=srnd()*W,y=srnd()*H,r=60+srnd()*200;const gr=g.createRadialGradient(x,y,0,x,y,r);const lt=srnd()<.5;gr.addColorStop(0,lt?'rgba(60,140,150,.22)':'rgba(5,25,35,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
   g.lineCap='round';
-  for(let i=0;i<420;i++){const x=srnd()*W,y=srnd()*H,w=8+srnd()*22;g.strokeStyle=srnd()<.6?`rgba(190,240,245,${.05+srnd()*.1})`:`rgba(0,20,30,${.12+srnd()*.15})`;g.lineWidth=1+srnd()*1.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+w/2,y-3-srnd()*3,x+w,y);g.stroke()}
+  for(let i=0;i<420;i++){srnd();srnd();srnd();srnd();srnd();srnd();srnd()}// (the ripples used to be painted here; now they move, see drawRipples)
   for(let i=0;i<1600;i++){const x=srnd()*W,y=srnd()*H;g.fillStyle=`rgba(200,245,250,${.02+srnd()*.05})`;g.fillRect(x,y,1.5,1.5)}
   // foam where water meets walls and shapes
   g.strokeStyle='rgba(225,248,250,.22)';g.lineWidth=7;g.lineJoin='round';
@@ -1156,6 +1165,20 @@ function drawWaterBase(g){
   if(map.shapes)for(const q of map.shapes){g.beginPath();q.pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke()}
   g.strokeStyle='rgba(225,248,250,.16)';g.lineWidth=10;g.strokeRect(CELL-3,CELL-3,W-CELL*2+6,H-CELL*2+6);
 }
+// moving water: two tiling ripple layers drift past each other, clipped to open water so walls and islands stay clean
+const RIP={tex:null,clip:null,key:''};
+function rippleTex(){const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.lineCap='round';let sd=7;const r=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
+  for(let i=0;i<34;i++){const x=r()*N,y=r()*N,w=10+r()*24,lt=r()<.6,a=lt?.07+r()*.11:.12+r()*.14,lw=1+r()*1.4,bend=3+r()*3;
+    for(const ox of [-N,0,N])for(const oy of [-N,0,N]){g.strokeStyle=lt?`rgba(190,240,245,${a})`:`rgba(0,20,30,${a})`;g.lineWidth=lw;g.beginPath();g.moveTo(x+ox,y+oy);g.quadraticCurveTo(x+ox+w/2,y+oy-bend,x+ox+w,y+oy);g.stroke()}}
+  return c}
+function rippleClip(){const P=new Path2D();const inWall=(x,y)=>map.walls.some(w=>x>w.x&&x<w.x+w.w&&y>w.y&&y<w.y+w.h);
+  for(let cy=0;cy<GH;cy++){let run=-1;for(let cx=0;cx<=GW;cx++){const ok=cx<GW&&map.grid[cy*GW+cx]===0&&!inWall(cx*CELL+CELL/2,cy*CELL+CELL/2);if(ok&&run<0)run=cx;else if(!ok&&run>=0){P.rect(run*CELL,cy*CELL,(cx-run)*CELL,CELL);run=-1}}}
+  return P}
+function drawRipples(g){if(groundMode()!=='boats')return;if(!RIP.tex){RIP.tex=rippleTex();RIP.pat=g.createPattern(RIP.tex,'repeat')}
+  const key=W+'x'+H+':'+(map.bver||0)+':'+map.grid.length+':'+(map.n||'');if(RIP.key!==key||RIP.map!==map){RIP.key=key;RIP.map=map;RIP.clip=rippleClip()}
+  const t=performance.now()/1000;g.save();g.clip(RIP.clip);
+  for(const [sx,sy,sc,ph] of [[9,3.5,1,0],[-6.5,5,1.35,2.1]]){g.save();g.globalAlpha=.75+.25*Math.sin(t*.9+ph);g.translate((t*sx)%(256*sc),(t*sy)%(256*sc));g.scale(sc,sc);g.fillStyle=RIP.pat;g.fillRect(-256,-256,W/sc+512,H/sc+512);g.restore()}
+  g.restore()}
 function drawGround(){
   const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;
   if(groundMode()==='boats')drawWaterBase(g);else{
@@ -1314,7 +1337,7 @@ function launch(t,a,kind,vol){
 // explosive shell: a 3x3 blast where it lands (blocks too), hurts everyone in it, the shooter included unless Self-hits is off
 function shellBoom(s){
   const x=s.x,y=s.y,by=s.owner,area={x:x-CELL*1.5,y:y-CELL*1.5,w:CELL*3,h:CELL*3};
-  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,vk(t).radius()-2,area))continue;if(!canHurt(s,t))continue;
+  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,(vk(t).reach||vk(t).radius())-2,area))continue;if(!canHurt(s,t))continue;
     const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
     damage(t,{x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*400,vy:dy/d*400,owner:by,b:s.b||0,age:s.age||0},by,1);t.vx+=dx/d*380;t.vy+=dy/d*380}
   const cx=Math.floor(x/CELL),cy=Math.floor(y/CELL);
@@ -1345,7 +1368,7 @@ function blast(c,by,vx=0,vy=0,depth=0){
   map.bhp[c]=0;map.fuse[c]=0;map.grid[c]=f&B_HOLE?T_HOLE:0;syncBlocks();
   blockFx(c,f,0,x,y,vx,vy,depth);
   const R=blastR(),area={x:(cx-R)*CELL,y:(cy-R)*CELL,w:CELL*(2*R+1),h:CELL*(2*R+1)};
-  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,vk(t).radius()-2,area))continue;
+  for(const t of tanks){if(!t.alive||!circleRect(t.x,t.y,(vk(t).reach||vk(t).radius())-2,area))continue;
     if(by&&by!==t&&cfg&&cfg.teams&&cfg.ff===false&&by.team===t.team)continue;
     const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
     const fake={x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*TUNE.shellSpeed,vy:dy/d*TUNE.shellSpeed,owner:by||t,b:0,age:0,crate:1};
@@ -1465,8 +1488,8 @@ const VEHICLES={
     draw(g,t){drawTankBody(g,t)}},
   // boats: glide and drift, only steer well while moving, slow gun that must line up before it fires, more health
   boat:{n:'Boat',
-    radius:()=>TUNE.radius,
-    speed:()=>TUNE.speed*.72,turn:()=>TUNE.turn,accel:()=>2.1,turret:()=>TUNE.turretTurn*.24,
+    radius:()=>13,cap:[-16,18],reach:29,// hitbox: a capsule (rounded stick) along the hull, 13 wide each side, nose to stern ~60 long
+    speed:()=>TUNE.speed*.72,turn:()=>TUNE.turn,accel:()=>2.1,turret:()=>TUNE.turretTurn*(cfg&&cfg.gun||.24),
     layer:0,reload:1.45,gate:.1,crash:true,knock:.6,// gate: the gun only fires when it points within this many radians of where you aim
     wake:true,
     drive(t,I,dt){boatDrive(t,I,dt)},
@@ -1482,23 +1505,39 @@ function boatDrive(t,I,dt){const V=vk(t),sp=V.speed()*spdK(t),ca=Math.cos(t.ang)
   let f=t.vx*ca+t.vy*sa,l=-t.vx*sa+t.vy*ca,thr=0,steer=0;
   if(aimOn()||t.bot){// push the way you want to go: the boat swings round to face it
     let mx=I.mx,my=I.my;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}const mag=Math.min(1,ml);
-    if(mag>.1){const want=Math.atan2(my,mx),d=angDiff(t.ang,want);steer=clamp(d*2.2,-1,1);thr=mag*Math.max(.3,Math.cos(d));if(I.aim==null&&!I.lock&&t.human)t.aimWant=want}
+    if(mag>.1){const want=Math.atan2(my,mx),d=angDiff(t.ang,want);steer=clamp(d*2.2,-1,1);thr=mag*Math.max(.3,Math.cos(d));if(I.aim==null&&!I.lock&&t.human)t.aimWant=want;
+      if(!t.bot&&Math.abs(d)>2.45){// pulling (nearly) straight back brakes, then reverses; it only steers a little, so the stern swings toward the stick
+        const e=angDiff(t.ang+Math.PI,want);thr=-mag;steer=clamp(e*1.6,-.6,.6)*(f<-8?-1:1)}}
   }else{thr=clamp(-I.my,-1,1);steer=clamp(I.mx,-1,1)}
   if(t.bot)thr=boatSkipper(t,thr,f,sp,steer);
   const rud=.3+.7*Math.min(1,Math.abs(f)/(sp*.55));
-  t.ang+=steer*V.turn()*.3*rud*(f<-8?-1:1)*dt;
-  const want=thr>=0?thr*sp:thr*sp*.4,k=1-Math.exp(-V.accel()*dt);
+  t.ang+=steer*V.turn()*.3*rud*(f<-8?-1:1)*dt;if(t.ang>Math.PI)t.ang-=2*Math.PI;else if(t.ang<-Math.PI)t.ang+=2*Math.PI;
+  const want=thr>=0?thr*sp:thr*sp*.4,k=1-Math.exp(-V.accel()*(puOf(t)==='speed'?1.9:1)*dt);// the speed power up also gives boats a much quicker pickup
   f+=(want-f)*k;l*=Math.exp(-1.7*dt);
   t.vx=ca*f-sa*l;t.vy=sa*f+ca*l;
   if(!aimOn()&&!t.bot){if(!I.lock)t.aimWant=t.ang;I.aim=null}
 }
+// hitbox helpers: tanks are circles; boats are capsules (a line from stern to bow, with a radius)
+function capEnds(t){const c=vk(t).cap,ca=Math.cos(t.ang),sa=Math.sin(t.ang);return [t.x+ca*c[0],t.y+sa*c[0],t.x+ca*c[1],t.y+sa*c[1]]}
+function segPt(ax,ay,bx,by,x,y){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,k=L?clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1):0;return [ax+dx*k,ay+dy*k]}
+function bodyD2(t,x,y){if(!vk(t).cap){const dx=t.x-x,dy=t.y-y;return dx*dx+dy*dy}const e=capEnds(t),q=segPt(e[0],e[1],e[2],e[3],x,y);return (q[0]-x)**2+(q[1]-y)**2}
+// push a body out of walls; a capsule is pushed at its stern, middle and bow
+function pushBody(t,r){const c=vk(t).cap;if(!c){pushOut(t,r);return}const ca=Math.cos(t.ang),sa=Math.sin(t.ang);
+  for(const k of [c[1],c[1]/2,0,c[0]/2,c[0]]){const p={x:t.x+ca*k,y:t.y+sa*k,vx:t.vx,vy:t.vy};pushOut(p,r);t.x+=p.x-(t.x+ca*k);t.y+=p.y-(t.y+sa*k);t.vx=p.vx;t.vy=p.vy}}
+// closest points of two bodies: gap (negative = overlap), normal from o to t, contact point
+function bodyGap(t,o){const rt=vk(t).radius(),ro=vk(o).radius();
+  const A=vk(t).cap?capEnds(t):[t.x,t.y,t.x,t.y],B=vk(o).cap?capEnds(o):[o.x,o.y,o.x,o.y];let best=null;
+  const tryP=(px,py,sx0,sy0,sx1,sy1,flip)=>{const q=segPt(sx0,sy0,sx1,sy1,px,py),d=Math.hypot(px-q[0],py-q[1]);if(!best||d<best.d)best=flip?{d,ax:q[0],ay:q[1],bx:px,by:py}:{d,ax:px,ay:py,bx:q[0],by:q[1]}};
+  tryP(A[0],A[1],B[0],B[1],B[2],B[3],0);tryP(A[2],A[3],B[0],B[1],B[2],B[3],0);tryP(B[0],B[1],A[0],A[1],A[2],A[3],1);tryP(B[2],B[3],A[0],A[1],A[2],A[3],1);
+  let nx=best.ax-best.bx,ny=best.ay-best.by,d=best.d;if(d<.01){nx=t.x-o.x;ny=t.y-o.y;const m=Math.hypot(nx,ny)||1;nx/=m;ny/=m}else{nx/=d;ny/=d}
+  return {gap:d-rt-ro,nx,ny,cx:best.bx+nx*ro,cy:best.by+ny*ro}}
 // slow guns: true when this vehicle's gun is still swinging round to where its driver aims
 const gunOff=(t,aim)=>{const V=vk(t);return !!V.gate&&aim!=null&&Math.abs(angDiff(t.tur,aim))>V.gate};
 // the gap between where you aim and where the gun points: a short red dotted line out of the barrel until they line up
 function drawGunLag(g,t,aim){if(!t.alive||!gunOff(t,aim))return;const ca=Math.cos(t.tur),sa=Math.sin(t.tur);
   g.save();g.strokeStyle='rgba(255,70,60,.85)';g.lineWidth=2.5;g.setLineDash([5,6]);g.lineCap='round';g.beginPath();g.moveTo(t.x+ca*36,t.y+sa*36);g.lineTo(t.x+ca*96,t.y+sa*96);g.stroke();g.restore()}
 // boats leave a wake instead of tread marks: two lines of foam spreading out behind the stern
-function wakeFx(t,moved){t.lastMark+=moved;const v=Math.hypot(t.vx,t.vy);if(t.lastMark<9||v<25)return;t.lastMark=0;
+function wakeFx(t,moved){t.lastMark+=moved;const v=Math.hypot(t.vx,t.vy);if(t.lastMark<3.5||v<25)return;t.lastMark=0;
   const ca=Math.cos(t.ang),sa=Math.sin(t.ang),k=Math.min(1,v/TUNE.speed);
   for(const s of [-1,1])parts.push({k:'wake',a:t.ang+s*.5,x:t.x-ca*24-sa*s*8,y:t.y-sa*24+ca*s*8,vx:-sa*s*40*k-ca*12,vy:ca*s*40*k-sa*12,life:1.1+k*.6,age:0,r:4+k*4,g:9})}
 // full health: boats get half as much again (the "One shot" rule stays one shot)
@@ -1510,18 +1549,19 @@ function boatCrash(t,dx,dy,vx0,vy0){const d=Math.hypot(dx,dy);if(d<.01)return;co
   if(imp>40)for(let i=0;i<Math.min(10,imp/14);i++)parts.push({k:'wake',a:rnd(0,3),x:t.x-nx*22+rnd(-8,8),y:t.y-ny*22+rnd(-8,8),vx:nx*rnd(20,70)+rnd(-30,30),vy:ny*rnd(20,70)+rnd(-30,30),life:rnd(.5,.9),age:0,r:rnd(3,6),g:12});
   if(imp>sp*.55&&state==='play'&&!(t.crashT>SIMT)){t.crashT=SIMT+.7;addShake(.12)}}// hitting walls and rocks never hurts a boat, it just bounces
 // boats bumping boats: they trade momentum. Only a bow (front) hurts: front into a side hurts the one hit, front into front hurts both
-const bowHit=(t,dx,dy)=>Math.cos(t.ang)*dx+Math.sin(t.ang)*dy>.72;// is the other boat (direction dx,dy) in front of this one's bow?
-function boatBump(t,o,nx,ny){// n points from o to t
+const bowHit=(t,cx,cy)=>{const dx=cx-t.x,dy=cy-t.y,d=Math.hypot(dx,dy)||1;return (Math.cos(t.ang)*dx+Math.sin(t.ang)*dy)/d>.72};// is the contact point (cx,cy) at this boat's bow?
+function boatBump(t,o,nx,ny,cx,cy){// n points from o to t, (cx,cy) = where they touch
   const cl=(t.vx-o.vx)*-nx+(t.vy-o.vy)*-ny;if(cl<=0)return;const j=cl*.65;t.vx+=nx*j;t.vy+=ny*j;o.vx-=nx*j;o.vy-=ny*j;
   const sp=Math.max(vk(t).speed()*spdK(t),vk(o).speed()*spdK(o));if(cl<sp*.5||state!=='play'||t.ramT>SIMT||o.ramT>SIMT)return;
-  const tb=bowHit(t,-nx,-ny),ob=bowHit(o,nx,ny);t.ramT=o.ramT=SIMT+.8;addShake(.25);if(!tb&&!ob)return;// side scrapes do nothing
+  const tb=bowHit(t,cx,cy),ob=bowHit(o,cx,cy);t.ramT=o.ramT=SIMT+.8;addShake(.25);if(!tb&&!ob||cfg&&cfg.ram===0)return;// side scrapes do nothing (and the Ramming rule can turn damage off)
+  const xr=cfg&&cfg.ram===2?1:0;// Strong ramming: one extra hit
   const shellOf=(by,tg)=>({x:(t.x+o.x)/2,y:(t.y+o.y)/2,vx:tg===o?-nx:nx,vy:tg===o?-ny:ny,owner:by,b:0,age:0,ram:1});
   const hurt=(by,tg,n)=>{if(tg.alive&&canHurt({owner:by},tg))damage(tg,shellOf(by,tg),by,n)};
-  if(tb&&ob){hurt(t,o,1);hurt(o,t,1)}// head on: both take a hit
-  else if(tb)hurt(t,o,cl>sp*.85?2:1);else hurt(o,t,cl>sp*.85?2:1)}
+  if(tb&&ob){hurt(t,o,1+xr);hurt(o,t,1+xr)}// head on: both take a hit
+  else if(tb)hurt(t,o,(cl>sp*.85?2:1)+xr);else hurt(o,t,(cl>sp*.85?2:1)+xr)}
 // a fast boat's wake pushes nearby boats away a little
 function boatWake(t,dt){const v=Math.hypot(t.vx,t.vy),sp=vk(t).speed()*spdK(t),k=(v/sp-.45)/.55;if(k<=0)return;
-  for(const o of tanks){if(o===t||!o.alive||!vk(o).wake)continue;const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>95||d<1)continue;const f=170*k*(1-d/95)*dt;o.vx+=dx/d*f;o.vy+=dy/d*f}}
+  for(const o of tanks){if(o===t||!o.alive||!vk(o).wake)continue;const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>95||d<1)continue;const f=170*k*(1-d/95)*dt*(cfg&&cfg.wave!=null?cfg.wave:1);o.vx+=dx/d*f;o.vy+=dy/d*f}}
 // AI boats drive like a careful skipper: ease off for sharp turns, brake when a wall or rock is coming up
 function boatSkipper(t,thr,f,sp,steer){const v=Math.hypot(t.vx,t.vy),R=vk(t).radius();
   if(Math.abs(steer)>.6&&f>sp*.45)thr=Math.min(thr,.25);
@@ -2028,8 +2068,8 @@ function afterMove(t,I,dt){
   const ox=t.x,oy=t.y;
   t.x+=t.vx*dt;t.y+=t.vy*dt;
   const px=t.x,py=t.y,pvx=t.vx,pvy=t.vy,V=vk(t);
-  pushOut(t,V.radius());if(V.crash)boatCrash(t,t.x-px,t.y-py,pvx,pvy);
-  for(const o of tanks){if(o===t||!o.alive||vk(o).layer!==V.layer)continue;const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy),m=V.radius()+vk(o).radius();if(d<m&&d>0){const p=(m-d)/2;t.x+=dx/d*p;t.y+=dy/d*p;o.x-=dx/d*p;o.y-=dy/d*p;if(V.crash&&vk(o).crash)boatBump(t,o,dx/d,dy/d)}}
+  pushBody(t,V.radius());if(V.crash)boatCrash(t,t.x-px,t.y-py,pvx,pvy);
+  for(const o of tanks){if(o===t||!o.alive||vk(o).layer!==V.layer)continue;if(V.cap||vk(o).cap){const G=bodyGap(t,o);if(G.gap<0){const p=-G.gap/2;t.x+=G.nx*p;t.y+=G.ny*p;o.x-=G.nx*p;o.y-=G.ny*p;if(V.crash&&vk(o).crash)boatBump(t,o,G.nx,G.ny,G.cx,G.cy)}continue}const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy),m=V.radius()+vk(o).radius();if(d<m&&d>0){const p=(m-d)/2;t.x+=dx/d*p;t.y+=dy/d*p;o.x-=dx/d*p;o.y-=dy/d*p;if(V.crash&&vk(o).crash)boatBump(t,o,dx/d,dy/d)}}
   if(V.wake&&t.alive)boatWake(t,dt);
   const moved=Math.hypot(t.x-ox,t.y-oy);t.tread+=moved;
   if(I.aim!=null)t.aimWant=I.aim;
@@ -2067,7 +2107,7 @@ function updateShells(dt){
       if(hb===-2){s.vy=-s.vy;by=true}else s.y=ny;
       if(map.nsh&&shapeBounce(s,s.r))bx=true;
       if(bx||by){s.b++;recEv('B',s.id,r1(s.x),r1(s.y),r1(s.vx),r1(s.vy));if(s.b>s.mb){dead=true;s.how='bounces';if(!boom){sparkBurst(s.x,s.y,10,'#ffd27a');SFX.pop(s.x)}break}SFX.bounce(s.x);sparkBurst(s.x,s.y,7,s.owner.col.l,240);s.fut=tracePath(s.x,s.y,s.vx,s.vy,s.b,s.mb,1);s.fut.forEach(p=>p.t+=s.age)}
-      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if((t.x-s.x)**2+(t.y-s.y)**2<(vk(t).radius()+s.r-2)**2){s.how=t===s.owner?'self':canHurt(s,t)?'tank':'team';s.hit=t.slot;if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
+      for(const t of tanks){if(!t.alive)continue;if(t===s.owner&&s.b===0&&s.age<.3)continue;if(bodyD2(t,s.x,s.y)<(vk(t).radius()+s.r-2)**2){s.how=t===s.owner?'self':canHurt(s,t)?'tank':'team';s.hit=t.slot;if(boom){}else if(canHurt(s,t))damage(t,s);else{sparkBurst(s.x,s.y,9,t.col.l,220);SFX.pop(s.x)}dead=true;break}}
     }
     if(!dead&&s.age>TUNE.shellLife*(s.k==='boom'?1.6:1)){dead=true;s.how='expire';if(s.k!=='boom')parts.push({k:'flash',x:s.x,y:s.y,life:.1,age:0,r:16})}
     s.dead=dead;if(dead&&s.k==='boom')s.pop=true;
@@ -2261,6 +2301,7 @@ function render(){
   {const S=v.s*VW.z,ox=VW.scx-VW.cx*S,oy=VW.scy-VW.cy*S;ctx.setTransform(v.dpr*S,0,0,v.dpr*S,v.dpr*(ox+sx),v.dpr*(oy+sy))}
   ctx.translate(punchX,punchY);ctx.scale(z,z);ctx.translate(-punchX,-punchY);
   ctx.drawImage(groundL,0,0,W,H);
+  drawRipples(ctx);
   ctx.drawImage(decalL,0,0,W,H);
   ctx.drawImage(blkL,0,0,W,H);
   if(map.fuse)for(const c of map.blocks)if(map.fuse[c]>0){const x=(c%GW)*CELL+2,y=((c/GW)|0)*CELL+2,k=.5+.5*Math.sin(performance.now()/40);ctx.globalAlpha=.25+.45*k;ctx.fillStyle='#ff5a2a';ctx.fillRect(x,y,CELL-4,CELL-11);ctx.globalAlpha=1}
@@ -2529,7 +2570,7 @@ const CD_LEN=3.4;// round title, then 3, 2, 1, Go
 function startMatch(keep){
   pfMatchStart();
   if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
-  cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v===1,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v};
+  cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v===1,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v,ram:RAMS[ramIdx].v,wave:WAVES[waveIdx].v,gun:GUNS[gunIdx].v};
   TUNE.bounces=cfg.bounces;
   {let b=0;cfg.slots.forEach(s=>{if(s.c==='Bot: Bob'&&(b++||!bobOn()))s.c='Bot: Brutal'})}// only one Bob
   cfg.slots.forEach((s,i)=>{NAMES[i]=s.c==='Bot: Bob'?'Bob':s.c!=='Off'&&!isBotC(s.c)?cleanName(s.name).trim():''});
@@ -2653,12 +2694,12 @@ if(!store.get('lv5',0)){const up=v=>v==='Bot: Hard'?'Bot: Insane':v==='Bot: Norm
   slotCfg=slotCfg.map(x=>typeof x==='string'?up(x):x&&typeof x==='object'?{...x,c:up(x.c),lb:up(x.lb)}:x);store.set('lv5',1);store.set('slots3',slotCfg)}
 slotCfg=slotCfg.map(normSlot);slotCfg.forEach((s,i)=>{if(s.team==null)s.team=i%2});
 if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>isKeysOnly(s.c));if(i>=0)slotCfg[i].c='Touch'}
-pzIdx=store.get('pz',0)===1?1:0;let modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=(m=>{if(!store.get('mapv2',0)){store.set('mapv2',1);if(m>=8){m+=4;store.set('map',m)}}return m})(store.get('map',-1)),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=store.get('vis',0)===1?1:0,bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
+pzIdx=store.get('pz',0)===1?1:0;let ramIdx=clamp(store.get('ram',1)|0,0,2),waveIdx=clamp(store.get('wave',1)|0,0,2),gunIdx=clamp(store.get('gun',1)|0,0,2),modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=(m=>{if(!store.get('mapv2',0)){store.set('mapv2',1);if(m>=8){m+=4;store.set('map',m)}}return m})(store.get('map',-1)),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=store.get('vis',0)===1?1:0,bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
 let mysIdx=store.get('mys',0)===1?1:0;const ONOFF2=['Off','On'];
 // ---- player profiles: kept on this device only (no accounts) ----
 const PF_STATS=['started','matches','wins','rounds','rwins','kills','deaths','hits','taken','shots','best','bob'];
-function pfNorm(p){const st={};for(const k of PF_STATS)st[k]=Math.max(0,Math.round(+((p.st||{})[k])||0));const uses={};if(p.uses&&typeof p.uses==='object')for(const k in p.uses)if(CTRL.includes(k))uses[k]=Math.max(0,p.uses[k]|0);
-  return {id:String(p.id).replace(/[^a-z0-9]/g,'').slice(0,12)||Math.random().toString(36).slice(2,10),name:cleanName(p.name)||'Player',col:Number.isInteger(p.col)&&p.col>=0&&p.col<MAXP?p.col:-1,ctl:CTRL.includes(p.ctl)?p.ctl:'',keys:p.keys?cleanKeys(p.keys):null,uses,st}}
+function pfNorm(p){const st={},stb={};for(const k of PF_STATS){st[k]=Math.max(0,Math.round(+((p.st||{})[k])||0));stb[k]=Math.max(0,Math.round(+((p.stb||{})[k])||0))}const uses={};if(p.uses&&typeof p.uses==='object')for(const k in p.uses)if(CTRL.includes(k))uses[k]=Math.max(0,p.uses[k]|0);
+  return {id:String(p.id).replace(/[^a-z0-9]/g,'').slice(0,12)||Math.random().toString(36).slice(2,10),name:cleanName(p.name)||'Player',col:Number.isInteger(p.col)&&p.col>=0&&p.col<MAXP?p.col:-1,ctl:CTRL.includes(p.ctl)?p.ctl:'',keys:p.keys?cleanKeys(p.keys):null,uses,st,stb}}
 let PROFILES=(store.get('profiles',[])||[]).filter(p=>p&&typeof p==='object').map(pfNorm);
 const pfSave=()=>store.set('profiles',PROFILES),pfById=id=>id?PROFILES.find(p=>p.id===id)||null:null;
 function pfNew(name,from){const p=pfNorm({id:Math.random().toString(36).slice(2,10),name:name||'Player '+(PROFILES.length+1),col:-1});if(from){p.ctl=from.c;p.keys=from.c==='Custom keys'?cleanKeys(from.keys):null}PROFILES.push(p);pfSave();return p}
@@ -2676,11 +2717,13 @@ function pfLoadMany(ids){slotCfg.forEach(o=>{if(o.pf&&ids.includes(o.pf))o.pf=nu
   for(const id of ids){let i=slotCfg.findIndex(o=>isLocalPlayer(o)&&!o.pf);if(i<0)i=slotCfg.findIndex(o=>o.c==='Off');if(i<0)i=slotCfg.findIndex(o=>isBotC(o.c));if(i<0)break;pfLoad(i,id,true)}
   SFX.blip(1.3);saveLobby();renderLobby();hostSend(performance.now(),true)}
 // stats
-function pfAdd(id,d){const p=pfById(id);if(!p)return;for(const k in d){if(k==='best')p.st.best=Math.max(p.st.best,d.best|0);else p.st[k]=(p.st[k]||0)+(d[k]|0)}pfSave()}
-function pfMatchStart(){for(const s of slotCfg){const p=pfById(s.pf);if(!p||!isLocalPlayer(s))continue;p.ctl=s.c;if(s.c==='Custom keys')p.keys=cleanKeys(s.keys);p.uses[s.c]=(p.uses[s.c]||0)+1;p.st.started++;if(s.name)p.name=s.name}pfSave()}
-const pfAcc=p=>p.st.shots?Math.round(p.st.hits/p.st.shots*100)+'%':'–',pfKD=p=>p.st.deaths?(p.st.kills/p.st.deaths).toFixed(1):String(p.st.kills);
+// stats are kept per vehicle mode (Tanks / Boats); beating Bob counts everywhere
+const pfVM=()=>cfg&&cfg.vm?cfg.vm:VMODE,pst=(p,vm)=>vm==='boats'?p.stb:p.st;
+function pfAdd(id,d){const p=pfById(id);if(!p)return;const S=pst(p,pfVM());for(const k in d){const T=k==='bob'?p.st:S;if(k==='best')T.best=Math.max(T.best,d.best|0);else T[k]=(T[k]||0)+(d[k]|0)}pfSave()}
+function pfMatchStart(){for(const s of slotCfg){const p=pfById(s.pf);if(!p||!isLocalPlayer(s))continue;p.ctl=s.c;if(s.c==='Custom keys')p.keys=cleanKeys(s.keys);p.uses[s.c]=(p.uses[s.c]||0)+1;pst(p,VMODE).started++;if(s.name)p.name=s.name}pfSave()}
+const pfAcc=S=>S.shots?Math.round(S.hits/S.shots*100)+'%':'–',pfKD=S=>S.deaths?(S.kills/S.deaths).toFixed(1):String(S.kills);
 const pfMost=p=>{let b='',n=0;for(const k in p.uses)if(p.uses[k]>n){n=p.uses[k];b=k}return b};
-function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb,keys:s.keys,team:s.team,pf:s.pf||null}));store.set('wins',winIdx);store.set('pz',pzIdx);store.set('aim',aimIdx);store.set('mode',modeIdx);store.set('bnc',bncIdx);store.set('self',selfIdx);store.set('ff',ffIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx);store.set('pu',puIdx);store.set('blast',blastIdx);store.set('chain',chainIdx);store.set('pum',pumIdx);store.set('mys',mysIdx);store.set('vis',visIdx);store.set('bigAny',bigIdx);store.set('puOff',puOff)}
+function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb,keys:s.keys,team:s.team,pf:s.pf||null}));store.set('wins',winIdx);store.set('pz',pzIdx);store.set('aim',aimIdx);store.set('mode',modeIdx);store.set('bnc',bncIdx);store.set('ram',ramIdx);store.set('wave',waveIdx);store.set('gun',gunIdx);store.set('self',selfIdx);store.set('ff',ffIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx);store.set('pu',puIdx);store.set('blast',blastIdx);store.set('chain',chainIdx);store.set('pum',pumIdx);store.set('mys',mysIdx);store.set('vis',visIdx);store.set('bigAny',bigIdx);store.set('puOff',puOff)}
 const isBotC=c=>c.startsWith('Bot');
 const usesMouse=c=>isKeysOnly(c);
 function playerCtls(){return isTouchDev?['Touch','Gamepad','WASD','Arrows','Custom keys']:['WASD','Arrows','Custom keys','Gamepad']}
@@ -2732,7 +2775,7 @@ function renderLobby(){
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=HPS[hpIdx].n;$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?'blind':''].filter(Boolean).join(' · ');
+  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('rTitle').textContent=VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?'blind':'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
   const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mapMode(m)===VMODE)):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();renderPresets();renderAsks();renderPfBar();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
@@ -2779,7 +2822,7 @@ $('slots').addEventListener('input',e=>{const el=e.target;if(!el.classList.conta
 $('slots').addEventListener('change',e=>{const el=e.target;if(!el.classList.contains('pfsel'))return;const i=+el.dataset.s,s=slotCfg[i];if(!s)return;const v=el.value;
   if(v==='+'){const p=pfNew(s.name,s);if(!s.name)s.name=p.name;s.pf=p.id;saveLobby();renderLobby();notice(`Saved profile ${p.name}`,i);return}
   if(!v){s.pf=null;saveLobby();renderLobby();return}pfLoad(i,v)});
-const OPTS={mys:[()=>mysIdx,v=>mysIdx=v,2],pu:[()=>puIdx,v=>puIdx=v,PU_RATES.length],blast:[()=>blastIdx,v=>blastIdx=v,BLASTS.length],chain:[()=>chainIdx,v=>chainIdx=v,CHAINS.length],pum:[()=>pumIdx,v=>pumIdx=v,PUMODES.length],vis:[()=>visIdx,v=>visIdx=v,VISM.length],big:[()=>bigIdx,v=>bigIdx=v,BIGRND.length],pz:[()=>pzIdx,v=>pzIdx=v,2],mode:[()=>modeIdx,v=>modeIdx=v,MODES.length],bnc:[()=>bncIdx,v=>bncIdx=v,BOUNCES.length],self:[()=>selfIdx,v=>selfIdx=v,2],ff:[()=>ffIdx,v=>ffIdx=v,2],aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
+const OPTS={ram:[()=>ramIdx,v=>ramIdx=v,RAMS.length],wave:[()=>waveIdx,v=>waveIdx=v,WAVES.length],gun:[()=>gunIdx,v=>gunIdx=v,GUNS.length],mys:[()=>mysIdx,v=>mysIdx=v,2],pu:[()=>puIdx,v=>puIdx=v,PU_RATES.length],blast:[()=>blastIdx,v=>blastIdx=v,BLASTS.length],chain:[()=>chainIdx,v=>chainIdx=v,CHAINS.length],pum:[()=>pumIdx,v=>pumIdx=v,PUMODES.length],vis:[()=>visIdx,v=>visIdx=v,VISM.length],big:[()=>bigIdx,v=>bigIdx=v,BIGRND.length],pz:[()=>pzIdx,v=>pzIdx=v,2],mode:[()=>modeIdx,v=>modeIdx=v,MODES.length],bnc:[()=>bncIdx,v=>bncIdx=v,BOUNCES.length],self:[()=>selfIdx,v=>selfIdx=v,2],ff:[()=>ffIdx,v=>ffIdx=v,2],aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
 document.querySelectorAll('.opt button[data-o]').forEach(b=>b.addEventListener('click',()=>{initAudio();SFX.blip(1.2);const d=+b.dataset.d,o=b.dataset.o;
   if(o==='map'){const AM=allMaps(),L=[-1,...AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===VMODE)];const k=L.indexOf(mapIdx);mapIdx=L[((k<0?0:k)+d+L.length)%L.length]}else{const [g,s,n]=OPTS[o];s((g()+d+n)%n)}
   saveLobby();renderLobby()}));
@@ -2823,21 +2866,22 @@ $('pfBar').addEventListener('click',e=>{const b=e.target.closest('button[data-pf
   else if(a==='load'){PFB.open=false;pfLoadMany(PFB.pick.slice());return}renderPfBar()});
 // profiles screen
 const PFM={del:null,rst:null};
-function pfRender(){const ctls=playerCtls();
-  $('pfGrid').innerHTML=PROFILES.length?PROFILES.map(p=>{const C=COLORS[p.col];const S=p.st;const most=pfMost(p);
+$('pfVm').addEventListener('click',e=>{const b=e.target.closest('button[data-vm]');if(!b)return;PFM.vm=b.dataset.vm;SFX.blip(1.2);pfRender()});
+function pfRender(){const ctls=playerCtls();$('pfVm').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.vm===(PFM.vm||VMODE)));
+  $('pfGrid').innerHTML=PROFILES.length?PROFILES.map(p=>{const C=COLORS[p.col];const S=pst(p,PFM.vm||VMODE);const most=pfMost(p);
     return `<div class="pfcard" data-id="${p.id}" style="--cc:${C?C.c:'var(--line)'}"><input class="nm" data-f="name" maxlength="12" value="${esc(p.name)}" aria-label="Profile name" autocomplete="off" spellcheck="false">
     <div class="cols"><button class="none${p.col<0?' on':''}" data-f="col" data-v="-1">Any color</button>${COLORS.map((K,j)=>`<button data-f="col" data-v="${j}" class="${p.col===j?'on':''}" style="--cc:${K.c}" title="${K.n}" aria-label="${K.n}"></button>`).join('')}</div>
     <div class="cyc small"><button data-f="ctl" data-d="-1" aria-label="Previous">‹</button><span>Controls: ${esc(p.ctl||'Any')}</span><button data-f="ctl" data-d="1" aria-label="Next">›</button></div>
-    <div class="pfst"><span><b>${S.wins}/${S.matches}</b>matches won</span><span><b>${S.matches}/${Math.max(S.started,S.matches)}</b>finished</span><span><b>${S.rwins}/${S.rounds}</b>rounds won</span><span><b>${pfKD(p)}</b>K/D</span><span><b>${S.kills}</b>takedowns</span><span><b>${S.deaths}</b>times out</span><span><b>${pfAcc(p)}</b>accuracy</span><span><b>${S.hits}</b>hits given</span><span><b>${S.taken}</b>hits taken</span><span><b>${S.best}m</b>longest kill</span></div>
-    ${S.bob?`<small class="bobbadge">☠ Beat Bob${S.bob>1?' ×'+S.bob:''}</small>`:''}${most?`<small class="sub" style="margin:0;font-size:12px">Plays most with ${esc(most)}</small>`:''}
+    <div class="pfst"><span><b>${S.wins}/${S.matches}</b>matches won</span><span><b>${S.matches}/${Math.max(S.started,S.matches)}</b>finished</span><span><b>${S.rwins}/${S.rounds}</b>rounds won</span><span><b>${pfKD(S)}</b>K/D</span><span><b>${S.kills}</b>takedowns</span><span><b>${S.deaths}</b>times out</span><span><b>${pfAcc(S)}</b>accuracy</span><span><b>${S.hits}</b>hits given</span><span><b>${S.taken}</b>hits taken</span><span><b>${S.best}m</b>longest kill</span></div>
+    ${p.st.bob?`<small class="bobbadge">☠ Beat Bob${p.st.bob>1?' ×'+p.st.bob:''}</small>`:''}${most?`<small class="sub" style="margin:0;font-size:12px">Plays most with ${esc(most)}</small>`:''}
     <div class="gb"><button data-f="rst" class="${PFM.rst===p.id?'del':''}">${PFM.rst===p.id?'Sure? Reset stats':'Reset stats'}</button><button data-f="del" class="del">${PFM.del===p.id?'Sure? Delete':'Delete'}</button></div></div>`}).join(''):'<p class="sub">No profiles yet. Make one here, or pick "Save as a new profile" on a player slot in the lobby.</p>'}
 $('pfGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;const card=b.closest('.pfcard'),p=pfById(card&&card.dataset.id);if(!p)return;const f=b.dataset.f;
   if(f==='col')p.col=+b.dataset.v;else if(f==='ctl'){const L=['',...playerCtls()];p.ctl=L[(L.indexOf(p.ctl)+(+b.dataset.d)+L.length)%L.length]}
-  else if(f==='rst'){if(PFM.rst!==p.id){PFM.rst=p.id;pfRender();return}PFM.rst=null;for(const k of PF_STATS)p.st[k]=0}
+  else if(f==='rst'){if(PFM.rst!==p.id){PFM.rst=p.id;pfRender();return}PFM.rst=null;const S=pst(p,PFM.vm||VMODE);for(const k of PF_STATS)if(k!=='bob')S[k]=0}
   else if(f==='del'){if(PFM.del!==p.id){PFM.del=p.id;pfRender();return}PFM.del=null;PROFILES=PROFILES.filter(x=>x!==p);slotCfg.forEach(o=>{if(o.pf===p.id)o.pf=null});saveLobby()}
   SFX.blip(1.2);pfSave();pfRender()});
 $('pfGrid').addEventListener('input',e=>{const el=e.target;if(el.dataset.f!=='name')return;const p=pfById(el.closest('.pfcard').dataset.id);if(!p)return;const v=cleanName(el.value);if(v!==el.value)el.value=v;if(v){p.name=v;slotCfg.forEach(o=>{if(o.pf===p.id)o.name=v});pfSave();saveLobby()}});
-function openProfiles(){initAudio();PFM.del=PFM.rst=null;$('menu').classList.add('hide');$('pfMgr').classList.remove('hide');pfRender()}
+function openProfiles(){initAudio();PFM.del=PFM.rst=null;PFM.vm=VMODE;$('menu').classList.add('hide');$('pfMgr').classList.remove('hide');pfRender()}
 function closeProfiles(){$('pfMgr').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 $('pfOpen').addEventListener('click',openProfiles);$('pfBack').addEventListener('click',closeProfiles);
 $('pfNew').addEventListener('click',()=>{pfNew();SFX.blip(1.3);pfRender();const c=$('pfGrid').lastElementChild;if(c){const i=c.querySelector('input');if(i){i.focus();i.select()}}});
@@ -3139,7 +3183,7 @@ var lastAct=performance.now();['pointerdown','keydown','touchstart','wheel'].for
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&Math.abs(e.movementX)+Math.abs(e.movementY)>3)lastAct=performance.now()},{passive:true});
 const idleSec=()=>Math.min(99,(performance.now()-lastAct)/1000|0);
 const QP_IDLE=15,QP_CAP=120,QP_GO=5;
-const QP_DEF={mysIdx:0,modeIdx:0,ffIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0,bigIdx:0};
+const QP_DEF={mysIdx:0,modeIdx:0,ffIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0,bigIdx:0,ramIdx:1,waveIdx:1,gunIdx:1};
 const QP={t:-1,wait:0,idle:new Map(),votes:new Map(),req:[],ov:{},aiLvl:'Normal',seq:0,overT:0,beat:0,saved:null,busy:false,iv:null,gone:new Set(),pp:new Map(),mv:null,mig:false,myPings:null};
 const QPV={p:-1,a:-1,rd:false,cseq:0,ans:[],ask:null,open:null};// this device's own votes
 const QP_PRE=['Classic','Chaos','One shot','Hide and seek','Teams'];
@@ -3377,14 +3421,14 @@ function tryStart(){
 }
 $('start').addEventListener('click',tryStart);
 // rule presets: one tap sets a group of rules; "Mine" is whatever you saved
-const RKEYS=['mysIdx','modeIdx','ffIdx','winIdx','hpIdx','spdIdx','aimIdx','bncIdx','selfIdx','puIdx','pumIdx','blastIdx','chainIdx','visIdx','bigIdx'];
+const RKEYS=['mysIdx','modeIdx','ffIdx','winIdx','hpIdx','spdIdx','aimIdx','bncIdx','selfIdx','puIdx','pumIdx','blastIdx','chainIdx','visIdx','bigIdx','ramIdx','waveIdx','gunIdx'];
 const PRESETS=[{n:'Classic',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
   {n:'Chaos',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:2,aimIdx:0,bncIdx:3,selfIdx:0,puIdx:3,pumIdx:1,blastIdx:2,chainIdx:2,visIdx:0}},
   {n:'One shot',v:{modeIdx:0,winIdx:2,hpIdx:0,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:0,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
   {n:'Hide and seek',v:{modeIdx:0,winIdx:1,hpIdx:1,spdIdx:0,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:1,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:1}}];
-function rulesNow(){const o={};for(const k of RKEYS)o[k]=eval(k);return o}
-function rulesSet(v){for(const k of RKEYS)if(k in v){const x=v[k]|0;eval(k+'='+x)}saveLobby();renderLobby();hostSend(performance.now(),true)}
-function renderPresets(){const cur=JSON.stringify(rulesNow()),mine=store.get('myRules',null);const same=v=>Object.keys(v).every(k=>rulesNow()[k]===v[k]);
+function rulesNow(){const o={};for(const k of RKEYS)o[k]=eval(k);o.puOff=puOff.slice();return o}
+function rulesSet(v){for(const k of RKEYS)if(k in v){const x=v[k]|0;eval(k+'='+x)}if(Array.isArray(v.puOff))puOff=v.puOff.filter(k=>PU[k]);saveLobby();renderLobby();hostSend(performance.now(),true)}
+function renderPresets(){const cur=JSON.stringify(rulesNow()),mine=store.get('myRules',null);const same=v=>Object.keys(v).every(k=>k==='puOff'||rulesNow()[k]===v[k]);
   const html='<span>Quick set:</span>'+PRESETS.map((p,i)=>`<button data-ps="${i}" class="${same(p.v)?'on':''}">${p.n}</button>`).join('')
   const el=$('presets');if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;const k=b.dataset.ps;
@@ -3394,7 +3438,7 @@ function rulesTab(k){if(!'mtap'.includes(k)||k.length!==1)k='m';$('rGrid').datas
 rulesTab(localStorage.getItem('ww0.rtab')||'m');$('rTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-rt]');if(b)rulesTab(b.dataset.rt)});
 {const rb=$('rulesBox');if(localStorage.getItem('ww0.rulesOpen')==='1')rb.open=true;rb.addEventListener('toggle',()=>{localStorage.setItem('ww0.rulesOpen',rb.open?'1':'0');SFX.blip&&SFX.blip(.5)})}
 $('reset').addEventListener('click',()=>{// settings back to default; players too, except friends who are connected online
-  pzIdx=0;aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;puIdx=2;blastIdx=0;chainIdx=0;pumIdx=0;visIdx=0;bigIdx=0;mysIdx=0;puOff=['dizzy'];binding=null;
+  pzIdx=0;aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;puIdx=2;blastIdx=0;chainIdx=0;pumIdx=0;visIdx=0;bigIdx=0;mysIdx=0;ramIdx=1;waveIdx=1;gunIdx=1;puOff=['dizzy'];binding=null;
   const def=[isTouchDev?'Touch':'WASD','Bot: Normal','Bot: Normal','Off','Off','Off','Off','Off'];
   slotCfg=slotCfg.map((s,i)=>s.c==='Online'?s:normSlot({c:def[i]}));
   saveLobby();renderLobby()});
@@ -3412,6 +3456,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.60','Dec 20','Boat rules and fixes',['Each mode has its own rules box: Boat rules adds Ramming (Off/On/Strong), Waves and Gun speed, and remembers its own power up picks','Profile stats are kept separately for Tanks and Boats','Boat hitbox now matches the hull: longer and a little narrower','Pulling straight back on a boat brakes and reverses instead of spinning you around','Speed power up gives boats much quicker acceleration','The water ripples and moves, and boat wakes are smooth for everyone','Online: boats no longer look like they drive sideways for other players','Online: kicking one copy of a friend who joined twice no longer kicks both']],
 ['0.59','Dec 20','Boat levels online',['Boat levels stay boat levels when you upload them to the gallery or share them in a party','Gallery cards show which levels are for boats, and playing one switches to Boats','Boats no longer take damage from hitting walls or rocks','Ramming: hit a boat\'s side with your front and only they get hurt; front into front hurts both; side scrapes do nothing','Gamepad and touch players see a pointer where they are aiming while the gun is still turning','Cleaner Boats and Planes cards']],
 ['0.58','Dec 19','Smarter boat AI',['AI boats slow down for sharp turns and brake before walls, so they crash far less','Getting knocked into a wall by a shell no longer counts as a crash, and boats get pushed less when hit']],
 ['0.57','Dec 19','Boat arenas',['4 boat arenas: Harbor, Archipelago, Docks and Lagoon (big). Tanks and boats each have their own arena list','Level editor: a For: Tanks / Boats button, so your levels show up in the right mode. Share links remember it too','The level manager marks boat levels, and Play switches to the right mode']],
@@ -3849,7 +3894,7 @@ async function hostGame(forceCode){
   const hc=forceCode?null:store.get('hostCode',null);let code=forceCode||(hc&&/^ww0-[a-z0-9]{4}$/.test(hc.c)&&Date.now()-hc.t<1800000?hc.c:fresh());
   let room;try{room=await NET.lobby.join(code,'host')}catch(e){if(hc&&code===hc.c){code=fresh();try{room=await NET.lobby.join(code,'host')}catch(e2){netErr(e2);return}}else{if(!forceCode)netErr(e);return}}
   if(!forceCode)store.set('hostCode',{c:code,t:Date.now()});
-  NET.room=room;NET.mode='host';NET.code=code;NET.kicked.clear();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
+  NET.room=room;NET.mode='host';NET.code=code;NET.kicked.clear();NET.kickP=new Map();NET.kickSpare=new Set();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
   NET.unsub.push(room.onPeers(()=>hostPeers(),e=>netErr(e)));
   {let n=0;const iv=setInterval(()=>{if(NET.mode!=='host')return;hostPeers();if(++n%30===0)store.set('hostCode',{c:NET.code,t:Date.now()})},1000);NET.unsub.push(()=>clearInterval(iv))}
   hostSend(performance.now(),true);renderOnline();
@@ -3861,7 +3906,8 @@ const freshP=p=>!NET.p2p||Date.now()-(p.updatedAt||0)<2500;
 const myKeys=()=>['g:'+NET.gid,NET.myPeer].filter(Boolean);
 // each friend is known by their own id (kept across reloads), not by their connection: a second tab with the same id is treated as someone new
 function refreshKeys(){const gp=guestPeers(),m=new Map(),used=new Set();
-  for(const p of gp){const rk=rawKey(p);if(freshP(p)&&NET.peerKey.get(p.peer)===rk&&!used.has(rk)){m.set(p.peer,rk);used.add(rk)}}
+  if(NET.kickSpare)for(const p of gp)if(NET.kickSpare.has(p.peer)){m.set(p.peer,p.peer);used.add(p.peer)}
+  for(const p of gp){if(m.has(p.peer))continue;const rk=rawKey(p);if(freshP(p)&&NET.peerKey.get(p.peer)===rk&&!used.has(rk)){m.set(p.peer,rk);used.add(rk)}}
   for(const p of gp){if(m.has(p.peer))continue;const rk=rawKey(p);if(!freshP(p)){m.set(p.peer,NET.peerKey.get(p.peer)||rk);continue}
     const k=used.has(rk)?p.peer:rk;m.set(p.peer,k);used.add(k)}
   NET.peerKey=m}
@@ -3947,7 +3993,8 @@ function pauseReq(k){const nm=gName(k);
   else if(state==='paused')notice(`${nm} wants to stay paused`);else notice(`${nm} asks to pause`)}
 const pingC=ms=>!ms?'#777':ms<90?'#6fdc5a':ms<200?'#ffcc33':'#ff5a4a';
 function pingHTML(k){const i=NET.info.get(k);const ms=i&&i.rt;return `<i class="png" style="background:${pingC(ms)}" title="Connection"></i><small>${ms?ms+' ms':''}</small>`}
-function kickKey(k){if(!k)return;const nm=gName(k);NET.kicked.add(k);if(NET.watchOnly)NET.watchOnly.delete(k);
+function kickKey(k){if(!k)return;const nm=gName(k);NET.kicked.add(k);const kp=(NET.keyPeer&&NET.keyPeer.get(k))||'',tg=guestPeers().find(q=>q.peer===kp),rk=tg?rawKey(tg):k,spare=guestPeers().filter(p=>p.peer!==kp&&rawKey(p)===rk).map(p=>p.peer);
+  (NET.kickP||(NET.kickP=new Map())).set(k,[kp,spare]);NET.kickSpare=NET.kickSpare||new Set();spare.forEach(q=>NET.kickSpare.add(q));// other copies of the same person (second tab) stayif(NET.watchOnly)NET.watchOnly.delete(k);
   const i=slotOfKey(k);if(i>=0)slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb,team:slotCfg[i].team}));
   const t=tankOfKey(k);if(t){aiTakeover(t,false);t.back=null;if(cfg&&cfg.slots)cfg.slots[t.slot].back=null}
   tanks.forEach(q=>{if(q.back&&q.back.key===k){q.back=null;if(cfg&&cfg.slots)cfg.slots[q.slot].back=null}});
@@ -3975,10 +4022,10 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kick:[...NET.kicked].slice(-20),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
-    tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(t.ang*100),Math.round(t.tur*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
+    tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
     bl:cfg&&cfg.blind?1:0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff()};
   if(g&&map.user)g.lv=map.key;
   if(g&&state==='rwait'){g.rs=rRows();g.rt=RR.k;if(NET.qp)g.rq=RR.q}
@@ -4030,7 +4077,8 @@ function guestPeersChange(){
   const lb=h.presence.lb,g=h.presence.g;
   {const av=g&&g.aim!=null?g.aim:lb&&lb.aim!=null?lb.aim:1;const was=NET.aim;NET.aim=av!==0;if(was!==NET.aim)renderGuestCtl()}
   const mk=myKeys();
-  if(lb&&Array.isArray(lb.kick)&&lb.kick.some(k=>mk.includes(k))){forgetGame();leaveGame('The host removed you from this game.');return}
+  // removed? only if the host kicked THIS connection. Kicked by id while that kicked connection is still here = a second copy of me was removed, not me
+  if(lb&&Array.isArray(lb.kp)&&lb.kp.some(e=>Array.isArray(e)&&(e[1]?e[1]===NET.myPeer||(e[0]==='g:'+NET.gid&&!(Array.isArray(e[2])&&e[2].includes(NET.myPeer))):mk.includes(e[0])))){forgetGame();leaveGame('The host removed you from this game.');return}
   if(lb&&Array.isArray(lb.ch)){const top=lb.ch.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
     if(NET.chShown<0)NET.chShown=top;else for(const e of lb.ch)if(Array.isArray(e)&&(e[0]|0)>NET.chShown){NET.chShown=e[0]|0;const mine=(NET.chMine||0)>0&&cleanName(e[1])===cleanName(myChatName());if(mine)NET.chMine--;else showChat(cleanName(e[1])||'Friend',e[2]|0,cleanChat(e[3]))}}
   if(lb&&lb.mg&&typeof lb.mg==='object')NET.gen=Math.max(NET.gen|0,lb.mg.g|0);
@@ -4063,7 +4111,7 @@ function renderGuest(lb){
 '');setHTML('gRules',rulesHTML(lb));
 }
 function setHTML(id,h){const el=$(id);if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
-function rulesHTML(lb){if(!lb)return '';const r=[['Vehicles',lb.vm===1?'Boats':'Tanks'],['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
+function rulesHTML(lb){if(!lb)return '';const r=[['Vehicles',lb.vm===1?'Boats':'Tanks'],...(lb.vm===1?[['Ramming',(RAMS[lb.rm|0]||RAMS[1]).n],['Waves',(WAVES[lb.wv|0]||WAVES[1]).n],['Gun speed',(GUNS[lb.gn|0]||GUNS[1]).n]]:[]),['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
   r.push(['First to',num(lb.w,1,10)],['Health',String(lb.hp||'')],['Speed',String(lb.sp||'')],['Aiming',lb.aim===0?'Off':'On'],['Ricochets',num(lb.bnc,0,3)],['Self-hits',lb.self===1?'Off':'On'],['Arena',String(lb.m||'')],['Power ups',(PU_RATES[lb.pu|0]||PU_RATES[2]).n+(Array.isArray(lb.puo)&&lb.puo.length&&lb.pu?' (not '+lb.puo.filter(k=>PU[k]).map(k=>PU[k].n.toLowerCase()).join(', ')+')':'')],['Vision',lb.vi===1?'Blind':'Normal'],['Mystery power ups',lb.my===1?'On':'Off'],['Power up spots',(PUMODES[lb.pm|0]||PUMODES[0]).n],['Crate blast size',(BLASTS[lb.br|0]||BLASTS[0]).n],['Crate chain reach',(CHAINS[lb.cr|0]||CHAINS[0]).n],['Online pause',lb.pz?'Anyone':'Host only']);
   return r.map(([a,b])=>`<div><span>${esc(a)}:</span> <b>${esc(String(b))}</b></div>`).join('')}
 function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)&&NET.aim!==false?' + mouse':'')}
@@ -4127,15 +4175,15 @@ function predStep(dt,me){const st=NET.prev&&NET.prev.st;
   if(!me||!me.alive||st!=='p'||!NET.in){NET.pred=null;return}
   let P=NET.pred;if(!P)P=NET.pred={vk:me.vk,x:me.x,y:me.y,vx:me.vx,vy:me.vy,ang:me.ang,tur:me.tur,human:true,hist:[],cx:0,cy:0};
   P.pu=me.pu;const I={...NET.in};if(me.dz>0){I.mx=-I.mx;I.my=-I.my}driveVel(P,I,dt);
-  const ox=P.x,oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;pushOut(P,vk(me).radius());
+  const ox=P.x,oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;pushBody(P,vk(me).radius());
   for(const o of tanks){if(o===me||!o.alive||vk(o).layer!==vk(me).layer)continue;const dx=P.x-o.x,dy=P.y-o.y,d=Math.hypot(dx,dy),m=vk(me).radius()+vk(o).radius();if(d<m&&d>0){P.x+=dx/d*(m-d);P.y+=dy/d*(m-d)}}
-  const k=Math.min(1,dt*7),ax=P.cx*k,ay=P.cy*k;P.cx-=ax;P.cy-=ay;P.x+=ax;P.y+=ay;for(const h of P.hist){h.x+=ax;h.y+=ay}pushOut(P,vk(me).radius());
-  const now=performance.now();P.hist.push({t:now,x:P.x,y:P.y});while(P.hist.length&&P.hist[0].t<now-1500)P.hist.shift();
+  const k=Math.min(1,dt*7),ax=P.cx*k,ay=P.cy*k,aa=(P.ca||0)*k;P.cx-=ax;P.cy-=ay;P.x+=ax;P.y+=ay;P.ca=(P.ca||0)-aa;P.ang+=aa;for(const h of P.hist){h.x+=ax;h.y+=ay;h.a+=aa}pushBody(P,vk(me).radius());
+  const now=performance.now();P.hist.push({t:now,x:P.x,y:P.y,a:P.ang});while(P.hist.length&&P.hist[0].t<now-1500)P.hist.shift();
   const last=NET.snaps[NET.snaps.length-1];
   if(last&&last!==NET.predSnap){NET.predSnap=last;const e=last.g.tk.find(x=>Array.isArray(x)&&x[0]===NET.mySlot);
     if(e){const tt=last.t-clamp(NET.rtt||100,20,900)-20;let h=null;for(const q of P.hist){if(q.t<=tt)h=q;else break}
       if(h){const ex=num(e[1],0,W)-h.x,ey=num(e[2],0,H)-h.y,d=Math.hypot(ex,ey);
-        if(window.__predLog)__predLog.push([Math.round(performance.now()),Math.round(ex),Math.round(ey),Math.round(P.x),Math.round(h.x)]);if(d>140){P.x+=ex;P.y+=ey;P.cx=P.cy=0;for(const q of P.hist){q.x+=ex;q.y+=ey}}else if(d>1.5){P.cx=ex;P.cy=ey}}}}
+        if(window.__predLog)__predLog.push([Math.round(performance.now()),Math.round(ex),Math.round(ey),Math.round(P.x),Math.round(h.x)]);if(d>140){P.x+=ex;P.y+=ey;P.cx=P.cy=0;for(const q of P.hist){q.x+=ex;q.y+=ey}}else if(d>1.5){P.cx=ex;P.cy=ey}const ea=angDiff(h.a,num(e[3],-2e3,2e3)/100);P.ca=Math.abs(ea)>.03?ea:0;/* heading drifts too: nudge it back like the position */}}}
   const moved=Math.hypot(P.x-me.x,P.y-me.y);me.x=P.x;me.y=P.y;me.vx=P.vx;me.vy=P.vy;me.ang=P.ang;return moved}
 function applySnap(g){
   const P=NET.prev;
