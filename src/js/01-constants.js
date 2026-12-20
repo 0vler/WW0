@@ -59,6 +59,9 @@ const SKILL={
 // Aiming off: people drive tank-style and swing the whole hull to shoot, which is slow and clumsy.
 // Bots get the same kind of handicap (slower to react, sloppier aim, slower to turn), most of all on the easier levels.
 const AIMOFF_NERF={Bob:[1,0,1,1,1],Easy:[1.8,.13,.35,.55,.55],Normal:[1.7,.1,.42,.62,.62],Hard:[1.6,.07,.5,.7,.7],Insane:[1.3,.035,.75,.85,.88],Brutal:[1.12,.015,.9,.95,1]};
+// Boats: people take a while to master drifting and the slow gun, so bots get a handicap there too (slower to react, sloppier aim, less dodging, and they cruise below full speed)
+const BOAT_NERF={Bob:[1,0,1,1,1],Easy:[1.8,.16,.4,.5,.7],Normal:[1.7,.13,.45,.55,.78],Hard:[1.5,.08,.55,.7,.86],Insane:[1.25,.04,.8,.85,.94],Brutal:[1.08,.015,.92,.95,1]};
+function boatSkill(S,level){const [r,e,d,l,th]=BOAT_NERF[level]||BOAT_NERF.Normal;return {...S,react:S.react*r,aimErr:S.aimErr+e,dodge:S.dodge*d,lead:S.lead*l,bthr:th}}
 function aimOffSkill(S,level){const [r,e,d,l,tk]=AIMOFF_NERF[level];return {...S,react:S.react*r,aimErr:S.aimErr+e,dodge:S.dodge*d,lead:S.lead*l,turnK:tk}}
 const STYLES={
   Hunter:   {pf:.6,aggro:.9, keep:190,cover:.25,bankLove:.5,strafe:.6,patience:.2,d:'Rushes in and keeps pressure on'},

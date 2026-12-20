@@ -626,6 +626,9 @@ const SKILL={
 // Aiming off: people drive tank-style and swing the whole hull to shoot, which is slow and clumsy.
 // Bots get the same kind of handicap (slower to react, sloppier aim, slower to turn), most of all on the easier levels.
 const AIMOFF_NERF={Bob:[1,0,1,1,1],Easy:[1.8,.13,.35,.55,.55],Normal:[1.7,.1,.42,.62,.62],Hard:[1.6,.07,.5,.7,.7],Insane:[1.3,.035,.75,.85,.88],Brutal:[1.12,.015,.9,.95,1]};
+// Boats: people take a while to master drifting and the slow gun, so bots get a handicap there too (slower to react, sloppier aim, less dodging, and they cruise below full speed)
+const BOAT_NERF={Bob:[1,0,1,1,1],Easy:[1.8,.16,.4,.5,.7],Normal:[1.7,.13,.45,.55,.78],Hard:[1.5,.08,.55,.7,.86],Insane:[1.25,.04,.8,.85,.94],Brutal:[1.08,.015,.92,.95,1]};
+function boatSkill(S,level){const [r,e,d,l,th]=BOAT_NERF[level]||BOAT_NERF.Normal;return {...S,react:S.react*r,aimErr:S.aimErr+e,dodge:S.dodge*d,lead:S.lead*l,bthr:th}}
 function aimOffSkill(S,level){const [r,e,d,l,tk]=AIMOFF_NERF[level];return {...S,react:S.react*r,aimErr:S.aimErr+e,dodge:S.dodge*d,lead:S.lead*l,turnK:tk}}
 const STYLES={
   Hunter:   {pf:.6,aggro:.9, keep:190,cover:.25,bankLove:.5,strafe:.6,patience:.2,d:'Rushes in and keeps pressure on'},
@@ -928,8 +931,11 @@ function blindViewer(){const b=blindState();return b&&b.full?b.v:null}
 function blindRay(x,y,a,max=2400){const ca=Math.cos(a),sa=Math.sin(a);let d=0,hit=-1;for(;d<max;d+=5){const px=x+ca*d,py=y+sa*d,cx=(px/CELL)|0,cy=(py/CELL)|0;if(cx<0||cy<0||cx>=GW||cy>=GH)break;const c=cy*GW+cx,v=map.grid[c];
     if(v===T_WALL||v===T_BLOCK){hit=c;break}if(v===T_SHAPE&&polyHit(px,py,.5,shapePts(map.shp[c],cx*CELL,cy*CELL))){hit=c;break}}return [x+ca*d,y+sa*d,hit]}
 function blindSeesPt(v,x,y,r=0){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+r)return d<CELL*.7||los(v.x,v.y,x,y,0);return Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half*.85&&los(v.x,v.y,x,y,0)}
-function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;if(blindSeesPt(v,o.x,o.y,10))return true;
-  const a=Math.atan2(o.y-v.y,o.x-v.x)+Math.PI/2,r=vk(o).radius()*.8;return blindSeesPt(v,o.x+Math.cos(a)*r,o.y+Math.sin(a)*r,0)||blindSeesPt(v,o.x-Math.cos(a)*r,o.y-Math.sin(a)*r,0)}// a tank half out from behind a wall counts as seen
+// is any part of tank o in view? (center, both sides, and for boats bow and stern) -> it shows the moment its edge enters the lit cone
+function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;const pts=[[o.x,o.y]],a=Math.atan2(o.y-v.y,o.x-v.x)+Math.PI/2,r=vk(o).radius()*.9;
+  pts.push([o.x+Math.cos(a)*r,o.y+Math.sin(a)*r],[o.x-Math.cos(a)*r,o.y-Math.sin(a)*r]);if(vk(o).cap){const e=capEnds(o);pts.push([e[0],e[1]],[e[2],e[3]])}
+  for(const [x,y] of pts){const d=Math.hypot(x-v.x,y-v.y);if(d<BLIND.near+12){if(d<CELL*.7||los(v.x,v.y,x,y,0))return true;continue}
+    if(Math.abs(angDiff(v.tur,Math.atan2(y-v.y,x-v.x)))<BLIND.half&&los(v.x,v.y,x,y,0))return true}return false}// a tank half out from behind a wall counts as seen
 // a sharp-edged mask with no blur (blur looks different on every browser): the cone fades out at its sides in steps
 function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.height!==Math.ceil(H/Q)){m.width=Math.ceil(W/Q);m.height=Math.ceil(H/Q)}const c=m.getContext('2d');
   c.setTransform(1/Q,0,0,1/Q,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
@@ -1176,12 +1182,17 @@ function rippleTex(){const N=256,c=document.createElement('canvas');c.width=c.he
 function rippleClip(){const P=new Path2D();const inWall=(x,y)=>map.walls.some(w=>x>w.x&&x<w.x+w.w&&y>w.y&&y<w.y+w.h);
   for(let cy=0;cy<GH;cy++){let run=-1;for(let cx=0;cx<=GW;cx++){const ok=cx<GW&&map.grid[cy*GW+cx]===0&&!inWall(cx*CELL+CELL/2,cy*CELL+CELL/2);if(ok&&run<0)run=cx;else if(!ok&&run>=0){P.rect(run*CELL,cy*CELL,(cx-run)*CELL,CELL);run=-1}}}
   return P}
-function drawRipples(g){if(groundMode()!=='boats')return;if(!RIP.tex){RIP.tex=rippleTex();RIP.pat=g.createPattern(RIP.tex,'repeat')}
-  const key=W+'x'+H+':'+(map.bver||0)+':'+map.grid.length+':'+(map.n||'');if(RIP.key!==key||RIP.map!==map){RIP.key=key;RIP.map=map;RIP.clip=rippleClip()}
-  // ripples don't slide: each layer bobs a little on the spot and fades in and out, so the surface shimmers
-  const t=performance.now()/1000;g.save();g.clip(RIP.clip);
-  for(const [ox,oy,sc,ph,sp] of [[0,0,1,0,.55],[97,41,1.25,2.1,.47],[173,131,.85,4.2,.62]]){const al=.3+.7*Math.max(0,Math.sin(t*sp+ph));
-    g.save();g.globalAlpha=al*.6;g.translate(ox+Math.sin(t*.4+ph)*5+(t*1.5)%(256*sc),oy+Math.cos(t*.33+ph)*4);g.scale(sc,sc);g.fillStyle=RIP.pat;g.fillRect(-256,-256,W/sc+512,H/sc+512);g.restore()}
+function drawRipples(g){if(groundMode()!=='boats')return;
+  const key=W+'x'+H+':'+(map.bver||0)+':'+map.grid.length+':'+(map.n||'');if(RIP.key!==key||RIP.map!==map){RIP.key=key;RIP.map=map;RIP.clip=rippleClip();RIP.cells=[];for(let i=0;i<map.grid.length;i++)if(map.grid[i]===0)RIP.cells.push(i);RIP.rings=[]}
+  if(!RIP.cells.length)return;const now=performance.now()/1000,R=RIP.rings,want=Math.round(RIP.cells.length/14);
+  // little rings spread out across the water and fade, like a breeze or drops on the surface
+  while(R.length<want){const c=RIP.cells[(Math.random()*RIP.cells.length)|0];R.push({x:(c%GW+Math.random())*CELL,y:(((c/GW)|0)+Math.random())*CELL,t0:now+Math.random()*(R.length?3:0),d:2.4+Math.random()*2,r:18+Math.random()*34})}
+  g.save();g.clip(RIP.clip);g.lineWidth=1.4;
+  for(let i=R.length-1;i>=0;i--){const q=R[i],k=(now-q.t0)/q.d;if(k<0)continue;if(k>=1){R.splice(i,1);continue}
+    const e=1-(1-k)*(1-k),fade=Math.sin(k*Math.PI)*(1-k*.4);
+    g.strokeStyle=`rgba(200,245,250,${.16*fade})`;g.beginPath();g.ellipse(q.x,q.y,q.r*e,q.r*e*.82,0,0,7);g.stroke();
+    if(k>.18){const e2=1-(1-(k-.18)/.82)**2;g.strokeStyle=`rgba(200,245,250,${.1*fade})`;g.beginPath();g.ellipse(q.x,q.y,q.r*.62*e2,q.r*.62*e2*.82,0,0,7);g.stroke()}
+    g.strokeStyle=`rgba(0,25,35,${.12*fade})`;g.beginPath();g.ellipse(q.x+1.5,q.y+2,q.r*e,q.r*e*.82,0,0,7);g.stroke()}
   g.restore()}
 function drawGround(){
   const g=gctx;g.setTransform(RS,0,0,RS,0,0);seed=7+(map.idx<0?99:map.idx)*13;
@@ -1451,7 +1462,8 @@ function kill(t,by,s){
 }
 function fxKill(t){
   SFX.boom(t.x);addShake(.9);hitStop=.13;punch=.06;punchX=t.x;punchY=t.y;screenFlash=.35;
-  dctx.globalAlpha=1;dctx.drawImage(SPR.scorch,t.x-80,t.y-80,160,160);
+  if(vk(t).wake){for(let i=0;i<26;i++){const a=i/26*Math.PI*2,s=rnd(60,150);parts.push({k:'wake',a,x:t.x+Math.cos(a)*14,y:t.y+Math.sin(a)*14,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(1,1.6),age:0,r:rnd(5,9),g:14})}}// boats: a ring of splash instead of a scorch mark on the water
+  else{dctx.globalAlpha=1;dctx.drawImage(SPR.scorch,t.x-80,t.y-80,160,160)}
   parts.push({k:'flash',x:t.x,y:t.y,life:.22,age:0,r:180});
   parts.push({k:'light',x:t.x,y:t.y,life:.9,age:0,r:320});
   parts.push({k:'ring',x:t.x,y:t.y,life:.5,age:0,r:20,R:170});
@@ -1541,7 +1553,11 @@ const gunOff=(t,aim)=>{const V=vk(t);return !!V.gate&&aim!=null&&Math.abs(angDif
 function drawGunLag(g,t,aim){if(!t.alive||!gunOff(t,aim))return;const ca=Math.cos(t.tur),sa=Math.sin(t.tur);
   g.save();g.strokeStyle='rgba(255,70,60,.85)';g.lineWidth=2.5;g.setLineDash([5,6]);g.lineCap='round';g.beginPath();g.moveTo(t.x+ca*36,t.y+sa*36);g.lineTo(t.x+ca*96,t.y+sa*96);g.stroke();g.restore()}
 // boats leave a wake instead of tread marks: two lines of foam spreading out behind the stern
-function wakeFx(t,moved){t.lastMark+=moved;const v=Math.hypot(t.vx,t.vy);if(t.lastMark<3.5||v<25)return;t.lastMark=0;
+// bow wave: spray thrown out to both sides of the nose, peeling back as the boat cuts through
+function bowFx(t,moved){const ca=Math.cos(t.ang),sa=Math.sin(t.ang),fw=t.vx*ca+t.vy*sa,k=fw/TUNE.speed;t.bowM=(t.bowM||0)+moved;if(k<.2||t.bowM<3)return;t.bowM=0;
+  // the foam is left behind in the water and drifts outward, so it draws a V of wisps spreading from the nose
+  for(const s of [-1,1]){const out=30+k*45+rnd(-8,8);parts.push({k:'bow',a:t.ang-s*.42,x:t.x+ca*25-sa*s*(6+rnd(0,2)),y:t.y+sa*25+ca*s*(6+rnd(0,2)),vx:-sa*s*out,vy:ca*s*out,life:.6+k*.5,age:0,r:1.3+k*1.3,g:4.5})}}
+function wakeFx(t,moved){bowFx(t,moved);t.lastMark+=moved;const v=Math.hypot(t.vx,t.vy);if(t.lastMark<4.5||v<25)return;t.lastMark=0;
   const ca=Math.cos(t.ang),sa=Math.sin(t.ang),k=Math.min(1,v/TUNE.speed),bk=t.vx*ca+t.vy*sa<0?-1:1,e=bk>0?24:30;// reversing: the wake trails from the bow
   for(const s of [-1,1])parts.push({k:'wake',a:t.ang-bk*s*.5,x:t.x-ca*e*bk-sa*s*8,y:t.y-sa*e*bk+ca*s*8,vx:-sa*s*40*k-ca*12*bk,vy:ca*s*40*k-sa*12*bk,life:1.1+k*.6,age:0,r:4+k*4,g:9})}
 // full health: boats get half as much again (the "One shot" rule stays one shot)
@@ -1567,7 +1583,7 @@ function boatBump(t,o,nx,ny,cx,cy){// n points from o to t, (cx,cy) = where they
 function boatWake(t,dt){const v=Math.hypot(t.vx,t.vy),sp=vk(t).speed()*spdK(t),k=(v/sp-.45)/.55;if(k<=0)return;
   for(const o of tanks){if(o===t||!o.alive||!vk(o).wake)continue;const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>95||d<1)continue;const f=170*k*(1-d/95)*dt*(cfg&&cfg.wave!=null?cfg.wave:1);o.vx+=dx/d*f;o.vy+=dy/d*f}}
 // AI boats drive like a careful skipper: ease off for sharp turns, brake when a wall or rock is coming up
-function boatSkipper(t,thr,f,sp,steer){const v=Math.hypot(t.vx,t.vy),R=vk(t).radius();
+function boatSkipper(t,thr,f,sp,steer){const v=Math.hypot(t.vx,t.vy),R=vk(t).radius();if(thr>0&&t.bot&&t.bot.S&&t.bot.S.bthr)thr*=t.bot.S.bthr;
   if(Math.abs(steer)>.6&&f>sp*.45)thr=Math.min(thr,.25);
   if(v>25){const ux=t.vx/v,uy=t.vy/v,look=Math.min(150,v*.9);
     for(const k of [.35,.7,1]){if(hitsWall(t.x+ux*look*k,t.y+uy*look*k,R*.85)){thr=Math.min(thr,k<.5?-1:-.45);break}}}
@@ -1729,7 +1745,7 @@ function padEdges(){
 
 // ================= bots =================
 function newBrain(level,style){
-  const S0=SKILL[level]||SKILL.Normal,S=aimOn()?S0:aimOffSkill(S0,SKILL[level]?level:'Normal'),St=style==='Bob'?BOB_STYLE:style==='Copycat'?(learnedStyle()||STYLES.Duelist):STYLES[style];
+  const S0=SKILL[level]||SKILL.Normal,S1=aimOn()?S0:aimOffSkill(S0,SKILL[level]?level:'Normal'),S=cfg&&cfg.vm==='boats'?boatSkill(S1,style==='Bob'?'Bob':SKILL[level]?level:'Normal'):S1,St=style==='Bob'?BOB_STYLE:style==='Copycat'?(learnedStyle()||STYLES.Duelist):STYLES[style];
   const j=v=>v*rnd(.85,1.15);// small per-bot variety
   return {level:SKILL[level]?level:'Normal',style,S,St:{pf:St.pf??.8,aggro:j(St.aggro),keep:j(St.keep),cover:St.cover,bankLove:St.bankLove,strafe:St.strafe,patience:St.patience},
     t:rnd(0,.3),I:{mx:0,my:0,aim:null,fire:false,lock:false},mode:'hunt',modeT:0,goal:-1,goalT:0,path:null,target:null,
@@ -1867,14 +1883,16 @@ function bobWatch(t,B){// tag new shots, and see what the target did when each o
 const NOHEAT=null;
 function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   const B=t.bot,now=SIMT;B.seen=B.seen||new Map();
-  for(const o of tanks){if(!o.alive||!isFoe(t,o))continue;const d=Math.hypot(o.x-t.x,o.y-t.y);
-    if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<900)||(Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)))B.seen.set(o,now)}
+  // a bot sees no farther than a player's Blind camera shows round their own tank (that view is zoomed in on you)
+  const z=W>1600?1.32:1.14,hw=W/2/z-20,hh=H/2/z-20;
+  for(const o of tanks){if(!o.alive||!isFoe(t,o))continue;const d=Math.hypot(o.x-t.x,o.y-t.y),onScr=Math.abs(o.x-t.x)<hw&&Math.abs(o.y-t.y)<hh;
+    if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<650)||(onScr&&Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)))B.seen.set(o,now)}
   const known=tanks.filter(o=>o.alive&&isFoe(t,o)&&now-(B.seen.get(o)||-99)<2.5);
   if(known.length)return botThink0(t,known);
   // nobody in sight: wander toward a rough guess of where someone is (like hearing them), without shooting
   const real=tanks.filter(o=>o.alive&&isFoe(t,o));if(!real.length)return botThink0(t,null);
   if(!B.decoy||now>B.decoyT||Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<90){const f=pick(real),cx=(f.x/CELL)|0,cy=(f.y/CELL)|0,opts=[];
-    for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
+    for(let y=cy-9;y<=cy+9;y++)for(let x=cx-9;x<=cx+9;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
     const c=opts.length?pick(opts):cellOf(f.x,f.y);B.decoy={x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,vx:0,vy:0,hp:1,alive:true,human:false,team:-1,decoy:true};B.decoyT=now+rnd(3,6)}
   const I=botThink0(t,[B.decoy]);I.fire=false;I.aim=Math.atan2(I.my||Math.sin(t.tur),I.mx||Math.cos(t.tur));return I}
 function botThink0(t,FO){
@@ -2129,7 +2147,7 @@ function updateParts(dt){
     if(p.vx!=null){const f=p.k==='spark'?Math.exp(-4*dt):p.k==='debris'?Math.exp(-3*dt):p.k==='text'?1:Math.exp(-2.5*dt);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt}
     if(p.k==='debris'){p.rot+=p.vr*dt;p.vr*=Math.exp(-2*dt);if(p.age>=p.life-dt*1.5){dctx.save();dctx.translate(p.x,p.y);dctx.rotate(p.rot);dctx.fillStyle='rgba(20,20,16,.55)';dctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);dctx.restore()}}
   }
-  if(parts.length>1500)parts.splice(0,parts.length-1500);
+  if(parts.length>2500)parts.splice(0,parts.length-2500);
 }
 
 // ================= render =================
@@ -2170,14 +2188,19 @@ function drawTankBody(g,t){
 function boatHull(g,o){g.beginPath();g.moveTo(31+o,0);g.quadraticCurveTo(24+o,-14,4+o,-14);g.lineTo(-23+o,-13);g.quadraticCurveTo(-28+o,-13,-28+o,-8);g.lineTo(-28+o,8);g.quadraticCurveTo(-28+o,13,-23+o,13);g.lineTo(4+o,14);g.quadraticCurveTo(24+o,14,31+o,0);g.closePath()}
 function drawBoatBody(g,t){const C=t.col;
   g.save();g.translate(t.x,t.y);
-  if(!t.alive){g.rotate(t.ang);g.globalAlpha=.55;g.fillStyle='#1c2a2e';boatHull(g,0);g.fill();g.fillStyle='#2a3336';rr(g,-20,-7,12,14,3);g.fill();g.restore();return}
+  if(!t.alive){// blown up, then it slowly sinks: darkens, shrinks a little, tilts and fades away with bubbles
+    const now=performance.now();if(!t.sinkT)t.sinkT=now;const k=Math.min(1,(now-t.sinkT)/4200);if(k>=1){g.restore();return}
+    g.rotate(t.ang+k*.35);const sc=1-k*.22;g.scale(sc,sc*(1-k*.15));g.globalAlpha=.7*(1-k)*(1-k*.3);
+    g.fillStyle='#1c2a2e';boatHull(g,0);g.fill();g.fillStyle='#2a3336';rr(g,-20,-7,12,14,3);g.fill();g.fillStyle=t.col.d;g.globalAlpha*=.5;boatHull(g,0);g.fill();
+    g.globalAlpha=.45*(1-k);g.strokeStyle='#dff8fc';g.lineWidth=1.2;for(let i=0;i<5;i++){const ph=(now/700+i*.37)%1,bx=-22+((i*37)%44),by=((i*23)%20)-10-ph*6;g.beginPath();g.arc(bx,by,1.5+ph*2.5,0,7);g.stroke()}
+    g.restore();return}
+  t.sinkT=0;
   if(t.hurtV>0)g.translate(rnd(-1,1)*t.hurtV*3,rnd(-1,1)*t.hurtV*3);
   const rock=Math.sin(SIMT*2.3+t.slot*1.7)*.03;// a gentle roll on the water
   g.save();g.rotate(t.ang+rock);
   g.save();g.translate(4,6);g.fillStyle='rgba(0,20,30,.35)';boatHull(g,0);g.fill();g.restore();
   const fw=t.vx*Math.cos(t.ang)+t.vy*Math.sin(t.ang),fo=Math.min(1,fw/TUNE.speed);// only going forward: two thin curls of spray peel off the bow
-  if(fo>.15){const a=.18+fo*.4;g.lineCap='round';for(const s of [-1,1]){g.strokeStyle=`rgba(235,250,255,${a})`;g.lineWidth=1.5+fo*2.2;g.beginPath();g.moveTo(31,0);g.quadraticCurveTo(24,s*13,12+Math.sin(SIMT*9+s)*1.2,s*(17+fo*4));g.stroke();
-    g.strokeStyle=`rgba(235,250,255,${a*.45})`;g.lineWidth=1;g.beginPath();g.moveTo(26,s*8);g.quadraticCurveTo(16,s*18,4,s*(20+fo*6));g.stroke()}}
+  if(fo>.15){g.fillStyle=`rgba(235,250,255,${.12+fo*.25})`;g.beginPath();g.ellipse(31,0,3+fo*2,4+fo*3,0,0,7);g.fill()}// a little white water right at the nose; the spray itself is particles (bowFx)
   const hg=g.createLinearGradient(0,-14,0,14);hg.addColorStop(0,C.l);hg.addColorStop(.5,C.c);hg.addColorStop(1,C.d);
   g.fillStyle=hg;boatHull(g,0);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.6;g.stroke();
   g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(25,0);g.quadraticCurveTo(19,-9,4,-9);g.lineTo(-18,-8.5);g.lineTo(-18,8.5);g.lineTo(4,9);g.quadraticCurveTo(19,9,25,0);g.fill();
@@ -2313,12 +2336,13 @@ function render(){
   tanks.forEach(t=>{if(!t.alive)drawTank(ctx,t)});
   for(const p of parts)if(p.dust){const a=1-p.age/p.life;ctx.globalAlpha=a*.35;const r=p.r+p.g*p.age;ctx.drawImage(SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   for(const p of parts)if(p.k==='wake'){const a=1-p.age/p.life,r=p.r+p.g*p.age;ctx.globalAlpha=a*a*.22;ctx.fillStyle='#e8fbff';ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.55,p.a||0,0,7);ctx.fill()}
+    else if(p.k==='bow'){const a=1-p.age/p.life,r=p.r+p.g*p.age;ctx.globalAlpha=a*a*.3;ctx.fillStyle='#f2fdff';ctx.beginPath();ctx.ellipse(p.x,p.y,r*2.4,r*.6,p.a,0,7);ctx.fill()}
   ctx.globalAlpha=1;
   if(cfg&&cfg.teams)tanks.forEach(t=>{if(t.alive&&TEAM_C[t.team]){ctx.globalAlpha=.85;ctx.strokeStyle=TEAM_C[t.team].c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t.x,t.y,31,0,7);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=TEAM_C[t.team].c;ctx.fill();ctx.globalAlpha=1}});
   drawPickups(ctx);
   {const B0=blindState(),bv0=B0&&B0.full?B0.v:null;tanks.forEach(t=>{if(t.alive&&(!bv0||blindSees(bv0,t)))drawTank(ctx,t)})}// Blind: tanks you can't see aren't drawn at all
   tanks.forEach(t=>drawShieldFx(ctx,t));
-  if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=g?NET.myAim:t.aimWant;drawGunLag(ctx,t,aim);
+  if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=frozenAim(t,g?NET.myAim:t.aimWant);drawGunLag(ctx,t,aim);
     if(t.alive&&aim!=null&&gunOff(t,aim)&&(g?GUEST_CTL[NET.ctlIdx]:t.ctrl)==='Gamepad')drawTouchPtr(ctx,t,aim)}// gamepad players also see where they are trying to aim while the gun catches up
   ctx.globalCompositeOperation='lighter';tanks.forEach(t=>{if(t.alive&&t.spawnT<1.1)drawSpawn(ctx,t)});ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   drawFindMe(ctx);
@@ -3461,6 +3485,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.62','Dec 20','Bow waves, ripples, sinking',['Boats throw a wispy V of spray out to the sides of the nose','The water has small rings that spread and fade, like real ripples','Boats blow up with a splash, then slowly sink','Blind: other players show the moment any part of them comes into view','Blind: bots can no longer see farther than your own screen shows, and guess less well where you are','Boat bots react slower, aim sloppier, dodge less and cruise below full speed (more so on easier levels)','Aim pointer and red gun line stay still while the game is paused']],
 ['0.61','Dec 20','Blind fixes and boat polish',['Blind: players behind walls stay hidden, and only the actual shape of half and slanted blocks lights up','Calmer water that shimmers in place instead of sliding','Reversing boats leave their wake from the front','Bow spray only shows when going forward, as two thin curls','Rapid fire kicks back less, boats much less','Slimmer plane picture on the Planes card']],
 ['0.60','Dec 20','Boat rules and fixes',['Each mode has its own rules box: Boat rules adds Ramming (Off/On/Strong), Waves and Gun speed, and remembers its own power up picks','Profile stats are kept separately for Tanks and Boats','Boat hitbox now matches the hull: longer and a little narrower','Pulling straight back on a boat brakes and reverses instead of spinning you around','Speed power up gives boats much quicker acceleration','The water ripples and moves, and boat wakes are smooth for everyone','Online: boats no longer look like they drive sideways for other players','Online: kicking one copy of a friend who joined twice no longer kicks both']],
 ['0.59','Dec 20','Boat levels online',['Boat levels stay boat levels when you upload them to the gallery or share them in a party','Gallery cards show which levels are for boats, and playing one switches to Boats','Boats no longer take damage from hitting walls or rocks','Ramming: hit a boat\'s side with your front and only they get hurt; front into front hurts both; side scrapes do nothing','Gamepad and touch players see a pointer where they are aiming while the gun is still turning','Cleaner Boats and Planes cards']],
@@ -4273,7 +4298,10 @@ function clientStep(dt){
     o.trail.push({x:o.x,y:o.y});if(o.trail.length>7)o.trail.shift();return o});
 }
 // ---- touch controls drawing ----
-function drawTouchPtr(g,t,aa){const a=aa!=null?aa:NET.mode==='guest'&&NET.myAim!=null?NET.myAim:vk(t).gate&&t.aimWant!=null?t.aimWant:t.tur,d=100,x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;
+// while the game is paused, aim markers stay where they were (moving the stick or finger does nothing until you resume)
+const isPausedNow=()=>state==='paused'||state==='resuming'||(state==='net'&&NET.prev&&'zu'.includes(NET.prev.st));
+function frozenAim(t,a){if(isPausedNow())return t._fa!==undefined?t._fa:a;t._fa=a;return a}
+function drawTouchPtr(g,t,aa){const a=frozenAim(t,aa!=null?aa:NET.mode==='guest'&&NET.myAim!=null?NET.myAim:vk(t).gate&&t.aimWant!=null?t.aimWant:t.tur),d=100,x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;
   g.save();g.translate(x,y);g.lineCap='round';for(const [w,c] of [[5,'rgba(0,0,0,.45)'],[2.2,t.col.l]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(0,0,8,0,7);
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(dx*12,dy*12);g.lineTo(dx*16,dy*16)}g.stroke()}
   g.fillStyle=t.col.l;g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore()}
