@@ -22,16 +22,16 @@ function edZoom(f,px=innerWidth/2,py=innerHeight/2,qx=px,qy=py){const s=view.s,w
   ED.cx=wx-(qx-innerWidth/2)/ns;ED.cy=wy-(qy-top-ah/2)/ns;resize()}
 const EDP=new Map();let edPinch=null;
 function edPinchStart(){const [a,b]=[...EDP.values()];edPinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};
-  if(ED.down){ED.down=false;const h=ED.hist.pop();if(h)ED.rows=h;edRebuild()}}// two fingers: that was a pinch, not a paint
+  if(ED.down){ED.down=false;const h=ED.hist.pop();if(h)ED.rows=h;ED.redo=ED.redoBak||[];edRebuild()}}// two fingers: that was a pinch, not a paint
 function edPinchMove(){const [a,b]=[...EDP.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
   edZoom(d/edPinch.d,edPinch.mx,edPinch.my,mx,my);edPinch={d,mx,my}}
 cv.addEventListener('wheel',e=>{if(state!=='edit')return;e.preventDefault();edZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 function edDown(e){e.preventDefault();if(e.button===1){ED.pan={x:e.clientX,y:e.clientY,cx:ED.cx??W/2,cy:ED.cy??H/2};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}if(e.pointerType==='touch'){if(e.isPrimary){EDP.clear();edPinch=null}/* first finger of a new touch: forget fingers whose lift we never heard about (they made one finger act like a pinch) */EDP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(EDP.size===2){edPinchStart();return}if(EDP.size>2)return}
   const c=edCell(e);if(!c)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  ED.hist.push(ED.rows.slice());if(ED.hist.length>60)ED.hist.shift();
+  edPush();if(ED.hist.length>60)ED.hist.shift();
   const cur=ED.rows[c.y][c.x],br=edBrush();const fam=edFam(br);if(e.button!==2&&fam&&edFam(cur)===fam){ED.rot=(fam.indexOf(cur)+1)%4;ED.paint=fam[ED.rot];edFill()}else
   ED.paint=e.button===2?'.':ED.tool==='S'?(cur===br?'.':br):cur===br&&br!=='.'?'.':br;
-  ED.down=true;ED.last=c.y*GW+c.x;if(!edPaint(c.x,c.y))ED.hist.pop();SFX.blip(ED.paint==='.'?.8:1.1)}
+  ED.down=true;ED.last=c.y*GW+c.x;if(!edPaint(c.x,c.y)){ED.hist.pop();ED.redo=ED.redoBak||[]}SFX.blip(ED.paint==='.'?.8:1.1)}
 function edMove(e){if(ED.pan){if((ED.z||1)>1.001){ED.cx=ED.pan.cx-(e.clientX-ED.pan.x)/view.s;ED.cy=ED.pan.cy-(e.clientY-ED.pan.y)/view.s;resize()}return}if(e.pointerType==='touch'&&EDP.has(e.pointerId)){EDP.get(e.pointerId).x=e.clientX;EDP.get(e.pointerId).y=e.clientY;if(EDP.size>=2&&edPinch){edPinchMove();return}}const c=edCell(e);ED.hover=c?c.y*GW+c.x:-1;if(!ED.down||!c||ED.paint in SP_CH)return;const k=c.y*GW+c.x;if(k===ED.last)return;
   // fill the gap if the pointer skipped cells
   const lx=ED.last%GW,ly=(ED.last/GW)|0,n=Math.max(Math.abs(c.x-lx),Math.abs(c.y-ly));for(let i=1;i<=n;i++)edPaint(Math.round(lx+(c.x-lx)*i/n),Math.round(ly+(c.y-ly)*i/n));ED.last=k}
@@ -65,7 +65,7 @@ function edFill(){const sel=$('edLoad');const ul=userLevels();
     +`<button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)"><span class="swt" style="background:#e8b02a"></span>Hole under: ${ED.under?'On':'Off'}</button>`
     +`<button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)"><span class="swt" style="background:#d8322a"></span>Explosive: ${ED_EXP[ED.exp]}</button>`;
   $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big':'Size: Normal';$('edVm').textContent='For: '+(ED.vm==='boats'?'Boats':'Tanks');$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
-function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];edFill();edRebuild()}
+function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];ED.redo=[];edFill();edRebuild()}
 function openEditor(keep){
   if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){setDims(d.rows[0].length,d.rows.length);ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:'';ED.vm=d.vm==='boats'?'boats':'tanks'}else{setDims(32,18);ED.rows=blankRows();ED.name='';ED.vm=VMODE}}
   else setDims(ED.rows[0].length,ED.rows.length);
@@ -81,12 +81,14 @@ function parseLevel(txt){txt=String(txt||'').trim();let o=null;try{o=JSON.parse(
 function levelCode(){return JSON.stringify({ww0level:1,n:(ED.name||'My level').trim(),rows:ED.rows})}
 function edKey(e){
   if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;
-  if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();edUndo();return}
+  if((e.ctrlKey||e.metaKey)&&(e.code==='KeyY'||(e.code==='KeyZ'&&e.shiftKey))){e.preventDefault();edRedo();return}if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();edUndo();return}
   const n=+e.key;if(n>=1&&n<=ED_TOOLS.length){ED.tool=ED_TOOLS[n-1][0];edFill()}
   if(e.code==='KeyR'&&(ED.tool==='t'||ED.tool==='q')){ED.rot=(ED.rot+1)%4;edFill()}if(e.code==='KeyH'){ED.under=!ED.under;edFill()}if(e.code==='KeyC'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill()}if(e.code==='KeyX'){ED.exp=(ED.exp+1)%3;edFill()}
   if(e.code==='KeyM')setMus(!AU.musOn);
 }
-function edUndo(){const r=ED.hist.pop();if(!r){edMsg('Nothing to undo.');return}ED.rows=r;edRebuild();SFX.blip(.9)}
+function edPush(){ED.hist.push(ED.rows.slice());if(ED.hist.length>60)ED.hist.shift();ED.redoBak=ED.redo||[];ED.redo=[]}
+function edUndo(){const r=ED.hist.pop();if(!r){edMsg('Nothing to undo.');return}(ED.redo=ED.redo||[]).push(ED.rows.slice());ED.rows=r;edRebuild();SFX.blip(.9)}
+function edRedo(){const r=ED.redo&&ED.redo.pop();if(!r){edMsg('Nothing to redo.');return}ED.hist.push(ED.rows.slice());ED.rows=r;edRebuild();SFX.blip(1.1)}
 function drawEdOverlay(g){
   const key=map?map.key:'';const tile={'#':'#b7ab8c',o:'#060705','.':'#2d3326',S:'#2d3326'};
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=ED.rows[y][x];if(key[y*GW+x]===ch)continue;
@@ -108,13 +110,13 @@ document.addEventListener('click',e=>{const m=$('edMenu');if(!m.classList.contai
 const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;if(ED.tool!=='t'&&ED.tool!=='q')ED.tool='t';edFill();return}if(b.dataset.m==='spc'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()};$('edTools').addEventListener('click',edToolClick);$('edMods').addEventListener('click',edToolClick);
 cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('auxclick',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('mousedown',e=>{if(state==='edit'&&e.button===1)e.preventDefault()});
 $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
-$('edUndo').addEventListener('click',edUndo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
+$('edUndo').addEventListener('click',edUndo);$('edRedo').addEventListener('click',edRedo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
 $('edVm').addEventListener('click',()=>{ED.vm=ED.vm==='boats'?'tanks':'boats';edFill();edRebuild();edMsg(ED.vm==='boats'?'This level is for boats: it shows up when Boats is picked.':'This level is for tanks.','good')});
 $('edSize').addEventListener('click',()=>{// switch between a normal and a big arena: keeps what fits, centered
-  const old=ED.rows,ow=GW,oh=GH,big=GW<=32;ED.hist=[];setDims(big?40:32,big?22:18);const dx=(GW-ow)>>1,dy=(GH-oh)>>1;
+  const old=ED.rows,ow=GW,oh=GH,big=GW<=32;ED.hist=[];ED.redo=[];setDims(big?40:32,big?22:18);const dx=(GW-ow)>>1,dy=(GH-oh)>>1;
   const r=blankRows().map(row=>[...row]);for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const ox=x-dx,oy=y-dy;if(ox>0&&oy>0&&ox<ow-1&&oy<oh-1&&r[y][x]!=='S'){const ch=old[oy][ox];if(!(ch in SP_CH))r[y][x]=ch}}
   ED.rows=r.map(a=>a.join(''));resize();edFill();edRebuild();edMsg(big?'Big arena: room for 8 tanks, so it needs 8 spawns.':'Normal arena: 4 spawns, up to 4 tanks.','good')});
-$('edClear').addEventListener('click',()=>{ED.hist.push(ED.rows.slice());ED.rows=blankRows();edRebuild()});
+$('edClear').addEventListener('click',()=>{edPush();ED.rows=blankRows();edRebuild()});
 $('edName').addEventListener('input',e=>{ED.name=e.target.value.replace(/[^\w .'!?-]/g,'').slice(0,20);store.set('edDraft',{n:ED.name,rows:ED.rows})});
 $('edLoad').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(!v)return;
   if(v==='new')edLoadLevel({rows:blankRows()},'');else if(v[0]==='b'){const m=MAPS[+v.slice(1)];if(m)edLoadLevel(m,m.n+' copy')}else{const l=userLevels()[+v.slice(1)];if(l)edLoadLevel(l,l.n)}});
@@ -132,8 +134,8 @@ $('edCopy').addEventListener('click',async()=>{const t=levelCode();let ok=false;
   edMsg(ok?'Level code copied. Paste it in a message to share it, or press Ctrl+V in the editor to load one.':'Could not copy here, sorry. Try Download file.',ok?'good':'bad')});
 $('edImport').addEventListener('click',()=>$('edFile').click());
 $('edFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>20000){edMsg('That file is too big to be a level.','bad');return}
-  f.text().then(t=>{const l=parseLevel(t);if(!l){edMsg('That file isn\'t a WW0 level.','bad');return}ED.hist.push(ED.rows.slice());edLoadLevel(l,l.n);edMsg(`Opened "${l.n}". Save it to add it to your arenas.`,'good')})});
-addEventListener('paste',e=>{if(state!=='edit'||(e.target&&e.target.tagName==='INPUT'))return;const l=parseLevel(e.clipboardData&&e.clipboardData.getData('text'));if(!l)return;e.preventDefault();ED.hist.push(ED.rows.slice());edLoadLevel(l,l.n);edMsg(`Loaded "${l.n}" from the clipboard. Save it to add it to your arenas.`,'good')});
+  f.text().then(t=>{const l=parseLevel(t);if(!l){edMsg('That file isn\'t a WW0 level.','bad');return}edPush();edLoadLevel(l,l.n);edMsg(`Opened "${l.n}". Save it to add it to your arenas.`,'good')})});
+addEventListener('paste',e=>{if(state!=='edit'||(e.target&&e.target.tagName==='INPUT'))return;const l=parseLevel(e.clipboardData&&e.clipboardData.getData('text'));if(!l)return;e.preventDefault();edPush();edLoadLevel(l,l.n);edMsg(`Loaded "${l.n}" from the clipboard. Save it to add it to your arenas.`,'good')});
 $('edDel').addEventListener('click',()=>{const ls=userLevels();const i=ls.findIndex(l=>l.n===ED.name);if(i<0){edMsg(ls.length?'Pick one of your saved levels (★) in "Load a level" first, then press Delete level.':'You have no saved levels yet.','bad');return}
   if(!ED.delArm||performance.now()-ED.delArm>3000){ED.delArm=performance.now();$('edDel').textContent=`Delete "${ED.name}"?`;edMsg('Press again to delete it for good.','bad');return}
   ls.splice(i,1);store.set('levels',ls);{const gi=MAPS.length+i;if(mapIdx===gi)mapIdx=-1;else if(mapIdx>gi)mapIdx--}store.set('lvOff',(store.get('lvOff',[])||[]).filter(x=>x!=='u:'+ED.name));saveLobby();edMsg(`Deleted "${ED.name}". The level stays open here until you load another one.`);ED.name=ED.name+' copy';edFill()});
