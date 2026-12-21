@@ -44,7 +44,7 @@ function applySnap(g){
   }
   if(Array.isArray(g.sx)){const top=g.sx.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);if(NET.sxShown==null||top<NET.sxShown)NET.sxShown=top;else for(const e of g.sx)if(Array.isArray(e)&&(e[0]|0)>NET.sxShown&&(e[1]==='bump'||e[1]==='ram')){NET.sxShown=e[0]|0;SFX[e[1]](num(e[2],0,W),num(e[3],0,100)/100)}}
   {const aw=Array.isArray(g.aw)?g.aw:[];for(const t of tanks)t.away=aw.includes(t.slot)}
-  applyBlocks(g.bk);
+  applyBlocks(g.bk);flApply(g.fl);
   let dirty=newRound;
   for(const x of g.tk){if(!Array.isArray(x))continue;const t=tanks.find(q=>q.slot===x[0]);if(!t)continue;
     t.team=x[12]===0||x[12]===1?x[12]:-1;t.tag=String(x[9]||'').slice(0,20);t.desc=String(x[10]||'').slice(0,30);t.label=t.tag;t.isBot=/^(Easy|Normal|Hard|Insane|Brutal) /.test(t.desc);

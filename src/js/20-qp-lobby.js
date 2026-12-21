@@ -28,11 +28,9 @@ function qpRender(d){if(!d)return;const mk=NET.mode==='host'?['host']:myKeys();c
   const shown=QSET.filter(([k])=>k!=='ai'||d.need);
   const val=k=>k==='ai'?Math.max(0,LEVELS.indexOf(d.ai)):cur[k]|0;
   const open=QPV.open&&shown.find(x=>x[0]===QPV.open);
-  setHTML('qpRules',`<h3>Rules${lead.length>1?` <small>(a tie: ${lead.map(i=>esc(QP_PRE[i])).join(' or ')}, picked at random)</small>`:` <small>(${esc(QP_PRE[lead[0]])}${Object.keys(d.ok||{}).length?' + changes':''})</small>`}</h3>
-    <div class="qprules">${shown.map(([k,lab,vals])=>`<button data-qr="${k}" class="${QPV.open===k?'on':''}${k in (d.ok||{})?' ch':''}"><small>${esc(lab)}</small><b>${esc(vals()[val(k)]||'')}</b>${ask.has(k)?'<i title="Someone asked to change this">⏳</i>':''}</button>`).join('')}</div>
-    ${open?`<div class="qpopts"><span>${esc(open[1])}:</span>${open[2]().map((v,i)=>`<button data-qo="${i}" class="${i===val(open[0])?'on':''}"${i===val(open[0])?' disabled':''}>${esc(v)}</button>`).join('')}<button class="ghost" data-qo="x">Close</button></div><p class="sub" style="font-size:12px;margin:2px 0 0">Tap a choice to ask everyone. It changes unless more than half say no.</p>`:'<p class="sub" style="font-size:12px;margin:2px 0 0">Tap a rule to ask for a change.</p>'}`);
+  qgRender(Object.assign({},cur,{ai:Math.max(0,LEVELS.indexOf(d.ai))}),d);/* same rules box as the host's, see 27b */
   setHTML('qpReq',d.req.length?`<h3>Rule change questions</h3>`+d.req.map(([id,by,nm,lab,val,left,a,dn])=>{const mine=mk.includes(by),ans=QPV.ans.find(x=>x[0]===id);
-    return `<div class="qpreq"><span><b>${esc(cleanName(nm)||'Someone')}</b> wants <b>${esc(lab)}: ${esc(val)}</b></span>${mine?'<small style="color:var(--dim)">your request</small>':`<button class="${ans&&ans[1]===1?'go':'ghost'}" data-qy="${id}" data-y="1" style="margin:0">Accept</button><button class="${ans&&ans[1]===0?'go':'ghost'}" data-qy="${id}" data-y="0">Decline</button>`}<span class="tm">👍 ${a} · 👎 ${dn} · ${left}s</span></div>`}).join('')+'<p class="sub" style="font-size:12px;margin:0">No answer counts as yes.</p>':'');
+    return `<div class="qpreq"><span><b>${esc(cleanName(nm)||'Someone')}</b> wants <b>${esc(lab)}${val?': '+esc(val):''}</b></span>${mine?'<small style="color:var(--dim)">your request</small>':`<button class="${ans&&ans[1]===1?'go':'ghost'}" data-qy="${id}" data-y="1" style="margin:0">Accept</button><button class="${ans&&ans[1]===0?'go':'ghost'}" data-qy="${id}" data-y="0">Decline</button>`}<span class="tm">👍 ${a} · 👎 ${dn} · ${left}s</span></div>`}).join('')+'<p class="sub" style="font-size:12px;margin:0">No answer counts as yes.</p>':'');
   const rd=NET.mode==='guest'?!!NET.ready:QPV.rd;$('qpReady').textContent=rd?'Ready ✓':"I'm ready";$('qpReady').classList.toggle('go',rd);$('qpReady').classList.toggle('ghost',!rd);
   $('qpNote').textContent=NET.mode==='host'?(QP.listed===false?'Others can\'t find this lobby right now (the lobby list said no). ':'')+'You\'re hosting this lobby (you have no extra powers). Keep this tab open.':'Chat in quick play uses the quick messages only.'}
 function qpSendRender(){if(NET.mode==='host')qpRender(qpData());else{NET.sendT=0;if(NET.lastLb&&NET.lastLb.qp)qpRender(NET.lastLb.qp)}}
@@ -51,7 +49,7 @@ $('qp').addEventListener('change',e=>{if(e.target.id!=='qpPf')return;const v=e.t
   else{const h=slotCfg.findIndex(isLocalPlayer);if(h>=0){if(v){pfLoad(h,v);const s2=slotCfg.find(isLocalPlayer);if(s2&&s2.name)store.set('myName',s2.name)}else{slotCfg[h].pf=null;saveLobby()}}}
   qpSendRender()});
 // a profile's favorite color: ask for it right away
-function guestAskFav(){const p=pfById(store.get('gPf',''));if(p&&p.col>=0&&p.col!==NET.mySlot&&NET.mySlot>=0)NET.cq=[(NET.cq?NET.cq[0]:0)+1,p.col,1]}
+function guestAskFav(){const p=pfById(store.get('gPf',''));if(p&&p.col>=0&&p.col!==NET.mySlot&&NET.mySlot>=0)NET.cq=[cqSeq(),p.col,1]}
 $('qpReady').addEventListener('click',()=>{if(NET.mode==='guest'){NET.ready=!NET.ready;NET.sendT=0;renderReady()}else QPV.rd=!QPV.rd;SFX.blip(1.2);qpSendRender()});
 $('qpLeaveB').addEventListener('click',()=>{if(QP.busy)return;if(NET.mode)qpLeave();else{$('qp').classList.add('hide');$('menu').classList.remove('hide')}});
 $('qpStay').addEventListener('click',()=>$('qpEsc').classList.add('hide'));$('qpQuit').addEventListener('click',qpLeave);

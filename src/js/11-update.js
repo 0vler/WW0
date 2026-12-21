@@ -78,7 +78,7 @@ function treadFx(t,moved){if(vk(t).wake){wakeFx(t,moved);return}
 function shellBlock(s,c){const used=!!(map.bf[c]&B_CORK)||(s.b===0&&s.age*Math.hypot(s.vx,s.vy)<30);
   if(s.hitC!==c||s.age-s.hitAge>.06){s.hitC=c;s.hitAge=s.age;hitBlock(c,s)}return used}
 function updateShells(dt){
-  const SUB=3,sd=dt/SUB;coolHeat(dt);updateFuses(dt);
+  const SUB=3,sd=dt/SUB;coolHeat(dt);updateFuses(dt);updateFloat(dt);
   for(const s of shells){
     let dead=false;s.age+=dt;addHeat(s);
     s.trail.push({x:s.x,y:s.y});if(s.trail.length>7)s.trail.shift();

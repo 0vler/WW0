@@ -50,8 +50,8 @@ function capEnds(t){const c=vk(t).cap,ca=Math.cos(t.ang),sa=Math.sin(t.ang);retu
 function segPt(ax,ay,bx,by,x,y){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,k=L?clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1):0;return [ax+dx*k,ay+dy*k]}
 function bodyD2(t,x,y){if(!vk(t).cap){const dx=t.x-x,dy=t.y-y;return dx*dx+dy*dy}const e=capEnds(t),q=segPt(e[0],e[1],e[2],e[3],x,y);return (q[0]-x)**2+(q[1]-y)**2}
 // push a body out of walls; a capsule is pushed at its stern, middle and bow
-function pushBody(t,r){const c=vk(t).cap;if(!c){pushOut(t,r);return}const ca=Math.cos(t.ang),sa=Math.sin(t.ang);
-  for(const k of [c[1],c[1]/2,0,c[0]/2,c[0]]){const p={x:t.x+ca*k,y:t.y+sa*k,vx:t.vx,vy:t.vy};pushOut(p,r);t.x+=p.x-(t.x+ca*k);t.y+=p.y-(t.y+sa*k);t.vx=p.vx;t.vy=p.vy}}
+function pushBody(t,r){const c=vk(t).cap;if(!c){pushOut(t,r);return}const ca=Math.cos(t.ang),sa=Math.sin(t.ang);FL_PUSH=flOn()?t:null;/* boats nudge floating crates */
+  try{for(const k of [c[1],c[1]/2,0,c[0]/2,c[0]]){const p={x:t.x+ca*k,y:t.y+sa*k,vx:t.vx,vy:t.vy};pushOut(p,r);t.x+=p.x-(t.x+ca*k);t.y+=p.y-(t.y+sa*k);t.vx=p.vx;t.vy=p.vy}}finally{FL_PUSH=null}}
 // closest points of two bodies: gap (negative = overlap), normal from o to t, contact point
 function bodyGap(t,o){const rt=vk(t).radius(),ro=vk(o).radius();
   const A=vk(t).cap?capEnds(t):[t.x,t.y,t.x,t.y],B=vk(o).cap?capEnds(o):[o.x,o.y,o.x,o.y];let best=null;

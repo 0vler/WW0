@@ -32,7 +32,7 @@ function bfsField(start,danger){
 }
 function pathTo(field,goal){
   if(goal<0||field[goal]<0)return null;const path=[];let k=goal,n=0;
-  while(field[k]>0&&n++<NC){path.push(navPt(k));k=field.prev[k];if(k<0)break}
+  while(field[k]>0&&n++<NC){path.push(navPt(k));const pk=field.prev[k];if(pk<0)break;const e=map.edge&&map.edge.get(k<pk?k*NC+pk:pk*NC+k);if(e&&e!==true)path.push(e);/* L-shaped step: add its corner */k=pk}
   return path.reverse();
 }
 function predict(f,ox,oy,lead){
@@ -152,9 +152,16 @@ function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   if(known.length){B.srchT=0;return botThink0(t,known)}B.srchT=(B.srchT||0)+DT;
   // nobody in sight: wander toward a rough guess of where someone is (like hearing them), without shooting
   const real=tanks.filter(o=>o.alive&&isFoe(t,o));if(!real.length)return botThink0(t,null);
-  if(!B.decoy||now>B.decoyT||Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<90){const f=pick(real),cx=(f.x/CELL)|0,cy=(f.y/CELL)|0,opts=[];
-    const rr=B.srchT>15?4:9;/* searching a long time: the guesses get closer */for(let y=cy-rr;y<=cy+rr;y++)for(let x=cx-rr;x<=cx+rr;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
-    const c=opts.length?pick(opts):cellOf(f.x,f.y);B.decoy={x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,vx:0,vy:0,hp:1,alive:true,human:false,team:-1,decoy:true};B.decoyT=now+rnd(3,6)}
+  const mk=c=>({x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,vx:0,vy:0,hp:1,alive:true,human:false,team:-1,decoy:true}),free=c=>map.grid[c]===0||(map.grid[c]===T_BLOCK&&!(map.bf[c]&(B_HOLE|B_EXP)));
+  /* heard an explosion (not far, not one I'm already heading to): go and look there */
+  for(const e of BOOMS){if(now-e.t>.6||e.t<=(B.boomHeard||-9))continue;B.boomHeard=e.t;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d<120||d>1100)continue;
+    if(Math.random()<.35+.6*(1-B.S.react)){B.decoy=mk(cellOf(e.x,e.y));B.decoyT=now+rnd(5,8);B.dir=Math.atan2(e.y-t.y,e.x-t.x);break}}
+  if(!B.decoy||now>B.decoyT||Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<90||(Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<300&&los(t.x,t.y,B.decoy.x,B.decoy.y,0))){/* got there, or can see the spot and nobody's there: guess again */
+    /* keep hunting the same foe, and keep going roughly the same way: switching every few seconds made bots drive back and forth */
+    if(!B.dfoe||!B.dfoe.alive||!real.includes(B.dfoe)||Math.random()<.15)B.dfoe=pick(real);const f=B.dfoe,cx=(f.x/CELL)|0,cy=(f.y/CELL)|0,opts=[],fwd=[];
+    const rr=B.srchT>15?4:9;/* searching a long time: the guesses get closer */for(let y=cy-rr;y<=cy+rr;y++)for(let x=cx-rr;x<=cx+rr;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;const c=y*GW+x;if(!free(c))continue;opts.push(c);
+      if(B.dir!=null&&Math.hypot(x*CELL+25-t.x,y*CELL+25-t.y)>150&&Math.cos(angDiff(Math.atan2(y*CELL+25-t.y,x*CELL+25-t.x),B.dir))>.3)fwd.push(c)}
+    const c=fwd.length?pick(fwd):opts.length?pick(opts):cellOf(f.x,f.y);B.decoy=mk(c);B.decoyT=now+rnd(7,11);B.dir=Math.atan2(B.decoy.y-t.y,B.decoy.x-t.x)}
   B.hear=B.srchT>8?real.reduce((a,o)=>Math.hypot(o.x-t.x,o.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?o:a):null;/* long search: a rough sense of where they are, to break toward */
   const I=botThink0(t,[B.decoy]);B.hear=null;
   if((B.breach>=0&&map.grid[B.breach]===T_BLOCK)||(B.chip>=0&&map.grid[B.chip]===T_BLOCK)){B.decoyT=Math.max(B.decoyT,now+1.5);return I}/* a crate is in the way of the search: shoot it open (keep this route until it's gone) */
@@ -253,6 +260,7 @@ function botThink0(t,FO){
         if(danger)s+=danger[c]*.5;// don't park in a firing lane either
         s+=Math.random()*.8;
         if(s<bs){bs=s;best=c}}
+      if(f.decoy&&field[fc]>=0&&Math.hypot(f.x-t.x,f.y-t.y)>CELL*3)best=fc;/* searching (Dark/Blind): go to the guessed spot itself, breaking crates on the way, instead of the nicest spot near me (in a crate maze that meant never leaving) */
       B.goal=best;B.path=pathTo(field,best);
     }
     if(B.path&&B.path.length){
@@ -260,6 +268,8 @@ function botThink0(t,FO){
       const wp=B.path[0];const dx=wp.x-t.x,dy=wp.y-t.y,d=Math.hypot(dx,dy);if(d<18&&B.path.length>1)B.path.shift();
       if(d>8){mx=dx/d;my=dy/d}
       const wc=cellOf(wp.x,wp.y);B.breach=map.grid[wc]===T_BLOCK?wc:-1;
+      if(B.breach<0&&d<90){/* a crate my body would scrape on the way (two crates side by side, a gap that sits on the line between them): break that one too */let bd=1e9;
+        map.brects.forEach((r,i)=>{if(!segRect(t.x,t.y,wp.x,wp.y,r,TUNE.radius-3))return;const c=map.blocks[i];if(map.bf[c]&(B_HOLE|B_EXP))return;const e=Math.hypot(r.x+25-t.x,r.y+25-t.y);if(e<bd){bd=e;B.breach=c}})}
       if(B.breach>=0&&d<64){mx*=.1;my*=.1}// wait in front of the crate and shoot it open
     }
     if(B.mode==='cover'&&ready&&B.modeT<=0){B.mode='hunt';B.goal=-1}// reloaded: peek out again

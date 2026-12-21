@@ -170,7 +170,9 @@ function renderAsks(){const el=$('askBox');if(!el)return;const L=(NET.asks||[]).
   setHTML('askBox',L.map(a=>`<div style="--cc:${COLORS[a.from].c}"><span><span style="color:${COLORS[a.from].c}">${esc(a.who)}</span> wants your color, <span style="color:${COLORS[a.to].c}">${COLORS[a.to].n}</span></span><button class="go" data-ask="${a.id}" data-y="1" style="margin:0">Give it (take ${COLORS[a.from].n})</button><button class="ghost" data-ask="${a.id}" data-y="0">Keep</button></div>`).join(''))}
 $('askBox').addEventListener('click',e=>{const b=e.target.closest('button[data-ask]');if(!b)return;askAnswer(+b.dataset.ask,b.dataset.y==='1','local')});
 // guest side: tap a color to ask for it; answer questions from the host
-function guestAsk(i){if(NET.mySlot<0||i===NET.mySlot)return;NET.cq=[(NET.cq?NET.cq[0]:0)+1,i];NET.cqSlot=i;SFX.blip(1.2);NET.lbSig='';renderGuest(NET.lastLb)}
+/* request numbers keep growing across page reloads: the host remembers the last one it saw from you, so starting again at 1 after a reload got ignored */
+const cqSeq=()=>Math.max((NET.cq?NET.cq[0]:0)+1,(Date.now()/1000|0)-1.7e9);
+function guestAsk(i){if(NET.mySlot<0||i===NET.mySlot)return;NET.cq=[cqSeq(),i];NET.cqSlot=i;SFX.blip(1.2);NET.lbSig='';renderGuest(NET.lastLb)}
 function renderGuestAsk(lb){const el=$('gAsk');if(!el)return;const mk=myKeys();const L=lb&&Array.isArray(lb.ask)?lb.ask.filter(a=>Array.isArray(a)&&mk.includes(a[3])&&COLORS[a[1]]&&COLORS[a[2]]&&!(NET.cyDone||new Set()).has(a[0])):[];
   el.classList.toggle('hide',!L.length);
   setHTML('gAsk',L.map(a=>`<div style="--cc:${COLORS[a[1]].c}"><span><span style="color:${COLORS[a[1]].c}">${esc(cleanName(a[4])||COLORS[a[1]].n)}</span> wants your color, <span style="color:${COLORS[a[2]].c}">${COLORS[a[2]].n}</span></span><button class="go" data-ask="${a[0]|0}" data-y="1" style="margin:0">Give it (take ${COLORS[a[1]].n})</button><button class="ghost" data-ask="${a[0]|0}" data-y="0">Keep</button></div>`).join(''))}
