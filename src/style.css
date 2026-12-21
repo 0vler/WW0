@@ -326,9 +326,11 @@ body:not(.rs-sep) .rmix [data-vm],body:not(.rs-sep) .rmix .rsep{display:none}.rm
 .rmix button.on{color:var(--ink);border-color:var(--acc);background:#2a2e1d}.rmix button[data-vm="boats"].on{border-color:#5fd0e0;background:#16323a}
 .vmodes button svg{overflow:visible}
 .vmodes svg g,.vmodes svg rect,.vmodes svg ellipse{transform-box:fill-box}
-.vmodes .gnd,.vmodes .wav,.vmodes .wnd,.vmodes .wake{opacity:0;transition:opacity .35s}
+.vmodes .gnd,.vmodes .wav,.vmodes .wnd,.vmodes .wake,.vmodes .tmk,.vmodes .foam{opacity:0;transition:opacity .45s}
 .vmodes .on .gnd,.vmodes .anim .gnd{opacity:.28}.vmodes .on .wav,.vmodes .anim .wav,.vmodes .on .wnd,.vmodes .anim .wnd{opacity:.35}
-.vmodes .on .wake,.vmodes .anim .wake{opacity:.45}.vmodes .on .tmk,.vmodes .anim .tmk{opacity:.1}
+.vmodes .on .wake,.vmodes .anim .wake{opacity:.45}.vmodes .on .tmk,.vmodes .anim .tmk{opacity:.35}.vmodes .on .foam,.vmodes .anim .foam{opacity:.55}
+.vmodes .on .tmv,.vmodes .anim .tmv{animation:vScroll24 .55s linear infinite}.vmodes .on .fmv,.vmodes .anim .fmv{animation:vScroll7 .33s linear infinite}
+@keyframes vScroll7{to{transform:translateX(-7px)}}
 .vmodes .on .gnd,.vmodes .anim .gnd{animation:vScroll24 .55s linear infinite}
 .vmodes .on .trd,.vmodes .anim .trd{animation:vTrd .55s linear infinite}
 .vmodes .on .rumble,.vmodes .anim .rumble{animation:vRumble .12s steps(2) infinite}
@@ -337,7 +339,7 @@ body:not(.rs-sep) .rmix [data-vm],body:not(.rs-sep) .rmix .rsep{display:none}.rm
 .vmodes .on .wnd,.vmodes .anim .wnd{animation:vScroll40 .32s linear infinite}
 .vmodes .on .sway,.vmodes .anim .sway{animation:vSway 1.4s ease-in-out infinite;transform-origin:50% 50%}
 .vmodes .on .prop,.vmodes .anim .prop{animation:vProp .07s linear infinite;transform-origin:50% 50%}
-.vmodes .pdisc{transition:opacity .3s}.vmodes .on .pdisc,.vmodes .anim .pdisc{opacity:.3}
+.vmodes .pdisc{transition:opacity .45s}.vmodes .on .pdisc,.vmodes .anim .pdisc{opacity:.3}
 @keyframes vScroll24{to{transform:translateX(-24px)}}@keyframes vScroll28{to{transform:translateX(-28px)}}@keyframes vScroll40{to{transform:translateX(-40px)}}
 @keyframes vTrd{to{transform:translateX(-24px)}}
 @keyframes vRumble{0%{transform:translateY(0)}100%{transform:translateY(.35px)}}
