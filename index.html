@@ -364,6 +364,19 @@ body:not(.rs-sep) .rmix [data-vm],body:not(.rs-sep) .rmix .rsep{display:none}.rm
 #codeAsk span{color:var(--dim)}#codeAsk div{display:flex;gap:8px}#codeAsk button{height:34px;padding:0 14px}#codeAsk.hide{display:none}
 
 body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb #hint{bottom:auto;top:calc(var(--vy,0px) + 8px * var(--k,1))}
+/* join screen: the host's rules box for guests */
+.grules{margin-top:12px;text-align:left}.grhead{display:flex;align-items:baseline;gap:10px;padding:12px 16px 8px;flex-wrap:wrap}.grhead b{font-size:17px}.grhead small{color:var(--dim);font-size:12px}
+.grveh{display:flex;gap:6px;align-items:center;padding:0 12px 8px;flex-wrap:wrap}.grveh span{font-size:13px;color:var(--dim);margin-right:4px}.grveh i{font-style:normal;font-weight:700}
+.grveh button{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:16px;background:#2a3121;font-weight:700;color:var(--dim)}.grveh button.on{color:var(--ink);border-color:var(--acc);background:#3d3420}.grveh button.req{border-color:#ffd23a;box-shadow:0 0 0 1px #ffd23a inset;color:#ffd23a}
+.grules .opt.req{border-color:#ffd23a;box-shadow:0 0 0 1px #ffd23a inset}.grules .opt.req span{color:#ffe27a}
+.grules .opt .was{grid-column:1/-1;text-align:center;color:#ffd23a;font-size:12px;font-weight:700;padding-bottom:2px}
+.grules .opt.ro{grid-template-columns:1fr}.grules .opt.ro span{padding:9px 4px;color:var(--dim)}
+.grbar{display:flex;gap:8px;align-items:center;justify-content:center;padding:0 12px 12px;flex-wrap:wrap}.grbar button{height:38px;padding:0 16px}
+#reqPop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:400;width:min(92vw,420px);background:rgba(14,16,11,.97);border:2px solid #ffd23a;border-radius:14px;padding:12px 16px 16px;box-shadow:0 14px 40px rgba(0,0,0,.7);color:var(--ink);overflow:hidden;animation:rqin .25s ease-out}@keyframes rqin{from{opacity:0;transform:translate(-50%,-10px)}}
+#reqPop.hide{display:none}#reqPop ul{margin:8px 0 10px;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}#reqPop li span{color:var(--dim);margin-right:4px}#reqPop li b{color:#ffe27a}
+#reqPop div{display:flex;gap:8px}#reqPop button{flex:1;height:38px}#reqPop .tbar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffd23a;transform-origin:left;animation:rqbar linear forwards}
+@keyframes rqbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.grules .rgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.grules .opt{grid-template-columns:34px minmax(60px,1fr) 34px}.grules .opt button{height:34px}
 </style>
 </head>
 <body>
@@ -3618,6 +3631,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.72','Dec 21','Request changes',['Joining someone: you get the host\'s own Game rules box, with the same tabs','Change any setting (or the vehicle) and press Request change: changed settings get a yellow outline and show what they are now','The host gets a pop-up on top of everything with Accept or Decline, and 20 seconds to answer']],
 ['0.71','Dec 20','Fix batch',['Vision renamed: Dark (you see your view cone and a faint map) and Blind (only what your view lands on right now)','Kicking: only the connection you pick is removed (a leftover copy of a friend no longer takes the real one with it), and the host can change the game code right after so they can\'t come back. Everyone else follows to the new code','A friend who lost connection: their held tank is faded and safe until they\'re back','Dark/Blind: names under the countdown stay in clean bubbles through the 3-2-1, also after a pause; only explosions show through the dark','Bots: a sliver through a narrow gap isn\'t always noticed (better bots notice more), they mind the blast of their own explosive shells, spam rapid fire, and no longer try gaps too narrow for a tank','Level editor: half and slant blocks that leave too small a gap count as a wall','Big shells hit crates twice as hard. New crate icon in the kill feed','Computers: names and scores sit along the bottom','Gallery: you can\'t like your own level','Guests hear boat bumps and rams']],
 ['0.70','Dec 20','Card trails',['Vehicle cards: the boat leaves a foam trail and the tank leaves track marks, both fading out behind them','Every moving detail on the cards fades in and out smoothly']],
 ['0.69','Dec 20','Redo',['Level editor: new Redo button (Ctrl+Y or Ctrl+Shift+Z)','Vehicle cards: the picked card keeps its animation going; the moving ground, waves and wind only show while it moves','Calmer tank ground on its card, with faint track marks']],
@@ -4081,7 +4095,7 @@ async function hostGame(forceCode){
   const hc=forceCode?null:store.get('hostCode',null);let code=forceCode||(hc&&/^ww0-[a-z0-9]{4}$/.test(hc.c)&&Date.now()-hc.t<1800000?hc.c:fresh());
   let room;try{room=await NET.lobby.join(code,'host')}catch(e){if(hc&&code===hc.c){code=fresh();try{room=await NET.lobby.join(code,'host')}catch(e2){netErr(e2);return}}else{if(!forceCode)netErr(e);return}}
   if(!forceCode)store.set('hostCode',{c:code,t:Date.now()});
-  NET.room=room;NET.mode='host';NET.code=code;NET.nc=null;NET.kicked.clear();NET.kickP=new Map();NET.kickSpare=new Set();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
+  NET.room=room;NET.mode='host';NET.code=code;NET.nc=null;NET.rqs=[];NET.rqa=[];NET.kicked.clear();NET.kickP=new Map();NET.kickSpare=new Set();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
   NET.unsub.push(room.onPeers(()=>hostPeers(),e=>netErr(e)));
   {let n=0;const iv=setInterval(()=>{if(NET.mode!=='host')return;hostPeers();if(++n%30===0)store.set('hostCode',{c:NET.code,t:Date.now()})},1000);NET.unsub.push(()=>clearInterval(iv))}
   hostSend(performance.now(),true);renderOnline();
@@ -4116,6 +4130,7 @@ function liveGuests(){refreshKeys();const now=Date.now(),seen=NET.seenAt||(NET.s
     if(typeof P.pr==='number'){const first=!NET.prSeen.has(k),q=P.pr|0;if(!first&&q>NET.prSeen.get(k))pauseReq(k);NET.prSeen.set(k,q)}
     if(typeof P.ur==='number'){const sk='u'+k,first=!NET.prSeen.has(sk),q=P.ur|0;if(!first&&q>NET.prSeen.get(sk)&&state==='paused'&&NET.pausedByKey===k){notice(`${gName(k)} resumed the game`);pause(false)}NET.prSeen.set(sk,q)}
     if(Array.isArray(P.cq)&&state==='menu'){const sk='c'+k,q=P.cq[0]|0;if(q>(NET.prSeen.get(sk)||0)){const from=slotCfg.findIndex(s=>s.c==='Online'&&s.peer===k),to=P.cq[1]|0;if(from>=0&&to>=0&&to<MAXP&&to!==from){if(P.cq[2]===1){if(slotCfg[to]&&!isRealC(slotCfg[to].c))swapSlots(from,to)}else colorAsk(from,to,gName(k))}}NET.prSeen.set(sk,q)}
+    if(Array.isArray(P.rq)){const sk='q'+k,q=P.rq[0]|0;if(q>(NET.prSeen.get(sk)||0)){NET.prSeen.set(sk,q);hostReq(k,P.rq)}}
     if(Array.isArray(P.cy)){const sk='y'+k,id=P.cy[0]|0;if(NET.prSeen.get(sk)!==id){NET.prSeen.set(sk,id);askAnswer(id,P.cy[1]===1,k)}}
     qpGuestPres(k,P);
     if(old&&!old.rd&&P.rd===1&&state==='menu')notice(`${gName(k)} is ready`,slotOfKey(k))}
@@ -4221,7 +4236,7 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={nc:NET.nc,pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={ri:rulesNow(),rqa:NET.rqa&&NET.rqa.length?NET.rqa:undefined,nc:NET.nc,pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     sx:NET.sx&&NET.sx.length?NET.sx:undefined,aw:tanks.filter(t=>t.away).map(t=>t.slot),tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
@@ -4238,7 +4253,7 @@ async function joinGame(raw){
   let room;try{room=await NET.lobby.join(code,'guest')}catch(e){netErr(e);return}
   store.set('lastGame',{c:code,t:Date.now()});try{history.replaceState(null,'','#'+code)}catch(_){}NET.hostGone=0;NET.ready=false;
   NET.cqAuto=true;NET.gAcc=null;NET.slowShown=false;
-  NET.room=room;NET.mode='guest';NET.code=code;NET.joinedAt=performance.now();NET.hostPeer=null;NET.snaps=[];NET.prev=null;NET.lbSig='';
+  NET.room=room;NET.mode='guest';NET.code=code;NET.rq=null;GR.E={};GR.sent=0;GR.built=false;GR.lb=null;NET.joinedAt=performance.now();NET.hostPeer=null;NET.snaps=[];NET.prev=null;NET.lbSig='';
   $('err').textContent='';guestToWait();$('gStatus').textContent='Looking for the host…';
   NET.unsub.push(room.onPeers(()=>guestPeersChange(),e=>netErr(e)));
   {const iv=setInterval(guestWatch,500);NET.unsub.push(()=>clearInterval(iv))}
@@ -4281,6 +4296,7 @@ function guestPeersChange(){
   // removed? only if the host kicked THIS connection. Kicked by id while that kicked connection is still here = a second copy of me was removed, not me
   if(lb&&Array.isArray(lb.kp)&&lb.kp.some(e=>Array.isArray(e)&&(e[1]?e[1]===NET.myPeer||(e[0]==='g:'+NET.gid&&!(Array.isArray(e[2])&&e[2].includes(NET.myPeer))):mk.includes(e[0])))){forgetGame();leaveGame('The host removed you from this game.');return}
   if(lb&&Array.isArray(lb.nc)&&typeof lb.nc[1]==='string'&&/^ww0-[a-z0-9]{4}$/.test(lb.nc[1])&&lb.nc[1]!==NET.code&&NET.room.retarget&&!NET.qp){NET.code=lb.nc[1];store.set('lastGame',{c:NET.code,t:Date.now()});try{history.replaceState(null,'','#'+NET.code)}catch(_){}NET.room.retarget(NET.code);renderOnline()}
+  if(lb)grAnswer(lb);
   if(lb&&Array.isArray(lb.ch)){const top=lb.ch.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
     if(NET.chShown<0)NET.chShown=top;else for(const e of lb.ch)if(Array.isArray(e)&&(e[0]|0)>NET.chShown){NET.chShown=e[0]|0;const mine=(NET.chMine||0)>0&&cleanName(e[1])===cleanName(myChatName());if(mine)NET.chMine--;else showChat(cleanName(e[1])||'Friend',e[2]|0,cleanChat(e[3]))}}
   if(lb&&lb.mg&&typeof lb.mg==='object')NET.gen=Math.max(NET.gen|0,lb.mg.g|0);
@@ -4310,7 +4326,7 @@ function renderGuest(lb){
   if(NET.cqAuto&&mine>=0){NET.cqAuto=false;const pp=pfById(store.get('gPf',''));if(pp&&pp.col>=0&&pp.col!==mine)NET.cq=[(NET.cq?NET.cq[0]:0)+1,pp.col,1]}
   $('gStatus').innerHTML=mine>=0?`Connected. You are <span style="color:${COLORS[mine].c}">${COLORS[mine].n}</span>. Tap another color below to ask for it. Waiting for the host to start…`:'Connected. All 8 tanks are taken, so you are watching. You will get a tank when a slot opens.';
   setHTML('gSlots',lb.sl.slice(0,MAXP).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const tmn=lb.tms===1&&TEAM_C[c[3]]?' · '+TEAM_C[c[3]].n:'';const lab0=c[0]==='Online'?(myKeys().includes(c[1])?'You':nm||'Online friend')+' · online'+(c[4]?' · '+String(c[4]).slice(0,12):''):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');const lab=c[0]==='Off'?lab0:lab0+tmn;const can=mine>=0&&i!==mine;const real=c[0]==='Online'||(c[0]!=='Off'&&!/^Bot/.test(String(c[0])));return `<div style="color:${COLORS[i].c}" class="${can?'ask':''}${NET.cqSlot===i&&can?' asked':''}"${can?` data-c="${i}" title="${real?'Ask for this color':'Take this color'}"`:''}><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}${can?(NET.cqSlot===i?' · asked':real?' · tap to ask':' · tap to take'):''}</small></div>`}).join('')+
-'');setHTML('gRules',rulesHTML(lb));
+'');grRender(lb);
 }
 function setHTML(id,h){const el=$(id);if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
 function rulesHTML(lb){if(!lb)return '';const r=[['Vehicles',Array.isArray(lb.mx)?'Random every round':lb.vm===1?'Boats':'Tanks'],...(lb.vm===1?[['Ramming',(RAMS[lb.rm|0]||RAMS[1]).n],['Waves',(WAVES[lb.wv|0]||WAVES[1]).n],['Gun speed',(GUNS[lb.gn|0]||GUNS[1]).n]]:[]),['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
@@ -4374,6 +4390,68 @@ function netHealth(){const bad=new Set();let msg='';
 function netWarnTick(){const el=$('netWarn');if(!el)return;const on=NET.mode&&(INGAME.includes(state)||state==='paused'||state==='rwait'||state==='gwait');const m=on?netHealth():'';
   if(!on)NET.bad=new Set();el.textContent=m?'📶 '+m:'';el.classList.toggle('hide',!m)}
 setInterval(netWarnTick,500);
+// ---- join screen: guests see the host's own rules box (same tabs and layout) and can ask for changes. The host gets a pop-up to accept or decline ----
+const GR_OPTS={mode:['modeIdx',()=>MODES.map(x=>x.n)],ff:['ffIdx',()=>ONOFF.map(x=>x.n)],wins:['winIdx',()=>WINS.map(String)],hp:['hpIdx',()=>HPS.map(x=>x.n)],spd:['spdIdx',()=>SPEEDS.map(x=>x.n)],aim:['aimIdx',()=>AIMS.map(x=>x.n)],bnc:['bncIdx',()=>BOUNCES.map(String)],self:['selfIdx',()=>ONOFF.map(x=>x.n)],
+  ram:['ramIdx',()=>RAMS.map(x=>x.n)],wave:['waveIdx',()=>WAVES.map(x=>x.n)],gun:['gunIdx',()=>GUNS.map(x=>x.n)],pu:['puIdx',()=>PU_RATES.map(x=>x.n)],mys:['mysIdx',()=>ONOFF2.slice()],pum:['pumIdx',()=>PUMODES.map(x=>x.n)],blast:['blastIdx',()=>BLASTS.map(x=>x.n)],chain:['chainIdx',()=>CHAINS.map(x=>x.n)],vis:['visIdx',()=>VISM.map(x=>x.n)],big:['bigIdx',()=>BIGRND.map(x=>x.n)]};
+const GR_KEY=Object.fromEntries(Object.entries(GR_OPTS).map(([o,[k,L]])=>[k,[o,L]]));// rule key -> [option, labels]
+const GR_NAME={modeIdx:'Mode',ffIdx:'Friendly fire',winIdx:'First to',hpIdx:'Health',spdIdx:'Speed',aimIdx:'Aiming',bncIdx:'Ricochets',selfIdx:'Self-hits',ramIdx:'Ramming',waveIdx:'Waves',gunIdx:'Gun speed',puIdx:'Power ups',mysIdx:'Mystery power ups',pumIdx:'Power up spots',blastIdx:'Crate blast size',chainIdx:'Crate chain reach',visIdx:'Vision',bigIdx:'Random arena',vm:'Vehicles'};
+const VM_N={tanks:'Tanks',boats:'Boats'};
+const GR={E:{},rt:'m',seq:0,sent:0,built:false,lb:null};
+function grLabel(k,i,vm){if(k==='vm')return VM_N[i]||'Tanks';const g=GR_KEY[k];if(!g)return '';const L=g[1]();const s=L[i]!=null?String(L[i]):'';if(k==='hpIdx'&&vm==='boats'&&HPS[i]&&HPS[i].v>1)return Math.ceil(HPS[i].v*1.5)+' hits';return s}
+function grBuild(){const el=$('gRules');if(!el)return;
+  const strip=h=>h.replace(/\sid="[^"]*"/g,'');
+  const tabs=strip($('rTabs').innerHTML);
+  const opts=[...$('rGrid').querySelectorAll(':scope>.opt')].map(o=>{const b=o.querySelector('button[data-o]'),k=b?b.dataset.o:'';const lab=o.querySelector('label').textContent;
+    if(GR_OPTS[k])return `<div class="${o.className}" data-c="${o.dataset.c}" data-go="${k}"><label>${esc(lab)}</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`;
+    if(k==='map'||k==='pz')return `<div class="opt ro" data-c="${o.dataset.c}" data-ro="${k}"><label>${esc(lab)}</label><span></span></div>`;return ''}).join('');
+  el.className='grules rulesBox';
+  el.innerHTML=`<div class="grhead"><b>Game rules</b><small>Change something to ask the host for it</small></div>
+    <div class="grveh"><span>Vehicles</span><button data-gv="tanks">Tanks</button><button data-gv="boats">Boats</button><i class="grrnd hide">Random every round</i></div>
+    <div class="rtabs">${tabs}</div><div class="rgrid">${opts}</div>
+    <div class="grbar"><button class="ghost hide" data-ga="undo">Undo</button><button class="go" data-ga="send" disabled>Request change</button><span class="grst"></span></div>`;
+  el.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;initAudio();
+    if(t.dataset.rt){GR.rt=t.dataset.rt;grRender();return}
+    const H=GR.lb&&GR.lb.ri;if(!H)return;
+    if(t.dataset.gd){const o=t.closest('[data-go]').dataset.go,[k,L]=GR_OPTS[o],n=L().length,cur=k in GR.E?GR.E[k]:H[k]|0,v=(cur+(+t.dataset.gd)+n)%n;if(v===(H[k]|0))delete GR.E[k];else GR.E[k]=v;SFX.blip(1.1);grRender();return}
+    if(t.dataset.gv){const hv=GR.lb.vm===1?'boats':'tanks';if(t.dataset.gv===hv)delete GR.E.vm;else GR.E.vm=t.dataset.gv;SFX.blip(1.1);grRender();return}
+    if(t.dataset.ga==='undo'){GR.E={};grRender();return}
+    if(t.dataset.ga==='send'&&Object.keys(GR.E).length){GR.seq=Math.max(GR.seq,NET.rq?NET.rq[0]|0:0)+1;NET.rq=[GR.seq,Object.assign({},GR.E)];GR.sent=GR.seq;GR.sentT=performance.now();SFX.blip(1.4);grRender();setTimeout(()=>{if(GR.sent===NET.rq[0]){GR.sent=0;grRender()}},26500)}};
+  GR.built=true}
+function grRender(lb){if(lb)GR.lb=lb;lb=GR.lb;const el=$('gRules');if(!el||!lb)return;
+  if(!lb.ri||typeof lb.ri!=='object'){GR.built=false;el.className='rules';setHTML('gRules',rulesHTML(lb));return}// an older host: plain list
+  if(!GR.built||!el.querySelector('.grbar')){el._h=null;grBuild()}
+  const H=lb.ri,E=GR.E,hv=lb.vm===1?'boats':'tanks',vm=E.vm||hv;
+  for(const k of Object.keys(E))if(k!=='vm'&&E[k]===(H[k]|0))delete E[k];if(E.vm===hv)delete E.vm;
+  el.classList.toggle('boats',vm==='boats');
+  el.querySelectorAll('.rtabs button').forEach(b=>b.classList.toggle('on',b.dataset.rt===GR.rt));
+  el.querySelectorAll('.rtabs button[data-rt="t"]').forEach(b=>b.textContent=vm==='boats'?'Boats & shots':'Tanks & shots');
+  const teams=(('modeIdx' in E)?E.modeIdx:H.modeIdx|0)===1;
+  el.querySelectorAll('.rgrid>[data-c]').forEach(o=>{let show=o.dataset.c===GR.rt;if(o.classList.contains('bo')&&vm!=='boats')show=false;if(o.dataset.go==='ff'&&!teams)show=false;o.style.display=show?'':'none';
+    if(o.dataset.ro){o.querySelector('span').textContent=o.dataset.ro==='map'?String(lb.m||'Random'):lb.pz?'Anyone':'Host only';return}
+    const k=GR_OPTS[o.dataset.go][0],ch=k in E,v=ch?E[k]:H[k]|0;o.querySelector('span').textContent=grLabel(k,v,vm);o.classList.toggle('req',ch);
+    let w=o.querySelector('.was');if(ch){if(!w){w=document.createElement('small');w.className='was';o.appendChild(w)}w.textContent='↑ Now: '+grLabel(k,H[k]|0,hv)}else if(w)w.remove()});
+  el.querySelectorAll('[data-gv]').forEach(b=>{b.classList.toggle('on',b.dataset.gv===vm);b.classList.toggle('req',!!E.vm&&b.dataset.gv===E.vm);b.classList.toggle('hide',Array.isArray(lb.mx))});
+  el.querySelector('.grrnd').classList.toggle('hide',!Array.isArray(lb.mx));
+  const n=Object.keys(E).length,waiting=GR.sent&&performance.now()-GR.sentT<26000;
+  const send=el.querySelector('[data-ga=send]');send.disabled=!n||waiting;send.textContent=waiting?'Waiting for the host…':n>1?`Request ${n} changes`:'Request change';
+  el.querySelector('[data-ga=undo]').classList.toggle('hide',!n||waiting);
+  el.querySelector('.grst').textContent=n&&!waiting?'':'';}
+// guest: the host answered (lb.rqa: [key, seq, 1 accepted / 0 declined])
+function grAnswer(lb){if(!Array.isArray(lb.rqa)||!GR.sent)return;const mk=myKeys();for(const a of lb.rqa){if(!Array.isArray(a)||!mk.includes(a[0])||(a[1]|0)!==GR.sent)continue;
+  GR.sent=0;if(a[2]===1){GR.E={};showNotice('The host accepted your change')}else showNotice('The host kept the rules as they are');SFX.blip(a[2]===1?1.5:.7);grRender();return}}
+// host: a request arrived
+const RQ_SECS=20;
+function hostReq(k,rq){if(!Array.isArray(rq)||typeof rq[1]!=='object'||!rq[1])return;const ch={};
+  for(const [key,v] of Object.entries(rq[1])){if(key==='vm'){if(VM_N[v])ch.vm=v;continue}const g=GR_KEY[key];if(!g)continue;const n=g[1]().length,i=v|0;if(i>=0&&i<n)ch[key]=i}
+  if(!Object.keys(ch).length)return;NET.rqs=(NET.rqs||[]).filter(r=>r.k!==k);NET.rqs.push({k,seq:rq[0]|0,ch,nm:gName(k)});SFX.blip(1.3);reqShow()}
+function reqAnswer(ok){const r=(NET.rqs||[]).shift();clearTimeout(NET.rqT);if(!r){reqShow();return}
+  if(ok){const R=rulesNow();if(r.ch.vm&&r.ch.vm!==VMODE&&state==='menu'){if(vmRandom())setVMix([]);setVMode(r.ch.vm)}const R2=Object.assign(rulesNow(),Object.fromEntries(Object.entries(r.ch).filter(([k])=>k!=='vm')));rulesSet(R2);notice(`Rules changed for ${r.nm}`)}
+  NET.rqa=(NET.rqa||[]).concat([[r.k,r.seq,ok?1:0]]).slice(-10);hostSend(performance.now(),true);reqShow()}
+function reqShow(){let el=$('reqPop');const r=(NET.rqs||[])[0];if(!r){if(el)el.classList.add('hide');return}
+  if(!el){el=document.createElement('div');el.id='reqPop';document.body.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(b)reqAnswer(b.dataset.rq==='y')})}
+  const cur=Object.assign(rulesNow(),{vm:VMODE}),vmTo=r.ch.vm||VMODE;
+  el.innerHTML=`<b>${esc(r.nm)} asks to change</b><ul>${Object.entries(r.ch).map(([k,v])=>`<li><span>${esc(GR_NAME[k]||k)}</span> ${esc(grLabel(k,cur[k],VMODE))} → <b>${esc(grLabel(k,v,vmTo))}</b></li>`).join('')}</ul><div><button class="go" data-rq="y">Accept</button><button class="ghost" data-rq="n">Decline</button></div><i class="tbar" style="animation-duration:${RQ_SECS}s"></i>`;
+  el.classList.remove('hide');clearTimeout(NET.rqT);NET.rqT=setTimeout(()=>reqAnswer(false),RQ_SECS*1000)}
 // ---- guest side: send controls, show the host's game ----
 function guestInputTick(){
   const me=tanks.find(t=>t.slot===NET.mySlot);
@@ -4384,7 +4462,7 @@ function guestInputTick(){
 }
 function guestSend(now){
   if(NET.mode!=='guest'||!NET.room||now-NET.sendT<33||!NET.in)return;NET.sendT=now;const I=NET.in;
-  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,tid:NET.tid||(NET.tid=(()=>{let v='';try{v=sessionStorage.getItem('ww0.tid')||''}catch(_){}if(!/^[a-z0-9]{8}$/.test(v)){v=Math.random().toString(36).slice(2,10).padEnd(8,'0');try{sessionStorage.setItem('ww0.tid',v)}catch(_){}}return v})()),ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,rr:NET.qp?NET.rrReady|0:0,qg:NET.qp&&QP.myPings?QP.myPings:null,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
+  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),rq:NET.rq||null,gid:NET.gid,tid:NET.tid||(NET.tid=(()=>{let v='';try{v=sessionStorage.getItem('ww0.tid')||''}catch(_){}if(!/^[a-z0-9]{8}$/.test(v)){v=Math.random().toString(36).slice(2,10).padEnd(8,'0');try{sessionStorage.setItem('ww0.tid',v)}catch(_){}}return v})()),ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,rr:NET.qp?NET.rrReady|0:0,qg:NET.qp&&QP.myPings?QP.myPings:null,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
 }
 let INTERP=110;// grows when snapshots arrive unevenly (bad connection), shrinks back when they're smooth
 function netJitter(){const S=NET.snaps,n=S.length;if(n<2)return;const d=S[n-1].t-S[n-2].t;NET.gapAvg=NET.gapAvg?NET.gapAvg*.9+d*.1:d;NET.gapDev=NET.gapDev!=null?NET.gapDev*.9+Math.abs(d-NET.gapAvg)*.1:0;

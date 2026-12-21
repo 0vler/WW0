@@ -71,7 +71,7 @@ async function hostGame(forceCode){
   const hc=forceCode?null:store.get('hostCode',null);let code=forceCode||(hc&&/^ww0-[a-z0-9]{4}$/.test(hc.c)&&Date.now()-hc.t<1800000?hc.c:fresh());
   let room;try{room=await NET.lobby.join(code,'host')}catch(e){if(hc&&code===hc.c){code=fresh();try{room=await NET.lobby.join(code,'host')}catch(e2){netErr(e2);return}}else{if(!forceCode)netErr(e);return}}
   if(!forceCode)store.set('hostCode',{c:code,t:Date.now()});
-  NET.room=room;NET.mode='host';NET.code=code;NET.nc=null;NET.kicked.clear();NET.kickP=new Map();NET.kickSpare=new Set();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
+  NET.room=room;NET.mode='host';NET.code=code;NET.nc=null;NET.rqs=[];NET.rqa=[];NET.kicked.clear();NET.kickP=new Map();NET.kickSpare=new Set();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
   NET.unsub.push(room.onPeers(()=>hostPeers(),e=>netErr(e)));
   {let n=0;const iv=setInterval(()=>{if(NET.mode!=='host')return;hostPeers();if(++n%30===0)store.set('hostCode',{c:NET.code,t:Date.now()})},1000);NET.unsub.push(()=>clearInterval(iv))}
   hostSend(performance.now(),true);renderOnline();
@@ -106,6 +106,7 @@ function liveGuests(){refreshKeys();const now=Date.now(),seen=NET.seenAt||(NET.s
     if(typeof P.pr==='number'){const first=!NET.prSeen.has(k),q=P.pr|0;if(!first&&q>NET.prSeen.get(k))pauseReq(k);NET.prSeen.set(k,q)}
     if(typeof P.ur==='number'){const sk='u'+k,first=!NET.prSeen.has(sk),q=P.ur|0;if(!first&&q>NET.prSeen.get(sk)&&state==='paused'&&NET.pausedByKey===k){notice(`${gName(k)} resumed the game`);pause(false)}NET.prSeen.set(sk,q)}
     if(Array.isArray(P.cq)&&state==='menu'){const sk='c'+k,q=P.cq[0]|0;if(q>(NET.prSeen.get(sk)||0)){const from=slotCfg.findIndex(s=>s.c==='Online'&&s.peer===k),to=P.cq[1]|0;if(from>=0&&to>=0&&to<MAXP&&to!==from){if(P.cq[2]===1){if(slotCfg[to]&&!isRealC(slotCfg[to].c))swapSlots(from,to)}else colorAsk(from,to,gName(k))}}NET.prSeen.set(sk,q)}
+    if(Array.isArray(P.rq)){const sk='q'+k,q=P.rq[0]|0;if(q>(NET.prSeen.get(sk)||0)){NET.prSeen.set(sk,q);hostReq(k,P.rq)}}
     if(Array.isArray(P.cy)){const sk='y'+k,id=P.cy[0]|0;if(NET.prSeen.get(sk)!==id){NET.prSeen.set(sk,id);askAnswer(id,P.cy[1]===1,k)}}
     qpGuestPres(k,P);
     if(old&&!old.rd&&P.rd===1&&state==='menu')notice(`${gName(k)} is ready`,slotOfKey(k))}
@@ -211,7 +212,7 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={nc:NET.nc,pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={ri:rulesNow(),rqa:NET.rqa&&NET.rqa.length?NET.rqa:undefined,nc:NET.nc,pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     sx:NET.sx&&NET.sx.length?NET.sx:undefined,aw:tanks.filter(t=>t.away).map(t=>t.slot),tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
@@ -228,7 +229,7 @@ async function joinGame(raw){
   let room;try{room=await NET.lobby.join(code,'guest')}catch(e){netErr(e);return}
   store.set('lastGame',{c:code,t:Date.now()});try{history.replaceState(null,'','#'+code)}catch(_){}NET.hostGone=0;NET.ready=false;
   NET.cqAuto=true;NET.gAcc=null;NET.slowShown=false;
-  NET.room=room;NET.mode='guest';NET.code=code;NET.joinedAt=performance.now();NET.hostPeer=null;NET.snaps=[];NET.prev=null;NET.lbSig='';
+  NET.room=room;NET.mode='guest';NET.code=code;NET.rq=null;GR.E={};GR.sent=0;GR.built=false;GR.lb=null;NET.joinedAt=performance.now();NET.hostPeer=null;NET.snaps=[];NET.prev=null;NET.lbSig='';
   $('err').textContent='';guestToWait();$('gStatus').textContent='Looking for the host…';
   NET.unsub.push(room.onPeers(()=>guestPeersChange(),e=>netErr(e)));
   {const iv=setInterval(guestWatch,500);NET.unsub.push(()=>clearInterval(iv))}
@@ -271,6 +272,7 @@ function guestPeersChange(){
   // removed? only if the host kicked THIS connection. Kicked by id while that kicked connection is still here = a second copy of me was removed, not me
   if(lb&&Array.isArray(lb.kp)&&lb.kp.some(e=>Array.isArray(e)&&(e[1]?e[1]===NET.myPeer||(e[0]==='g:'+NET.gid&&!(Array.isArray(e[2])&&e[2].includes(NET.myPeer))):mk.includes(e[0])))){forgetGame();leaveGame('The host removed you from this game.');return}
   if(lb&&Array.isArray(lb.nc)&&typeof lb.nc[1]==='string'&&/^ww0-[a-z0-9]{4}$/.test(lb.nc[1])&&lb.nc[1]!==NET.code&&NET.room.retarget&&!NET.qp){NET.code=lb.nc[1];store.set('lastGame',{c:NET.code,t:Date.now()});try{history.replaceState(null,'','#'+NET.code)}catch(_){}NET.room.retarget(NET.code);renderOnline()}
+  if(lb)grAnswer(lb);
   if(lb&&Array.isArray(lb.ch)){const top=lb.ch.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
     if(NET.chShown<0)NET.chShown=top;else for(const e of lb.ch)if(Array.isArray(e)&&(e[0]|0)>NET.chShown){NET.chShown=e[0]|0;const mine=(NET.chMine||0)>0&&cleanName(e[1])===cleanName(myChatName());if(mine)NET.chMine--;else showChat(cleanName(e[1])||'Friend',e[2]|0,cleanChat(e[3]))}}
   if(lb&&lb.mg&&typeof lb.mg==='object')NET.gen=Math.max(NET.gen|0,lb.mg.g|0);
@@ -300,7 +302,7 @@ function renderGuest(lb){
   if(NET.cqAuto&&mine>=0){NET.cqAuto=false;const pp=pfById(store.get('gPf',''));if(pp&&pp.col>=0&&pp.col!==mine)NET.cq=[(NET.cq?NET.cq[0]:0)+1,pp.col,1]}
   $('gStatus').innerHTML=mine>=0?`Connected. You are <span style="color:${COLORS[mine].c}">${COLORS[mine].n}</span>. Tap another color below to ask for it. Waiting for the host to start…`:'Connected. All 8 tanks are taken, so you are watching. You will get a tank when a slot opens.';
   setHTML('gSlots',lb.sl.slice(0,MAXP).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const tmn=lb.tms===1&&TEAM_C[c[3]]?' · '+TEAM_C[c[3]].n:'';const lab0=c[0]==='Online'?(myKeys().includes(c[1])?'You':nm||'Online friend')+' · online'+(c[4]?' · '+String(c[4]).slice(0,12):''):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');const lab=c[0]==='Off'?lab0:lab0+tmn;const can=mine>=0&&i!==mine;const real=c[0]==='Online'||(c[0]!=='Off'&&!/^Bot/.test(String(c[0])));return `<div style="color:${COLORS[i].c}" class="${can?'ask':''}${NET.cqSlot===i&&can?' asked':''}"${can?` data-c="${i}" title="${real?'Ask for this color':'Take this color'}"`:''}><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}${can?(NET.cqSlot===i?' · asked':real?' · tap to ask':' · tap to take'):''}</small></div>`}).join('')+
-'');setHTML('gRules',rulesHTML(lb));
+'');grRender(lb);
 }
 function setHTML(id,h){const el=$(id);if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
 function rulesHTML(lb){if(!lb)return '';const r=[['Vehicles',Array.isArray(lb.mx)?'Random every round':lb.vm===1?'Boats':'Tanks'],...(lb.vm===1?[['Ramming',(RAMS[lb.rm|0]||RAMS[1]).n],['Waves',(WAVES[lb.wv|0]||WAVES[1]).n],['Gun speed',(GUNS[lb.gn|0]||GUNS[1]).n]]:[]),['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
