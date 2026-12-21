@@ -315,3 +315,17 @@ body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140
 .pfvm{padding:4px 0 10px!important}
 body:not(.vm-boats) #rGrid .opt.bo{display:none!important}
 #netWarn{position:absolute;left:50%;bottom:calc(14px * var(--k,1));transform:translateX(-50%);z-index:61;pointer-events:none;background:rgba(40,12,8,.88);border:1px solid #ff5a4a;color:#ffd7cf;border-radius:9px;padding:5px 12px;font:700 calc(13px * var(--k,1)) "Chakra Petch",sans-serif;white-space:nowrap}
+.vrnd{display:flex;align-items:center;justify-content:center;gap:7px;margin:-6px auto 14px;height:34px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;font-weight:700;cursor:pointer;transition:border-color .15s,background .2s,color .15s}
+.vrnd svg{width:18px;height:18px}
+.vrnd.on{color:var(--ink);border-color:var(--acc);background:linear-gradient(90deg,#2a2e1d,#16323a);box-shadow:0 0 0 2px #5fd0e033 inset}
+.rmix{display:none;align-items:center;gap:6px;margin:2px 0 8px;font-size:13px;color:var(--dim)}body.vm-rnd .rmix{display:flex}
+.rmix button{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font:inherit;cursor:pointer}
+.rmix button.on{color:var(--ink);border-color:var(--acc);background:#2a2e1d}.rmix button[data-vm="boats"].on{border-color:#5fd0e0;background:#16323a}
+.vmodes button svg{overflow:visible}
+.vmodes button.anim[data-vm="tanks"] svg{animation:vTank .8s ease-in-out}
+.vmodes button.anim[data-vm="boats"] svg{animation:vBoat 1s ease-in-out}
+.vmodes button.anim[data-vm="planes"] svg{animation:vPlane .9s ease-in-out;transform-origin:50% -10%}
+@keyframes vTank{0%{transform:translateX(0)}10%{transform:translate(1px,.5px)}40%{transform:translateX(10px)}50%{transform:translate(10px,-.5px)}60%{transform:translateX(10px)}100%{transform:translateX(0)}}
+@keyframes vBoat{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(4px,-2px) rotate(-5deg)}50%{transform:translate(8px,1px) rotate(4deg)}75%{transform:translate(4px,-1px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes vPlane{0%{transform:rotate(0)}100%{transform:rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.vmodes button.anim svg{animation:none}}

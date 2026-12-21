@@ -17,7 +17,7 @@ const colOf=slot=>{const t=tanks.find(x=>x.slot===slot);return (t?t.col:COLORS[s
 // announcements go to the screen and, when hosting, to everyone online
 function announce(k,a,b){NET.bn=[++NET.bnSeq,k,a,b];showAnnounce(k,a,b)}
 function showAnnounce(k,a,b){
-  if(k==='round'){banner(`Round ${a|0}<small>${esc(typeof b==='string'?b.slice(0,24):'')}</small>`,950);SFX.round()}
+  if(k==='round'){banner(`Round ${a|0}<small>${esc(typeof b==='string'?b.slice(0,34):'')}</small>`,950);SFX.round()}
   else if(k==='cd'){banner(`<span class="cdn">${a|0}</span>${cfg&&cfg.blind?blindRoster():''}`,760);SFX.tick(a|0)}
   else if(k==='go'){banner('<span class="cdn cdgo">Go!</span>',650);SFX.go()}
   else if(k==='rwin'){banner(`${crown(colOf(a|0),'pop')}${cspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
@@ -47,10 +47,14 @@ function rrQpShow(q,me){if(!Array.isArray(q))return;$('rrQs').textContent=`Next 
 function continueRound(){if(state!=='rwait')return;$('rres').classList.add('hide');SFX.blip(1.2);startRound()}
 function guestRoundStats(g){$('rrT').innerHTML=rTitle(g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.toggle('hide',!!NET.qp);$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp){NET.rrRound=Array.isArray(g.rt)?g.rt[2]|0:0;NET.lastRq=g.rq;rrQpShow(g.rq,NET.rrReady===NET.rrRound&&NET.rrRound>0)}$('rrNote').textContent='';$('rres').classList.remove('hide')}
 const CD_LEN=3.4;// round title, then 3, 2, 1, Go
+// one mode's saved rules -> the match settings that can differ per mode (Match tab, aiming and vision stay shared)
+function mixRules(r){const I=(k,A)=>{const v=r&&k in r?r[k]|0:eval(k);return A[v]!==undefined?A[v]:A[eval(k)]};
+  return {hp:I('hpIdx',HPS).v,spd:I('spdIdx',SPEEDS).v,bounces:I('bncIdx',BOUNCES),self:I('selfIdx',ONOFF).v,pu:I('puIdx',PU_RATES).v,puOff:r&&Array.isArray(r.puOff)?r.puOff.filter(k=>PU[k]):puOff.slice(),blastR:I('blastIdx',BLASTS).v,chainR:I('chainIdx',CHAINS).v,puRnd:I('pumIdx',PUMODES).v===1,bigAny:I('bigIdx',BIGRND).v,ram:I('ramIdx',RAMS).v,wave:I('waveIdx',WAVES).v,gun:I('gunIdx',GUNS).v}}
 function startMatch(keep){
   pfMatchStart();
   if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
   cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v===1,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v,ram:RAMS[ramIdx].v,wave:WAVES[waveIdx].v,gun:GUNS[gunIdx].v};
+  if(vmRandom()&&!cfg.qp&&!ED.testing){store.set('rules_'+VMODE,rulesNow());cfg.map=-1;cfg.mix=VMIX.slice();cfg.vmR={};for(const m of cfg.mix)cfg.vmR[m]=mixRules(m===VMODE?rulesNow():store.get('rules_'+m,null)||rulesNow())}
   TUNE.bounces=cfg.bounces;
   {let b=0;cfg.slots.forEach(s=>{if(s.c==='Bot: Bob'&&(b++||!bobOn()))s.c='Bot: Brutal'})}// only one Bob
   cfg.slots.forEach((s,i)=>{NAMES[i]=s.c==='Bot: Bob'?'Bob':s.c!=='Off'&&!isBotC(s.c)?cleanName(s.name).trim():''});
@@ -62,6 +66,7 @@ function startMatch(keep){
 }
 function startRound(){
   round++;
+  if(cfg.mix){const was=cfg.vm;cfg.vm=pick(cfg.mix);const R=cfg.vmR[cfg.vm];if(R){Object.assign(cfg,R,{puOff:R.puOff.slice()});TUNE.bounces=cfg.bounces;TUNE.speed=cfg.spd}if(round>1&&was!==cfg.vm)vflash(cfg.vm)}
   const AM=allMaps(),nOn=cfg.slots.filter(s=>s.c!=='Off').length;
   // random arena: big arenas only when more than 4 tanks play
   const mine=AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===(cfg.vm||'tanks')),fits=mine.filter(i=>spawnsOf(AM[i])>=nOn&&!(cfg.qp&&AM[i].user)),inPool=fits.filter(i=>!lvOut(AM[i])&&(cfg.teams||!isTeamLv(levelRows(AM[i]))));
@@ -84,10 +89,10 @@ function startRound(){
     if(t.bot){if(styleLock[o.i])t.bot=newBrain(t.bot.level,styleLock[o.i]);styleLock[o.i]=t.bot.style;t.label=t.bot.style}// a random style stays for the whole match
     if(o.s.c==='Online')t.peer=o.s.peer;else if(o.s.back)t.back=o.s.back;
     tanks.push(t)});
-  state='countdown';stTimer=CD_LEN;timeScale=1;setMusicMode('game');cam.snap=true;
+  state='countdown';stTimer=CD_LEN;timeScale=1;musGame();cam.snap=true;
   tanks.forEach((t,i)=>SFX.spawn(t.x,i));
   if(round===1)bobMatchStart();
-  hud();announce('round',round,map.n);
+  hud();announce('round',round,(cfg.mix?VMODES[cfg.vm].n+' · ':'')+map.n);
   $('hint').classList.toggle('hide',isTouchDev);
 }
 // the round is decided: every shell still flying pops, so nobody dies after the winner is known
@@ -145,7 +150,7 @@ function pause(on){
     $('rres').classList.add('hide');$('pause').classList.remove('hide')}else if(!on&&state==='paused'){NET.pausedBy='';NET.pausedByKey='';$('pause').classList.add('hide');
     if(!$('settings').classList.contains('hide')){$('settings').classList.add('hide');setFrom=null}if(!$('howto').classList.contains('hide')){$('howto').classList.add('hide');howFrom=null}if(TS.edit){store.set('touchPos',TPOS);TS.fromSet=false;touchMoveMode(false);$('pause').classList.add('hide')}
     if(state0==='rwait'){state='rwait';$('rres').classList.remove('hide')}
-    else if(state0==='countdown'){state='countdown';stTimer=CD_LEN;announce('round',round,map.n)}// paused before the round began: the round's own countdown starts over
+    else if(state0==='countdown'){state='countdown';stTimer=CD_LEN;announce('round',round,(cfg.mix?VMODES[cfg.vm].n+' · ':'')+map.n)}// paused before the round began: the round's own countdown starts over
     else if(state0==='play'||state0==='slowmo'){state='resuming';RES.to=state0;RES.t=3;RES.n=0}// 3, 2, 1 before the action starts again
     else state=state0}
 }
