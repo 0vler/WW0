@@ -6,7 +6,7 @@ const cam={z:1,x:800,y:450,on:localStorage.getItem('ww0.cam')!=='0'};let lastPtr
 const BLIND={half:.62,near:105,rays:56,mask:document.createElement('canvas'),poly:null,vis:null,lt:0,soft:null};
 // who you see as: your own tank while it lives (everything outside its view is black), otherwise every living tank (the rest only dimmed)
 // explosions (crates, tanks) stay visible in the dark
-for(const nm of ['fxKill','blastFx','blockFx']){const o=eval(nm);const w=function(...a){const n0=parts.length,r=o.apply(this,a);if(nm!=='blockFx'||a[2]<=0)for(let i=n0;i<parts.length;i++)parts[i].boom=1;return r};eval(nm+'=w')}
+for(const nm of ['fxKill','blastFx']){/* only explosions show through the dark (crate splinters don't) */const o=eval(nm);const w=function(...a){const n0=parts.length,r=o.apply(this,a);for(let i=n0;i<parts.length;i++)parts[i].boom=1;return r};eval(nm+'=w')}
 function drawBooms(g){for(const p of parts){if(!p.boom)continue;const a=1-p.age/p.life;
     if(p.k==='smoke'){g.globalAlpha=a*(p.dark?.75:.6);const r=p.r+p.g*p.age;g.drawImage(p.dark?SPR.dark:SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
     else if(p.k==='debris'){g.globalAlpha=1;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}}
@@ -98,7 +98,7 @@ function resize(){
   SI=safeIns();const sideW=Math.round(Math.max(clamp(innerWidth*.14,96,180),Math.max(SI.l,SI.r)*.8+84)),band=Math.round(clamp(innerHeight*.2,120,190));
   const sSide=Math.min((innerWidth-2*sideW)/W,innerHeight/H),sBot=Math.min(innerWidth/W,(innerHeight-band)/H);
   const mode=!tl?'':sBot>sSide*1.08?'bottom':'side';
-  document.body.classList.toggle('tl',mode==='side');document.body.classList.toggle('tlb',mode==='bottom');
+  document.body.classList.toggle('tl',mode==='side');document.body.classList.toggle('tlb',mode==='bottom');document.body.classList.toggle('hudb',!mode&&!isTouchDev);/* computers: names and scores along the bottom, like on tablets */
   let s,side=0,bh=0;
   if(mode==='side'){side=sideW;s=sSide}else if(mode==='bottom'){bh=band;s=sBot}else s=Math.min(innerWidth/W,innerHeight/H);
   view={s,x:(innerWidth-W*s)/2,y:(innerHeight-bh-H*s)/2,dpr,side,band:bh,mode};

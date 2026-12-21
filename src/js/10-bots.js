@@ -41,7 +41,10 @@ function predict(f,ox,oy,lead){
   return {x:px,y:py};
 }
 function shotSafe(t,a){// would this shot bounce back into me?
-  const ca=Math.cos(a),sa=Math.sin(a);const pts=tracePath(t.x+ca*34,t.y+sa*34,ca*TUNE.shellSpeed,sa*TUNE.shellSpeed,0,TUNE.bounces,1.4,1/40);
+  const ca=Math.cos(a),sa=Math.sin(a);
+  if(puOf(t)==='boom'){/* explosive shell: where does it land, and is that inside the blast (3x3 cells) round me or a teammate? */
+    const P=tracePath(t.x+ca*34,t.y+sa*34,ca*TUNE.shellSpeed*.5,sa*TUNE.shellSpeed*.5,0,0,3,1/40),e=P[P.length-1];if(e){const R=CELL*1.5+TUNE.radius+6,M=cfg&&cfg.teams&&cfg.ff!==false?tanks.filter(o=>o!==t&&o.alive&&o.team===t.team):[];
+      if((!cfg||cfg.self!==false)&&Math.abs(e.x-t.x)<R&&Math.abs(e.y-t.y)<R)return false;for(const m of M)if(Math.abs(e.x-m.x)<R&&Math.abs(e.y-m.y)<R)return false}return true}const pts=tracePath(t.x+ca*34,t.y+sa*34,ca*TUNE.shellSpeed,sa*TUNE.shellSpeed,0,TUNE.bounces,1.4,1/40);
   const self=!cfg||cfg.self!==false,mates=cfg&&cfg.teams&&cfg.ff!==false?tanks.filter(o=>o!==t&&o.alive&&o.team===t.team):[];
   for(const p of pts){if(self&&p.b>0&&p.t<1.1&&(p.x-t.x)**2+(p.y-t.y)**2<(TUNE.radius+26)**2)return false;
     for(const m of mates)if((p.x-m.x)**2+(p.y-m.y)**2<(TUNE.radius+10)**2)return false}
@@ -141,7 +144,10 @@ function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   // a bot sees no farther than a player's Blind camera shows round their own tank (that view is zoomed in on you)
   const z=W>1600?1.32:1.14,hw=W/2/z-20,hh=H/2/z-20;
   for(const o of tanks){if(!o.alive||!isFoe(t,o))continue;const d=Math.hypot(o.x-t.x,o.y-t.y),onScr=Math.abs(o.x-t.x)<hw&&Math.abs(o.y-t.y)<hh;
-    if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<650)||(onScr&&Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)))B.seen.set(o,now)}
+    if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<650))B.seen.set(o,now);
+    else if(onScr&&Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)){
+      /* a clear view = seen. Only a sliver through a narrow gap = a chance to notice, much better for harder bots */
+      if(los(t.x,t.y,o.x,o.y,7)||Math.random()<DT*.35/Math.max(.02,B.S.react))B.seen.set(o,now)}}
   const known=tanks.filter(o=>o.alive&&isFoe(t,o)&&now-(B.seen.get(o)||-99)<2.5);
   if(known.length){B.srchT=0;return botThink0(t,known)}B.srchT=(B.srchT||0)+DT;
   // nobody in sight: wander toward a rough guess of where someone is (like hearing them), without shooting
@@ -163,7 +169,7 @@ function chipPick(t,f){const cx=(t.x/CELL)|0,cy=(t.y/CELL)|0,fa=Math.atan2(f.y-t
 function botThink0(t,FO){
   const B=t.bot,S=B.S,St=B.St,dt=DT;
   B.t-=dt;B.dodgeT-=dt;B.bankT-=dt;B.hurtT-=dt;B.modeT-=dt;B.goalT-=dt;B.bankHold-=dt;
-  const foes=FO||tanks.filter(o=>o.alive&&isFoe(t,o));
+  const foes=FO||tanks.filter(o=>o.alive&&isFoe(t,o)&&!o.away);
   const I=B.I;
   if(!foes.length){I.fire=false;I.mx=I.my=0;return I}
   if(t.bob){bobWatch(t,B);botDodgeBob(t,B)}else if(B.dodgeT<=0)botDodge(t,B);
@@ -291,10 +297,12 @@ function botThink0(t,FO){
   }else if(vis&&!(f.decoy&&B.chip>=0&&map.grid[B.chip]===T_BLOCK)){
     const p=t.bob?bobPredict(B,f,t.x,t.y):predict(f,t.x,t.y,S.lead);
     I.aim=Math.atan2(p.y-t.y,p.x-t.x)+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1);
-    const tol=S.fireTol*(1.3-St.patience*.6)+Math.atan2(TUNE.radius*.6,Math.max(dist,60));
+    /* rapid fire: the point is to swamp them, not to land every shot (and these shells never bounce back): keep shooting, harder bots more so */
+    const rap=puOf(t)==='rapid'&&Math.random()<.55+S.fore*.5;
+    const tol=S.fireTol*(1.3-St.patience*.6)*(rap?2.4:1)+Math.atan2(TUNE.radius*.6,Math.max(dist,60));
     const clearMuzzle=hitsShell(t.x+Math.cos(t.tur)*40,t.y+Math.sin(t.tur)*40,TUNE.shellR+2)===-1;
-    if(ready&&clearMuzzle&&Math.abs(angDiff(t.tur,I.aim))<tol&&safeShot(t.tur)){
-      if(dist<St.keep*1.6||Math.random()>St.patience*.5)I.fire=true;
+    if(ready&&clearMuzzle&&Math.abs(angDiff(t.tur,I.aim))<tol&&(rap&&!(cfg&&cfg.teams)||safeShot(t.tur))){
+      if(rap||dist<St.keep*1.6||Math.random()>St.patience*.5)I.fire=true;
     }
   }else if(B.chip>=0&&!(vis&&!f.decoy)&&map.grid[B.chip]===T_BLOCK){// bored or stuck: shoot a crate open toward the enemy, so there's a new way through
     const bx=(B.chip%GW)*CELL+25,by=((B.chip/GW)|0)*CELL+25;I.aim=Math.atan2(by-t.y,bx-t.x);

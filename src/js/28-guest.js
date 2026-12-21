@@ -8,7 +8,7 @@ function guestInputTick(){
 }
 function guestSend(now){
   if(NET.mode!=='guest'||!NET.room||now-NET.sendT<33||!NET.in)return;NET.sendT=now;const I=NET.in;
-  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,rr:NET.qp?NET.rrReady|0:0,qg:NET.qp&&QP.myPings?QP.myPings:null,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
+  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),gid:NET.gid,tid:NET.tid||(NET.tid=(()=>{let v='';try{v=sessionStorage.getItem('ww0.tid')||''}catch(_){}if(!/^[a-z0-9]{8}$/.test(v)){v=Math.random().toString(36).slice(2,10).padEnd(8,'0');try{sessionStorage.setItem('ww0.tid',v)}catch(_){}}return v})()),ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,rr:NET.qp?NET.rrReady|0:0,qg:NET.qp&&QP.myPings?QP.myPings:null,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
 }
 let INTERP=110;// grows when snapshots arrive unevenly (bad connection), shrinks back when they're smooth
 function netJitter(){const S=NET.snaps,n=S.length;if(n<2)return;const d=S[n-1].t-S[n-2].t;NET.gapAvg=NET.gapAvg?NET.gapAvg*.9+d*.1:d;NET.gapDev=NET.gapDev!=null?NET.gapDev*.9+Math.abs(d-NET.gapAvg)*.1:0;
@@ -42,6 +42,8 @@ function applySnap(g){
     pickups=[];
     if(!P){NET.kfShown=Math.max(0,...(Array.isArray(g.kf)?g.kf.map(e=>Array.isArray(e)?e[0]|0:0):[0]))}
   }
+  if(Array.isArray(g.sx)){const top=g.sx.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);if(NET.sxShown==null||top<NET.sxShown)NET.sxShown=top;else for(const e of g.sx)if(Array.isArray(e)&&(e[0]|0)>NET.sxShown&&(e[1]==='bump'||e[1]==='ram')){NET.sxShown=e[0]|0;SFX[e[1]](num(e[2],0,W),num(e[3],0,100)/100)}}
+  {const aw=Array.isArray(g.aw)?g.aw:[];for(const t of tanks)t.away=aw.includes(t.slot)}
   applyBlocks(g.bk);
   let dirty=newRound;
   for(const x of g.tk){if(!Array.isArray(x))continue;const t=tanks.find(q=>q.slot===x[0]);if(!t)continue;

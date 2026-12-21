@@ -215,7 +215,7 @@ function renderVModes(){const R=vmRandom();document.querySelectorAll('#vModes [d
   document.querySelectorAll('#rMix [data-vm]').forEach(b=>b.classList.toggle('on',b.dataset.vm===VMODE));document.querySelectorAll('#rMix [data-rs]').forEach(b=>b.classList.toggle('on',b.dataset.rs===VMIXR));document.body.classList.toggle('rs-sep',VMIXR==='sep');
   const el=$('menuSub');if(el)el.textContent=R?VSUB.random:VSUB[VMODE]||VSUB.tanks}
 // each card's little move: the tank rolls forward and back, the boat bobs along, the plane loops
-function vAnim(m){const b=document.querySelector(`#vModes [data-vm="${m}"]`);if(!b)return;b.classList.remove('anim');void b.offsetWidth;b.classList.add('anim');clearTimeout(b._at);b._at=setTimeout(()=>b.classList.remove('anim'),1900)}
+function vAnim(m){const b=document.querySelector(`#vModes [data-vm="${m}"]`);if(!b)return;b.classList.remove('anim','fade');void b.offsetWidth;b.classList.add('anim');clearTimeout(b._at);clearTimeout(b._af);/* ~2 s of motion, then the details fade out while it settles */b._af=setTimeout(()=>b.classList.add('fade'),2000);b._at=setTimeout(()=>b.classList.remove('anim','fade'),2700)}
 function vflash(m){let el=$('vflash');if(!el){el=document.createElement('div');el.id='vflash';el.className='vflash';document.body.appendChild(el)}
   el.style.background=m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;

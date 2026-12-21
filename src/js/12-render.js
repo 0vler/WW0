@@ -1,6 +1,6 @@
 // ================= render =================
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function drawTank(g,t){vk(t).draw(g,t)}
+function drawTank(g,t){if(t.away&&t.alive){const a=g.globalAlpha;g.globalAlpha=a*.42;vk(t).draw(g,t);g.globalAlpha=a}else vk(t).draw(g,t)}
 function drawTankBody(g,t){
   if(t.bob&&t.alive)return drawBob(g,t);
   const C=t.col;
@@ -195,6 +195,7 @@ function render(){
     if(t.alive&&aim!=null&&gunOff(t,aim)&&(g?GUEST_CTL[NET.ctlIdx]:t.ctrl)==='Gamepad')drawTouchPtr(ctx,t,aim)}// gamepad players also see where they are trying to aim while the gun catches up
   ctx.globalCompositeOperation='lighter';tanks.forEach(t=>{if(t.alive&&t.spawnT<1.1)drawSpawn(ctx,t)});ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   drawFindMe(ctx);
+  {const BS0=cfg&&cfg.blind?blindState():null;if(BS0&&BS0.full)for(const t of tanks){if(!t.alive||blindSees(BS0.v,t))continue;/* a hidden tank's gun must not poke out over a crate that your view lights up */ctx.save();ctx.beginPath();ctx.arc(t.x,t.y,48,0,7);ctx.clip();ctx.drawImage(blkL,0,0,W,H);ctx.restore()}}
   ctx.drawImage(wallL,0,0,W,H);
   for(const p of parts){if(p.k!=='smoke'||p.dust)continue;const a=1-p.age/p.life;ctx.globalAlpha=a*(p.dark?.75:.6);const r=p.r+p.g*p.age;ctx.drawImage(p.dark?SPR.dark:SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   for(const p of parts){if(p.k!=='debris')continue;ctx.globalAlpha=1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
