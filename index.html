@@ -314,32 +314,46 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
 @media (prefers-reduced-motion:reduce){#banner,#feed div{transition:none;animation:none}.cdn{animation:none}.chip.bump,.chip.hurt{animation:none}}
 .vmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
 .vmodes button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 9px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s,background .2s}
-.vmodes button svg{width:64px;height:40px;color:#7c8270}
+.vmodes button svg{width:88px;height:40px;color:#7c8270}
 .vmodes button b{font:400 calc(22px * var(--k,1))/1.1 "Saira Stencil One",sans-serif;color:var(--ink);letter-spacing:.03em}
 .vmodes button small{font-size:12px;line-height:1.2;text-align:center}
 .vmodes button.on{border-color:var(--acc);background:#2a2e1d;transform:translateY(-1px)}.vmodes button.on svg{color:var(--acc)}
 .vmodes button[data-vm="boats"].on{border-color:#5fd0e0;background:#16323a}.vmodes button[data-vm="boats"].on svg{color:#5fd0e0}
-.vmodes button:disabled{opacity:.45;cursor:default}
+.vmodes button:disabled,.vmodes button.soon{opacity:.45;cursor:default}
 body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140,.14),rgba(0,0,0,0) 280px)}
-@media(max-width:520px){.vmodes{gap:6px}.vmodes button small{display:none}.vmodes button svg{width:48px;height:30px}}
+@media(max-width:520px){.vmodes{gap:6px}.vmodes button small{display:none}.vmodes button svg{width:66px;height:30px}}
 .vflash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}.vflash.go{animation:vflash .7s ease-out}
 @keyframes vflash{0%{opacity:.75}100%{opacity:0}}
 .pfvm{padding:4px 0 10px!important}
-body:not(.vm-boats) #rGrid .opt.bo{display:none!important}
+body:not(.vm-boats):not(.vm-rnd) #rGrid .opt.bo,body.vm-rnd.rs-sep:not(.vm-boats) #rGrid .opt.bo{display:none!important}
+body.vm-rnd:not(.rs-sep) #rGrid .opt.bo label::after{content:' (boats)';opacity:.6}
+body:not(.rs-sep) .rmix [data-vm],body:not(.rs-sep) .rmix .rsep{display:none}.rmix .rsep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.rmix button[data-rs].on{color:var(--ink);border-color:var(--acc);background:#2a2e1d}
 #netWarn{position:absolute;left:50%;bottom:calc(14px * var(--k,1));transform:translateX(-50%);z-index:61;pointer-events:none;background:rgba(40,12,8,.88);border:1px solid #ff5a4a;color:#ffd7cf;border-radius:9px;padding:5px 12px;font:700 calc(13px * var(--k,1)) "Chakra Petch",sans-serif;white-space:nowrap}
-.vrnd{display:flex;align-items:center;justify-content:center;gap:7px;margin:-6px auto 14px;height:34px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;font-weight:700;cursor:pointer;transition:border-color .15s,background .2s,color .15s}
+.vrnd{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:-6px 0 14px;height:36px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;font-weight:700;cursor:pointer;transition:border-color .15s,background .2s,color .15s}
 .vrnd svg{width:18px;height:18px}
 .vrnd.on{color:var(--ink);border-color:var(--acc);background:linear-gradient(90deg,#2a2e1d,#16323a);box-shadow:0 0 0 2px #5fd0e033 inset}
 .rmix{display:none;align-items:center;gap:6px;margin:2px 0 8px;font-size:13px;color:var(--dim)}body.vm-rnd .rmix{display:flex}
 .rmix button{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font:inherit;cursor:pointer}
 .rmix button.on{color:var(--ink);border-color:var(--acc);background:#2a2e1d}.rmix button[data-vm="boats"].on{border-color:#5fd0e0;background:#16323a}
 .vmodes button svg{overflow:visible}
-.vmodes button.anim[data-vm="tanks"] svg{animation:vTank .8s ease-in-out}
-.vmodes button.anim[data-vm="boats"] svg{animation:vBoat 1s ease-in-out}
-.vmodes button.anim[data-vm="planes"] svg{animation:vPlane .9s ease-in-out;transform-origin:50% -10%}
-@keyframes vTank{0%{transform:translateX(0)}10%{transform:translate(1px,.5px)}40%{transform:translateX(10px)}50%{transform:translate(10px,-.5px)}60%{transform:translateX(10px)}100%{transform:translateX(0)}}
-@keyframes vBoat{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(4px,-2px) rotate(-5deg)}50%{transform:translate(8px,1px) rotate(4deg)}75%{transform:translate(4px,-1px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0)}}
-@keyframes vPlane{0%{transform:rotate(0)}100%{transform:rotate(-360deg)}}
+.vmodes svg g,.vmodes svg rect,.vmodes svg ellipse{transform-box:fill-box}
+.vmodes .wake{opacity:0;transition:opacity .4s}.vmodes .anim .wake{opacity:.45}
+.vmodes .anim .gnd{animation:vScroll24 .55s linear infinite}
+.vmodes .anim .trd{animation:vTrd .55s linear infinite}
+.vmodes .anim .rumble{animation:vRumble .12s steps(2) infinite}
+.vmodes .anim .wav{animation:vScroll28 1.3s linear infinite}
+.vmodes .anim .rock{animation:vRock 1.6s ease-in-out infinite;transform-origin:50% 50%}
+.vmodes .anim .wnd{animation:vScroll40 .32s linear infinite}
+.vmodes .anim .sway{animation:vSway 1.4s ease-in-out infinite;transform-origin:50% 50%}
+.vmodes .anim .prop{animation:vProp .07s linear infinite;transform-origin:50% 50%}
+.vmodes .anim .pdisc{opacity:.3}
+@keyframes vScroll24{to{transform:translateX(-24px)}}@keyframes vScroll28{to{transform:translateX(-28px)}}@keyframes vScroll40{to{transform:translateX(-40px)}}
+@keyframes vTrd{to{transform:translateX(-24px)}}
+@keyframes vRumble{0%{transform:translateY(0)}100%{transform:translateY(.35px)}}
+@keyframes vRock{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(1.2px) rotate(-2.2deg)}75%{transform:translateX(-1.2px) rotate(2deg)}}
+@keyframes vSway{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.2px) rotate(-1.5deg)}}
+@keyframes vProp{0%{transform:scaleY(1)}50%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.vmodes button.anim svg{animation:none}}
 </style>
 </head>
@@ -368,16 +382,24 @@ body:not(.vm-boats) #rGrid .opt.bo{display:none!important}
     <div class="box">
       <h1>WW<span id="bob0">0</span></h1>
       <div class="vmodes" id="vModes" role="radiogroup" aria-label="Vehicles">
-        <button data-vm="tanks" role="radio"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="8" y="4" width="44" height="7" rx="3" fill="#1d1e1a"/><rect x="8" y="29" width="44" height="7" rx="3" fill="#1d1e1a"/><rect x="10" y="10" width="40" height="20" rx="5" fill="currentColor"/><rect x="30" y="17" width="30" height="6" fill="#2b2c27"/><circle cx="30" cy="20" r="9" fill="currentColor" stroke="#0006" stroke-width="2"/></svg><b>Tanks</b><small>Walls, ricochets, quick turns</small></button>
-        <button data-vm="boats" role="radio"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M60 18Q54 8 40 8H10Q6 8 6 12V24Q6 28 10 28H40Q54 28 60 18Z" fill="currentColor"/><rect x="8" y="12" width="9" height="12" rx="2" fill="#0005"/><rect x="30" y="15" width="30" height="5" fill="#2b2c27"/><circle cx="30" cy="17.5" r="7.5" fill="currentColor" stroke="#0006" stroke-width="2"/></svg><b>Boats</b><small>Drift, ram, slow heavy guns</small></button>
-        <button data-vm="planes" disabled><svg viewBox="0 0 64 40" aria-hidden="true"><g fill="currentColor" opacity=".55"><path d="M50 20c0-1.8-1.6-2.6-4.5-2.7L17 18.2 8 19.1v1.8l9 .9 28.5.9c2.9-.1 4.5-.9 4.5-2.7Z"/><path d="M36.5 18.6C36 11.5 32.5 4 29.6 4 27.8 4 26.4 9 25.5 18.6Zm0 2.8C36 28.5 32.5 36 29.6 36c-1.8 0-3.2-5-4.1-14.6Z"/><path d="M13.5 19c-.3-3.6-1.6-6-3-6-.9 0-1.6 2-1.9 6Zm0 2c-.3 3.6-1.6 6-3 6-.9 0-1.6-2-1.9-6Z"/></g><rect x="50.6" y="14" width="1.5" height="12" rx=".75" fill="currentColor" opacity=".45"/></svg><b>Planes</b><small>Coming soon</small></button>
+        <button data-vm="tanks" role="radio"><svg viewBox="0 0 88 40" aria-hidden="true"><defs><clipPath id="vcT"><rect x="0" y="0" width="88" height="40" rx="6"/></clipPath><clipPath id="vcTr"><rect x="22" y="4" width="44" height="7" rx="3"/><rect x="22" y="29" width="44" height="7" rx="3"/></clipPath></defs>
+<g clip-path="url(#vcT)"><g class="mv gnd" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="currentColor" opacity=".3"><path d="M-30 2.5h5"/><path d="M-18 37.5h4"/><circle cx="-23" cy="20" r=".8"/><circle cx="-11" cy="8" r=".6"/><circle cx="-27" cy="31" r=".7"/><path d="M-6 2.5h5"/><path d="M6 37.5h4"/><circle cx="1" cy="20" r=".8"/><circle cx="13" cy="8" r=".6"/><circle cx="-3" cy="31" r=".7"/><path d="M18 2.5h5"/><path d="M30 37.5h4"/><circle cx="25" cy="20" r=".8"/><circle cx="37" cy="8" r=".6"/><circle cx="21" cy="31" r=".7"/><path d="M42 2.5h5"/><path d="M54 37.5h4"/><circle cx="49" cy="20" r=".8"/><circle cx="61" cy="8" r=".6"/><circle cx="45" cy="31" r=".7"/><path d="M66 2.5h5"/><path d="M78 37.5h4"/><circle cx="73" cy="20" r=".8"/><circle cx="85" cy="8" r=".6"/><circle cx="69" cy="31" r=".7"/><path d="M90 2.5h5"/><path d="M102 37.5h4"/><circle cx="97" cy="20" r=".8"/><circle cx="109" cy="8" r=".6"/><circle cx="93" cy="31" r=".7"/><path d="M114 2.5h5"/><path d="M126 37.5h4"/><circle cx="121" cy="20" r=".8"/><circle cx="133" cy="8" r=".6"/><circle cx="117" cy="31" r=".7"/></g></g>
+<g class="rumble"><rect x="22" y="4" width="44" height="7" rx="3" fill="#1d1e1a"/><rect x="22" y="29" width="44" height="7" rx="3" fill="#1d1e1a"/><g clip-path="url(#vcTr)"><g class="mv trd" stroke="#4a4c42" stroke-width="1.6"><path d="M-8 0v40"/><path d="M-4 0v40"/><path d="M0 0v40"/><path d="M4 0v40"/><path d="M8 0v40"/><path d="M12 0v40"/><path d="M16 0v40"/><path d="M20 0v40"/><path d="M24 0v40"/><path d="M28 0v40"/><path d="M32 0v40"/><path d="M36 0v40"/><path d="M40 0v40"/><path d="M44 0v40"/><path d="M48 0v40"/><path d="M52 0v40"/><path d="M56 0v40"/><path d="M60 0v40"/><path d="M64 0v40"/><path d="M68 0v40"/><path d="M72 0v40"/><path d="M76 0v40"/><path d="M80 0v40"/><path d="M84 0v40"/><path d="M88 0v40"/><path d="M92 0v40"/><path d="M96 0v40"/></g></g><rect x="24" y="10" width="40" height="20" rx="5" fill="currentColor"/><rect x="44" y="17" width="30" height="6" fill="#2b2c27"/><circle cx="44" cy="20" r="9" fill="currentColor" stroke="#0006" stroke-width="2"/></g></svg><b>Tanks</b><small>Walls, ricochets, quick turns</small></button>
+        <button data-vm="boats" role="radio"><svg viewBox="0 0 88 40" aria-hidden="true"><defs><clipPath id="vcB"><rect x="0" y="0" width="88" height="40" rx="6"/></clipPath></defs>
+<g clip-path="url(#vcB)"><g class="mv wav" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".35"><path d="M-30 6q2.5-2 5 0t5 0"/><path d="M-16 34q2.5-2 5 0t5 0"/><path d="M-24 20q2-1.6 4 0"/><path d="M-10 13q2-1.6 4 0"/><path d="M-28 27q2-1.6 4 0"/><path d="M-2 6q2.5-2 5 0t5 0"/><path d="M12 34q2.5-2 5 0t5 0"/><path d="M4 20q2-1.6 4 0"/><path d="M18 13q2-1.6 4 0"/><path d="M0 27q2-1.6 4 0"/><path d="M26 6q2.5-2 5 0t5 0"/><path d="M40 34q2.5-2 5 0t5 0"/><path d="M32 20q2-1.6 4 0"/><path d="M46 13q2-1.6 4 0"/><path d="M28 27q2-1.6 4 0"/><path d="M54 6q2.5-2 5 0t5 0"/><path d="M68 34q2.5-2 5 0t5 0"/><path d="M60 20q2-1.6 4 0"/><path d="M74 13q2-1.6 4 0"/><path d="M56 27q2-1.6 4 0"/><path d="M82 6q2.5-2 5 0t5 0"/><path d="M96 34q2.5-2 5 0t5 0"/><path d="M88 20q2-1.6 4 0"/><path d="M102 13q2-1.6 4 0"/><path d="M84 27q2-1.6 4 0"/><path d="M110 6q2.5-2 5 0t5 0"/><path d="M124 34q2.5-2 5 0t5 0"/><path d="M116 20q2-1.6 4 0"/><path d="M130 13q2-1.6 4 0"/><path d="M112 27q2-1.6 4 0"/></g>
+<g class="wake" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".45"><path d="M20 12Q12 9 3 4"/><path d="M20 24Q12 27 3 32"/></g></g>
+<g class="rock"><path d="M74 18Q68 8 54 8H24Q20 8 20 12V24Q20 28 24 28H54Q68 28 74 18Z" fill="currentColor"/><rect x="22" y="12" width="9" height="12" rx="2" fill="#0005"/><rect x="44" y="15" width="30" height="5" fill="#2b2c27"/><circle cx="44" cy="17.5" r="7.5" fill="currentColor" stroke="#0006" stroke-width="2"/></g></svg><b>Boats</b><small>Drift, ram, slow heavy guns</small></button>
+        <button data-vm="planes" role="radio" class="soon" aria-disabled="true"><svg viewBox="0 0 88 40" aria-hidden="true"><defs><clipPath id="vcP"><rect x="0" y="0" width="88" height="40" rx="6"/></clipPath></defs>
+<g clip-path="url(#vcP)"><g class="mv wnd" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".35"><path d="M-30 5h12"/><path d="M-12 34h16"/><path d="M-4 11h9"/><path d="M-22 28h10"/><path d="M2 21h7"/><path d="M10 5h12"/><path d="M28 34h16"/><path d="M36 11h9"/><path d="M18 28h10"/><path d="M42 21h7"/><path d="M50 5h12"/><path d="M68 34h16"/><path d="M76 11h9"/><path d="M58 28h10"/><path d="M82 21h7"/><path d="M90 5h12"/><path d="M108 34h16"/><path d="M116 11h9"/><path d="M98 28h10"/><path d="M122 21h7"/></g></g>
+<g class="sway"><g fill="currentColor" opacity=".55"><path d="M64 20c0-1.8-1.6-2.6-4.5-2.7L31 18.2 22 19.1v1.8l9 .9 28.5.9c2.9-.1 4.5-.9 4.5-2.7Z"/><path d="M50.5 18.6C50 11.5 46.5 4 43.6 4 41.8 4 40.4 9 39.5 18.6Zm0 2.8C50 28.5 46.5 36 43.6 36c-1.8 0-3.2-5-4.1-14.6Z"/><path d="M27.5 19c-.3-3.6-1.6-6-3-6-.9 0-1.6 2-1.9 6Zm0 2c-.3 3.6-1.6 6-3 6-.9 0-1.6-2-1.9-6Z"/></g>
+<ellipse class="pdisc" cx="65.3" cy="20" rx="1" ry="7" fill="currentColor" opacity=".12"/><rect class="prop" x="64.6" y="14" width="1.5" height="12" rx=".75" fill="currentColor" opacity=".55"/></g></svg><b>Planes</b><small>Coming soon</small></button>
       </div>
       <button class="vrnd" id="vRnd" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="13.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="6.5" cy="13.5" r="1.4" fill="currentColor"/></svg>Random</button>
       <p class="sub" id="menuSub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
       <div class="askbox hide" id="askBox"></div><div class="pfbar" id="pfBar"></div><div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
       <details class="rulesBox" id="rulesBox"><summary><b id="rTitle">Game rules</b><span id="rulesSum"></span></summary>
-      <div class="rmix" id="rMix"><span>Rules for</span><button data-vm="tanks">Tanks</button><button data-vm="boats">Boats</button></div>
+      <div class="rmix" id="rMix"><span>Rules</span><button data-rs="same">Same for all</button><button data-rs="sep">Per vehicle</button><i class="rsep"></i><button data-vm="tanks">Tanks</button><button data-vm="boats">Boats</button></div>
       <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t" id="rTabT">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
       <div class="rgrid" id="rGrid">
         <div class="opt" data-c="m"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
@@ -722,7 +744,7 @@ const PU_RATES=[{n:'Off',v:0},{n:'Few',v:1},{n:'Normal',v:2},{n:'Lots',v:3}];
 const PU_RATE=[null,{every:15,max:2,first:9},{every:9,max:2,first:5},{every:5,max:4,first:3}];
 // boat-only rules
 const RAMS=[{n:'Off',v:0},{n:'On',v:1},{n:'Strong',v:2}],WAVES=[{n:'Off',v:0},{n:'Light',v:1},{n:'Strong',v:1.8}],GUNS=[{n:'Very slow',v:.16},{n:'Slow',v:.24},{n:'Medium',v:.4}];
-const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],CHAINS=[{n:'1 block',v:1},{n:'2 blocks',v:2},{n:'3 blocks',v:3}],PUMODES=[{n:'Fair',v:0},{n:'Random',v:1}],VISM=[{n:'Normal',v:0},{n:'Blind',v:1}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
+const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],CHAINS=[{n:'1 block',v:1},{n:'2 blocks',v:2},{n:'3 blocks',v:3}],PUMODES=[{n:'Fair',v:0},{n:'Random',v:1}],VISM=[{n:'Normal',v:0},{n:'Blind',v:1},{n:'Pitch dark',v:2}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
 // shell kinds: n normal, big, boom (explosive), triple, rapid
 function shellSpec(k){const r=TUNE.shellR,v=TUNE.shellSpeed,b=TUNE.bounces;
   return k==='big'?{r:10,v:v*.72,mb:b,dmg:2}:k==='boom'?{r:8,v:v*.5,mb:0,dmg:1}:k==='triple'?{r,v,mb:0,dmg:1}:k==='rapid'?{r,v,mb:0,dmg:1}:{r,v,mb:b,dmg:1}}
@@ -982,7 +1004,7 @@ function blindSees(v,o){if(o===v||(cfg.teams&&o.team===v.team))return true;retur
 function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.height!==Math.ceil(H/Q)){m.width=Math.ceil(W/Q);m.height=Math.ceil(H/Q)}const c=m.getContext('2d');
   c.setTransform(1/Q,0,0,1/Q,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
   c.fillStyle=B.full?'#050604':'rgba(5,6,4,.5)';c.fillRect(0,0,W,H);
-  if(B.full){c.globalCompositeOperation='source-atop';c.globalAlpha=.085;c.drawImage(wallL,0,0,W,H);c.globalAlpha=.06;c.drawImage(blkL,0,0,W,H);c.globalAlpha=1}// faint outline of the arena, never tanks
+  if(B.full&&!cfg.dark){c.globalCompositeOperation='source-atop';c.globalAlpha=.085;c.drawImage(wallL,0,0,W,H);c.globalAlpha=.06;c.drawImage(blkL,0,0,W,H);c.globalAlpha=1}// faint outline of the arena, never tanks
   c.globalCompositeOperation='destination-out';BLIND.hit=BLIND.hit||new Set();
   for(const v of B.eyes){const N=BLIND.rays,pts=[];for(let i=0;i<=N;i++){const a=v.tur-BLIND.half+2*BLIND.half*i/N;pts.push(blindRay(v.x,v.y,a))}
     c.fillStyle='#000';const L=B.full?[1,.9,.8,.7,.6]:[1];for(const k of L){const lo=Math.round(N/2*(1-k)),hi=N-lo;c.globalAlpha=B.full?.22:1;c.beginPath();c.moveTo(v.x,v.y);for(let i=lo;i<=hi;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fill()}
@@ -1563,6 +1585,8 @@ let VMODE=VMODES[store.get('vmode','tanks')]?store.get('vmode','tanks'):'tanks';
 // Random: a mix of modes; every round rolls one of them (with that mode's own rules and arena). Off when fewer than 2 are picked
 let VMIX=(store.get('vmix',[])||[]).filter(m=>VMODES[m]);if(VMIX.length<2)VMIX=[];
 const vmRandom=()=>VMIX.length>1;
+let VMIXR=store.get('vmixr','same')==='sep'?'sep':'same';/* Random: one set of rules for every vehicle (plus vehicle-only extras), or each vehicle's own */
+const vmSame=()=>vmRandom()&&VMIXR==='same';
 const vmOf=()=>cfg&&VMODES[cfg.vm]?cfg.vm:'tanks';
 // boats: the engine pushes along the hull; sideways speed fades slowly (that's the drift). The rudder needs water flowing past it.
 function boatDrive(t,I,dt){const V=vk(t),sp=V.speed()*spdK(t),ca=Math.cos(t.ang),sa=Math.sin(t.ang);
@@ -1797,7 +1821,7 @@ function newBrain(level,style){
   const j=v=>v*rnd(.85,1.15);// small per-bot variety
   return {level:SKILL[level]?level:'Normal',style,S,St:{pf:St.pf??.8,aggro:j(St.aggro),keep:j(St.keep),cover:St.cover,bankLove:St.bankLove,strafe:St.strafe,patience:St.patience},
     t:rnd(0,.3),I:{mx:0,my:0,aim:null,fire:false,lock:false},mode:'hunt',modeT:0,goal:-1,goalT:0,path:null,target:null,
-    idle:0,breach:-1,thruT:0,boom:-1,boomT:0,flee:-1,strafe:Math.random()<.5?1:-1,strafeT:0,aimOff:0,aimOffT:0,dodge:null,dodgeT:0,seen:new WeakMap(),bankT:rnd(0,S.bankEvery),bankAim:null,bankHold:0,hurtT:0,lastSeen:null};
+    idle:0,breach:-1,chip:-1,stuck:0,chipT:0,thruT:0,boom:-1,boomT:0,flee:-1,strafe:Math.random()<.5?1:-1,strafeT:0,aimOff:0,aimOffT:0,dodge:null,dodgeT:0,seen:new WeakMap(),bankT:rnd(0,S.bankEvery),bankAim:null,bankHold:0,hurtT:0,lastSeen:null};
 }
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 // Danger map: every tank remembers which cells its shells have been flying through lately (fades in a few seconds).
@@ -1936,13 +1960,23 @@ function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   for(const o of tanks){if(!o.alive||!isFoe(t,o))continue;const d=Math.hypot(o.x-t.x,o.y-t.y),onScr=Math.abs(o.x-t.x)<hw&&Math.abs(o.y-t.y)<hh;
     if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<650)||(onScr&&Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)))B.seen.set(o,now)}
   const known=tanks.filter(o=>o.alive&&isFoe(t,o)&&now-(B.seen.get(o)||-99)<2.5);
-  if(known.length)return botThink0(t,known);
+  if(known.length){B.srchT=0;return botThink0(t,known)}B.srchT=(B.srchT||0)+DT;
   // nobody in sight: wander toward a rough guess of where someone is (like hearing them), without shooting
   const real=tanks.filter(o=>o.alive&&isFoe(t,o));if(!real.length)return botThink0(t,null);
   if(!B.decoy||now>B.decoyT||Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<90){const f=pick(real),cx=(f.x/CELL)|0,cy=(f.y/CELL)|0,opts=[];
-    for(let y=cy-9;y<=cy+9;y++)for(let x=cx-9;x<=cx+9;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
+    const rr=B.srchT>15?4:9;/* searching a long time: the guesses get closer */for(let y=cy-rr;y<=cy+rr;y++)for(let x=cx-rr;x<=cx+rr;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
     const c=opts.length?pick(opts):cellOf(f.x,f.y);B.decoy={x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,vx:0,vy:0,hp:1,alive:true,human:false,team:-1,decoy:true};B.decoyT=now+rnd(3,6)}
-  const I=botThink0(t,[B.decoy]);I.fire=false;I.aim=Math.atan2(I.my||Math.sin(t.tur),I.mx||Math.cos(t.tur));return I}
+  B.hear=B.srchT>8?real.reduce((a,o)=>Math.hypot(o.x-t.x,o.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?o:a):null;/* long search: a rough sense of where they are, to break toward */
+  const I=botThink0(t,[B.decoy]);B.hear=null;
+  if((B.breach>=0&&map.grid[B.breach]===T_BLOCK)||(B.chip>=0&&map.grid[B.chip]===T_BLOCK)){B.decoyT=Math.max(B.decoyT,now+1.5);return I}/* a crate is in the way of the search: shoot it open (keep this route until it's gone) */
+  I.fire=false;I.aim=Math.atan2(I.my||Math.sin(t.tur),I.mx||Math.cos(t.tur));return I}
+// a crate worth breaking: close, in clear view, roughly toward the enemy, not explosive right next to us
+function chipPick(t,f){const cx=(t.x/CELL)|0,cy=(t.y/CELL)|0,fa=Math.atan2(f.y-t.y,f.x-t.x);let best=-1,bs=1e9;
+  for(let y=cy-8;y<=cy+8;y++)for(let x=cx-8;x<=cx+8;x++){if(x<0||y<0||x>=GW||y>=GH)continue;const c=y*GW+x;if(map.grid[c]!==T_BLOCK)continue;
+    const bx=x*CELL+25,by=y*CELL+25,d=Math.hypot(bx-t.x,by-t.y);if(d<CELL*.9)continue;if((map.bf[c]&B_EXP)&&d<CELL*2.6)continue;if(map.bf[c]&B_HOLE)continue;
+    const k=Math.cos(angDiff(Math.atan2(by-t.y,bx-t.x),fa));if(k<.2)continue;
+    if(!losWalls(t.x,t.y,bx,by)||map.brects.some((r,i)=>map.blocks[i]!==c&&segRect(t.x,t.y,bx,by,r,TUNE.shellR)))continue;
+    const s=d-k*120;if(s<bs){bs=s;best=c}}return best}
 function botThink0(t,FO){
   const B=t.bot,S=B.S,St=B.St,dt=DT;
   B.t-=dt;B.dodgeT-=dt;B.bankT-=dt;B.hurtT-=dt;B.modeT-=dt;B.goalT-=dt;B.bankHold-=dt;
@@ -2043,6 +2077,10 @@ function botThink0(t,FO){
   }
   // ---- aiming & firing ----
   if(B.mode==='fight')B.breach=-1;
+  // nothing to shoot and going nowhere: pick a crate toward the enemy and break it (stops bots sitting still forever)
+  {const sp=Math.hypot(t.vx,t.vy),rv=vis&&!(f&&f.decoy);B.stuck=rv?0:sp<25?(B.stuck||0)+dt:Math.max(0,(B.stuck||0)-dt*2);B.chipT=(B.chipT||0)-dt;
+   if(B.chip>=0&&(map.grid[B.chip]!==T_BLOCK||SIMT>B.chipEnd)){if(map.grid[B.chip]===T_BLOCK)B.chipT=3;B.chip=-1}/* give up on a crate after 4 s */if(rv||(B.mode==='fight'&&!(f&&f.decoy)))B.chip=-1;
+   else if(B.chipT<=0){B.chipT=rnd(.8,1.3);if(B.chip<0&&(bored>.25||B.stuck>2.5||(B.srchT||0)>8)&&f){B.chip=chipPick(t,B.hear||f);B.chipEnd=SIMT+4}}}
   // no clear shot, but only breakable blocks in the way: shoot through them (better bots do this more)
   B.thruT=(B.thruT||0)-S.react;B.thruOn=(B.thruOn||0)-S.react;
   const thru=!vis&&dist<750&&B.bankHold<=0&&losWalls(t.x,t.y,f.x,f.y,TUNE.shellR);
@@ -2067,7 +2105,7 @@ function botThink0(t,FO){
   }else if(B.preHold>0&&B.preAim!=null&&!vis){
     I.aim=B.preAim+B.aimOff*S.aimErr*.6;
     if(ready&&Math.abs(angDiff(t.tur,I.aim))<.09&&safeShot(t.tur)){I.fire=true;B.preHold=0;B.preAim=null}
-  }else if(vis){
+  }else if(vis&&!(f.decoy&&B.chip>=0&&map.grid[B.chip]===T_BLOCK)){
     const p=t.bob?bobPredict(B,f,t.x,t.y):predict(f,t.x,t.y,S.lead);
     I.aim=Math.atan2(p.y-t.y,p.x-t.x)+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1);
     const tol=S.fireTol*(1.3-St.patience*.6)+Math.atan2(TUNE.radius*.6,Math.max(dist,60));
@@ -2075,6 +2113,9 @@ function botThink0(t,FO){
     if(ready&&clearMuzzle&&Math.abs(angDiff(t.tur,I.aim))<tol&&safeShot(t.tur)){
       if(dist<St.keep*1.6||Math.random()>St.patience*.5)I.fire=true;
     }
+  }else if(B.chip>=0&&!(vis&&!f.decoy)&&map.grid[B.chip]===T_BLOCK){// bored or stuck: shoot a crate open toward the enemy, so there's a new way through
+    const bx=(B.chip%GW)*CELL+25,by=((B.chip/GW)|0)*CELL+25;I.aim=Math.atan2(by-t.y,bx-t.x);
+    if(ready&&Math.abs(angDiff(t.tur,I.aim))<.1&&safeShot(t.tur))I.fire=true;
   }else if(S.preaim&&B.lastSeen){I.aim=Math.atan2(f.y-t.y,f.x-t.x)}// aim where the target will come from
   else I.aim=null;
   if(B.dodgeT>0&&B.dodge){mx=B.dodge.x;my=B.dodge.y}
@@ -2651,8 +2692,8 @@ function mixRules(r){const I=(k,A)=>{const v=r&&k in r?r[k]|0:eval(k);return A[v
 function startMatch(keep){
   pfMatchStart();
   if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
-  cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v===1,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v,ram:RAMS[ramIdx].v,wave:WAVES[waveIdx].v,gun:GUNS[gunIdx].v};
-  if(vmRandom()&&!cfg.qp&&!ED.testing){store.set('rules_'+VMODE,rulesNow());cfg.map=-1;cfg.mix=VMIX.slice();cfg.vmR={};for(const m of cfg.mix)cfg.vmR[m]=mixRules(m===VMODE?rulesNow():store.get('rules_'+m,null)||rulesNow())}
+  cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v>=1,dark:VISM[visIdx].v===2,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v,ram:RAMS[ramIdx].v,wave:WAVES[waveIdx].v,gun:GUNS[gunIdx].v};
+  if(vmRandom()&&!cfg.qp&&!ED.testing){store.set('rules_'+VMODE,rulesNow());cfg.map=-1;cfg.mix=VMIX.slice();cfg.vmR={};for(const m of cfg.mix)cfg.vmR[m]=mixRules(m===VMODE||VMIXR==='same'?rulesNow():store.get('rules_'+m,null)||rulesNow())}
   TUNE.bounces=cfg.bounces;
   {let b=0;cfg.slots.forEach(s=>{if(s.c==='Bot: Bob'&&(b++||!bobOn()))s.c='Bot: Brutal'})}// only one Bob
   cfg.slots.forEach((s,i)=>{NAMES[i]=s.c==='Bot: Bob'?'Bob':s.c!=='Off'&&!isBotC(s.c)?cleanName(s.name).trim():''});
@@ -2777,7 +2818,7 @@ if(!store.get('lv5',0)){const up=v=>v==='Bot: Hard'?'Bot: Insane':v==='Bot: Norm
   slotCfg=slotCfg.map(x=>typeof x==='string'?up(x):x&&typeof x==='object'?{...x,c:up(x.c),lb:up(x.lb)}:x);store.set('lv5',1);store.set('slots3',slotCfg)}
 slotCfg=slotCfg.map(normSlot);slotCfg.forEach((s,i)=>{if(s.team==null)s.team=i%2});
 if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>isKeysOnly(s.c));if(i>=0)slotCfg[i].c='Touch'}
-pzIdx=store.get('pz',0)===1?1:0;let ramIdx=clamp(store.get('ram',1)|0,0,2),waveIdx=clamp(store.get('wave',1)|0,0,2),gunIdx=clamp(store.get('gun',1)|0,0,2),modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=(m=>{if(!store.get('mapv2',0)){store.set('mapv2',1);if(m>=8){m+=4;store.set('map',m)}}return m})(store.get('map',-1)),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=store.get('vis',0)===1?1:0,bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
+pzIdx=store.get('pz',0)===1?1:0;let ramIdx=clamp(store.get('ram',1)|0,0,2),waveIdx=clamp(store.get('wave',1)|0,0,2),gunIdx=clamp(store.get('gun',1)|0,0,2),modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=(m=>{if(!store.get('mapv2',0)){store.set('mapv2',1);if(m>=8){m+=4;store.set('map',m)}}return m})(store.get('map',-1)),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=clamp(store.get('vis',0)|0,0,2),bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
 let mysIdx=store.get('mys',0)===1?1:0;const ONOFF2=['Off','On'];
 // ---- player profiles: kept on this device only (no accounts) ----
 const PF_STATS=['started','matches','wins','rounds','rwins','kills','deaths','hits','taken','shots','best','bob'];
@@ -2859,7 +2900,7 @@ function renderLobby(){
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('rTitle').textContent=VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=vmRandom()?'Random (per vehicle)':mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?'blind':'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
+  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=vmRandom()?'Random (per vehicle)':mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
   const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mapMode(m)===VMODE)):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();renderPresets();renderAsks();renderPfBar();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
@@ -2976,10 +3017,10 @@ VSUB.random='Random party. Every round rolls the vehicle, with its own arena and
 function renderVModes(){const R=vmRandom();document.querySelectorAll('#vModes [data-vm]').forEach(b=>{const on=R?VMIX.includes(b.dataset.vm):b.dataset.vm===VMODE;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
   const rb=$('vRnd');if(rb){rb.classList.toggle('on',R);rb.setAttribute('aria-pressed',R?'true':'false')}
   document.body.classList.toggle('vm-boats',VMODE==='boats');document.body.classList.toggle('vm-rnd',R);
-  document.querySelectorAll('#rMix [data-vm]').forEach(b=>b.classList.toggle('on',b.dataset.vm===VMODE));
+  document.querySelectorAll('#rMix [data-vm]').forEach(b=>b.classList.toggle('on',b.dataset.vm===VMODE));document.querySelectorAll('#rMix [data-rs]').forEach(b=>b.classList.toggle('on',b.dataset.rs===VMIXR));document.body.classList.toggle('rs-sep',VMIXR==='sep');
   const el=$('menuSub');if(el)el.textContent=R?VSUB.random:VSUB[VMODE]||VSUB.tanks}
 // each card's little move: the tank rolls forward and back, the boat bobs along, the plane loops
-function vAnim(m){const b=document.querySelector(`#vModes [data-vm="${m}"]`);if(!b)return;b.classList.remove('anim');void b.offsetWidth;b.classList.add('anim')}
+function vAnim(m){const b=document.querySelector(`#vModes [data-vm="${m}"]`);if(!b)return;b.classList.remove('anim');void b.offsetWidth;b.classList.add('anim');clearTimeout(b._at);b._at=setTimeout(()=>b.classList.remove('anim'),1900)}
 function vflash(m){let el=$('vflash');if(!el){el=document.createElement('div');el.id='vflash';el.className='vflash';document.body.appendChild(el)}
   el.style.background=m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;
@@ -2989,14 +3030,13 @@ function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;
 function setVMix(L){VMIX=L.length>1?L:[];store.set('vmix',VMIX);renderVModes();saveLobby();renderLobby();hostSend(performance.now(),true)}
 function toggleRandom(){if(state!=='menu')return;initAudio();if(vmRandom()){setVMix([]);SFX.blip(.9);return}
   const L=Object.keys(VMODES);setVMix(L);L.forEach((m,i)=>setTimeout(()=>vAnim(m),i*90));SFX.blip(1.5)}
-function pickVCard(m){if(state!=='menu')return;initAudio();
+function pickVCard(m){if(state!=='menu')return;initAudio();if(!VMODES[m]){vAnim(m);return}/* planes: not built yet, just show it off */
   if(!vmRandom()){if(m!==VMODE){setVMode(m);vAnim(m)}return}
   if(VMIX.includes(m)){const L=VMIX.filter(x=>x!==m);if(L.length<2){setVMix([]);if(L[0]&&L[0]!==VMODE)setVMode(L[0]);else SFX.blip(.9)}else{setVMix(L);if(m===VMODE)setVMode(L[0])}}
   else{setVMix([...VMIX,m]);vAnim(m);SFX.blip(1.3)}}
 $('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(b&&!b.disabled)pickVCard(b.dataset.vm)});
 $('vRnd').addEventListener('click',toggleRandom);
-$('rMix').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(b&&state==='menu'){initAudio();setVMode(b.dataset.vm)}});
-$('vModes').addEventListener('animationend',e=>{const b=e.target.closest('[data-vm]');if(b)b.classList.remove('anim')});
+$('rMix').addEventListener('click',e=>{if(state!=='menu')return;const r=e.target.closest('[data-rs]');if(r){initAudio();VMIXR=r.dataset.rs;store.set('vmixr',VMIXR);SFX.blip(1.2);renderVModes();renderLobby();return}const b=e.target.closest('[data-vm]');if(b){initAudio();setVMode(b.dataset.vm)}});
 renderVModes();
 // ================= the secret: crack the 0 in the logo =================
 const BOB={taps:0,tapT:0,stage:0,on:false,run:0};
@@ -3556,6 +3596,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.68','Dec 20','Pitch dark',['New Vision option "Pitch dark": you can\'t see the map, only the blocks your view lands on right now','Bots shoot crates open when they\'re stuck or have nowhere to go, so they stop sitting still','Blind bots break crates while searching, and narrow their search over time (no more stalemates when someone hides behind crates)','Random rules: "Same for all" (one set, with boat-only extras marked) or "Per vehicle"','The Random button spans all three cards','New card animations: tank tracks roll over moving ground, the boat rocks on passing waves, the plane has wind and a spinning propeller']],
 ['0.67','Dec 21','Random vehicles',['New Random button under the vehicle cards: every round rolls Tanks or Boats, each with its own arena and rules','Tap a card while Random is on to leave that vehicle out (with only one left, Random turns off)','"Rules for" buttons in Game rules let you set each vehicle\'s rules while Random is on','The cards do a little move when picked: the tank rolls, the boat bobs along']],
 ['0.66','Dec 20','Connection warnings',['Online: a red signal icon shows over players with a slow connection, and a note says whose internet it is (yours, the host\'s, or another player\'s)','Health power ups can be picked up at full health: they show "Full" and do nothing, so you still find out what a mystery power up was','Power ups left on the field no longer show up in the level editor or menu']],
 ['0.65','Dec 20','Bug fixes',['The ground always matches the mode: no more tank ground with ripples, or water without them, after switching Tanks/Boats','Level editor on phones and iPads: one finger always places blocks (a lost touch could make it think two fingers were down and pan or zoom)','Menu music starts on your first tap anywhere, instead of waiting for a match']],
@@ -4133,7 +4174,7 @@ function hostSend(now,force){
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
-    bl:cfg&&cfg.blind?1:0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff()};
+    bl:cfg&&cfg.blind?(cfg.dark?2:1):0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff()};
   if(g&&map.user)g.lv=map.key;
   if(g&&state==='rwait'){g.rs=rRows();g.rt=RR.k;if(NET.qp)g.rq=RR.q}
   if(g&&state==='over')g.ms=mRows();
@@ -4221,7 +4262,7 @@ function renderGuest(lb){
 }
 function setHTML(id,h){const el=$(id);if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
 function rulesHTML(lb){if(!lb)return '';const r=[['Vehicles',Array.isArray(lb.mx)?'Random every round':lb.vm===1?'Boats':'Tanks'],...(lb.vm===1?[['Ramming',(RAMS[lb.rm|0]||RAMS[1]).n],['Waves',(WAVES[lb.wv|0]||WAVES[1]).n],['Gun speed',(GUNS[lb.gn|0]||GUNS[1]).n]]:[]),['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
-  r.push(['First to',num(lb.w,1,10)],['Health',String(lb.hp||'')],['Speed',String(lb.sp||'')],['Aiming',lb.aim===0?'Off':'On'],['Ricochets',num(lb.bnc,0,3)],['Self-hits',lb.self===1?'Off':'On'],['Arena',String(lb.m||'')],['Power ups',(PU_RATES[lb.pu|0]||PU_RATES[2]).n+(Array.isArray(lb.puo)&&lb.puo.length&&lb.pu?' (not '+lb.puo.filter(k=>PU[k]).map(k=>PU[k].n.toLowerCase()).join(', ')+')':'')],['Vision',lb.vi===1?'Blind':'Normal'],['Mystery power ups',lb.my===1?'On':'Off'],['Power up spots',(PUMODES[lb.pm|0]||PUMODES[0]).n],['Crate blast size',(BLASTS[lb.br|0]||BLASTS[0]).n],['Crate chain reach',(CHAINS[lb.cr|0]||CHAINS[0]).n],['Online pause',lb.pz?'Anyone':'Host only']);
+  r.push(['First to',num(lb.w,1,10)],['Health',String(lb.hp||'')],['Speed',String(lb.sp||'')],['Aiming',lb.aim===0?'Off':'On'],['Ricochets',num(lb.bnc,0,3)],['Self-hits',lb.self===1?'Off':'On'],['Arena',String(lb.m||'')],['Power ups',(PU_RATES[lb.pu|0]||PU_RATES[2]).n+(Array.isArray(lb.puo)&&lb.puo.length&&lb.pu?' (not '+lb.puo.filter(k=>PU[k]).map(k=>PU[k].n.toLowerCase()).join(', ')+')':'')],['Vision',(VISM[lb.vi|0]||VISM[0]).n],['Mystery power ups',lb.my===1?'On':'Off'],['Power up spots',(PUMODES[lb.pm|0]||PUMODES[0]).n],['Crate blast size',(BLASTS[lb.br|0]||BLASTS[0]).n],['Crate chain reach',(CHAINS[lb.cr|0]||CHAINS[0]).n],['Online pause',lb.pz?'Anyone':'Host only']);
   return r.map(([a,b])=>`<div><span>${esc(a)}:</span> <b>${esc(String(b))}</b></div>`).join('')}
 function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)&&NET.aim!==false?' + mouse':'')}
 const myName=()=>cleanName($('gName').value).trim();
@@ -4316,7 +4357,7 @@ function applySnap(g){
   const lz=typeof g.lv==='string'?SIZES.find(z=>g.lv.length===z.w*z.h):null;const lvl=lz&&LV_RE.test(g.lv)&&spOk(spN(g.lv))?{n:'Custom',rows:Array.from({length:lz.h},(_,y)=>g.lv.slice(y*lz.w,y*lz.w+lz.w))}:null;
   const mi=lvl?(g.m|0):MAPS[g.m|0]?g.m|0:0;
   const newRound=!P||P.r!==g.r||P.m!==g.m;
-  cfg={vm:g.vm===1?'boats':'tanks',hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1,blastR:clamp(g.br|0,1,3),blind:g.bl===1};
+  cfg={vm:g.vm===1?'boats':'tanks',hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1,blastR:clamp(g.br|0,1,3),blind:g.bl>=1,dark:g.bl===2};
   if(Array.isArray(g.nm))for(let i=0;i<MAXP;i++)NAMES[i]=cleanName(g.nm[i]);scores=Array.isArray(g.sc)?g.sc.slice(0,MAXP).map(v=>v|0):Array(MAXP).fill(0);
   if(newRound){cam.snap=true;NET.introT=performance.now();
     buildMap(mi,lvl);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();
