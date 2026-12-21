@@ -38,6 +38,15 @@ function drawMini(cv,rows){const gh=rows.length,gw=rows[0].length;MINI.width=gw*
   seed=sd;const c=cv.getContext('2d');c.imageSmoothingQuality='high';c.clearRect(0,0,cv.width,cv.height);
   const sc=Math.min(cv.width/MINI.width,cv.height/MINI.height),w=MINI.width*sc,h=MINI.height*sc;c.drawImage(MINI,(cv.width-w)/2,(cv.height-h)/2,w,h)}
 function galSort(){const by=$('galSort').value;GAL.list.sort((a,b)=>by==='lk'?(b.lk-a.lk)||(b.t-a.t):by==='old'?a.t-b.t:b.t-a.t)}
+// admins: find likes that a level's own maker gave it, and take them back (count and like record together)
+async function galClearSelfLikes(btn){btn.disabled=true;btn.textContent='Checking…';let n=0,bad=0;
+  try{const au=await galAuth(),H={Authorization:'Bearer '+au.id},root=`https://firestore.googleapis.com/v1/projects/${GAL.pid}/databases/(default)/documents`;
+    for(const l of GAL.list){if(!l.lk||!l.uid)continue;const base=`projects/${GAL.pid}/databases/(default)/documents/levels/${l.id}`;
+      const g=await fetch(`${root}/levels/${l.id}/likes/${l.uid}?key=${GAL.key}`,{headers:H});if(g.status!==200)continue;
+      const r=await fetch(`${root}:commit?key=${GAL.key}`,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify({writes:[{transform:{document:base,fieldTransforms:[{fieldPath:'lk',increment:{integerValue:'-1'}}]}},{delete:base+'/likes/'+l.uid,currentDocument:{exists:true}}]})});
+      if(r.ok){n++;l.lk=Math.max(0,l.lk-1)}else bad++}
+    btn.textContent=bad?`Removed ${n}, ${bad} failed (paste the new rules file?)`:`Removed ${n} self-like${n===1?'':'s'}`;galRender()}
+  catch(e){btn.textContent='Couldn\'t check likes'}setTimeout(()=>{btn.disabled=false;btn.textContent='Clear self-likes'},6000)}
 // likes: one per browser (anonymous id); the level's count and your like are written together so they always match
 async function galLike(l,btn){const liked=new Set(store.get('galLiked',[])),on=!liked.has(l.id);btn.disabled=true;
   try{const au=await galAuth(),base=`projects/${GAL.pid}/databases/(default)/documents/levels/${l.id}`;
@@ -61,13 +70,13 @@ async function galReport(l,btn){btn.disabled=true;btn.textContent='…';
   catch(e){btn.disabled=false;btn.textContent='Couldn\'t report'}}
 function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize').value||0,me=galMyUid();const mineIds=new Set(store.get('galMine',[]));const adm=!!me&&GAL.admins.includes(me);const liked=new Set(store.get('galLiked',[]));
   const why=l=>[l.hd?'hidden':'',l.rp?`🚩 ${l.rp} report${l.rp>1?'s':''}`:'',rudeName(l.n)?'rude name?':'',rudeName(l.by)?'rude author name?':''].filter(Boolean);
-  $('galRev').classList.toggle('hide',!adm);if(adm)$('galRev').textContent=GAL.rev?'Review ✓':`Review (${GAL.list.filter(l=>why(l).length).length})`;$('galRevBox').classList.toggle('hide',!(adm&&GAL.rev));
+  $('galRev').classList.toggle('hide',!adm);$('galSelfLk').classList.toggle('hide',!adm);if(adm)$('galRev').textContent=GAL.rev?'Review ✓':`Review (${GAL.list.filter(l=>why(l).length).length})`;$('galRevBox').classList.toggle('hide',!(adm&&GAL.rev));
   const L=GAL.list.filter(l=>(adm?(!GAL.rev||why(l).length):!l.hd)&&(!q||l.n.toLowerCase().includes(q)||l.by.toLowerCase().includes(q)||(adm&&l.id===q))&&(!sz||l.w===sz)&&(!GAL.mine||(me&&l.uid===me)||mineIds.has(l.id)));
   $('galMine').classList.toggle('on',GAL.mine);$('galMine').textContent=GAL.mine?'Mine ✓':'Mine';
   $('galMsg').textContent=adm&&GAL.rev&&!L.length?'Nothing to review right now.':GAL.list.length?`${L.length} level${L.length===1?'':'s'}${GAL.next?' so far':''}.`:'No levels yet. Make one in the Level editor and upload it from its Share menu.';
   const have=new Set(userLevels().map(l=>l.rows.join()));
   $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard${l.lk>0?' liked':''}${l.hd?' hid':''}" data-id="${l.id}">${adm&&why(l).length?`<div class="why">${why(l).map(esc).join(' · ')}</div>`:''}<div class="gpv"><canvas width="320" height="180"></canvas>${l.lk>0?`<span class="lkb">♥ ${l.lk}</span>`:''}</div><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b>${adm||(me&&l.uid===me)?'':`<button data-g="rep" class="rep" title="Report this level to the gallery admins">${new Set(store.get('galRep',[])).has(l.id)?'Reported':'🚩'}</button>`}</div><small>${l.vm==='boats'?'⛵ Boats · ':''}${l.w>32?'Big':'Normal'} · ${spN(l.rows.join(''))} spawns${isTeamLv(l.rows)?' · Teams':''} · ${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
-    <div class="gb"><button data-g="like" class="like${liked.has(l.id)?' on':''}" title="${liked.has(l.id)?'Unlike':'Like'}">${liked.has(l.id)?'♥':'♡'} ${l.lk}</button><button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${adm?`<button data-g="hide" class="hidb">${l.hd?'Unhide':'Hide'}</button>${l.rp?`<button data-g="unrep" class="hidb" title="Remove all reports on this level">Clear 🚩${l.rp}</button>`:''}`:''}${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div>${adm?`<small class="gid">ID ${esc(l.id)}</small>`:''}</div>`).join('');
+    <div class="gb">${(me&&l.uid===me)||mineIds.has(l.id)?`<button class="like own" disabled title="Your level: others can like it">♥ ${l.lk}</button>`:`<button data-g="like" class="like${liked.has(l.id)?' on':''}" title="${liked.has(l.id)?'Unlike':'Like'}">${liked.has(l.id)?'♥':'♡'} ${l.lk}</button>`}<button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${adm?`<button data-g="hide" class="hidb">${l.hd?'Unhide':'Hide'}</button>${l.rp?`<button data-g="unrep" class="hidb" title="Remove all reports on this level">Clear 🚩${l.rp}</button>`:''}`:''}${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div>${adm?`<small class="gid">ID ${esc(l.id)}</small>`:''}</div>`).join('');
   $('galGrid').querySelectorAll('.gcard').forEach(el=>{const l=GAL.list.find(x=>x.id===el.dataset.id);if(l)drawMini(el.querySelector('canvas'),l.rows)});
   $('galMore').classList.toggle('hide',!GAL.next)}
 function galSave(l){const ls=userLevels();let i=ls.findIndex(x=>x.rows.join()===l.rows.join());

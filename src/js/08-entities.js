@@ -52,7 +52,7 @@ function fxShot(t,kind){
 }
 function hitBlock(c,s){
   if(map.grid[c]!==T_BLOCK||map.bhp[c]===0)return;
-  const f=map.bf[c];map.bhp[c]--;
+  const f=map.bf[c];map.bhp[c]=Math.max(0,map.bhp[c]-(s.k==='big'?2:1));/* big shells hit crates twice as hard */
   if(map.bhp[c]===0&&f&B_EXP){blast(c,s.owner||s.by,s.vx,s.vy);return}
   blockFx(c,f,map.bhp[c],s.x,s.y,s.vx,s.vy);
   if(map.bhp[c]===0){map.grid[c]=f&B_HOLE?T_HOLE:0;syncBlocks()}
@@ -108,7 +108,7 @@ const SYMS=['●','▲','■','◆','★','✚','♥','✖'];
 function addShake(v){if(SHAKE_ON)shake=Math.min(1,shake+v*(1-shake*.75))}// each extra boom adds less, so big chains don't go crazy
 function rumble(t,dur,weak,strong){if(t.ctrl!=='Gamepad'||t.pad==null)return;const gp=pads()[t.pad];try{gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect('dual-rumble',{duration:dur*1000,weakMagnitude:weak,strongMagnitude:strong})}catch(e){}}
 function chipFx(slot,cls){const el=document.querySelector(`#hud .chip[data-s="${slot}"]`);if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
-function damage(t,s,by,n){
+function damage(t,s,by,n){if(t.away)return;/* held for a friend who lost connection: can't be hurt (and can't shoot) until they're back */
   {const B=by||s.owner;recEv('H',t.slot,B?B.slot:-1,s.id==null?-1:s.id,puOf(t)==='shield'?'shield':t.hp-(n||s.dmg||1)<=0?'kill':'hit',s.b|0,s.k||'blast')}
   if(puOf(t)==='shield'){t.pu=null;fxShield(t,s);return}
   if(puOf(t)==='repair')t.pu=null;
@@ -158,14 +158,14 @@ function fxKill(t){
 const SKULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.7 3 10.4c0 2.7 1.3 5 3.4 6.4V20c0 1.1.9 2 2 2h1v-2.4h1.6V22h2V19.6H14.6V22h1c1.1 0 2-.9 2-2v-3.2c2.1-1.4 3.4-3.7 3.4-6.4C21 5.7 17.1 2 12 2zM8.5 14.2a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6zm7 0a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6zM12 15.2l-1.3 2h2.6z"/></svg>';
 const SHELL_IC='<svg viewBox="0 0 30 14" aria-hidden="true"><path fill="currentColor" d="M2 4h14c5 0 9 1.5 12 3-3 1.5-7 3-12 3H2z"/><rect x="0" y="3.5" width="3" height="7" rx="1" fill="currentColor"/></svg>';
 const RAM_IC='<svg viewBox="0 0 26 22" aria-hidden="true"><path d="M2 7h10l6 4-6 4H2z" fill="currentColor"/><path d="M19 4l2 3M22 11h3M19 18l2-3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
-const CRATE_IC='<svg viewBox="0 0 26 22" aria-hidden="true"><path d="M1 6h11l5 5v10H1z" fill="#b07a3e" stroke="#4a2f14" stroke-width="1.4" stroke-linejoin="round"/><path d="M2 7l14 13M14 11L2 20" stroke="#4a2f14" stroke-width="1.5"/><path d="M18 .5l1.3 3.6 3.8-1.6-1.9 3.5 4 1.2-3.9 1.3 1.9 3.4-3.7-1.6-1.2 3.7-1.3-3.6-3.4 1.9 1.6-3.6-3.8-1 3.7-1.4-1.9-3.4 3.6 1.5z" fill="#ffc23a" stroke="#ff5a1f" stroke-width=".9" stroke-linejoin="round"/><circle cx="18" cy="7.4" r="1.9" fill="#fff3c4"/></svg>';
+const CRATE_IC='<svg viewBox="0 0 28 22" aria-hidden="true"><rect x="1.5" y="7.5" width="13" height="13" rx="1.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 9l10 10M13 9L3 19" stroke="currentColor" stroke-width="1.8" opacity=".75"/><path d="M20 .5l1.3 3.6 3.8-1.6-1.9 3.5 4 1.2-3.9 1.3 1.9 3.4-3.7-1.6-1.2 3.7-1.3-3.6-3.4 1.9 1.6-3.6-3.8-1 3.7-1.4-1.9-3.4 3.6 1.5z" fill="#ffc23a" stroke="#ff5a1f" stroke-width=".9" stroke-linejoin="round"/><circle cx="20" cy="7.4" r="1.9" fill="#fff3c4"/></svg>';
 const BOUNCE_IC='<svg viewBox="0 0 26 22" aria-hidden="true"><rect x="0" y="18" width="26" height="4" fill="currentColor" opacity=".5"/><path d="M2 2 L13 16 L24 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 2.5"/><circle cx="24" cy="2.5" r="2.4" fill="currentColor"/></svg>';
 function feed(by,t,m,b,hit,cr){
   const el=document.createElement('div');el.className=hit?'kf hit':'kf kill';if(!hit)el.style.setProperty('--gc',t.col.c);
   const nm=x=>`<b style="color:${x.col.c}">${esc(pname(x.slot))}</b>`;
   const sk=`<span class="sk" style="color:${t.col.c}">${SKULL}</span>`;
   if(by&&by!==t)chipFx(by.slot,'bump');
-  const how=cr===2?`<span class="ic" title="Rammed" style="color:${(by||t).col.l}">${RAM_IC}</span>`:cr?`<span class="ic cr">${CRATE_IC}</span>`:`${b>0?`<span class="ic bo" title="Ricochet">${BOUNCE_IC}${b>1?`<i>×${b}</i>`:''}</span>`:`<span class="ic" style="color:${(by||t).col.l}">${SHELL_IC}</span>`}${m?`<small>${m} m</small>`:''}`;
+  const how=cr===2?`<span class="ic" title="Rammed" style="color:${(by||t).col.l}">${RAM_IC}</span>`:cr?`<span class="ic cr" title="Crate blast" style="color:${by&&by!==t?by.col.l:'var(--ink)'}">${CRATE_IC}</span>`:`${b>0?`<span class="ic bo" title="Ricochet">${BOUNCE_IC}${b>1?`<i>×${b}</i>`:''}</span>`:`<span class="ic" style="color:${(by||t).col.l}">${SHELL_IC}</span>`}${m?`<small>${m} m</small>`:''}`;
   if(hit){el.innerHTML=by&&by!==t?`${nm(by)}${how}${nm(t)}<small>hit</small>`:cr?`${nm(t)}${how}<small class="own">hit</small>`:`${nm(t)}<small class="own">hit by own shell</small>`;$('feed').appendChild(el);setTimeout(()=>el.classList.add('old'),2200);setTimeout(()=>el.remove(),2700);while($('feed').children.length>6)$('feed').firstChild.remove();return}
   if(by&&by.bob&&by!==t){el.innerHTML=`${sk}${nm(t)}<small class="own" style="color:#ff3b30;font-weight:800;opacity:1">Bob.</small>`}else el.innerHTML=(!by||by===t)&&cr?`${sk}${nm(t)}${how}`:!by||by===t?`${sk}${nm(t)}<small class="own">own shell</small>${b>0?`<span class="ic bo">${BOUNCE_IC}</span>`:''}`:`${nm(by)}${how}${sk}${nm(t)}`;
   $('feed').appendChild(el);SFX.feed();

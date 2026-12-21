@@ -11,7 +11,7 @@ async function iceServers(){if(iceCache)return iceCache;let L=[{urls:['stun:stun
 function p2pLobby(){return {join:async(name,role)=>{await loadPeerJS();const ice=await iceServers();return p2pRoom(name,role,ice)}}}
 function p2pRoom(name,role,ice){
   const opts=Object.assign({debug:0},window.WW0_PEER_OPTS||{});if(!opts.config&&ice)opts.config={iceServers:ice,sdpSemantics:'unified-plan'};
-  const hostId='ww0game-'+name;
+  let hostId='ww0game-'+name;
   let me=null,mine={},closed=false,peer=null;const others=new Map(),conns=new Map(),subs=[];let snap=Object.freeze([]);
   const entry=(peer,pres,isMe)=>Object.freeze({peer,by:null,isMe,sameTab:isMe,kind:'viewer',guest:false,presence:Object.freeze(Object.assign({},pres||{})),updatedAt:Date.now()});
   const rebuild=()=>{snap=Object.freeze([entry(me||'me',mine,true),...others.values()]);subs.forEach(f=>{try{f({peers:snap,joined:[],left:[],updated:[]})}catch(_){}})};
@@ -46,6 +46,10 @@ function p2pRoom(name,role,ice){
       const send=()=>{try{c.send({t:performance.now()})}catch(_){end(999)}};
       c.on('open',send);c.on('error',()=>end(R.length?med():999));c.on('data',d=>{if(d&&typeof d.t==='number'){R.push(performance.now()-d.t);if(R.length>=4)end(med());else send()}})}),
     // throw the connection away (no goodbye) and come back with a fresh Peer
+    // host: open under a new code. Friends already here stay connected through the old Peer until they move over, then it closes
+    recode:nn=>{if(closed||role!=='host')return;const old=peer;hostId='ww0game-'+nn;peer=null;me=null;start();setTimeout(()=>{try{old&&old.destroy()}catch(_){}},25000)},
+    // guest: the host moved to a new code: reconnect there
+    retarget:nn=>{if(closed||role==='host')return;hostId='ww0game-'+nn;for(const c of conns.values()){try{c.close()}catch(_){}}conns.clear();others.clear();rebuild();connectHost()},
     renew:()=>{if(closed)return;const old=peer;peer=null;me=null;for(const c of conns.values()){try{c.close()}catch(_){}}conns.clear();others.clear();rebuild();try{old&&old.destroy()}catch(_){}start()},
     leave:async()=>{closed=true;clearInterval(retry);for(const c of conns.values()){try{c.send({bye:1})}catch(_){}}await new Promise(r=>setTimeout(r,120));try{peer&&peer.destroy()}catch(_){}}};
   const retry=setInterval(()=>{if(role!=='host'&&!closed&&!conns.size)connectHost()},1500);
@@ -67,22 +71,32 @@ async function hostGame(forceCode){
   const hc=forceCode?null:store.get('hostCode',null);let code=forceCode||(hc&&/^ww0-[a-z0-9]{4}$/.test(hc.c)&&Date.now()-hc.t<1800000?hc.c:fresh());
   let room;try{room=await NET.lobby.join(code,'host')}catch(e){if(hc&&code===hc.c){code=fresh();try{room=await NET.lobby.join(code,'host')}catch(e2){netErr(e2);return}}else{if(!forceCode)netErr(e);return}}
   if(!forceCode)store.set('hostCode',{c:code,t:Date.now()});
-  NET.room=room;NET.mode='host';NET.code=code;NET.kicked.clear();NET.kickP=new Map();NET.kickSpare=new Set();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
+  NET.room=room;NET.mode='host';NET.code=code;NET.nc=null;NET.kicked.clear();NET.kickP=new Map();NET.kickSpare=new Set();NET.nt=[];NET.present=new Set();NET.presentNow=new Set();
   NET.unsub.push(room.onPeers(()=>hostPeers(),e=>netErr(e)));
   {let n=0;const iv=setInterval(()=>{if(NET.mode!=='host')return;hostPeers();if(++n%30===0)store.set('hostCode',{c:NET.code,t:Date.now()})},1000);NET.unsub.push(()=>clearInterval(iv))}
   hostSend(performance.now(),true);renderOnline();
 }
+// after a kick: a new code so the removed player can't come back with the old one. Nobody else is kicked: their games move to the new code
+function changeCode(){if(NET.mode!=='host'||!NET.p2p||!NET.room||!NET.room.recode)return;const code='ww0-'+Array.from({length:4},()=>CODECH[Math.random()*CODECH.length|0]).join('');
+  NET.room.recode(code);NET.code=code;store.set('hostCode',{c:code,t:Date.now()});NET.nc=[(NET.nc?NET.nc[0]:0)+1,code];notice(`New game code: ${code.slice(4).toUpperCase()}. Everyone here stays in.`);renderOnline();hostSend(performance.now(),true)}
+function codeAsk(nm){if(NET.mode!=='host'||!NET.p2p)return;let el=$('codeAsk');if(!el){el=document.createElement('div');el.id='codeAsk';document.body.appendChild(el)}
+  el.innerHTML=`<b>${esc(nm)} was removed.</b><span>Change the game code so they can't rejoin? Everyone else stays in.</span><div><button class="go" data-a="y">Change code</button><button class="ghost" data-a="n">Keep code</button></div>`;el.classList.remove('hide');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.add('hide'),15000);el.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;el.classList.add('hide');if(b.dataset.a==='y')changeCode()}}
+// sounds only the host's game makes (boat bumps and rams): play them here and send them along so guests hear them too
+function sfxNet(k,x,v){SFX[k](x,v);if(NET.mode!=='host')return;const L=NET.sx||(NET.sx=[]);NET.sxSeq=(NET.sxSeq|0)+1;L.push([NET.sxSeq,k,Math.round(x),Math.round(v*100)]);if(L.length>8)L.shift()}
 const NET_GRACE=30000;// how long a dropped friend keeps their tank and slot while they reconnect
 const rawKey=p=>{const g=p&&p.presence&&p.presence.gid;return typeof g==='string'&&/^[a-z0-9]{10}$/.test(g)?'g:'+g:p.peer};
 const keyOf=p=>NET.peerKey.get(p.peer)||rawKey(p);
 const freshP=p=>!NET.p2p||Date.now()-(p.updatedAt||0)<2500;
 const myKeys=()=>['g:'+NET.gid,NET.myPeer].filter(Boolean);
 // each friend is known by their own id (kept across reloads), not by their connection: a second tab with the same id is treated as someone new
-function refreshKeys(){const gp=guestPeers(),m=new Map(),used=new Set();
-  if(NET.kickSpare)for(const p of gp)if(NET.kickSpare.has(p.peer)){m.set(p.peer,p.peer);used.add(p.peer)}
-  for(const p of gp){if(m.has(p.peer))continue;const rk=rawKey(p);if(freshP(p)&&NET.peerKey.get(p.peer)===rk&&!used.has(rk)){m.set(p.peer,rk);used.add(rk)}}
+// a new connection from the same tab (same tid) is the same person reconnecting, never a second player
+const tidOf=p=>{const v=p&&p.presence&&p.presence.tid;return typeof v==='string'?v:''};
+function refreshKeys(){const gp=guestPeers(),m=new Map(),used=new Map();const take=(k,p)=>{m.set(p.peer,k);if(!used.has(k))used.set(k,tidOf(p))};const sameTab=(k,p)=>used.has(k)&&tidOf(p)&&used.get(k)===tidOf(p);
+  if(NET.kickSpare)for(const p of gp)if(NET.kickSpare.has(p.peer))take(p.peer,p);
+  for(const p of gp){if(m.has(p.peer))continue;const rk=rawKey(p);if(freshP(p)&&NET.peerKey.get(p.peer)===rk&&(!used.has(rk)||sameTab(rk,p)))take(rk,p)}
   for(const p of gp){if(m.has(p.peer))continue;const rk=rawKey(p);if(!freshP(p)){m.set(p.peer,NET.peerKey.get(p.peer)||rk);continue}
-    const k=used.has(rk)?p.peer:rk;m.set(p.peer,k);used.add(k)}
+    take(used.has(rk)&&!sameTab(rk,p)?p.peer:rk,p)}
   NET.peerKey=m}
 function liveGuests(){refreshKeys();const now=Date.now(),seen=NET.seenAt||(NET.seenAt=new Map());const live=new Set(),pres=new Set();NET.keyPeer=NET.keyPeer||new Map();
   for(const p of guestPeers()){const k=keyOf(p);if(!freshP(p))continue;NET.keyPeer.set(k,p.peer);if(NET.kicked.has(k))continue;seen.set(k,now);live.add(k);pres.add(k);
@@ -139,6 +153,8 @@ function hostPeers(){
     if(t||i>=0){if(NET.seenOnce&&NET.seenOnce.has(k)&&!tanks.some(q=>q.back&&q.back.key===k&&q.ctrl!=='Online'))notice(`${gName(k)} is back on ${COLORS[t?t.slot:i].n}`,t?t.slot:i)}
     else if(state!=='menu'&&!tanks.some(q=>q.back&&q.back.key===k))notice(`${gName(k)} joined and is watching. Pause to give them a tank.`)}
   NET.present=new Set(pres);NET.seenOnce=NET.seenOnce||new Set();pres.forEach(k=>NET.seenOnce.add(k));
+  // dropped but still inside the grace time: their tank is held, faded and safe
+  tanks.forEach(t=>{t.away=t.ctrl==='Online'&&live.has(t.peer)&&!pres.has(t.peer)});
   // a friend dropped in the middle of a match: a bot takes over their tank until they come back
   tanks.forEach(t=>{if(t.ctrl==='Online'&&!live.has(t.peer)){const k=t.peer;aiTakeover(t,true);notice(pres.has(k)||NET.seenAt.has(k)?`AI is driving ${COLORS[t.slot].n} until ${gName(k)} reconnects`:`${gName(k)} left. AI is driving ${COLORS[t.slot].n} until they're back`,t.slot)}});
   tanks.forEach(t=>{if(t.back&&t.back.key&&t.back.auto&&t.ctrl!=='Online'&&pres.has(t.back.key)&&!tankOfKey(t.back.key)){giveBack(t);notice(`${gName(t.peer)} is driving ${COLORS[t.slot].n} again`,t.slot)}});
@@ -166,12 +182,12 @@ function pauseReq(k){const nm=gName(k);
   else if(state==='paused')notice(`${nm} wants to stay paused`);else notice(`${nm} asks to pause`)}
 const pingC=ms=>!ms?'#777':ms<90?'#6fdc5a':ms<200?'#ffcc33':'#ff5a4a';
 function pingHTML(k){const i=NET.info.get(k);const ms=i&&i.rt;return `<i class="png" style="background:${pingC(ms)}" title="Connection"></i><small>${ms?ms+' ms':''}</small>`}
-function kickKey(k){if(!k)return;const nm=gName(k);NET.kicked.add(k);const kp=(NET.keyPeer&&NET.keyPeer.get(k))||'',tg=guestPeers().find(q=>q.peer===kp),rk=tg?rawKey(tg):k,spare=guestPeers().filter(p=>p.peer!==kp&&rawKey(p)===rk).map(p=>p.peer);
-  (NET.kickP||(NET.kickP=new Map())).set(k,[kp,spare]);NET.kickSpare=NET.kickSpare||new Set();spare.forEach(q=>NET.kickSpare.add(q));// other copies of the same person (second tab) stayif(NET.watchOnly)NET.watchOnly.delete(k);
+function kickKey(k){if(!k)return;const nm=gName(k);NET.kicked.add(k);const cur=guestPeers().filter(q=>keyOf(q)===k&&freshP(q)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0],kp=cur?cur.peer:'~'/* '~' = a leftover slot with no live connection: removes the slot, kicks nobody */,tg=cur,rk=tg?rawKey(tg):k,spare=guestPeers().filter(p=>p.peer!==kp&&rawKey(p)===rk).map(p=>p.peer);
+  (NET.kickP||(NET.kickP=new Map())).set(k,[kp,spare]);NET.kickSpare=NET.kickSpare||new Set();spare.forEach(q=>NET.kickSpare.add(q));/* other copies of the same person (second tab) stay */if(NET.watchOnly)NET.watchOnly.delete(k);
   const i=slotOfKey(k);if(i>=0)slotCfg[i]=Object.assign(normSlot({c:'Off',lb:slotCfg[i].lb,team:slotCfg[i].team}));
   const t=tankOfKey(k);if(t){aiTakeover(t,false);t.back=null;if(cfg&&cfg.slots)cfg.slots[t.slot].back=null}
   tanks.forEach(q=>{if(q.back&&q.back.key===k){q.back=null;if(cfg&&cfg.slots)cfg.slots[q.slot].back=null}});
-  notice(`${nm} was removed by the host`,t?t.slot:i);if(state==='menu')renderLobby();renderOnline();hostSend(performance.now(),true)}
+  notice(`${nm} was removed by the host`,t?t.slot:i);codeAsk(nm);if(state==='menu')renderLobby();renderOnline();hostSend(performance.now(),true)}
 const num=(x,a,b)=>typeof x==='number'&&isFinite(x)?clamp(x,a,b):0;
 function netInput(t){
   const I={mx:0,my:0,aim:null,fire:false,lock:false};
@@ -195,10 +211,10 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={nc:NET.nc,pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
-    tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
+    sx:NET.sx&&NET.sx.length?NET.sx:undefined,aw:tanks.filter(t=>t.away).map(t=>t.slot),tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
     bl:cfg&&cfg.blind?(cfg.dark?2:1):0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff()};
   if(g&&map.user)g.lv=map.key;
   if(g&&state==='rwait'){g.rs=rRows();g.rt=RR.k;if(NET.qp)g.rq=RR.q}
@@ -254,6 +270,7 @@ function guestPeersChange(){
   const mk=myKeys();
   // removed? only if the host kicked THIS connection. Kicked by id while that kicked connection is still here = a second copy of me was removed, not me
   if(lb&&Array.isArray(lb.kp)&&lb.kp.some(e=>Array.isArray(e)&&(e[1]?e[1]===NET.myPeer||(e[0]==='g:'+NET.gid&&!(Array.isArray(e[2])&&e[2].includes(NET.myPeer))):mk.includes(e[0])))){forgetGame();leaveGame('The host removed you from this game.');return}
+  if(lb&&Array.isArray(lb.nc)&&typeof lb.nc[1]==='string'&&/^ww0-[a-z0-9]{4}$/.test(lb.nc[1])&&lb.nc[1]!==NET.code&&NET.room.retarget&&!NET.qp){NET.code=lb.nc[1];store.set('lastGame',{c:NET.code,t:Date.now()});try{history.replaceState(null,'','#'+NET.code)}catch(_){}NET.room.retarget(NET.code);renderOnline()}
   if(lb&&Array.isArray(lb.ch)){const top=lb.ch.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);
     if(NET.chShown<0)NET.chShown=top;else for(const e of lb.ch)if(Array.isArray(e)&&(e[0]|0)>NET.chShown){NET.chShown=e[0]|0;const mine=(NET.chMine||0)>0&&cleanName(e[1])===cleanName(myChatName());if(mine)NET.chMine--;else showChat(cleanName(e[1])||'Friend',e[2]|0,cleanChat(e[3]))}}
   if(lb&&lb.mg&&typeof lb.mg==='object')NET.gen=Math.max(NET.gen|0,lb.mg.g|0);

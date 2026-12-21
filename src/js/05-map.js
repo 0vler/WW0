@@ -44,7 +44,7 @@ function shapeNav(){map.wp=new Map();map.edge=new Map();if(!map.nsh)return;const
     for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const x=X+CELL*i/8,y=Y+CELL*j/8;if(!staticFree(x,y,R))continue;const d=Math.hypot(x-X-25,y-Y-25);if(d<bd){bd=d;best={x,y}}}
     if(best)map.wp.set(q.c,best)}}
 function navPt(c){return map.wp&&map.wp.get(c)||{x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25}}
-function navEdge(a,b){const k=a<b?a*NC+b:b*NC+a;let v=map.edge.get(k);if(v!==undefined)return v;const p=navPt(a),q=navPt(b),R=TUNE.radius*.4;v=true;
+function navEdge(a,b){const k=a<b?a*NC+b:b*NC+a;let v=map.edge.get(k);if(v!==undefined)return v;const p=navPt(a),q=navPt(b),R=TUNE.radius*.8;/* close to the real tank size: a gap the tank can't fit through isn't a route */v=true;
   for(let i=0;i<=8&&v;i++){const t=i/8;if(!staticFree(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t,R))v=false}map.edge.set(k,v);return v}
 function syncBlocks(){const b=[],r=[];for(let c=0;c<NC;c++){const v=map.grid[c];if(v===T_BLOCK){b.push(c);r.push({x:(c%GW)*CELL,y:((c/GW)|0)*CELL,w:CELL,h:CELL})}}map.blocks=b;map.brects=r}
 const cellOf=(x,y)=>clamp((y/CELL)|0,0,GH-1)*GW+clamp((x/CELL)|0,0,GW-1);

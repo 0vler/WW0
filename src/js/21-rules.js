@@ -5,7 +5,7 @@ function tryStart(){
   if(on.length<2)return err('Turn on at least two tanks.');
   if(AIMS[aimIdx].v&&on.filter(o=>isKeysOnly(o.s.c)).length>1){$('rulesBox').open=true;return err('More than one player is on the keyboard, so there is only one mouse to aim with. Turn Aiming off in Game rules or give someone a gamepad.')}
   if(on.filter(o=>o.s.c==='Touch').length>1)return err('Only one tank can use touch on this device.');
-  if(VISM[visIdx].v&&on.filter(o=>!isBotC(o.s.c)&&o.s.c!=='Online').length>1){$('rulesBox').open=true;rulesTab('m');return err('Blind vision needs each player on their own device, so only one person can play on this one. Invite the others online, or set Vision to Normal.')}
+  if(VISM[visIdx].v&&on.filter(o=>!isBotC(o.s.c)&&o.s.c!=='Online').length>1){$('rulesBox').open=true;rulesTab('m');return err(VISM[visIdx].n+' vision needs each player on their own device, so only one person can play on this one. Invite the others online, or set Vision to Normal.')}
   if(mapIdx>=0&&allMaps()[mapIdx]&&!MODES[modeIdx].v&&!playAnyway&&isTeamLv(levelRows(allMaps()[mapIdx]))){const m=allMaps()[mapIdx];err('');$('err').innerHTML=`${esc(m.n)} is made for Teams mode (its spawns are red and blue). Turn on Teams in Game rules, or <button class="ghost" id="playAny" style="height:30px;padding:0 10px;margin-left:6px">Play anyway</button>`;
     $('playAny').onclick=()=>{playAnyway=true;try{tryStart()}finally{playAnyway=false}};return}
   if(mapIdx>=0&&allMaps()[mapIdx]&&!playAnyway){const m=allMaps()[mapIdx],n=spawnsOf(m);if(n<on.length){err('');$('err').innerHTML=`${esc(m.n)} only has ${n} spawns for ${on.length} tanks. <button class="ghost" id="playAny" style="height:30px;padding:0 10px;margin-left:6px">Play anyway</button>`;

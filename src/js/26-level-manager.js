@@ -29,6 +29,7 @@ function openGallery(){initAudio();$('menu').classList.add('hide');$('gallery').
 function closeGallery(){$('gallery').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 $('galOpen').addEventListener('click',openGallery);$('galBack').addEventListener('click',closeGallery);
 $('galRef').addEventListener('click',()=>galLoad(false));$('galMore').addEventListener('click',()=>galLoad(true));
+$('galSelfLk').addEventListener('click',e=>galClearSelfLikes(e.currentTarget));
 $('galIdB').addEventListener('click',async()=>{const o=$('galId');o.textContent='…';try{const au=await galAuth();o.textContent=au.uid+(GAL.admins.includes(au.uid)?' (admin)':'');try{await navigator.clipboard.writeText(au.uid);o.textContent+=' copied'}catch(e){}}catch(e){o.textContent='Couldn\'t reach the gallery.'}});
 $('galQ').addEventListener('input',galRender);$('galRev').addEventListener('click',()=>{GAL.rev=!GAL.rev;galRender()});
 $('galIdsGo').addEventListener('click',()=>{const ids=$('galIds').value.split(/[\s,]+/).filter(Boolean);const L=GAL.list.filter(l=>ids.includes(l.id));if(!L.length){showNotice('None of those IDs are loaded. Press Load more first, or check the IDs.',-1);return}galHide(L,true);$('galIds').value=''});$('galSort').addEventListener('change',()=>{galSort();galRender()});$('galSize').addEventListener('change',galRender);$('galMine').addEventListener('click',()=>{GAL.mine=!GAL.mine;galRender()});
