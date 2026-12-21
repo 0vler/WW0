@@ -42,10 +42,12 @@
         <button data-vm="boats" role="radio"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M60 18Q54 8 40 8H10Q6 8 6 12V24Q6 28 10 28H40Q54 28 60 18Z" fill="currentColor"/><rect x="8" y="12" width="9" height="12" rx="2" fill="#0005"/><rect x="30" y="15" width="30" height="5" fill="#2b2c27"/><circle cx="30" cy="17.5" r="7.5" fill="currentColor" stroke="#0006" stroke-width="2"/></svg><b>Boats</b><small>Drift, ram, slow heavy guns</small></button>
         <button data-vm="planes" disabled><svg viewBox="0 0 64 40" aria-hidden="true"><g fill="currentColor" opacity=".55"><path d="M50 20c0-1.8-1.6-2.6-4.5-2.7L17 18.2 8 19.1v1.8l9 .9 28.5.9c2.9-.1 4.5-.9 4.5-2.7Z"/><path d="M36.5 18.6C36 11.5 32.5 4 29.6 4 27.8 4 26.4 9 25.5 18.6Zm0 2.8C36 28.5 32.5 36 29.6 36c-1.8 0-3.2-5-4.1-14.6Z"/><path d="M13.5 19c-.3-3.6-1.6-6-3-6-.9 0-1.6 2-1.9 6Zm0 2c-.3 3.6-1.6 6-3 6-.9 0-1.6-2-1.9-6Z"/></g><rect x="50.6" y="14" width="1.5" height="12" rx=".75" fill="currentColor" opacity=".45"/></svg><b>Planes</b><small>Coming soon</small></button>
       </div>
+      <button class="vrnd" id="vRnd" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="13.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="6.5" cy="13.5" r="1.4" fill="currentColor"/></svg>Random</button>
       <p class="sub" id="menuSub">Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).</p>
       <div class="askbox hide" id="askBox"></div><div class="pfbar" id="pfBar"></div><div class="slots" id="slots"></div>
       <div class="pads" id="pads"></div>
       <details class="rulesBox" id="rulesBox"><summary><b id="rTitle">Game rules</b><span id="rulesSum"></span></summary>
+      <div class="rmix" id="rMix"><span>Rules for</span><button data-vm="tanks">Tanks</button><button data-vm="boats">Boats</button></div>
       <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t" id="rTabT">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
       <div class="rgrid" id="rGrid">
         <div class="opt" data-c="m"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>

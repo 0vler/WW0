@@ -89,12 +89,13 @@ function slotHTML(s,i){
 const lvKey=m=>(m.user?'u:':'b:')+m.n,lvOut=m=>(store.get('lvOff',[])||[]).includes(lvKey(m));
 const spawnsOf=m=>spN(levelRows(m).join(''));
 function renderLobby(){
+  if(vmRandom())mapIdx=-1;/* Random vehicles: each round uses that mode's random arena */
   if(mapIdx>=allMaps().length||(mapIdx>=0&&mapMode(allMaps()[mapIdx])!==VMODE))mapIdx=-1;
   const ae=document.activeElement,focusName=ae&&ae.classList&&ae.classList.contains('nm')?+ae.dataset.s:-1;
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('rTitle').textContent=VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?'blind':'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
+  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('rTitle').textContent=VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=vmRandom()?'Random (per vehicle)':mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?'blind':'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
   const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mapMode(m)===VMODE)):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();renderPresets();renderAsks();renderPfBar();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
@@ -207,13 +208,29 @@ $('pfNew').addEventListener('click',()=>{pfNew();SFX.blip(1.3);pfRender();const 
 // ---- vehicles: Tanks / Boats (Planes later). Switching keeps every player, color, name, team and bot; each mode remembers its own rules ----
 const VSUB={tanks:'Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).',
   boats:'Boat party. Last one afloat takes the round. Boats drift and turn slowly, the guns are heavy, and ramming hurts both of you.'};
-function renderVModes(){document.querySelectorAll('#vModes [data-vm]').forEach(b=>{const on=b.dataset.vm===VMODE;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
-  document.body.classList.toggle('vm-boats',VMODE==='boats');const el=$('menuSub');if(el)el.textContent=VSUB[VMODE]||VSUB.tanks}
+VSUB.random='Random party. Every round rolls the vehicle, with its own arena and rules. Tap a card to leave that one out.';
+function renderVModes(){const R=vmRandom();document.querySelectorAll('#vModes [data-vm]').forEach(b=>{const on=R?VMIX.includes(b.dataset.vm):b.dataset.vm===VMODE;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
+  const rb=$('vRnd');if(rb){rb.classList.toggle('on',R);rb.setAttribute('aria-pressed',R?'true':'false')}
+  document.body.classList.toggle('vm-boats',VMODE==='boats');document.body.classList.toggle('vm-rnd',R);
+  document.querySelectorAll('#rMix [data-vm]').forEach(b=>b.classList.toggle('on',b.dataset.vm===VMODE));
+  const el=$('menuSub');if(el)el.textContent=R?VSUB.random:VSUB[VMODE]||VSUB.tanks}
+// each card's little move: the tank rolls forward and back, the boat bobs along, the plane loops
+function vAnim(m){const b=document.querySelector(`#vModes [data-vm="${m}"]`);if(!b)return;b.classList.remove('anim');void b.offsetWidth;b.classList.add('anim')}
 function vflash(m){let el=$('vflash');if(!el){el=document.createElement('div');el.id='vflash';el.className='vflash';document.body.appendChild(el)}
   el.style.background=m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;
-  store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mapMode(AM[mi])===m?mi:-1}vflash(m);musRefresh();SFX.blip(m==='boats'?.8:1.3);renderVModes();
+  store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mapMode(AM[mi])===m?mi:-1}if(!vmRandom())vflash(m);musRefresh();SFX.blip(m==='boats'?.8:1.3);renderVModes();
   const r=store.get('rules_'+m,null);if(r&&typeof r==='object')rulesSet(r);else{saveLobby();renderLobby();hostSend(performance.now(),true)}
   if(map)buildStatic(false)}
-$('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(b&&!b.disabled){initAudio();setVMode(b.dataset.vm)}});
+function setVMix(L){VMIX=L.length>1?L:[];store.set('vmix',VMIX);renderVModes();saveLobby();renderLobby();hostSend(performance.now(),true)}
+function toggleRandom(){if(state!=='menu')return;initAudio();if(vmRandom()){setVMix([]);SFX.blip(.9);return}
+  const L=Object.keys(VMODES);setVMix(L);L.forEach((m,i)=>setTimeout(()=>vAnim(m),i*90));SFX.blip(1.5)}
+function pickVCard(m){if(state!=='menu')return;initAudio();
+  if(!vmRandom()){if(m!==VMODE){setVMode(m);vAnim(m)}return}
+  if(VMIX.includes(m)){const L=VMIX.filter(x=>x!==m);if(L.length<2){setVMix([]);if(L[0]&&L[0]!==VMODE)setVMode(L[0]);else SFX.blip(.9)}else{setVMix(L);if(m===VMODE)setVMode(L[0])}}
+  else{setVMix([...VMIX,m]);vAnim(m);SFX.blip(1.3)}}
+$('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(b&&!b.disabled)pickVCard(b.dataset.vm)});
+$('vRnd').addEventListener('click',toggleRandom);
+$('rMix').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');if(b&&state==='menu'){initAudio();setVMode(b.dataset.vm)}});
+$('vModes').addEventListener('animationend',e=>{const b=e.target.closest('[data-vm]');if(b)b.classList.remove('anim')});
 renderVModes();

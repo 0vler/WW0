@@ -119,6 +119,8 @@ const TRACKS={
 function musVM(){if(MUS.mode==='menu')return NET.mode==='guest'?(NET.hostVm||'tanks'):VMODE;return cfg&&cfg.vm==='boats'?'boats':'tanks'}
 const BATTLES={tanks:['drive','blitz','siege'],boats:['tide','squall','reef']};
 function musRefresh(){if(MUS.mode!=='menu')return;const want=musVM()==='boats'?'harbor':'menu';if(MUS.tn!==want){MUS.mode='';setMusicMode('menu')}}
+// a new round: if the vehicle changed (Random mode), the battle music changes with it
+function musGame(){if(MUS.mode==='game'&&MUS.gvm&&MUS.gvm!==musVM())MUS.mode='';setMusicMode('game')}
 let lastBattle='drive';
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 const ac=()=>AU.ac;
@@ -135,7 +137,7 @@ function newSection(){
 }
 function startMusic(){setTrack(MUS.mode==='menu'?(musVM()==='boats'?'harbor':'menu'):BATTLES[musVM()].includes(lastBattle)?lastBattle:BATTLES[musVM()][0]);MUS.secN=0;newSection();MUS.next=AU.ac.currentTime+.1;MUS.step=0;clearInterval(MUS.timer);MUS.timer=setInterval(schedMusic,40)}
 function setTrack(name){const T=TRACKS[name]||TRACKS.drive;MUS.T=T;MUS.tn=TRACKS[name]?name:'drive';MUS.bpm=T.bpm;if(AU.dly)AU.dly.delayTime.setTargetAtTime(60/T.bpm*.75,AU.ac.currentTime,.05)}
-function setMusicMode(m){if(MUS.mode===m)return;MUS.mode=m;
+function setMusicMode(m){if(MUS.mode===m)return;MUS.mode=m;MUS.gvm=musVM();
   const pickTrack=()=>{const B=musVM()==='boats';if(m==='menu')return B?'harbor':'menu';if(tanks.some(t=>t.bob))return 'boss';if(m==='tense')return B?'storm':'clash';const opts=BATTLES[B?'boats':'tanks'].filter(x=>x!==lastBattle);lastBattle=pick(opts);return lastBattle};
   if(!AU.ac){MUS.T=TRACKS[pickTrack()];return}
   // fade out, switch, fade back in on a fresh bar
