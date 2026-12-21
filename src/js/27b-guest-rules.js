@@ -4,7 +4,7 @@ const GR_OPTS={mode:['modeIdx',()=>MODES.map(x=>x.n)],ff:['ffIdx',()=>ONOFF.map(
 const GR_KEY=Object.fromEntries(Object.entries(GR_OPTS).map(([o,[k,L]])=>[k,[o,L]]));// rule key -> [option, labels]
 const GR_NAME={modeIdx:'Mode',ffIdx:'Friendly fire',winIdx:'First to',hpIdx:'Health',spdIdx:'Speed',aimIdx:'Aiming',bncIdx:'Ricochets',selfIdx:'Self-hits',ramIdx:'Ramming',waveIdx:'Waves',gunIdx:'Gun speed',puIdx:'Power ups',mysIdx:'Mystery power ups',pumIdx:'Power up spots',blastIdx:'Crate blast size',chainIdx:'Crate chain reach',visIdx:'Vision',bigIdx:'Random arena',vm:'Vehicles'};
 const VM_N={tanks:'Tanks',boats:'Boats'};
-const GR={E:{},rt:'m',seq:0,sent:0,built:false,lb:null};
+const GR={E:{},rt:'m',seq:(Date.now()/1000|0)-1.7e9,/* keeps growing across reloads (the host ignores numbers it has already seen) */sent:0,built:false,lb:null};
 function grLabel(k,i,vm){if(k==='vm')return VM_N[i]||'Tanks';const g=GR_KEY[k];if(!g)return '';const L=g[1]();const s=L[i]!=null?String(L[i]):'';if(k==='hpIdx'&&vm==='boats'&&HPS[i]&&HPS[i].v>1)return Math.ceil(HPS[i].v*1.5)+' hits';return s}
 function grBuild(){const el=$('gRules');if(!el)return;
   const strip=h=>h.replace(/\sid="[^"]*"/g,'');
@@ -60,3 +60,39 @@ function reqShow(){let el=$('reqPop');const r=(NET.rqs||[])[0];if(!r){if(el)el.c
   const cur=Object.assign(rulesNow(),{vm:VMODE}),vmTo=r.ch.vm||VMODE;
   el.innerHTML=`<b>${esc(r.nm)} asks to change</b><ul>${Object.entries(r.ch).map(([k,v])=>`<li><span>${esc(GR_NAME[k]||k)}</span> ${esc(grLabel(k,cur[k],VMODE))} → <b>${esc(grLabel(k,v,vmTo))}</b></li>`).join('')}</ul><div><button class="go" data-rq="y">Accept</button><button class="ghost" data-rq="n">Decline</button></div><i class="tbar" style="animation-duration:${RQ_SECS}s"></i>`;
   el.classList.remove('hide');clearTimeout(NET.rqT);NET.rqT=setTimeout(()=>reqAnswer(false),RQ_SECS*1000)}
+// ---- Quick play: the same rules box (only the rules quick play lets you change). A request goes to a vote: it passes unless more than half say no ----
+const QG_OPTS=['mode','wins','vis','hp','spd','aim','bnc','pu','mys'];
+const QG={E:{},rt:'m',built:false,cur:null,d:null};
+function qgBuild(el){const strip=h=>h.replace(/\sid="[^"]*"/g,'');
+  const opts=[...$('rGrid').querySelectorAll(':scope>.opt')].map(o=>{const b=o.querySelector('button[data-o]'),k=b?b.dataset.o:'';if(!QG_OPTS.includes(k))return '';
+    return `<div class="opt" data-c="${o.dataset.c}" data-go="${k}"><label>${esc(o.querySelector('label').textContent)}</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`}).join('')+
+    `<div class="opt" data-c="m" data-go="ai"><label>AI level</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`;
+  el.className='qpbox grules rulesBox';
+  el.innerHTML=`<div class="grhead"><b>Game rules</b><small class="qgsub"></small></div>
+    <div class="rtabs">${strip($('rTabs').innerHTML)}</div><div class="rgrid">${opts}</div>
+    <div class="grbar"><button class="ghost hide" data-ga="undo">Undo</button><button class="go" data-ga="send" disabled>Ask everyone</button><span class="grst"></span></div>`;
+  el.querySelectorAll('.rtabs button').forEach(b=>{if(!el.querySelector(`.rgrid>[data-c="${b.dataset.rt}"]`))b.remove()});
+  el.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;e.stopPropagation();initAudio();const H=QG.cur;
+    if(t.dataset.rt){QG.rt=t.dataset.rt;qgRender();return}if(!H)return;
+    if(t.dataset.gd){const o=t.closest('[data-go]').dataset.go,k=o==='ai'?'ai':GR_OPTS[o][0],n=o==='ai'?LEVELS.length:GR_OPTS[o][1]().length,cur=k in QG.E?QG.E[k]:H[k]|0,v=(cur+(+t.dataset.gd)+n)%n;
+      if(v===(H[k]|0))delete QG.E[k];else QG.E[k]=v;SFX.blip(1.1);qgRender();return}
+    if(t.dataset.ga==='undo'){QG.E={};qgRender();return}
+    if(t.dataset.ga==='send'&&Object.keys(QG.E).length){QPV.cseq=Math.max(QPV.cseq+1,(Date.now()/1000|0)-1.7e9);const ch=Object.assign({},QG.E);
+      if(NET.mode==='host')qpRequest('host','*',ch);else QPV.ask=[QPV.cseq,'*',ch];QG.sentT=performance.now();SFX.blip(1.4);qpSendRender()}};
+  QG.built=true}
+/* cur: the rules as they are now (lobby preset + passed changes), d: the lobby data from the host */
+function qgRender(cur,d){if(cur)QG.cur=cur;if(d)QG.d=d;cur=QG.cur;d=QG.d;const el=$('qpRules');if(!el||!cur||!d)return;
+  if(!QG.built||!el.querySelector('.grbar'))qgBuild(el);const E=QG.E;
+  for(const k of Object.keys(E))if(E[k]===(cur[k]|0))delete E[k];
+  if(!d.need)delete E.ai;
+  el.querySelectorAll('.rtabs button').forEach(b=>b.classList.toggle('on',b.dataset.rt===QG.rt));
+  const teams=(('modeIdx' in E)?E.modeIdx:cur.modeIdx|0)===1;
+  el.querySelectorAll('.rgrid>[data-c]').forEach(o=>{const g=o.dataset.go,k=g==='ai'?'ai':GR_OPTS[g][0];let show=o.dataset.c===QG.rt;if(g==='ai'&&!d.need)show=false;o.style.display=show?'':'none';
+    const ch=k in E,v=ch?E[k]:cur[k]|0,lab=x=>k==='ai'?LEVELS[x]||'':grLabel(k,x,'tanks');o.querySelector('span').textContent=lab(v);o.classList.toggle('req',ch);
+    let w=o.querySelector('.was');if(ch){if(!w){w=document.createElement('small');w.className='was';o.appendChild(w)}w.textContent='↑ Now: '+lab(cur[k]|0)}else if(w)w.remove()});
+  const mk=NET.mode==='host'?['host']:myKeys(),mine=(d.req||[]).some(r=>mk.includes(r[1]));
+  const n=Object.keys(E).length,lead=qpLead(d.pv);
+  el.querySelector('.qgsub').textContent=(lead.length>1?'A tie: '+lead.map(i=>QP_PRE[i]).join(' or ')+', picked at random':QP_PRE[lead[0]]+(Object.keys(d.ok||{}).length?' + changes':''))+(mine?'':' · change something to ask everyone');
+  const send=el.querySelector('[data-ga=send]');send.disabled=!n||mine;send.textContent=mine?'Waiting for votes…':n>1?`Ask everyone (${n} changes)`:'Ask everyone';
+  el.querySelector('[data-ga=undo]').classList.toggle('hide',!n||mine);
+  el.querySelector('.grst').textContent=n&&!mine?'Passes unless more than half say no':''}

@@ -48,21 +48,26 @@ function qpLeave(){const code=NET.code,host=NET.mode==='host';clearInterval(QP.i
   $('qp').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 // votes and requests that arrive from friends
 function qpGuestPres(k,P){if(!NET.qp)return;if(P.qg&&typeof P.qg==='object'&&k.startsWith('g:')){const o={};for(const g in P.qg){const v=P.qg[g];if(/^[a-z0-9]{10}$/.test(g)&&typeof v==='number'&&isFinite(v))o[g]=clamp(v,1,5000)}QP.pp.set(k.slice(2),o)}const v=QP.votes.get(k)||{p:-1,a:-1};if(Array.isArray(P.qv)){v.p=clamp(P.qv[0]|0,-1,QP_PRE.length-1);v.a=P.qv[1]===1?1:P.qv[1]===0?0:-1}QP.votes.set(k,v);if(P.qi!=null)QP.idle.set(k,clamp(P.qi|0,0,99));
-  if(Array.isArray(P.qc)){const sk='q'+k,q=P.qc[0]|0;if(q>(NET.prSeen.get(sk)||0)){NET.prSeen.set(sk,q);qpRequest(k,String(P.qc[1]),P.qc[2]|0)}}
+  if(Array.isArray(P.qc)){const sk='q'+k,q=P.qc[0]|0;if(q>(NET.prSeen.get(sk)||0)){NET.prSeen.set(sk,q);qpRequest(k,String(P.qc[1]),P.qc[1]==='*'?P.qc[2]:P.qc[2]|0)}}
   if(Array.isArray(P.qy))for(const a of P.qy){if(!Array.isArray(a))continue;const r=QP.req.find(x=>x.id===(a[0]|0));if(r&&r.by!==k)r.ans.set(k,a[1]===1?1:0)}}
-function qpRequest(by,k,v){const S=QSET.find(x=>x[0]===k);if(!S||state!=='menu')return;const vals=S[2]();if(v<0||v>=vals.length)return;if(qpCurVal(k)===v)return;QP.req=QP.req.filter(r=>r.by!==by||r.k!==k);if(QP.req.some(r=>r.by===by)||QP.req.length>=4)return;
-  QP.req.push({id:++QP.seq,by,k,v,left:10,ans:new Map()});const nm=(qpHumans().find(h=>h.key===by)||{}).name||'Someone';notice(`${nm} wants ${S[1]}: ${vals[v]}`)}
+/* k:'*' and v:{key:value,...} = several changes in one question (the rules box); older devices send one key and one value */
+function qpRequest(by,k,v){if(state!=='menu')return;const ch={};
+  if(k==='*'){if(!v||typeof v!=='object')return;for(const [kk,vv] of Object.entries(v).slice(0,10)){const S=QSET.find(x=>x[0]===kk);if(!S)continue;const i=vv|0;if(i<0||i>=S[2]().length||qpCurVal(kk)===i)continue;ch[kk]=i}}
+  else{const S=QSET.find(x=>x[0]===k);if(!S)return;const vals=S[2]();if(v<0||v>=vals.length||qpCurVal(k)===v)return;ch[k]=v}
+  const ks=Object.keys(ch);if(!ks.length)return;QP.req=QP.req.filter(r=>r.by!==by);if(QP.req.length>=4)return;
+  QP.req.push({id:++QP.seq,by,k:ks[0],v:ch[ks[0]],ch,left:10,ans:new Map()});const nm=(qpHumans().find(h=>h.key===by)||{}).name||'Someone';notice(`${nm} wants ${qpChText(ch)}`)}
+function qpChText(ch){return Object.entries(ch).map(([k,v])=>{const S=QSET.find(x=>x[0]===k);return S?S[1]+': '+S[2]()[v]:''}).filter(Boolean).join(', ')}
 function qpData(){const H=qpHumans();const pv=QP_PRE.map(()=>0),av=[0,0];const vs=new Map(QP.votes);vs.set('host',{p:QPV.p,a:QPV.a});
   for(const h of H){const v=vs.get(h.key);if(!v)continue;if(v.p>=0)pv[v.p]++;if(v.a===1)av[0]++;else if(v.a===0)av[1]++}
   return {st:state==='menu'?'l':'m',t:QP.t,pl:H.map(h=>[h.key,h.name,h.slot,h.rd?1:0,h.host?1:0,h.idle|0]),pv,av,need:H.length<4?1:0,ai:QP.aiLvl,ok:QP.ov,w:H.length>=2?Math.max(0,QP_CAP-QP.wait):-1,
-    req:QP.req.map(r=>{const S=QSET.find(x=>x[0]===r.k);let a=0,d=0;for(const x of r.ans.values())x?a++:d++;return [r.id,r.by,(H.find(h=>h.key===r.by)||{}).name||'Someone',S[1],S[2]()[r.v],r.left,a,d,r.k]}),
+    req:QP.req.map(r=>{const S=QSET.find(x=>x[0]===r.k);let a=0,d=0;for(const x of r.ans.values())x?a++:d++;const one=Object.keys(r.ch).length===1;return [r.id,r.by,(H.find(h=>h.key===r.by)||{}).name||'Someone',one?S[1]:qpChText(r.ch),one?S[2]()[r.v]:'',r.left,a,d,r.k]}),
     ov:Object.entries(QP.ov).map(([k,v])=>{const S=QSET.find(x=>x[0]===k);return S?S[1]+': '+S[2]()[v]:''}).filter(Boolean)}}
 // host: once a second
 function qpTick(){if(!NET.qp||NET.mode!=='host'){clearInterval(QP.iv);QP.iv=null;return}const H=qpHumans();
   // requests: pass unless more than half of the players said no
   for(const r of QP.req.slice()){if(!H.some(h=>h.key===r.by)){QP.req.splice(QP.req.indexOf(r),1);continue}const mine=QPV.ans.find(a=>a[0]===r.id);if(mine&&r.by!=='host')r.ans.set('host',mine[1]);
     if(--r.left<=0){QP.req.splice(QP.req.indexOf(r),1);let d=0;for(const x of r.ans.values())if(!x)d++;const S=QSET.find(x=>x[0]===r.k);
-      if(d*2>H.length)notice(`Not changed: ${S[1]} (too many said no)`);else{if(r.k==='ai')QP.aiLvl=LEVELS[r.v];else QP.ov[r.k]=r.v;notice(`Changed: ${S[1]} is now ${S[2]()[r.v]}`)}}}
+      const txt=qpChText(r.ch);if(d*2>H.length)notice(`Not changed: ${txt} (too many said no)`);else{for(const [k,v] of Object.entries(r.ch)){if(k==='ai')QP.aiLvl=LEVELS[v];else QP.ov[k]=v}notice(`Changed: ${txt}`)}}}
   // start: once everyone is ready (or idle 15 s), count down from 5. Never waits more than 2 minutes. Waits for open requests
   if(state==='menu'){if(H.length>=2){QP.wait++;const go=H.every(h=>h.rd||h.idle>=QP_IDLE)||QP.wait>=QP_CAP;
       if(go&&!QP.req.length){if(QP.t<0)QP.t=QP_GO;else QP.t--;if(QP.t<=0)qpLaunch()}else QP.t=-1}else{QP.t=-1;QP.wait=0}}

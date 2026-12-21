@@ -20,6 +20,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(20,23,15,.5),rgba(10,12,8,.9))}
 .hide{display:none!important}
 .screen{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+/* keep menus clear of the corner buttons (music, SFX, full screen) on every screen size */.screen:not(#menu){padding-top:max(58px,calc(env(safe-area-inset-top) + 50px))}
 /* menus: keep the box below the corner buttons (and the iPhone status bar) */
 #menu,#guest,#pause,#rres,#qp,#over{padding-top:calc(env(safe-area-inset-top,0px) + 8px + 48px * var(--k,1))}
 body.tl #menu,body.tl #guest,body.tl #pause,body.tl #rres,body.tl #qp,body.tl #over{padding-top:calc(env(safe-area-inset-top,0px) + 46px)}
@@ -185,7 +186,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .slot .cname{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px 2px 0;margin:0;color:var(--pc);font:inherit;cursor:pointer;border-radius:6px}.slot .cname i{font-style:normal;font-size:12px;opacity:.55}.slot .cname:hover i,.slot .cname.hot i{opacity:1}.slot .cname.hot b{text-decoration:underline}
 .slot .swpto{border:1px dashed var(--pc);color:var(--pc)}.cpal{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cpal button{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1.5px solid var(--cc);background:transparent;color:var(--cc);font-weight:700;font-size:13px;cursor:pointer}.cpal button i{width:10px;height:10px;border-radius:50%;background:var(--cc)}.cpal button small{font-weight:500;opacity:.75;font-size:11px}.ver{background:none;border:0;color:var(--dim);font-size:12px;padding:4px 6px;cursor:pointer;align-self:center}.ver:hover{color:var(--ink)}.vlog{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:none}.vl{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.vl.now{border-color:var(--acc,#ffb020)}.vh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.vh span{font-weight:700}.vh small{color:var(--dim);margin-left:auto}.vl ul{margin:4px 0 0;padding-left:18px;color:var(--dim);font-size:14px;line-height:1.4}.qpbox{margin:8px auto;max-width:560px;text-align:left}.qpbox:empty{display:none}.qpbox h3{font-size:14px;margin:0 0 6px;color:var(--dim);font-weight:700;letter-spacing:.04em;text-transform:uppercase}.qpbtns{display:flex;flex-wrap:wrap;gap:6px}.qpbtns button{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}.qpbtns button.on{border-color:var(--acc,#ffb020);background:rgba(255,176,32,.14)}.qpbtns button b{margin-left:6px;color:var(--acc,#ffb020)}.qpreq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel);margin-bottom:6px}.qpreq .tm{margin-left:auto;color:var(--dim);font-size:13px}.qpreq button{padding:4px 12px}#qpStat .tmr{font-size:1.4em;color:var(--acc,#ffb020)}
 .crown{display:inline-flex;vertical-align:-.08em;margin-right:.3em;color:var(--cc);filter:drop-shadow(0 0 4px var(--cc)) drop-shadow(0 0 10px var(--cc))}
-.crown svg{width:1.15em;height:.86em}.crown.big svg{width:1.4em;height:1.05em}
+.crown svg{width:1.15em;height:.86em}.crown.big{font-size:inherit}/* a general .big rule made this crown tiny */.crown.big svg{width:1.25em;height:.94em}#ovT .crown.big{display:flex;width:max-content;margin:0 auto .05em}#ovT .crown.big svg{width:.9em;height:.68em}
 .crown.pop{animation:crownPop .7s cubic-bezier(.2,1.6,.4,1) both,crownGlow 1.6s .7s ease-in-out infinite}
 @keyframes crownPop{0%{transform:translateY(-.8em) scale(.2) rotate(-25deg);opacity:0}70%{transform:translateY(.05em) scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}
 @keyframes crownGlow{50%{filter:drop-shadow(0 0 7px var(--cc)) drop-shadow(0 0 18px var(--cc));transform:translateY(-.06em) rotate(-4deg)}}
@@ -308,7 +309,7 @@ body.tlb #hud{top:auto;bottom:calc(var(--band) - 8px);transform:translate(-50%,1
 body.tlb .chip{font-size:13px;padding:4px 10px;gap:6px}body.tlb .chip small{display:none}body.tlb .pips i{width:6px;height:6px}
 body.tlb #tools,body.tlb #tPause{translate:var(--sl,0px) 0}
 body.tlb #tools{top:auto;right:auto;left:50%;bottom:10px;transform:translateX(-50%)}body.tlb #tools button{width:42px;height:42px;font-size:12px}
-body.tlb #tPause{left:calc(50% - 74px);top:auto;bottom:10px;width:42px;height:42px}
+body.tlb #tPause{left:calc(50% - 69px);top:auto;bottom:10px;width:42px;height:42px}body.tlb:has(#tPause:not(.hide)) #tools{transform:none;margin-left:0!important;left:calc(50% - 21px)}/* pause button sits just left of the others, never under them */
 body.tlb #tools{margin-left:24px}
 body.tlb #feed{right:8px;top:8px}body.tlb #feed div{font-size:15px}
 body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
@@ -1122,7 +1123,7 @@ COLORS.concat([BOB_COL]).forEach(c=>{c.glow=sprite(32,[[0,'#fff'],[.18,c.l],[.45
 let map=null;
 function buildMap(idx,lvl,noVis){
   const m=lvl||allMaps()[idx]||MAPS[0];const full=levelRows(m);const key=full.join('');const dimCh=setDims(full[0].length,full.length);
-  if(map&&map.key===key&&(map.vis||noVis)){map.idx=idx;map.n=m.n;map.user=!!(m.user||lvl);map.grid.set(map.grid0);map.bhp.set(map.bhp0);map.fuse.fill(0);map.fuseD={};map.fuseBy={};map.bver=0;syncBlocks();return}
+  if(map&&map.key===key&&(map.vis||noVis)){map.idx=idx;map.n=m.n;map.user=!!(m.user||lvl);map.grid.set(map.grid0);map.bhp.set(map.bhp0);map.fuse.fill(0);map.fuseD={};map.fuseBy={};map.bver=0;map.flo=new Map();map.flSpr=null;syncBlocks();return}
   const grid=new Uint8Array(NC),bf=new Uint8Array(NC),bhp0=new Uint8Array(NC),shp=new Uint8Array(NC);const spawns=[];let nsh=0;
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=full[y][x],c=y*GW+x;
     if(ch==='#')grid[c]=T_WALL;else if(ch in SHAPE_CH){grid[c]=T_SHAPE;shp[c]=SHAPE_CH[ch];nsh++}else if(ch==='o')grid[c]=T_HOLE;else if(ch in BLK_CH){grid[c]=T_BLOCK;bf[c]=BLK_CH[ch];bhp0[c]=bf[c]&B_ONE?1:BLOCK_HP}
@@ -1135,7 +1136,7 @@ function buildMap(idx,lvl,noVis){
   const rects=[];runs.forEach(r=>{const up=rects.find(q=>q.x===r.x&&q.w===r.w&&q.y+q.h===r.y);if(up)up.h++;else rects.push({...r})});
   const walls=rects.map(r=>({x:r.x*CELL,y:r.y*CELL,w:r.w*CELL,h:r.h*CELL,border:r.x===0||r.y===0||r.x+r.w===GW||r.y+r.h===GH}));
   if(dimCh)setTimeout(resize,0);
-  map={idx,n:m.n,key,big:GW>32,teamLv:spawns.some(p=>p.tm>=0),user:!!(m.user||lvl),grid,grid0:grid.slice(),bf,bhp0,bhp:bhp0.slice(),fuse:new Float32Array(NC),bver:0,walls,spawns:sp,spD,vis:null,shp,nsh,shapes:[]};
+  map={idx,n:m.n,key,big:GW>32,teamLv:spawns.some(p=>p.tm>=0),user:!!(m.user||lvl),grid,grid0:grid.slice(),bf,bhp0,bhp:bhp0.slice(),fuse:new Float32Array(NC),flo:new Map(),bver:0,walls,spawns:sp,spD,vis:null,shp,nsh,shapes:[]};
   extraSpawns();
   for(let c=0;c<NC;c++)if(shp[c]){const x=(c%GW)*CELL,y=((c/GW)|0)*CELL;map.shapes.push({c,k:shp[c],pts:shapePts(shp[c],x,y),bb:{x,y,w:CELL,h:CELL}})}
   syncBlocks();shapeNav();
@@ -1165,8 +1166,11 @@ function shapeNav(){map.wp=new Map();map.edge=new Map();if(!map.nsh)return;const
     if(best)map.wp.set(q.c,best)}}
 function navPt(c){return map.wp&&map.wp.get(c)||{x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25}}
 function navEdge(a,b){const k=a<b?a*NC+b:b*NC+a;let v=map.edge.get(k);if(v!==undefined)return v;const p=navPt(a),q=navPt(b),R=TUNE.radius*.8;/* close to the real tank size: a gap the tank can't fit through isn't a route */v=true;
-  for(let i=0;i<=8&&v;i++){const t=i/8;if(!staticFree(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t,R))v=false}map.edge.set(k,v);return v}
-function syncBlocks(){const b=[],r=[];for(let c=0;c<NC;c++){const v=map.grid[c];if(v===T_BLOCK){b.push(c);r.push({x:(c%GW)*CELL,y:((c/GW)|0)*CELL,w:CELL,h:CELL})}}map.blocks=b;map.brects=r}
+  const seg=(a,b)=>{for(let i=0;i<=8;i++){const t=i/8;if(!staticFree(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,R))return false}return true};
+  v=seg(p,q);/* no straight line (e.g. a gap between two half blocks that's off the cell's middle): drive straight out of the gap first, then turn (an L) */
+  if(!v)for(const m of [{x:q.x,y:p.y},{x:p.x,y:q.y}])if(seg(p,m)&&seg(m,q)){v=m;break}
+  map.edge.set(k,v);return v}
+function syncBlocks(){const b=[],r=[];for(let c=0;c<NC;c++){const v=map.grid[c];if(v===T_BLOCK){b.push(c);r.push(map.flo&&map.flo.size?flRect(c):{x:(c%GW)*CELL,y:((c/GW)|0)*CELL,w:CELL,h:CELL})}}map.blocks=b;map.brects=r}
 const cellOf=(x,y)=>clamp((y/CELL)|0,0,GH-1)*GW+clamp((x/CELL)|0,0,GW-1);
 // tanks can't enter walls, blocks or holes
 function solidAt(cx,cy){return cx<0||cy<0||cx>=GW||cy>=GH||map.grid[cy*GW+cx]!==0}
@@ -1201,8 +1205,9 @@ function drawBlocks(){
   for(let c=0;c<NC;c++)if(map.grid[c]===T_HOLE){const x0=(c%GW)*CELL,y0=((c/GW)|0)*CELL;
     g.fillStyle='rgba(20,18,12,.35)';rr(g,x0+3,y0+3,CELL-6,CELL-6,10);g.fill();
     for(const [hx,hy] of [[.26,.26],[.74,.26],[.26,.74],[.74,.74]])drawPit(g,x0+CELL*hx,y0+CELL*hy,11)}
-  g.fillStyle='rgba(0,0,0,.38)';for(const c of map.blocks){const x=(c%GW)*CELL,y=((c/GW)|0)*CELL;g.fillRect(x+6,y+9,CELL-4,CELL-4)}
-  for(const c of map.blocks)drawBlock(g,c,map.bf[c],map.bhp[c],map.bhp0[c]);
+  const fl=map.flo&&map.flo.size?map.flo:null;/* floating (moving) blocks are drawn each frame instead */
+  g.fillStyle='rgba(0,0,0,.38)';for(const c of map.blocks){if(fl&&fl.has(c))continue;const x=(c%GW)*CELL,y=((c/GW)|0)*CELL;g.fillRect(x+6,y+9,CELL-4,CELL-4)}
+  for(const c of map.blocks)if(!(fl&&fl.has(c)))drawBlock(g,c,map.bf[c],map.bhp[c],map.bhp0[c]);
 }
 function drawPit(g,x,y,R){
   // a round hole: darkest under the north rim (its own shadow), the bottom of the pit faintly visible, sunlit lip on the south edge
@@ -1386,8 +1391,9 @@ function pushCircle(o,r,hx,hy,R){let dx=o.x-hx,dy=o.y-hy;const d=Math.hypot(dx,d
 function pushOut(o,r){
   for(const w of map.walls)pushRect(o,r,w);
   // blocks and holes, cell by cell
-  const x0=Math.floor((o.x-r)/CELL),x1=Math.floor((o.x+r)/CELL),y0=Math.floor((o.y-r)/CELL),y1=Math.floor((o.y+r)/CELL);
-  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK)pushRect(o,r,{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL});else if(v===T_HOLE)pushRound(o,r,cx*CELL,cy*CELL);
+  const fl=map.flo&&map.flo.size?FL_MAX:0;/* floating blocks can sit a few pixels off their square */
+  const x0=Math.floor((o.x-r-fl)/CELL),x1=Math.floor((o.x+r+fl)/CELL),y0=Math.floor((o.y-r-fl)/CELL),y1=Math.floor((o.y+r+fl)/CELL);
+  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK){const c=cy*GW+cx;if(FL_PUSH){const vx=o.vx,vy=o.vy;pushRect(o,r,flRect(c));if(vx!==o.vx||vy!==o.vy)flKick(c,vx-o.vx,vy-o.vy)}else pushRect(o,r,fl?flRect(c):{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL})}else if(v===T_HOLE)pushRound(o,r,cx*CELL,cy*CELL);
     else if(v===T_SHAPE){const h=polyHit(o.x,o.y,r,shapePts(map.shp[cy*GW+cx],cx*CELL,cy*CELL));if(h){o.x+=h.nx*h.pen;o.y+=h.ny*h.pen;const vn=o.vx*h.nx+o.vy*h.ny;if(vn<0){o.vx-=vn*h.nx;o.vy-=vn*h.ny}}}}
 }
 function segRect(x1,y1,x2,y2,w,pad=0){
@@ -1445,9 +1451,9 @@ function shellBoom(s){
     const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
     damage(t,{x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*400,vy:dy/d*400,owner:by,b:s.b||0,age:s.age||0},by,1);t.vx+=dx/d*380;t.vy+=dy/d*380}
   const cx=Math.floor(x/CELL),cy=Math.floor(y/CELL);
-  for(let ny=cy-1;ny<=cy+1;ny++)for(let nx=cx-1;nx<=cx+1;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(map.grid[k]!==T_BLOCK)continue;
+  batched(()=>{for(let ny=cy-1;ny<=cy+1;ny++)for(let nx=cx-1;nx<=cx+1;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(map.grid[k]!==T_BLOCK)continue;
     if(map.bf[k]&B_EXP){if(!(map.fuse[k]>0)){map.fuse[k]=BLAST_GAP*.5;map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=1}}
-    else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}
+    else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}});
   blastFx(x,y,0,.8);
 }
 function fxShot(t,kind){
@@ -1462,9 +1468,11 @@ function hitBlock(c,s){
   const f=map.bf[c];map.bhp[c]=Math.max(0,map.bhp[c]-(s.k==='big'?2:1));/* big shells hit crates twice as hard */
   if(map.bhp[c]===0&&f&B_EXP){blast(c,s.owner||s.by,s.vx,s.vy);return}
   blockFx(c,f,map.bhp[c],s.x,s.y,s.vx,s.vy);
-  if(map.bhp[c]===0){map.grid[c]=f&B_HOLE?T_HOLE:0;syncBlocks()}
-  map.bver++;drawBlocks();
+  if(map.bhp[c]===0){map.grid[c]=f&B_HOLE?T_HOLE:0;if(!BATCH)syncBlocks()}
+  map.bver++;if(BATCH)BATCH.n++;else drawBlocks();
 }
+/* one blast hitting many crates: redraw the crate layer once (not once per crate) and play a couple of crate sounds, not eight on top of each other */
+let BATCH=null;function batched(fn){const was=BATCH;BATCH=was||{n:0,snd:0};try{fn()}finally{if(!was){BATCH=null;syncBlocks();drawBlocks()}}}
 // explosive blocks: the blast covers the 8 cells around, hurts tanks, chips other blocks and lights other explosives (one link every BLAST_GAP seconds)
 const BLAST_GAP=.34,BLAST_MIN=.07;// chain: .34s, then half, a third, a quarter...
 function blast(c,by,vx=0,vy=0,depth=0){
@@ -1478,29 +1486,32 @@ function blast(c,by,vx=0,vy=0,depth=0){
     const fake={x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*TUNE.shellSpeed,vy:dy/d*TUNE.shellSpeed,owner:by||t,b:0,age:0,crate:1};
     damage(t,fake,by||t);t.vx+=dx/d*420;t.vy+=dy/d*420}
   const C=chainR(),M=Math.max(R,C);
-  for(let ny=cy-M;ny<=cy+M;ny++)for(let nx=cx-M;nx<=cx+M;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(k===c||map.grid[k]!==T_BLOCK)continue;
+  batched(()=>{for(let ny=cy-M;ny<=cy+M;ny++)for(let nx=cx-M;nx<=cx+M;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(k===c||map.grid[k]!==T_BLOCK)continue;
     const dd=Math.max(Math.abs(nx-cx),Math.abs(ny-cy)),ex=map.bf[k]&B_EXP;if(ex?dd>C:dd>R)continue;
     if(ex){if(!(map.fuse[k]>0)){map.fuse[k]=Math.max(BLAST_MIN,BLAST_GAP/(1+depth));map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=depth+1}}
-    else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}
-  map.bver++;drawBlocks();
+    else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}});
+  map.bver++;
 }
 const blastR=()=>cfg&&cfg.blastR>1?Math.min(3,cfg.blastR|0):1,chainR=()=>cfg&&cfg.chainR>1?Math.min(3,cfg.chainR|0):1;
 function updateFuses(dt){if(!map||!map.fuse)return;for(const c of map.blocks){if(map.fuse[c]>0){map.fuse[c]-=dt;if(map.fuse[c]<=0){map.fuse[c]=0;blast(c,map.fuseBy&&map.fuseBy[c],0,0,map.fuseD&&map.fuseD[c]||0)}}}}
 const BLOCK_COL={0:['#a8733a','#7a4f25','#d9a565'],1:['#b98a55','#8a5f33','#d9b07a','#6b4a2a']};
 function blockFx(c,f,hp,hx,hy,vx=0,vy=0,depth=0){
+  const loud=!BATCH||BATCH.snd++<2,few=BATCH&&BATCH.n>2;/* in a big blast: only a couple of sounds, and less debris per crate */
   const x=(c%GW)*CELL+CELL/2,y=((c/GW)|0)*CELL+CELL/2,cork=f&B_CORK,C=BLOCK_COL[cork?1:0],sp=Math.hypot(vx,vy)||1;
   if(hp>0){sparkBurst(hx,hy,cork?4:8,cork?'#e8c48c':'#ffd9a0',cork?160:260);
-    for(let i=0;i<(cork?9:6);i++)parts.push({k:'debris',x:hx,y:hy,vx:rnd(-160,160)-vx/sp*80,vy:rnd(-160,160)-vy/sp*80,life:rnd(.3,.6),age:0,rot:rnd(0,6),vr:rnd(-14,14),w:rnd(2,cork?4:7),h:rnd(2,4),c:pick(C)});
+    for(let i=0;i<(cork?9:6)/(few?2:1);i++)parts.push({k:'debris',x:hx,y:hy,vx:rnd(-160,160)-vx/sp*80,vy:rnd(-160,160)-vy/sp*80,life:rnd(.3,.6),age:0,rot:rnd(0,6),vr:rnd(-14,14),w:rnd(2,cork?4:7),h:rnd(2,4),c:pick(C)});
     for(let i=0;i<3;i++)parts.push({k:'smoke',x:hx,y:hy,vx:rnd(-30,30),vy:rnd(-30,30),life:rnd(.4,.7),age:0,r:rnd(5,9),g:20});
-    addShake(.12);SFX.crate(x,!cork,false)}
-  else{for(let i=0;i<20;i++){const a=rnd(0,6.28),v=rnd(80,380);parts.push({k:'debris',x:x+rnd(-15,15),y:y+rnd(-15,15),vx:Math.cos(a)*v+vx/sp*120,vy:Math.sin(a)*v+vy/sp*120,life:rnd(.5,1.1),age:0,rot:rnd(0,6),vr:rnd(-16,16),w:rnd(5,14),h:rnd(3,6),c:pick(C)})}
-    for(let i=0;i<10;i++)parts.push({k:'smoke',x:x+rnd(-18,18),y:y+rnd(-18,18),vx:rnd(-50,50),vy:rnd(-50,50),life:rnd(.7,1.3),age:0,r:rnd(10,18),g:26,dark:!!(f&B_HOLE)});
+    addShake(.12);if(loud)SFX.crate(x,!cork,false)}
+  else{for(let i=0;i<(few?10:20);i++){const a=rnd(0,6.28),v=rnd(80,380);parts.push({k:'debris',x:x+rnd(-15,15),y:y+rnd(-15,15),vx:Math.cos(a)*v+vx/sp*120,vy:Math.sin(a)*v+vy/sp*120,life:rnd(.5,1.1),age:0,rot:rnd(0,6),vr:rnd(-16,16),w:rnd(5,14),h:rnd(3,6),c:pick(C)})}
+    for(let i=0;i<(few?4:10);i++)parts.push({k:'smoke',x:x+rnd(-18,18),y:y+rnd(-18,18),vx:rnd(-50,50),vy:rnd(-50,50),life:rnd(.7,1.3),age:0,r:rnd(10,18),g:26,dark:!!(f&B_HOLE)});
     parts.push({k:'ring',x,y,r:10,R:60,life:.3,age:0});
-    addShake(.35);SFX.crate(x,!cork,true);
+    addShake(.35);if(loud)SFX.crate(x,!cork,true);
     if(f&B_EXP)blastFx(x,y,depth)}
 }
+const BOOMS=[];
 function blastFx(x,y,depth=0,sc){
   const K=sc||(.45+.55*blastR());// bigger blast setting = bigger fireball
+  BOOMS.push({x,y,t:SIMT});if(BOOMS.length>8)BOOMS.shift();/* bots in Dark/Blind hear these */
   SFX.blast(x);addShake(1);hitStop=Math.max(hitStop,depth?.025:.07);punch=Math.max(punch,.07);punchX=x;punchY=y;screenFlash=Math.max(screenFlash,.45);
   dctx.globalAlpha=1;dctx.drawImage(SPR.scorch,x-95*K,y-95*K,190*K,190*K);
   parts.push({k:'light',x,y,life:.5,age:0,r:260*K});
@@ -1632,8 +1643,8 @@ function capEnds(t){const c=vk(t).cap,ca=Math.cos(t.ang),sa=Math.sin(t.ang);retu
 function segPt(ax,ay,bx,by,x,y){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,k=L?clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1):0;return [ax+dx*k,ay+dy*k]}
 function bodyD2(t,x,y){if(!vk(t).cap){const dx=t.x-x,dy=t.y-y;return dx*dx+dy*dy}const e=capEnds(t),q=segPt(e[0],e[1],e[2],e[3],x,y);return (q[0]-x)**2+(q[1]-y)**2}
 // push a body out of walls; a capsule is pushed at its stern, middle and bow
-function pushBody(t,r){const c=vk(t).cap;if(!c){pushOut(t,r);return}const ca=Math.cos(t.ang),sa=Math.sin(t.ang);
-  for(const k of [c[1],c[1]/2,0,c[0]/2,c[0]]){const p={x:t.x+ca*k,y:t.y+sa*k,vx:t.vx,vy:t.vy};pushOut(p,r);t.x+=p.x-(t.x+ca*k);t.y+=p.y-(t.y+sa*k);t.vx=p.vx;t.vy=p.vy}}
+function pushBody(t,r){const c=vk(t).cap;if(!c){pushOut(t,r);return}const ca=Math.cos(t.ang),sa=Math.sin(t.ang);FL_PUSH=flOn()?t:null;/* boats nudge floating crates */
+  try{for(const k of [c[1],c[1]/2,0,c[0]/2,c[0]]){const p={x:t.x+ca*k,y:t.y+sa*k,vx:t.vx,vy:t.vy};pushOut(p,r);t.x+=p.x-(t.x+ca*k);t.y+=p.y-(t.y+sa*k);t.vx=p.vx;t.vy=p.vy}}finally{FL_PUSH=null}}
 // closest points of two bodies: gap (negative = overlap), normal from o to t, contact point
 function bodyGap(t,o){const rt=vk(t).radius(),ro=vk(o).radius();
   const A=vk(t).cap?capEnds(t):[t.x,t.y,t.x,t.y],B=vk(o).cap?capEnds(o):[o.x,o.y,o.x,o.y];let best=null;
@@ -1682,6 +1693,43 @@ function boatSkipper(t,thr,f,sp,steer){const v=Math.hypot(t.vx,t.vy),R=vk(t).rad
   if(v>25){const ux=t.vx/v,uy=t.vy/v,look=Math.min(150,v*.9);
     for(const k of [.35,.7,1]){if(hitsWall(t.x+ux*look*k,t.y+uy*look*k,R*.85)){thr=Math.min(thr,k<.5?-1:-.45);break}}}
   return thr}
+// ================= floating crates (boat arenas) =================
+/* In boat arenas crates and cork float: ramming one nudges it a little, then it bobs back to its spot.
+   It can move only a few pixels (FL_MAX), never into a wall or a half block, and it shoves the block next to it
+   instead of overlapping, so every map still plays the way it was built. Shells still hit the block's own square. */
+const FL_MAX=9,FL_K=24,FL_C=5,FL_KICK=.45,FL_VMAX=150;
+let FL_PUSH=null,flDirty=false;
+const flOn=()=>!!(map&&map.flo&&cfg&&cfg.vm==='boats');
+function flRect(c){const x=(c%GW)*CELL,y=((c/GW)|0)*CELL,f=map.flo&&map.flo.get(c);return f?{x:x+f.x,y:y+f.y,w:CELL,h:CELL}:{x,y,w:CELL,h:CELL}}
+function flGet(c){let f=map.flo.get(c);if(!f){f={x:0,y:0,vx:0,vy:0};map.flo.set(c,f);flDirty=true}return f}
+function flKick(c,ivx,ivy){if(!flOn()||map.grid[c]!==T_BLOCK||(map.bf[c]&B_HOLE))return;const f=flGet(c);f.vx=clamp(f.vx+ivx*FL_KICK,-FL_VMAX,FL_VMAX);f.vy=clamp(f.vy+ivy*FL_KICK,-FL_VMAX,FL_VMAX)}
+function updateFloat(dt){if(!map||!map.flo||!map.flo.size)return;
+  const solid=(x,y)=>x<0||y<0||x>=GW||y>=GH||map.grid[y*GW+x]===T_WALL||map.grid[y*GW+x]===T_SHAPE;
+  for(const [c,f] of [...map.flo]){if(map.grid[c]!==T_BLOCK){map.flo.delete(c);flDirty=true;continue}
+    f.vx+=(-FL_K*f.x-FL_C*f.vx)*dt;f.vy+=(-FL_K*f.y-FL_C*f.vy)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+    const cx=c%GW,cy=(c/GW)|0;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const o=dx?f.x*dx:f.y*dy;if(o<=0)continue;const nx=cx+dx,ny=cy+dy;
+      if(solid(nx,ny)){/* a wall: stop at it and bounce back a little */if(dx){f.x=0;if(f.vx*dx>0)f.vx*=-.3}else{f.y=0;if(f.vy*dy>0)f.vy*=-.3}continue}
+      const n=ny*GW+nx;if(map.grid[n]!==T_BLOCK||(map.bf[n]&B_HOLE))continue;const g=flGet(n),ov=dx?(f.x-g.x)*dx:(f.y-g.y)*dy;if(ov<=0)continue;
+      /* bumping the next crate: share the overlap and trade speed along that line */
+      if(dx){f.x-=ov/2*dx;g.x+=ov/2*dx;const t=f.vx;f.vx=g.vx;g.vx=t}else{f.y-=ov/2*dy;g.y+=ov/2*dy;const t=f.vy;f.vy=g.vy;g.vy=t}}
+    f.x=clamp(f.x,-FL_MAX,FL_MAX);f.y=clamp(f.y,-FL_MAX,FL_MAX);
+    if(Math.abs(f.x)<.08&&Math.abs(f.y)<.08&&Math.abs(f.vx)<1&&Math.abs(f.vy)<1){map.flo.delete(c);flDirty=true}}
+  flSync()}
+/* rects that bots and line-of-sight checks use follow the floating blocks; the block layer is redrawn only when a block starts or stops moving */
+function flSync(){if(flDirty){flDirty=false;syncBlocks();drawBlocks()}else if(map.flo.size)map.blocks.forEach((c,i)=>{const f=map.flo.get(c);if(f){const r=map.brects[i];r.x=(c%GW)*CELL+f.x;r.y=((c/GW)|0)*CELL+f.y}})}
+function drawFloaters(g){if(!map||!map.flo||!map.flo.size)return;map.flSpr=map.flSpr||new Map();
+  for(const [c,f] of map.flo){if(map.grid[c]!==T_BLOCK)continue;const k=map.bhp[c]+':'+map.bf[c];let s=map.flSpr.get(c);
+    if(!s||s.k!==k){const cv=document.createElement('canvas');cv.width=(CELL+12)*RS;cv.height=(CELL+12)*RS;const x=cv.getContext('2d');x.setTransform(RS,0,0,RS,0,0);
+      x.fillStyle='rgba(0,0,0,.3)';x.fillRect(6,9,CELL-4,CELL-4);drawBlock(x,c,map.bf[c],map.bhp[c],map.bhp0[c],2,2);s={k,cv};map.flSpr.set(c,s)}
+    g.drawImage(s.cv,(c%GW)*CELL+f.x,((c/GW)|0)*CELL+f.y,CELL+12,CELL+12)}}
+/* guests: the host sends where moving blocks are, in tenths of a pixel */
+function flPack(){if(!map||!map.flo||!map.flo.size)return undefined;const o=[];for(const [c,f] of map.flo)o.push([c,Math.round(f.x*10),Math.round(f.y*10)]);return o}
+function flApply(a){if(!map)return;map.flo=map.flo||new Map();const seen=new Set();
+  if(Array.isArray(a))for(const e of a){if(!Array.isArray(e))continue;const c=e[0]|0;if(c<0||c>=NC||map.grid[c]!==T_BLOCK)continue;seen.add(c);
+    const f=flGet(c);f.x=clamp((+e[1]||0)/10,-FL_MAX,FL_MAX);f.y=clamp((+e[2]||0)/10,-FL_MAX,FL_MAX)}
+  for(const c of [...map.flo.keys()])if(!seen.has(c)){map.flo.delete(c);flDirty=true}
+  flSync()}
 // ================= input =================
 const keys=new Set();let mouse={x:W/2,y:H/2,down:false};
 const GAMEKEYS=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','ShiftLeft','ShiftRight','ControlRight','KeyW','KeyA','KeyS','KeyD']);
@@ -1871,7 +1919,7 @@ function bfsField(start,danger){
 }
 function pathTo(field,goal){
   if(goal<0||field[goal]<0)return null;const path=[];let k=goal,n=0;
-  while(field[k]>0&&n++<NC){path.push(navPt(k));k=field.prev[k];if(k<0)break}
+  while(field[k]>0&&n++<NC){path.push(navPt(k));const pk=field.prev[k];if(pk<0)break;const e=map.edge&&map.edge.get(k<pk?k*NC+pk:pk*NC+k);if(e&&e!==true)path.push(e);/* L-shaped step: add its corner */k=pk}
   return path.reverse();
 }
 function predict(f,ox,oy,lead){
@@ -1991,9 +2039,16 @@ function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   if(known.length){B.srchT=0;return botThink0(t,known)}B.srchT=(B.srchT||0)+DT;
   // nobody in sight: wander toward a rough guess of where someone is (like hearing them), without shooting
   const real=tanks.filter(o=>o.alive&&isFoe(t,o));if(!real.length)return botThink0(t,null);
-  if(!B.decoy||now>B.decoyT||Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<90){const f=pick(real),cx=(f.x/CELL)|0,cy=(f.y/CELL)|0,opts=[];
-    const rr=B.srchT>15?4:9;/* searching a long time: the guesses get closer */for(let y=cy-rr;y<=cy+rr;y++)for(let x=cx-rr;x<=cx+rr;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
-    const c=opts.length?pick(opts):cellOf(f.x,f.y);B.decoy={x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,vx:0,vy:0,hp:1,alive:true,human:false,team:-1,decoy:true};B.decoyT=now+rnd(3,6)}
+  const mk=c=>({x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,vx:0,vy:0,hp:1,alive:true,human:false,team:-1,decoy:true}),free=c=>map.grid[c]===0||(map.grid[c]===T_BLOCK&&!(map.bf[c]&(B_HOLE|B_EXP)));
+  /* heard an explosion (not far, not one I'm already heading to): go and look there */
+  for(const e of BOOMS){if(now-e.t>.6||e.t<=(B.boomHeard||-9))continue;B.boomHeard=e.t;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d<120||d>1100)continue;
+    if(Math.random()<.35+.6*(1-B.S.react)){B.decoy=mk(cellOf(e.x,e.y));B.decoyT=now+rnd(5,8);B.dir=Math.atan2(e.y-t.y,e.x-t.x);break}}
+  if(!B.decoy||now>B.decoyT||Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<90||(Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<300&&los(t.x,t.y,B.decoy.x,B.decoy.y,0))){/* got there, or can see the spot and nobody's there: guess again */
+    /* keep hunting the same foe, and keep going roughly the same way: switching every few seconds made bots drive back and forth */
+    if(!B.dfoe||!B.dfoe.alive||!real.includes(B.dfoe)||Math.random()<.15)B.dfoe=pick(real);const f=B.dfoe,cx=(f.x/CELL)|0,cy=(f.y/CELL)|0,opts=[],fwd=[];
+    const rr=B.srchT>15?4:9;/* searching a long time: the guesses get closer */for(let y=cy-rr;y<=cy+rr;y++)for(let x=cx-rr;x<=cx+rr;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;const c=y*GW+x;if(!free(c))continue;opts.push(c);
+      if(B.dir!=null&&Math.hypot(x*CELL+25-t.x,y*CELL+25-t.y)>150&&Math.cos(angDiff(Math.atan2(y*CELL+25-t.y,x*CELL+25-t.x),B.dir))>.3)fwd.push(c)}
+    const c=fwd.length?pick(fwd):opts.length?pick(opts):cellOf(f.x,f.y);B.decoy=mk(c);B.decoyT=now+rnd(7,11);B.dir=Math.atan2(B.decoy.y-t.y,B.decoy.x-t.x)}
   B.hear=B.srchT>8?real.reduce((a,o)=>Math.hypot(o.x-t.x,o.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?o:a):null;/* long search: a rough sense of where they are, to break toward */
   const I=botThink0(t,[B.decoy]);B.hear=null;
   if((B.breach>=0&&map.grid[B.breach]===T_BLOCK)||(B.chip>=0&&map.grid[B.chip]===T_BLOCK)){B.decoyT=Math.max(B.decoyT,now+1.5);return I}/* a crate is in the way of the search: shoot it open (keep this route until it's gone) */
@@ -2092,6 +2147,7 @@ function botThink0(t,FO){
         if(danger)s+=danger[c]*.5;// don't park in a firing lane either
         s+=Math.random()*.8;
         if(s<bs){bs=s;best=c}}
+      if(f.decoy&&field[fc]>=0&&Math.hypot(f.x-t.x,f.y-t.y)>CELL*3)best=fc;/* searching (Dark/Blind): go to the guessed spot itself, breaking crates on the way, instead of the nicest spot near me (in a crate maze that meant never leaving) */
       B.goal=best;B.path=pathTo(field,best);
     }
     if(B.path&&B.path.length){
@@ -2099,6 +2155,8 @@ function botThink0(t,FO){
       const wp=B.path[0];const dx=wp.x-t.x,dy=wp.y-t.y,d=Math.hypot(dx,dy);if(d<18&&B.path.length>1)B.path.shift();
       if(d>8){mx=dx/d;my=dy/d}
       const wc=cellOf(wp.x,wp.y);B.breach=map.grid[wc]===T_BLOCK?wc:-1;
+      if(B.breach<0&&d<90){/* a crate my body would scrape on the way (two crates side by side, a gap that sits on the line between them): break that one too */let bd=1e9;
+        map.brects.forEach((r,i)=>{if(!segRect(t.x,t.y,wp.x,wp.y,r,TUNE.radius-3))return;const c=map.blocks[i];if(map.bf[c]&(B_HOLE|B_EXP))return;const e=Math.hypot(r.x+25-t.x,r.y+25-t.y);if(e<bd){bd=e;B.breach=c}})}
       if(B.breach>=0&&d<64){mx*=.1;my*=.1}// wait in front of the crate and shoot it open
     }
     if(B.mode==='cover'&&ready&&B.modeT<=0){B.mode='hunt';B.goal=-1}// reloaded: peek out again
@@ -2235,7 +2293,7 @@ function treadFx(t,moved){if(vk(t).wake){wakeFx(t,moved);return}
 function shellBlock(s,c){const used=!!(map.bf[c]&B_CORK)||(s.b===0&&s.age*Math.hypot(s.vx,s.vy)<30);
   if(s.hitC!==c||s.age-s.hitAge>.06){s.hitC=c;s.hitAge=s.age;hitBlock(c,s)}return used}
 function updateShells(dt){
-  const SUB=3,sd=dt/SUB;coolHeat(dt);updateFuses(dt);
+  const SUB=3,sd=dt/SUB;coolHeat(dt);updateFuses(dt);updateFloat(dt);
   for(const s of shells){
     let dead=false;s.age+=dt;addHeat(s);
     s.trail.push({x:s.x,y:s.y});if(s.trail.length>7)s.trail.shift();
@@ -2451,8 +2509,8 @@ function render(){
   syncGround();ctx.drawImage(groundL,0,0,W,H);
   drawRipples(ctx);
   ctx.drawImage(decalL,0,0,W,H);
-  ctx.drawImage(blkL,0,0,W,H);
-  if(map.fuse)for(const c of map.blocks)if(map.fuse[c]>0){const x=(c%GW)*CELL+2,y=((c/GW)|0)*CELL+2,k=.5+.5*Math.sin(performance.now()/40);ctx.globalAlpha=.25+.45*k;ctx.fillStyle='#ff5a2a';ctx.fillRect(x,y,CELL-4,CELL-11);ctx.globalAlpha=1}
+  ctx.drawImage(blkL,0,0,W,H);drawFloaters(ctx);
+  if(map.fuse)for(const c of map.blocks)if(map.fuse[c]>0){const R=flRect(c),x=R.x+2,y=R.y+2,k=.5+.5*Math.sin(performance.now()/40);ctx.globalAlpha=.25+.45*k;ctx.fillStyle='#ff5a2a';ctx.fillRect(x,y,CELL-4,CELL-11);ctx.globalAlpha=1}
   tanks.forEach(t=>{if(!t.alive)drawTank(ctx,t)});
   for(const p of parts)if(p.dust){const a=1-p.age/p.life;ctx.globalAlpha=a*.35;const r=p.r+p.g*p.age;ctx.drawImage(SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   for(const p of parts)if(p.k==='wake'){const a=1-p.age/p.life,r=p.r+p.g*p.age;ctx.globalAlpha=a*a*.22;ctx.fillStyle='#e8fbff';ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.55,p.a||0,0,7);ctx.fill()}
@@ -3010,7 +3068,9 @@ function renderAsks(){const el=$('askBox');if(!el)return;const L=(NET.asks||[]).
   setHTML('askBox',L.map(a=>`<div style="--cc:${COLORS[a.from].c}"><span><span style="color:${COLORS[a.from].c}">${esc(a.who)}</span> wants your color, <span style="color:${COLORS[a.to].c}">${COLORS[a.to].n}</span></span><button class="go" data-ask="${a.id}" data-y="1" style="margin:0">Give it (take ${COLORS[a.from].n})</button><button class="ghost" data-ask="${a.id}" data-y="0">Keep</button></div>`).join(''))}
 $('askBox').addEventListener('click',e=>{const b=e.target.closest('button[data-ask]');if(!b)return;askAnswer(+b.dataset.ask,b.dataset.y==='1','local')});
 // guest side: tap a color to ask for it; answer questions from the host
-function guestAsk(i){if(NET.mySlot<0||i===NET.mySlot)return;NET.cq=[(NET.cq?NET.cq[0]:0)+1,i];NET.cqSlot=i;SFX.blip(1.2);NET.lbSig='';renderGuest(NET.lastLb)}
+/* request numbers keep growing across page reloads: the host remembers the last one it saw from you, so starting again at 1 after a reload got ignored */
+const cqSeq=()=>Math.max((NET.cq?NET.cq[0]:0)+1,(Date.now()/1000|0)-1.7e9);
+function guestAsk(i){if(NET.mySlot<0||i===NET.mySlot)return;NET.cq=[cqSeq(),i];NET.cqSlot=i;SFX.blip(1.2);NET.lbSig='';renderGuest(NET.lastLb)}
 function renderGuestAsk(lb){const el=$('gAsk');if(!el)return;const mk=myKeys();const L=lb&&Array.isArray(lb.ask)?lb.ask.filter(a=>Array.isArray(a)&&mk.includes(a[3])&&COLORS[a[1]]&&COLORS[a[2]]&&!(NET.cyDone||new Set()).has(a[0])):[];
   el.classList.toggle('hide',!L.length);
   setHTML('gAsk',L.map(a=>`<div style="--cc:${COLORS[a[1]].c}"><span><span style="color:${COLORS[a[1]].c}">${esc(cleanName(a[4])||COLORS[a[1]].n)}</span> wants your color, <span style="color:${COLORS[a[2]].c}">${COLORS[a[2]].n}</span></span><button class="go" data-ask="${a[0]|0}" data-y="1" style="margin:0">Give it (take ${COLORS[a[1]].n})</button><button class="ghost" data-ask="${a[0]|0}" data-y="0">Keep</button></div>`).join(''))}
@@ -3402,21 +3462,26 @@ function qpLeave(){const code=NET.code,host=NET.mode==='host';clearInterval(QP.i
   $('qp').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 // votes and requests that arrive from friends
 function qpGuestPres(k,P){if(!NET.qp)return;if(P.qg&&typeof P.qg==='object'&&k.startsWith('g:')){const o={};for(const g in P.qg){const v=P.qg[g];if(/^[a-z0-9]{10}$/.test(g)&&typeof v==='number'&&isFinite(v))o[g]=clamp(v,1,5000)}QP.pp.set(k.slice(2),o)}const v=QP.votes.get(k)||{p:-1,a:-1};if(Array.isArray(P.qv)){v.p=clamp(P.qv[0]|0,-1,QP_PRE.length-1);v.a=P.qv[1]===1?1:P.qv[1]===0?0:-1}QP.votes.set(k,v);if(P.qi!=null)QP.idle.set(k,clamp(P.qi|0,0,99));
-  if(Array.isArray(P.qc)){const sk='q'+k,q=P.qc[0]|0;if(q>(NET.prSeen.get(sk)||0)){NET.prSeen.set(sk,q);qpRequest(k,String(P.qc[1]),P.qc[2]|0)}}
+  if(Array.isArray(P.qc)){const sk='q'+k,q=P.qc[0]|0;if(q>(NET.prSeen.get(sk)||0)){NET.prSeen.set(sk,q);qpRequest(k,String(P.qc[1]),P.qc[1]==='*'?P.qc[2]:P.qc[2]|0)}}
   if(Array.isArray(P.qy))for(const a of P.qy){if(!Array.isArray(a))continue;const r=QP.req.find(x=>x.id===(a[0]|0));if(r&&r.by!==k)r.ans.set(k,a[1]===1?1:0)}}
-function qpRequest(by,k,v){const S=QSET.find(x=>x[0]===k);if(!S||state!=='menu')return;const vals=S[2]();if(v<0||v>=vals.length)return;if(qpCurVal(k)===v)return;QP.req=QP.req.filter(r=>r.by!==by||r.k!==k);if(QP.req.some(r=>r.by===by)||QP.req.length>=4)return;
-  QP.req.push({id:++QP.seq,by,k,v,left:10,ans:new Map()});const nm=(qpHumans().find(h=>h.key===by)||{}).name||'Someone';notice(`${nm} wants ${S[1]}: ${vals[v]}`)}
+/* k:'*' and v:{key:value,...} = several changes in one question (the rules box); older devices send one key and one value */
+function qpRequest(by,k,v){if(state!=='menu')return;const ch={};
+  if(k==='*'){if(!v||typeof v!=='object')return;for(const [kk,vv] of Object.entries(v).slice(0,10)){const S=QSET.find(x=>x[0]===kk);if(!S)continue;const i=vv|0;if(i<0||i>=S[2]().length||qpCurVal(kk)===i)continue;ch[kk]=i}}
+  else{const S=QSET.find(x=>x[0]===k);if(!S)return;const vals=S[2]();if(v<0||v>=vals.length||qpCurVal(k)===v)return;ch[k]=v}
+  const ks=Object.keys(ch);if(!ks.length)return;QP.req=QP.req.filter(r=>r.by!==by);if(QP.req.length>=4)return;
+  QP.req.push({id:++QP.seq,by,k:ks[0],v:ch[ks[0]],ch,left:10,ans:new Map()});const nm=(qpHumans().find(h=>h.key===by)||{}).name||'Someone';notice(`${nm} wants ${qpChText(ch)}`)}
+function qpChText(ch){return Object.entries(ch).map(([k,v])=>{const S=QSET.find(x=>x[0]===k);return S?S[1]+': '+S[2]()[v]:''}).filter(Boolean).join(', ')}
 function qpData(){const H=qpHumans();const pv=QP_PRE.map(()=>0),av=[0,0];const vs=new Map(QP.votes);vs.set('host',{p:QPV.p,a:QPV.a});
   for(const h of H){const v=vs.get(h.key);if(!v)continue;if(v.p>=0)pv[v.p]++;if(v.a===1)av[0]++;else if(v.a===0)av[1]++}
   return {st:state==='menu'?'l':'m',t:QP.t,pl:H.map(h=>[h.key,h.name,h.slot,h.rd?1:0,h.host?1:0,h.idle|0]),pv,av,need:H.length<4?1:0,ai:QP.aiLvl,ok:QP.ov,w:H.length>=2?Math.max(0,QP_CAP-QP.wait):-1,
-    req:QP.req.map(r=>{const S=QSET.find(x=>x[0]===r.k);let a=0,d=0;for(const x of r.ans.values())x?a++:d++;return [r.id,r.by,(H.find(h=>h.key===r.by)||{}).name||'Someone',S[1],S[2]()[r.v],r.left,a,d,r.k]}),
+    req:QP.req.map(r=>{const S=QSET.find(x=>x[0]===r.k);let a=0,d=0;for(const x of r.ans.values())x?a++:d++;const one=Object.keys(r.ch).length===1;return [r.id,r.by,(H.find(h=>h.key===r.by)||{}).name||'Someone',one?S[1]:qpChText(r.ch),one?S[2]()[r.v]:'',r.left,a,d,r.k]}),
     ov:Object.entries(QP.ov).map(([k,v])=>{const S=QSET.find(x=>x[0]===k);return S?S[1]+': '+S[2]()[v]:''}).filter(Boolean)}}
 // host: once a second
 function qpTick(){if(!NET.qp||NET.mode!=='host'){clearInterval(QP.iv);QP.iv=null;return}const H=qpHumans();
   // requests: pass unless more than half of the players said no
   for(const r of QP.req.slice()){if(!H.some(h=>h.key===r.by)){QP.req.splice(QP.req.indexOf(r),1);continue}const mine=QPV.ans.find(a=>a[0]===r.id);if(mine&&r.by!=='host')r.ans.set('host',mine[1]);
     if(--r.left<=0){QP.req.splice(QP.req.indexOf(r),1);let d=0;for(const x of r.ans.values())if(!x)d++;const S=QSET.find(x=>x[0]===r.k);
-      if(d*2>H.length)notice(`Not changed: ${S[1]} (too many said no)`);else{if(r.k==='ai')QP.aiLvl=LEVELS[r.v];else QP.ov[r.k]=r.v;notice(`Changed: ${S[1]} is now ${S[2]()[r.v]}`)}}}
+      const txt=qpChText(r.ch);if(d*2>H.length)notice(`Not changed: ${txt} (too many said no)`);else{for(const [k,v] of Object.entries(r.ch)){if(k==='ai')QP.aiLvl=LEVELS[v];else QP.ov[k]=v}notice(`Changed: ${txt}`)}}}
   // start: once everyone is ready (or idle 15 s), count down from 5. Never waits more than 2 minutes. Waits for open requests
   if(state==='menu'){if(H.length>=2){QP.wait++;const go=H.every(h=>h.rd||h.idle>=QP_IDLE)||QP.wait>=QP_CAP;
       if(go&&!QP.req.length){if(QP.t<0)QP.t=QP_GO;else QP.t--;if(QP.t<=0)qpLaunch()}else QP.t=-1}else{QP.t=-1;QP.wait=0}}
@@ -3546,11 +3611,9 @@ function qpRender(d){if(!d)return;const mk=NET.mode==='host'?['host']:myKeys();c
   const shown=QSET.filter(([k])=>k!=='ai'||d.need);
   const val=k=>k==='ai'?Math.max(0,LEVELS.indexOf(d.ai)):cur[k]|0;
   const open=QPV.open&&shown.find(x=>x[0]===QPV.open);
-  setHTML('qpRules',`<h3>Rules${lead.length>1?` <small>(a tie: ${lead.map(i=>esc(QP_PRE[i])).join(' or ')}, picked at random)</small>`:` <small>(${esc(QP_PRE[lead[0]])}${Object.keys(d.ok||{}).length?' + changes':''})</small>`}</h3>
-    <div class="qprules">${shown.map(([k,lab,vals])=>`<button data-qr="${k}" class="${QPV.open===k?'on':''}${k in (d.ok||{})?' ch':''}"><small>${esc(lab)}</small><b>${esc(vals()[val(k)]||'')}</b>${ask.has(k)?'<i title="Someone asked to change this">⏳</i>':''}</button>`).join('')}</div>
-    ${open?`<div class="qpopts"><span>${esc(open[1])}:</span>${open[2]().map((v,i)=>`<button data-qo="${i}" class="${i===val(open[0])?'on':''}"${i===val(open[0])?' disabled':''}>${esc(v)}</button>`).join('')}<button class="ghost" data-qo="x">Close</button></div><p class="sub" style="font-size:12px;margin:2px 0 0">Tap a choice to ask everyone. It changes unless more than half say no.</p>`:'<p class="sub" style="font-size:12px;margin:2px 0 0">Tap a rule to ask for a change.</p>'}`);
+  qgRender(Object.assign({},cur,{ai:Math.max(0,LEVELS.indexOf(d.ai))}),d);/* same rules box as the host's, see 27b */
   setHTML('qpReq',d.req.length?`<h3>Rule change questions</h3>`+d.req.map(([id,by,nm,lab,val,left,a,dn])=>{const mine=mk.includes(by),ans=QPV.ans.find(x=>x[0]===id);
-    return `<div class="qpreq"><span><b>${esc(cleanName(nm)||'Someone')}</b> wants <b>${esc(lab)}: ${esc(val)}</b></span>${mine?'<small style="color:var(--dim)">your request</small>':`<button class="${ans&&ans[1]===1?'go':'ghost'}" data-qy="${id}" data-y="1" style="margin:0">Accept</button><button class="${ans&&ans[1]===0?'go':'ghost'}" data-qy="${id}" data-y="0">Decline</button>`}<span class="tm">👍 ${a} · 👎 ${dn} · ${left}s</span></div>`}).join('')+'<p class="sub" style="font-size:12px;margin:0">No answer counts as yes.</p>':'');
+    return `<div class="qpreq"><span><b>${esc(cleanName(nm)||'Someone')}</b> wants <b>${esc(lab)}${val?': '+esc(val):''}</b></span>${mine?'<small style="color:var(--dim)">your request</small>':`<button class="${ans&&ans[1]===1?'go':'ghost'}" data-qy="${id}" data-y="1" style="margin:0">Accept</button><button class="${ans&&ans[1]===0?'go':'ghost'}" data-qy="${id}" data-y="0">Decline</button>`}<span class="tm">👍 ${a} · 👎 ${dn} · ${left}s</span></div>`}).join('')+'<p class="sub" style="font-size:12px;margin:0">No answer counts as yes.</p>':'');
   const rd=NET.mode==='guest'?!!NET.ready:QPV.rd;$('qpReady').textContent=rd?'Ready ✓':"I'm ready";$('qpReady').classList.toggle('go',rd);$('qpReady').classList.toggle('ghost',!rd);
   $('qpNote').textContent=NET.mode==='host'?(QP.listed===false?'Others can\'t find this lobby right now (the lobby list said no). ':'')+'You\'re hosting this lobby (you have no extra powers). Keep this tab open.':'Chat in quick play uses the quick messages only.'}
 function qpSendRender(){if(NET.mode==='host')qpRender(qpData());else{NET.sendT=0;if(NET.lastLb&&NET.lastLb.qp)qpRender(NET.lastLb.qp)}}
@@ -3569,7 +3632,7 @@ $('qp').addEventListener('change',e=>{if(e.target.id!=='qpPf')return;const v=e.t
   else{const h=slotCfg.findIndex(isLocalPlayer);if(h>=0){if(v){pfLoad(h,v);const s2=slotCfg.find(isLocalPlayer);if(s2&&s2.name)store.set('myName',s2.name)}else{slotCfg[h].pf=null;saveLobby()}}}
   qpSendRender()});
 // a profile's favorite color: ask for it right away
-function guestAskFav(){const p=pfById(store.get('gPf',''));if(p&&p.col>=0&&p.col!==NET.mySlot&&NET.mySlot>=0)NET.cq=[(NET.cq?NET.cq[0]:0)+1,p.col,1]}
+function guestAskFav(){const p=pfById(store.get('gPf',''));if(p&&p.col>=0&&p.col!==NET.mySlot&&NET.mySlot>=0)NET.cq=[cqSeq(),p.col,1]}
 $('qpReady').addEventListener('click',()=>{if(NET.mode==='guest'){NET.ready=!NET.ready;NET.sendT=0;renderReady()}else QPV.rd=!QPV.rd;SFX.blip(1.2);qpSendRender()});
 $('qpLeaveB').addEventListener('click',()=>{if(QP.busy)return;if(NET.mode)qpLeave();else{$('qp').classList.add('hide');$('menu').classList.remove('hide')}});
 $('qpStay').addEventListener('click',()=>$('qpEsc').classList.add('hide'));$('qpQuit').addEventListener('click',qpLeave);
@@ -3631,6 +3694,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.73','Dec 21','Floating crates and fixes',['Boat arenas: crates and cork float, a ram nudges them a little and they bob back to their spot','Quick play: the same rules box as hosting, and you can ask for several changes in one vote','AI breaks both crates when two block a gap between half blocks','AI in Dark and Blind keeps searching one way and breaks crates on the way, instead of driving back and forth','AI in Dark and Blind hears explosions and goes to look','Explosive crates in a pile of crates or cork: no more lag spike or stack of sounds','Bigger crown when someone wins the match','Your profile color is used again when you rejoin a game','Music, SFX and full screen buttons never cover menus or the pause button']],
 ['0.72','Dec 21','Request changes',['Joining someone: you get the host\'s own Game rules box, with the same tabs','Change any setting (or the vehicle) and press Request change: changed settings get a yellow outline and show what they are now','The host gets a pop-up on top of everything with Accept or Decline, and 20 seconds to answer']],
 ['0.71','Dec 20','Fix batch',['Vision renamed: Dark (you see your view cone and a faint map) and Blind (only what your view lands on right now)','Kicking: only the connection you pick is removed (a leftover copy of a friend no longer takes the real one with it), and the host can change the game code right after so they can\'t come back. Everyone else follows to the new code','A friend who lost connection: their held tank is faded and safe until they\'re back','Dark/Blind: names under the countdown stay in clean bubbles through the 3-2-1, also after a pause; only explosions show through the dark','Bots: a sliver through a narrow gap isn\'t always noticed (better bots notice more), they mind the blast of their own explosive shells, spam rapid fire, and no longer try gaps too narrow for a tank','Level editor: half and slant blocks that leave too small a gap count as a wall','Big shells hit crates twice as hard. New crate icon in the kill feed','Computers: names and scores sit along the bottom','Gallery: you can\'t like your own level','Guests hear boat bumps and rams']],
 ['0.70','Dec 20','Card trails',['Vehicle cards: the boat leaves a foam trail and the tank leaves track marks, both fading out behind them','Every moving detail on the cards fades in and out smoothly']],
@@ -4240,7 +4304,7 @@ function hostSend(now,force){
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     sx:NET.sx&&NET.sx.length?NET.sx:undefined,aw:tanks.filter(t=>t.away).map(t=>t.slot),tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
-    bl:cfg&&cfg.blind?(cfg.dark?2:1):0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff()};
+    bl:cfg&&cfg.blind?(cfg.dark?2:1):0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff(),fl:flPack()};
   if(g&&map.user)g.lv=map.key;
   if(g&&state==='rwait'){g.rs=rRows();g.rt=RR.k;if(NET.qp)g.rq=RR.q}
   if(g&&state==='over')g.ms=mRows();
@@ -4323,7 +4387,7 @@ function renderGuest(lb){
   if(lb&&Array.isArray(lb.lvs)){NET.lvs=lb.lvs.filter(x=>Array.isArray(x)).slice(-5).map(x=>({id:String(x[0]).slice(0,9),from:cleanName(x[1])||'Friend',n:cleanLvName(x[2]),p:String(x[3]||'')}));if(NET.lvOut&&NET.lvs.some(e=>e.id===NET.lvOut.id))NET.lvOut=null}renderShare();
   if(!lb||!Array.isArray(lb.sl))return;const sig=JSON.stringify(lb)+NET.myPeer;if(sig===NET.lbSig)return;NET.lbSig=sig;
   const mine=NET.mySlot;if(NET.cqSlot!=null&&NET.cqSlot===mine)NET.cqSlot=null;renderGuestAsk(lb);
-  if(NET.cqAuto&&mine>=0){NET.cqAuto=false;const pp=pfById(store.get('gPf',''));if(pp&&pp.col>=0&&pp.col!==mine)NET.cq=[(NET.cq?NET.cq[0]:0)+1,pp.col,1]}
+  if(NET.cqAuto&&mine>=0){NET.cqAuto=false;const pp=pfById(store.get('gPf',''));if(pp&&pp.col>=0&&pp.col!==mine)NET.cq=[cqSeq(),pp.col,1]}
   $('gStatus').innerHTML=mine>=0?`Connected. You are <span style="color:${COLORS[mine].c}">${COLORS[mine].n}</span>. Tap another color below to ask for it. Waiting for the host to start…`:'Connected. All 8 tanks are taken, so you are watching. You will get a tank when a slot opens.';
   setHTML('gSlots',lb.sl.slice(0,MAXP).map((x,i)=>{const c=Array.isArray(x)?x:['Off'];const nm=cleanName(c[2]);const tmn=lb.tms===1&&TEAM_C[c[3]]?' · '+TEAM_C[c[3]].n:'';const lab0=c[0]==='Online'?(myKeys().includes(c[1])?'You':nm||'Online friend')+' · online'+(c[4]?' · '+String(c[4]).slice(0,12):''):String(c[0]).replace(/^Bot: /,'AI: ')+(nm?' · '+nm:'');const lab=c[0]==='Off'?lab0:lab0+tmn;const can=mine>=0&&i!==mine;const real=c[0]==='Online'||(c[0]!=='Off'&&!/^Bot/.test(String(c[0])));return `<div style="color:${COLORS[i].c}" class="${can?'ask':''}${NET.cqSlot===i&&can?' asked':''}"${can?` data-c="${i}" title="${real?'Ask for this color':'Take this color'}"`:''}><span>${COLORS[i].n}</span><small style="color:var(--dim)">${esc(lab)}${can?(NET.cqSlot===i?' · asked':real?' · tap to ask':' · tap to take'):''}</small></div>`}).join('')+
 '');grRender(lb);
@@ -4396,7 +4460,7 @@ const GR_OPTS={mode:['modeIdx',()=>MODES.map(x=>x.n)],ff:['ffIdx',()=>ONOFF.map(
 const GR_KEY=Object.fromEntries(Object.entries(GR_OPTS).map(([o,[k,L]])=>[k,[o,L]]));// rule key -> [option, labels]
 const GR_NAME={modeIdx:'Mode',ffIdx:'Friendly fire',winIdx:'First to',hpIdx:'Health',spdIdx:'Speed',aimIdx:'Aiming',bncIdx:'Ricochets',selfIdx:'Self-hits',ramIdx:'Ramming',waveIdx:'Waves',gunIdx:'Gun speed',puIdx:'Power ups',mysIdx:'Mystery power ups',pumIdx:'Power up spots',blastIdx:'Crate blast size',chainIdx:'Crate chain reach',visIdx:'Vision',bigIdx:'Random arena',vm:'Vehicles'};
 const VM_N={tanks:'Tanks',boats:'Boats'};
-const GR={E:{},rt:'m',seq:0,sent:0,built:false,lb:null};
+const GR={E:{},rt:'m',seq:(Date.now()/1000|0)-1.7e9,/* keeps growing across reloads (the host ignores numbers it has already seen) */sent:0,built:false,lb:null};
 function grLabel(k,i,vm){if(k==='vm')return VM_N[i]||'Tanks';const g=GR_KEY[k];if(!g)return '';const L=g[1]();const s=L[i]!=null?String(L[i]):'';if(k==='hpIdx'&&vm==='boats'&&HPS[i]&&HPS[i].v>1)return Math.ceil(HPS[i].v*1.5)+' hits';return s}
 function grBuild(){const el=$('gRules');if(!el)return;
   const strip=h=>h.replace(/\sid="[^"]*"/g,'');
@@ -4452,6 +4516,42 @@ function reqShow(){let el=$('reqPop');const r=(NET.rqs||[])[0];if(!r){if(el)el.c
   const cur=Object.assign(rulesNow(),{vm:VMODE}),vmTo=r.ch.vm||VMODE;
   el.innerHTML=`<b>${esc(r.nm)} asks to change</b><ul>${Object.entries(r.ch).map(([k,v])=>`<li><span>${esc(GR_NAME[k]||k)}</span> ${esc(grLabel(k,cur[k],VMODE))} → <b>${esc(grLabel(k,v,vmTo))}</b></li>`).join('')}</ul><div><button class="go" data-rq="y">Accept</button><button class="ghost" data-rq="n">Decline</button></div><i class="tbar" style="animation-duration:${RQ_SECS}s"></i>`;
   el.classList.remove('hide');clearTimeout(NET.rqT);NET.rqT=setTimeout(()=>reqAnswer(false),RQ_SECS*1000)}
+// ---- Quick play: the same rules box (only the rules quick play lets you change). A request goes to a vote: it passes unless more than half say no ----
+const QG_OPTS=['mode','wins','vis','hp','spd','aim','bnc','pu','mys'];
+const QG={E:{},rt:'m',built:false,cur:null,d:null};
+function qgBuild(el){const strip=h=>h.replace(/\sid="[^"]*"/g,'');
+  const opts=[...$('rGrid').querySelectorAll(':scope>.opt')].map(o=>{const b=o.querySelector('button[data-o]'),k=b?b.dataset.o:'';if(!QG_OPTS.includes(k))return '';
+    return `<div class="opt" data-c="${o.dataset.c}" data-go="${k}"><label>${esc(o.querySelector('label').textContent)}</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`}).join('')+
+    `<div class="opt" data-c="m" data-go="ai"><label>AI level</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`;
+  el.className='qpbox grules rulesBox';
+  el.innerHTML=`<div class="grhead"><b>Game rules</b><small class="qgsub"></small></div>
+    <div class="rtabs">${strip($('rTabs').innerHTML)}</div><div class="rgrid">${opts}</div>
+    <div class="grbar"><button class="ghost hide" data-ga="undo">Undo</button><button class="go" data-ga="send" disabled>Ask everyone</button><span class="grst"></span></div>`;
+  el.querySelectorAll('.rtabs button').forEach(b=>{if(!el.querySelector(`.rgrid>[data-c="${b.dataset.rt}"]`))b.remove()});
+  el.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;e.stopPropagation();initAudio();const H=QG.cur;
+    if(t.dataset.rt){QG.rt=t.dataset.rt;qgRender();return}if(!H)return;
+    if(t.dataset.gd){const o=t.closest('[data-go]').dataset.go,k=o==='ai'?'ai':GR_OPTS[o][0],n=o==='ai'?LEVELS.length:GR_OPTS[o][1]().length,cur=k in QG.E?QG.E[k]:H[k]|0,v=(cur+(+t.dataset.gd)+n)%n;
+      if(v===(H[k]|0))delete QG.E[k];else QG.E[k]=v;SFX.blip(1.1);qgRender();return}
+    if(t.dataset.ga==='undo'){QG.E={};qgRender();return}
+    if(t.dataset.ga==='send'&&Object.keys(QG.E).length){QPV.cseq=Math.max(QPV.cseq+1,(Date.now()/1000|0)-1.7e9);const ch=Object.assign({},QG.E);
+      if(NET.mode==='host')qpRequest('host','*',ch);else QPV.ask=[QPV.cseq,'*',ch];QG.sentT=performance.now();SFX.blip(1.4);qpSendRender()}};
+  QG.built=true}
+/* cur: the rules as they are now (lobby preset + passed changes), d: the lobby data from the host */
+function qgRender(cur,d){if(cur)QG.cur=cur;if(d)QG.d=d;cur=QG.cur;d=QG.d;const el=$('qpRules');if(!el||!cur||!d)return;
+  if(!QG.built||!el.querySelector('.grbar'))qgBuild(el);const E=QG.E;
+  for(const k of Object.keys(E))if(E[k]===(cur[k]|0))delete E[k];
+  if(!d.need)delete E.ai;
+  el.querySelectorAll('.rtabs button').forEach(b=>b.classList.toggle('on',b.dataset.rt===QG.rt));
+  const teams=(('modeIdx' in E)?E.modeIdx:cur.modeIdx|0)===1;
+  el.querySelectorAll('.rgrid>[data-c]').forEach(o=>{const g=o.dataset.go,k=g==='ai'?'ai':GR_OPTS[g][0];let show=o.dataset.c===QG.rt;if(g==='ai'&&!d.need)show=false;o.style.display=show?'':'none';
+    const ch=k in E,v=ch?E[k]:cur[k]|0,lab=x=>k==='ai'?LEVELS[x]||'':grLabel(k,x,'tanks');o.querySelector('span').textContent=lab(v);o.classList.toggle('req',ch);
+    let w=o.querySelector('.was');if(ch){if(!w){w=document.createElement('small');w.className='was';o.appendChild(w)}w.textContent='↑ Now: '+lab(cur[k]|0)}else if(w)w.remove()});
+  const mk=NET.mode==='host'?['host']:myKeys(),mine=(d.req||[]).some(r=>mk.includes(r[1]));
+  const n=Object.keys(E).length,lead=qpLead(d.pv);
+  el.querySelector('.qgsub').textContent=(lead.length>1?'A tie: '+lead.map(i=>QP_PRE[i]).join(' or ')+', picked at random':QP_PRE[lead[0]]+(Object.keys(d.ok||{}).length?' + changes':''))+(mine?'':' · change something to ask everyone');
+  const send=el.querySelector('[data-ga=send]');send.disabled=!n||mine;send.textContent=mine?'Waiting for votes…':n>1?`Ask everyone (${n} changes)`:'Ask everyone';
+  el.querySelector('[data-ga=undo]').classList.toggle('hide',!n||mine);
+  el.querySelector('.grst').textContent=n&&!mine?'Passes unless more than half say no':''}
 // ---- guest side: send controls, show the host's game ----
 function guestInputTick(){
   const me=tanks.find(t=>t.slot===NET.mySlot);
@@ -4498,7 +4598,7 @@ function applySnap(g){
   }
   if(Array.isArray(g.sx)){const top=g.sx.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);if(NET.sxShown==null||top<NET.sxShown)NET.sxShown=top;else for(const e of g.sx)if(Array.isArray(e)&&(e[0]|0)>NET.sxShown&&(e[1]==='bump'||e[1]==='ram')){NET.sxShown=e[0]|0;SFX[e[1]](num(e[2],0,W),num(e[3],0,100)/100)}}
   {const aw=Array.isArray(g.aw)?g.aw:[];for(const t of tanks)t.away=aw.includes(t.slot)}
-  applyBlocks(g.bk);
+  applyBlocks(g.bk);flApply(g.fl);
   let dirty=newRound;
   for(const x of g.tk){if(!Array.isArray(x))continue;const t=tanks.find(q=>q.slot===x[0]);if(!t)continue;
     t.team=x[12]===0||x[12]===1?x[12]:-1;t.tag=String(x[9]||'').slice(0,20);t.desc=String(x[10]||'').slice(0,30);t.label=t.tag;t.isBot=/^(Easy|Normal|Hard|Insane|Brutal) /.test(t.desc);

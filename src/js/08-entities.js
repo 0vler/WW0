@@ -38,9 +38,9 @@ function shellBoom(s){
     const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy)||1;
     damage(t,{x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*400,vy:dy/d*400,owner:by,b:s.b||0,age:s.age||0},by,1);t.vx+=dx/d*380;t.vy+=dy/d*380}
   const cx=Math.floor(x/CELL),cy=Math.floor(y/CELL);
-  for(let ny=cy-1;ny<=cy+1;ny++)for(let nx=cx-1;nx<=cx+1;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(map.grid[k]!==T_BLOCK)continue;
+  batched(()=>{for(let ny=cy-1;ny<=cy+1;ny++)for(let nx=cx-1;nx<=cx+1;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(map.grid[k]!==T_BLOCK)continue;
     if(map.bf[k]&B_EXP){if(!(map.fuse[k]>0)){map.fuse[k]=BLAST_GAP*.5;map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=1}}
-    else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}
+    else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}});
   blastFx(x,y,0,.8);
 }
 function fxShot(t,kind){
@@ -55,9 +55,11 @@ function hitBlock(c,s){
   const f=map.bf[c];map.bhp[c]=Math.max(0,map.bhp[c]-(s.k==='big'?2:1));/* big shells hit crates twice as hard */
   if(map.bhp[c]===0&&f&B_EXP){blast(c,s.owner||s.by,s.vx,s.vy);return}
   blockFx(c,f,map.bhp[c],s.x,s.y,s.vx,s.vy);
-  if(map.bhp[c]===0){map.grid[c]=f&B_HOLE?T_HOLE:0;syncBlocks()}
-  map.bver++;drawBlocks();
+  if(map.bhp[c]===0){map.grid[c]=f&B_HOLE?T_HOLE:0;if(!BATCH)syncBlocks()}
+  map.bver++;if(BATCH)BATCH.n++;else drawBlocks();
 }
+/* one blast hitting many crates: redraw the crate layer once (not once per crate) and play a couple of crate sounds, not eight on top of each other */
+let BATCH=null;function batched(fn){const was=BATCH;BATCH=was||{n:0,snd:0};try{fn()}finally{if(!was){BATCH=null;syncBlocks();drawBlocks()}}}
 // explosive blocks: the blast covers the 8 cells around, hurts tanks, chips other blocks and lights other explosives (one link every BLAST_GAP seconds)
 const BLAST_GAP=.34,BLAST_MIN=.07;// chain: .34s, then half, a third, a quarter...
 function blast(c,by,vx=0,vy=0,depth=0){
@@ -71,29 +73,32 @@ function blast(c,by,vx=0,vy=0,depth=0){
     const fake={x:t.x-dx/d*vk(t).radius(),y:t.y-dy/d*vk(t).radius(),vx:dx/d*TUNE.shellSpeed,vy:dy/d*TUNE.shellSpeed,owner:by||t,b:0,age:0,crate:1};
     damage(t,fake,by||t);t.vx+=dx/d*420;t.vy+=dy/d*420}
   const C=chainR(),M=Math.max(R,C);
-  for(let ny=cy-M;ny<=cy+M;ny++)for(let nx=cx-M;nx<=cx+M;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(k===c||map.grid[k]!==T_BLOCK)continue;
+  batched(()=>{for(let ny=cy-M;ny<=cy+M;ny++)for(let nx=cx-M;nx<=cx+M;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(k===c||map.grid[k]!==T_BLOCK)continue;
     const dd=Math.max(Math.abs(nx-cx),Math.abs(ny-cy)),ex=map.bf[k]&B_EXP;if(ex?dd>C:dd>R)continue;
     if(ex){if(!(map.fuse[k]>0)){map.fuse[k]=Math.max(BLAST_MIN,BLAST_GAP/(1+depth));map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=depth+1}}
-    else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}
-  map.bver++;drawBlocks();
+    else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}});
+  map.bver++;
 }
 const blastR=()=>cfg&&cfg.blastR>1?Math.min(3,cfg.blastR|0):1,chainR=()=>cfg&&cfg.chainR>1?Math.min(3,cfg.chainR|0):1;
 function updateFuses(dt){if(!map||!map.fuse)return;for(const c of map.blocks){if(map.fuse[c]>0){map.fuse[c]-=dt;if(map.fuse[c]<=0){map.fuse[c]=0;blast(c,map.fuseBy&&map.fuseBy[c],0,0,map.fuseD&&map.fuseD[c]||0)}}}}
 const BLOCK_COL={0:['#a8733a','#7a4f25','#d9a565'],1:['#b98a55','#8a5f33','#d9b07a','#6b4a2a']};
 function blockFx(c,f,hp,hx,hy,vx=0,vy=0,depth=0){
+  const loud=!BATCH||BATCH.snd++<2,few=BATCH&&BATCH.n>2;/* in a big blast: only a couple of sounds, and less debris per crate */
   const x=(c%GW)*CELL+CELL/2,y=((c/GW)|0)*CELL+CELL/2,cork=f&B_CORK,C=BLOCK_COL[cork?1:0],sp=Math.hypot(vx,vy)||1;
   if(hp>0){sparkBurst(hx,hy,cork?4:8,cork?'#e8c48c':'#ffd9a0',cork?160:260);
-    for(let i=0;i<(cork?9:6);i++)parts.push({k:'debris',x:hx,y:hy,vx:rnd(-160,160)-vx/sp*80,vy:rnd(-160,160)-vy/sp*80,life:rnd(.3,.6),age:0,rot:rnd(0,6),vr:rnd(-14,14),w:rnd(2,cork?4:7),h:rnd(2,4),c:pick(C)});
+    for(let i=0;i<(cork?9:6)/(few?2:1);i++)parts.push({k:'debris',x:hx,y:hy,vx:rnd(-160,160)-vx/sp*80,vy:rnd(-160,160)-vy/sp*80,life:rnd(.3,.6),age:0,rot:rnd(0,6),vr:rnd(-14,14),w:rnd(2,cork?4:7),h:rnd(2,4),c:pick(C)});
     for(let i=0;i<3;i++)parts.push({k:'smoke',x:hx,y:hy,vx:rnd(-30,30),vy:rnd(-30,30),life:rnd(.4,.7),age:0,r:rnd(5,9),g:20});
-    addShake(.12);SFX.crate(x,!cork,false)}
-  else{for(let i=0;i<20;i++){const a=rnd(0,6.28),v=rnd(80,380);parts.push({k:'debris',x:x+rnd(-15,15),y:y+rnd(-15,15),vx:Math.cos(a)*v+vx/sp*120,vy:Math.sin(a)*v+vy/sp*120,life:rnd(.5,1.1),age:0,rot:rnd(0,6),vr:rnd(-16,16),w:rnd(5,14),h:rnd(3,6),c:pick(C)})}
-    for(let i=0;i<10;i++)parts.push({k:'smoke',x:x+rnd(-18,18),y:y+rnd(-18,18),vx:rnd(-50,50),vy:rnd(-50,50),life:rnd(.7,1.3),age:0,r:rnd(10,18),g:26,dark:!!(f&B_HOLE)});
+    addShake(.12);if(loud)SFX.crate(x,!cork,false)}
+  else{for(let i=0;i<(few?10:20);i++){const a=rnd(0,6.28),v=rnd(80,380);parts.push({k:'debris',x:x+rnd(-15,15),y:y+rnd(-15,15),vx:Math.cos(a)*v+vx/sp*120,vy:Math.sin(a)*v+vy/sp*120,life:rnd(.5,1.1),age:0,rot:rnd(0,6),vr:rnd(-16,16),w:rnd(5,14),h:rnd(3,6),c:pick(C)})}
+    for(let i=0;i<(few?4:10);i++)parts.push({k:'smoke',x:x+rnd(-18,18),y:y+rnd(-18,18),vx:rnd(-50,50),vy:rnd(-50,50),life:rnd(.7,1.3),age:0,r:rnd(10,18),g:26,dark:!!(f&B_HOLE)});
     parts.push({k:'ring',x,y,r:10,R:60,life:.3,age:0});
-    addShake(.35);SFX.crate(x,!cork,true);
+    addShake(.35);if(loud)SFX.crate(x,!cork,true);
     if(f&B_EXP)blastFx(x,y,depth)}
 }
+const BOOMS=[];
 function blastFx(x,y,depth=0,sc){
   const K=sc||(.45+.55*blastR());// bigger blast setting = bigger fireball
+  BOOMS.push({x,y,t:SIMT});if(BOOMS.length>8)BOOMS.shift();/* bots in Dark/Blind hear these */
   SFX.blast(x);addShake(1);hitStop=Math.max(hitStop,depth?.025:.07);punch=Math.max(punch,.07);punchX=x;punchY=y;screenFlash=Math.max(screenFlash,.45);
   dctx.globalAlpha=1;dctx.drawImage(SPR.scorch,x-95*K,y-95*K,190*K,190*K);
   parts.push({k:'light',x,y,life:.5,age:0,r:260*K});

@@ -8,6 +8,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(20,23,15,.5),rgba(10,12,8,.9))}
 .hide{display:none!important}
 .screen{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+/* keep menus clear of the corner buttons (music, SFX, full screen) on every screen size */.screen:not(#menu){padding-top:max(58px,calc(env(safe-area-inset-top) + 50px))}
 /* menus: keep the box below the corner buttons (and the iPhone status bar) */
 #menu,#guest,#pause,#rres,#qp,#over{padding-top:calc(env(safe-area-inset-top,0px) + 8px + 48px * var(--k,1))}
 body.tl #menu,body.tl #guest,body.tl #pause,body.tl #rres,body.tl #qp,body.tl #over{padding-top:calc(env(safe-area-inset-top,0px) + 46px)}
@@ -173,7 +174,7 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .slot .cname{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px 2px 0;margin:0;color:var(--pc);font:inherit;cursor:pointer;border-radius:6px}.slot .cname i{font-style:normal;font-size:12px;opacity:.55}.slot .cname:hover i,.slot .cname.hot i{opacity:1}.slot .cname.hot b{text-decoration:underline}
 .slot .swpto{border:1px dashed var(--pc);color:var(--pc)}.cpal{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cpal button{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1.5px solid var(--cc);background:transparent;color:var(--cc);font-weight:700;font-size:13px;cursor:pointer}.cpal button i{width:10px;height:10px;border-radius:50%;background:var(--cc)}.cpal button small{font-weight:500;opacity:.75;font-size:11px}.ver{background:none;border:0;color:var(--dim);font-size:12px;padding:4px 6px;cursor:pointer;align-self:center}.ver:hover{color:var(--ink)}.vlog{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:none}.vl{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.vl.now{border-color:var(--acc,#ffb020)}.vh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.vh span{font-weight:700}.vh small{color:var(--dim);margin-left:auto}.vl ul{margin:4px 0 0;padding-left:18px;color:var(--dim);font-size:14px;line-height:1.4}.qpbox{margin:8px auto;max-width:560px;text-align:left}.qpbox:empty{display:none}.qpbox h3{font-size:14px;margin:0 0 6px;color:var(--dim);font-weight:700;letter-spacing:.04em;text-transform:uppercase}.qpbtns{display:flex;flex-wrap:wrap;gap:6px}.qpbtns button{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}.qpbtns button.on{border-color:var(--acc,#ffb020);background:rgba(255,176,32,.14)}.qpbtns button b{margin-left:6px;color:var(--acc,#ffb020)}.qpreq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel);margin-bottom:6px}.qpreq .tm{margin-left:auto;color:var(--dim);font-size:13px}.qpreq button{padding:4px 12px}#qpStat .tmr{font-size:1.4em;color:var(--acc,#ffb020)}
 .crown{display:inline-flex;vertical-align:-.08em;margin-right:.3em;color:var(--cc);filter:drop-shadow(0 0 4px var(--cc)) drop-shadow(0 0 10px var(--cc))}
-.crown svg{width:1.15em;height:.86em}.crown.big svg{width:1.4em;height:1.05em}
+.crown svg{width:1.15em;height:.86em}.crown.big{font-size:inherit}/* a general .big rule made this crown tiny */.crown.big svg{width:1.25em;height:.94em}#ovT .crown.big{display:flex;width:max-content;margin:0 auto .05em}#ovT .crown.big svg{width:.9em;height:.68em}
 .crown.pop{animation:crownPop .7s cubic-bezier(.2,1.6,.4,1) both,crownGlow 1.6s .7s ease-in-out infinite}
 @keyframes crownPop{0%{transform:translateY(-.8em) scale(.2) rotate(-25deg);opacity:0}70%{transform:translateY(.05em) scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}
 @keyframes crownGlow{50%{filter:drop-shadow(0 0 7px var(--cc)) drop-shadow(0 0 18px var(--cc));transform:translateY(-.06em) rotate(-4deg)}}
@@ -296,7 +297,7 @@ body.tlb #hud{top:auto;bottom:calc(var(--band) - 8px);transform:translate(-50%,1
 body.tlb .chip{font-size:13px;padding:4px 10px;gap:6px}body.tlb .chip small{display:none}body.tlb .pips i{width:6px;height:6px}
 body.tlb #tools,body.tlb #tPause{translate:var(--sl,0px) 0}
 body.tlb #tools{top:auto;right:auto;left:50%;bottom:10px;transform:translateX(-50%)}body.tlb #tools button{width:42px;height:42px;font-size:12px}
-body.tlb #tPause{left:calc(50% - 74px);top:auto;bottom:10px;width:42px;height:42px}
+body.tlb #tPause{left:calc(50% - 69px);top:auto;bottom:10px;width:42px;height:42px}body.tlb:has(#tPause:not(.hide)) #tools{transform:none;margin-left:0!important;left:calc(50% - 21px)}/* pause button sits just left of the others, never under them */
 body.tlb #tools{margin-left:24px}
 body.tlb #feed{right:8px;top:8px}body.tlb #feed div{font-size:15px}
 body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
