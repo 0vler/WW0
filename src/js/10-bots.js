@@ -4,7 +4,7 @@ function newBrain(level,style){
   const j=v=>v*rnd(.85,1.15);// small per-bot variety
   return {level:SKILL[level]?level:'Normal',style,S,St:{pf:St.pf??.8,aggro:j(St.aggro),keep:j(St.keep),cover:St.cover,bankLove:St.bankLove,strafe:St.strafe,patience:St.patience},
     t:rnd(0,.3),I:{mx:0,my:0,aim:null,fire:false,lock:false},mode:'hunt',modeT:0,goal:-1,goalT:0,path:null,target:null,
-    idle:0,breach:-1,thruT:0,boom:-1,boomT:0,flee:-1,strafe:Math.random()<.5?1:-1,strafeT:0,aimOff:0,aimOffT:0,dodge:null,dodgeT:0,seen:new WeakMap(),bankT:rnd(0,S.bankEvery),bankAim:null,bankHold:0,hurtT:0,lastSeen:null};
+    idle:0,breach:-1,chip:-1,stuck:0,chipT:0,thruT:0,boom:-1,boomT:0,flee:-1,strafe:Math.random()<.5?1:-1,strafeT:0,aimOff:0,aimOffT:0,dodge:null,dodgeT:0,seen:new WeakMap(),bankT:rnd(0,S.bankEvery),bankAim:null,bankHold:0,hurtT:0,lastSeen:null};
 }
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 // Danger map: every tank remembers which cells its shells have been flying through lately (fades in a few seconds).
@@ -143,13 +143,23 @@ function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   for(const o of tanks){if(!o.alive||!isFoe(t,o))continue;const d=Math.hypot(o.x-t.x,o.y-t.y),onScr=Math.abs(o.x-t.x)<hw&&Math.abs(o.y-t.y)<hh;
     if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<650)||(onScr&&Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)))B.seen.set(o,now)}
   const known=tanks.filter(o=>o.alive&&isFoe(t,o)&&now-(B.seen.get(o)||-99)<2.5);
-  if(known.length)return botThink0(t,known);
+  if(known.length){B.srchT=0;return botThink0(t,known)}B.srchT=(B.srchT||0)+DT;
   // nobody in sight: wander toward a rough guess of where someone is (like hearing them), without shooting
   const real=tanks.filter(o=>o.alive&&isFoe(t,o));if(!real.length)return botThink0(t,null);
   if(!B.decoy||now>B.decoyT||Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<90){const f=pick(real),cx=(f.x/CELL)|0,cy=(f.y/CELL)|0,opts=[];
-    for(let y=cy-9;y<=cy+9;y++)for(let x=cx-9;x<=cx+9;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
+    const rr=B.srchT>15?4:9;/* searching a long time: the guesses get closer */for(let y=cy-rr;y<=cy+rr;y++)for(let x=cx-rr;x<=cx+rr;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;if(map.grid[y*GW+x]===0)opts.push(y*GW+x)}
     const c=opts.length?pick(opts):cellOf(f.x,f.y);B.decoy={x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,vx:0,vy:0,hp:1,alive:true,human:false,team:-1,decoy:true};B.decoyT=now+rnd(3,6)}
-  const I=botThink0(t,[B.decoy]);I.fire=false;I.aim=Math.atan2(I.my||Math.sin(t.tur),I.mx||Math.cos(t.tur));return I}
+  B.hear=B.srchT>8?real.reduce((a,o)=>Math.hypot(o.x-t.x,o.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?o:a):null;/* long search: a rough sense of where they are, to break toward */
+  const I=botThink0(t,[B.decoy]);B.hear=null;
+  if((B.breach>=0&&map.grid[B.breach]===T_BLOCK)||(B.chip>=0&&map.grid[B.chip]===T_BLOCK)){B.decoyT=Math.max(B.decoyT,now+1.5);return I}/* a crate is in the way of the search: shoot it open (keep this route until it's gone) */
+  I.fire=false;I.aim=Math.atan2(I.my||Math.sin(t.tur),I.mx||Math.cos(t.tur));return I}
+// a crate worth breaking: close, in clear view, roughly toward the enemy, not explosive right next to us
+function chipPick(t,f){const cx=(t.x/CELL)|0,cy=(t.y/CELL)|0,fa=Math.atan2(f.y-t.y,f.x-t.x);let best=-1,bs=1e9;
+  for(let y=cy-8;y<=cy+8;y++)for(let x=cx-8;x<=cx+8;x++){if(x<0||y<0||x>=GW||y>=GH)continue;const c=y*GW+x;if(map.grid[c]!==T_BLOCK)continue;
+    const bx=x*CELL+25,by=y*CELL+25,d=Math.hypot(bx-t.x,by-t.y);if(d<CELL*.9)continue;if((map.bf[c]&B_EXP)&&d<CELL*2.6)continue;if(map.bf[c]&B_HOLE)continue;
+    const k=Math.cos(angDiff(Math.atan2(by-t.y,bx-t.x),fa));if(k<.2)continue;
+    if(!losWalls(t.x,t.y,bx,by)||map.brects.some((r,i)=>map.blocks[i]!==c&&segRect(t.x,t.y,bx,by,r,TUNE.shellR)))continue;
+    const s=d-k*120;if(s<bs){bs=s;best=c}}return best}
 function botThink0(t,FO){
   const B=t.bot,S=B.S,St=B.St,dt=DT;
   B.t-=dt;B.dodgeT-=dt;B.bankT-=dt;B.hurtT-=dt;B.modeT-=dt;B.goalT-=dt;B.bankHold-=dt;
@@ -250,6 +260,10 @@ function botThink0(t,FO){
   }
   // ---- aiming & firing ----
   if(B.mode==='fight')B.breach=-1;
+  // nothing to shoot and going nowhere: pick a crate toward the enemy and break it (stops bots sitting still forever)
+  {const sp=Math.hypot(t.vx,t.vy),rv=vis&&!(f&&f.decoy);B.stuck=rv?0:sp<25?(B.stuck||0)+dt:Math.max(0,(B.stuck||0)-dt*2);B.chipT=(B.chipT||0)-dt;
+   if(B.chip>=0&&(map.grid[B.chip]!==T_BLOCK||SIMT>B.chipEnd)){if(map.grid[B.chip]===T_BLOCK)B.chipT=3;B.chip=-1}/* give up on a crate after 4 s */if(rv||(B.mode==='fight'&&!(f&&f.decoy)))B.chip=-1;
+   else if(B.chipT<=0){B.chipT=rnd(.8,1.3);if(B.chip<0&&(bored>.25||B.stuck>2.5||(B.srchT||0)>8)&&f){B.chip=chipPick(t,B.hear||f);B.chipEnd=SIMT+4}}}
   // no clear shot, but only breakable blocks in the way: shoot through them (better bots do this more)
   B.thruT=(B.thruT||0)-S.react;B.thruOn=(B.thruOn||0)-S.react;
   const thru=!vis&&dist<750&&B.bankHold<=0&&losWalls(t.x,t.y,f.x,f.y,TUNE.shellR);
@@ -274,7 +288,7 @@ function botThink0(t,FO){
   }else if(B.preHold>0&&B.preAim!=null&&!vis){
     I.aim=B.preAim+B.aimOff*S.aimErr*.6;
     if(ready&&Math.abs(angDiff(t.tur,I.aim))<.09&&safeShot(t.tur)){I.fire=true;B.preHold=0;B.preAim=null}
-  }else if(vis){
+  }else if(vis&&!(f.decoy&&B.chip>=0&&map.grid[B.chip]===T_BLOCK)){
     const p=t.bob?bobPredict(B,f,t.x,t.y):predict(f,t.x,t.y,S.lead);
     I.aim=Math.atan2(p.y-t.y,p.x-t.x)+B.aimOff*S.aimErr*(puOf(t)==='laser'?.7:1);
     const tol=S.fireTol*(1.3-St.patience*.6)+Math.atan2(TUNE.radius*.6,Math.max(dist,60));
@@ -282,6 +296,9 @@ function botThink0(t,FO){
     if(ready&&clearMuzzle&&Math.abs(angDiff(t.tur,I.aim))<tol&&safeShot(t.tur)){
       if(dist<St.keep*1.6||Math.random()>St.patience*.5)I.fire=true;
     }
+  }else if(B.chip>=0&&!(vis&&!f.decoy)&&map.grid[B.chip]===T_BLOCK){// bored or stuck: shoot a crate open toward the enemy, so there's a new way through
+    const bx=(B.chip%GW)*CELL+25,by=((B.chip/GW)|0)*CELL+25;I.aim=Math.atan2(by-t.y,bx-t.x);
+    if(ready&&Math.abs(angDiff(t.tur,I.aim))<.1&&safeShot(t.tur))I.fire=true;
   }else if(S.preaim&&B.lastSeen){I.aim=Math.atan2(f.y-t.y,f.x-t.x)}// aim where the target will come from
   else I.aim=null;
   if(B.dodgeT>0&&B.dodge){mx=B.dodge.x;my=B.dodge.y}

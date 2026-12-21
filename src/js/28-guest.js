@@ -33,7 +33,7 @@ function applySnap(g){
   const lz=typeof g.lv==='string'?SIZES.find(z=>g.lv.length===z.w*z.h):null;const lvl=lz&&LV_RE.test(g.lv)&&spOk(spN(g.lv))?{n:'Custom',rows:Array.from({length:lz.h},(_,y)=>g.lv.slice(y*lz.w,y*lz.w+lz.w))}:null;
   const mi=lvl?(g.m|0):MAPS[g.m|0]?g.m|0:0;
   const newRound=!P||P.r!==g.r||P.m!==g.m;
-  cfg={vm:g.vm===1?'boats':'tanks',hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1,blastR:clamp(g.br|0,1,3),blind:g.bl===1};
+  cfg={vm:g.vm===1?'boats':'tanks',hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1,blastR:clamp(g.br|0,1,3),blind:g.bl>=1,dark:g.bl===2};
   if(Array.isArray(g.nm))for(let i=0;i<MAXP;i++)NAMES[i]=cleanName(g.nm[i]);scores=Array.isArray(g.sc)?g.sc.slice(0,MAXP).map(v=>v|0):Array(MAXP).fill(0);
   if(newRound){cam.snap=true;NET.introT=performance.now();
     buildMap(mi,lvl);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();

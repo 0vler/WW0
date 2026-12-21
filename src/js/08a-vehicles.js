@@ -25,6 +25,8 @@ let VMODE=VMODES[store.get('vmode','tanks')]?store.get('vmode','tanks'):'tanks';
 // Random: a mix of modes; every round rolls one of them (with that mode's own rules and arena). Off when fewer than 2 are picked
 let VMIX=(store.get('vmix',[])||[]).filter(m=>VMODES[m]);if(VMIX.length<2)VMIX=[];
 const vmRandom=()=>VMIX.length>1;
+let VMIXR=store.get('vmixr','same')==='sep'?'sep':'same';/* Random: one set of rules for every vehicle (plus vehicle-only extras), or each vehicle's own */
+const vmSame=()=>vmRandom()&&VMIXR==='same';
 const vmOf=()=>cfg&&VMODES[cfg.vm]?cfg.vm:'tanks';
 // boats: the engine pushes along the hull; sideways speed fades slowly (that's the drift). The rudder needs water flowing past it.
 function boatDrive(t,I,dt){const V=vk(t),sp=V.speed()*spdK(t),ca=Math.cos(t.ang),sa=Math.sin(t.ang);

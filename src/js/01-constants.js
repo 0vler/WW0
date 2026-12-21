@@ -138,7 +138,7 @@ const PU_RATES=[{n:'Off',v:0},{n:'Few',v:1},{n:'Normal',v:2},{n:'Lots',v:3}];
 const PU_RATE=[null,{every:15,max:2,first:9},{every:9,max:2,first:5},{every:5,max:4,first:3}];
 // boat-only rules
 const RAMS=[{n:'Off',v:0},{n:'On',v:1},{n:'Strong',v:2}],WAVES=[{n:'Off',v:0},{n:'Light',v:1},{n:'Strong',v:1.8}],GUNS=[{n:'Very slow',v:.16},{n:'Slow',v:.24},{n:'Medium',v:.4}];
-const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],CHAINS=[{n:'1 block',v:1},{n:'2 blocks',v:2},{n:'3 blocks',v:3}],PUMODES=[{n:'Fair',v:0},{n:'Random',v:1}],VISM=[{n:'Normal',v:0},{n:'Blind',v:1}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
+const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],CHAINS=[{n:'1 block',v:1},{n:'2 blocks',v:2},{n:'3 blocks',v:3}],PUMODES=[{n:'Fair',v:0},{n:'Random',v:1}],VISM=[{n:'Normal',v:0},{n:'Blind',v:1},{n:'Pitch dark',v:2}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
 // shell kinds: n normal, big, boom (explosive), triple, rapid
 function shellSpec(k){const r=TUNE.shellR,v=TUNE.shellSpeed,b=TUNE.bounces;
   return k==='big'?{r:10,v:v*.72,mb:b,dmg:2}:k==='boom'?{r:8,v:v*.5,mb:0,dmg:1}:k==='triple'?{r,v,mb:0,dmg:1}:k==='rapid'?{r,v,mb:0,dmg:1}:{r,v,mb:b,dmg:1}}

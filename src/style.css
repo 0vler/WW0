@@ -302,30 +302,44 @@ body.tlb #banner{font-size:clamp(40px,7vh,80px)}body.tlb #hint{display:none}
 @media (prefers-reduced-motion:reduce){#banner,#feed div{transition:none;animation:none}.cdn{animation:none}.chip.bump,.chip.hurt{animation:none}}
 .vmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
 .vmodes button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 9px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s,background .2s}
-.vmodes button svg{width:64px;height:40px;color:#7c8270}
+.vmodes button svg{width:88px;height:40px;color:#7c8270}
 .vmodes button b{font:400 calc(22px * var(--k,1))/1.1 "Saira Stencil One",sans-serif;color:var(--ink);letter-spacing:.03em}
 .vmodes button small{font-size:12px;line-height:1.2;text-align:center}
 .vmodes button.on{border-color:var(--acc);background:#2a2e1d;transform:translateY(-1px)}.vmodes button.on svg{color:var(--acc)}
 .vmodes button[data-vm="boats"].on{border-color:#5fd0e0;background:#16323a}.vmodes button[data-vm="boats"].on svg{color:#5fd0e0}
-.vmodes button:disabled{opacity:.45;cursor:default}
+.vmodes button:disabled,.vmodes button.soon{opacity:.45;cursor:default}
 body.vm-boats #menu .box{background-image:linear-gradient(180deg,rgba(40,120,140,.14),rgba(0,0,0,0) 280px)}
-@media(max-width:520px){.vmodes{gap:6px}.vmodes button small{display:none}.vmodes button svg{width:48px;height:30px}}
+@media(max-width:520px){.vmodes{gap:6px}.vmodes button small{display:none}.vmodes button svg{width:66px;height:30px}}
 .vflash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}.vflash.go{animation:vflash .7s ease-out}
 @keyframes vflash{0%{opacity:.75}100%{opacity:0}}
 .pfvm{padding:4px 0 10px!important}
-body:not(.vm-boats) #rGrid .opt.bo{display:none!important}
+body:not(.vm-boats):not(.vm-rnd) #rGrid .opt.bo,body.vm-rnd.rs-sep:not(.vm-boats) #rGrid .opt.bo{display:none!important}
+body.vm-rnd:not(.rs-sep) #rGrid .opt.bo label::after{content:' (boats)';opacity:.6}
+body:not(.rs-sep) .rmix [data-vm],body:not(.rs-sep) .rmix .rsep{display:none}.rmix .rsep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.rmix button[data-rs].on{color:var(--ink);border-color:var(--acc);background:#2a2e1d}
 #netWarn{position:absolute;left:50%;bottom:calc(14px * var(--k,1));transform:translateX(-50%);z-index:61;pointer-events:none;background:rgba(40,12,8,.88);border:1px solid #ff5a4a;color:#ffd7cf;border-radius:9px;padding:5px 12px;font:700 calc(13px * var(--k,1)) "Chakra Petch",sans-serif;white-space:nowrap}
-.vrnd{display:flex;align-items:center;justify-content:center;gap:7px;margin:-6px auto 14px;height:34px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;font-weight:700;cursor:pointer;transition:border-color .15s,background .2s,color .15s}
+.vrnd{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:-6px 0 14px;height:36px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;font-weight:700;cursor:pointer;transition:border-color .15s,background .2s,color .15s}
 .vrnd svg{width:18px;height:18px}
 .vrnd.on{color:var(--ink);border-color:var(--acc);background:linear-gradient(90deg,#2a2e1d,#16323a);box-shadow:0 0 0 2px #5fd0e033 inset}
 .rmix{display:none;align-items:center;gap:6px;margin:2px 0 8px;font-size:13px;color:var(--dim)}body.vm-rnd .rmix{display:flex}
 .rmix button{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font:inherit;cursor:pointer}
 .rmix button.on{color:var(--ink);border-color:var(--acc);background:#2a2e1d}.rmix button[data-vm="boats"].on{border-color:#5fd0e0;background:#16323a}
 .vmodes button svg{overflow:visible}
-.vmodes button.anim[data-vm="tanks"] svg{animation:vTank .8s ease-in-out}
-.vmodes button.anim[data-vm="boats"] svg{animation:vBoat 1s ease-in-out}
-.vmodes button.anim[data-vm="planes"] svg{animation:vPlane .9s ease-in-out;transform-origin:50% -10%}
-@keyframes vTank{0%{transform:translateX(0)}10%{transform:translate(1px,.5px)}40%{transform:translateX(10px)}50%{transform:translate(10px,-.5px)}60%{transform:translateX(10px)}100%{transform:translateX(0)}}
-@keyframes vBoat{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(4px,-2px) rotate(-5deg)}50%{transform:translate(8px,1px) rotate(4deg)}75%{transform:translate(4px,-1px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0)}}
-@keyframes vPlane{0%{transform:rotate(0)}100%{transform:rotate(-360deg)}}
+.vmodes svg g,.vmodes svg rect,.vmodes svg ellipse{transform-box:fill-box}
+.vmodes .wake{opacity:0;transition:opacity .4s}.vmodes .anim .wake{opacity:.45}
+.vmodes .anim .gnd{animation:vScroll24 .55s linear infinite}
+.vmodes .anim .trd{animation:vTrd .55s linear infinite}
+.vmodes .anim .rumble{animation:vRumble .12s steps(2) infinite}
+.vmodes .anim .wav{animation:vScroll28 1.3s linear infinite}
+.vmodes .anim .rock{animation:vRock 1.6s ease-in-out infinite;transform-origin:50% 50%}
+.vmodes .anim .wnd{animation:vScroll40 .32s linear infinite}
+.vmodes .anim .sway{animation:vSway 1.4s ease-in-out infinite;transform-origin:50% 50%}
+.vmodes .anim .prop{animation:vProp .07s linear infinite;transform-origin:50% 50%}
+.vmodes .anim .pdisc{opacity:.3}
+@keyframes vScroll24{to{transform:translateX(-24px)}}@keyframes vScroll28{to{transform:translateX(-28px)}}@keyframes vScroll40{to{transform:translateX(-40px)}}
+@keyframes vTrd{to{transform:translateX(-24px)}}
+@keyframes vRumble{0%{transform:translateY(0)}100%{transform:translateY(.35px)}}
+@keyframes vRock{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(1.2px) rotate(-2.2deg)}75%{transform:translateX(-1.2px) rotate(2deg)}}
+@keyframes vSway{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.2px) rotate(-1.5deg)}}
+@keyframes vProp{0%{transform:scaleY(1)}50%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.vmodes button.anim svg{animation:none}}
