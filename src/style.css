@@ -326,20 +326,22 @@ body:not(.rs-sep) .rmix [data-vm],body:not(.rs-sep) .rmix .rsep{display:none}.rm
 .rmix button.on{color:var(--ink);border-color:var(--acc);background:#2a2e1d}.rmix button[data-vm="boats"].on{border-color:#5fd0e0;background:#16323a}
 .vmodes button svg{overflow:visible}
 .vmodes svg g,.vmodes svg rect,.vmodes svg ellipse{transform-box:fill-box}
-.vmodes .wake{opacity:0;transition:opacity .4s}.vmodes .anim .wake{opacity:.45}
-.vmodes .anim .gnd{animation:vScroll24 .55s linear infinite}
-.vmodes .anim .trd{animation:vTrd .55s linear infinite}
-.vmodes .anim .rumble{animation:vRumble .12s steps(2) infinite}
-.vmodes .anim .wav{animation:vScroll28 1.3s linear infinite}
-.vmodes .anim .rock{animation:vRock 1.6s ease-in-out infinite;transform-origin:50% 50%}
-.vmodes .anim .wnd{animation:vScroll40 .32s linear infinite}
-.vmodes .anim .sway{animation:vSway 1.4s ease-in-out infinite;transform-origin:50% 50%}
-.vmodes .anim .prop{animation:vProp .07s linear infinite;transform-origin:50% 50%}
-.vmodes .anim .pdisc{opacity:.3}
+.vmodes .gnd,.vmodes .wav,.vmodes .wnd,.vmodes .wake{opacity:0;transition:opacity .35s}
+.vmodes .on .gnd,.vmodes .anim .gnd{opacity:.28}.vmodes .on .wav,.vmodes .anim .wav,.vmodes .on .wnd,.vmodes .anim .wnd{opacity:.35}
+.vmodes .on .wake,.vmodes .anim .wake{opacity:.45}.vmodes .on .tmk,.vmodes .anim .tmk{opacity:.1}
+.vmodes .on .gnd,.vmodes .anim .gnd{animation:vScroll24 .55s linear infinite}
+.vmodes .on .trd,.vmodes .anim .trd{animation:vTrd .55s linear infinite}
+.vmodes .on .rumble,.vmodes .anim .rumble{animation:vRumble .12s steps(2) infinite}
+.vmodes .on .wav,.vmodes .anim .wav{animation:vScroll28 1.3s linear infinite}
+.vmodes .on .rock,.vmodes .anim .rock{animation:vRock 1.6s ease-in-out infinite;transform-origin:50% 50%}
+.vmodes .on .wnd,.vmodes .anim .wnd{animation:vScroll40 .32s linear infinite}
+.vmodes .on .sway,.vmodes .anim .sway{animation:vSway 1.4s ease-in-out infinite;transform-origin:50% 50%}
+.vmodes .on .prop,.vmodes .anim .prop{animation:vProp .07s linear infinite;transform-origin:50% 50%}
+.vmodes .pdisc{transition:opacity .3s}.vmodes .on .pdisc,.vmodes .anim .pdisc{opacity:.3}
 @keyframes vScroll24{to{transform:translateX(-24px)}}@keyframes vScroll28{to{transform:translateX(-28px)}}@keyframes vScroll40{to{transform:translateX(-40px)}}
 @keyframes vTrd{to{transform:translateX(-24px)}}
 @keyframes vRumble{0%{transform:translateY(0)}100%{transform:translateY(.35px)}}
 @keyframes vRock{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(1.2px) rotate(-2.2deg)}75%{transform:translateX(-1.2px) rotate(2deg)}}
 @keyframes vSway{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.2px) rotate(-1.5deg)}}
 @keyframes vProp{0%{transform:scaleY(1)}50%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
-@media(prefers-reduced-motion:reduce){.vmodes button.anim svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.vmodes svg *{animation:none!important}}

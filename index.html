@@ -338,23 +338,25 @@ body:not(.rs-sep) .rmix [data-vm],body:not(.rs-sep) .rmix .rsep{display:none}.rm
 .rmix button.on{color:var(--ink);border-color:var(--acc);background:#2a2e1d}.rmix button[data-vm="boats"].on{border-color:#5fd0e0;background:#16323a}
 .vmodes button svg{overflow:visible}
 .vmodes svg g,.vmodes svg rect,.vmodes svg ellipse{transform-box:fill-box}
-.vmodes .wake{opacity:0;transition:opacity .4s}.vmodes .anim .wake{opacity:.45}
-.vmodes .anim .gnd{animation:vScroll24 .55s linear infinite}
-.vmodes .anim .trd{animation:vTrd .55s linear infinite}
-.vmodes .anim .rumble{animation:vRumble .12s steps(2) infinite}
-.vmodes .anim .wav{animation:vScroll28 1.3s linear infinite}
-.vmodes .anim .rock{animation:vRock 1.6s ease-in-out infinite;transform-origin:50% 50%}
-.vmodes .anim .wnd{animation:vScroll40 .32s linear infinite}
-.vmodes .anim .sway{animation:vSway 1.4s ease-in-out infinite;transform-origin:50% 50%}
-.vmodes .anim .prop{animation:vProp .07s linear infinite;transform-origin:50% 50%}
-.vmodes .anim .pdisc{opacity:.3}
+.vmodes .gnd,.vmodes .wav,.vmodes .wnd,.vmodes .wake{opacity:0;transition:opacity .35s}
+.vmodes .on .gnd,.vmodes .anim .gnd{opacity:.28}.vmodes .on .wav,.vmodes .anim .wav,.vmodes .on .wnd,.vmodes .anim .wnd{opacity:.35}
+.vmodes .on .wake,.vmodes .anim .wake{opacity:.45}.vmodes .on .tmk,.vmodes .anim .tmk{opacity:.1}
+.vmodes .on .gnd,.vmodes .anim .gnd{animation:vScroll24 .55s linear infinite}
+.vmodes .on .trd,.vmodes .anim .trd{animation:vTrd .55s linear infinite}
+.vmodes .on .rumble,.vmodes .anim .rumble{animation:vRumble .12s steps(2) infinite}
+.vmodes .on .wav,.vmodes .anim .wav{animation:vScroll28 1.3s linear infinite}
+.vmodes .on .rock,.vmodes .anim .rock{animation:vRock 1.6s ease-in-out infinite;transform-origin:50% 50%}
+.vmodes .on .wnd,.vmodes .anim .wnd{animation:vScroll40 .32s linear infinite}
+.vmodes .on .sway,.vmodes .anim .sway{animation:vSway 1.4s ease-in-out infinite;transform-origin:50% 50%}
+.vmodes .on .prop,.vmodes .anim .prop{animation:vProp .07s linear infinite;transform-origin:50% 50%}
+.vmodes .pdisc{transition:opacity .3s}.vmodes .on .pdisc,.vmodes .anim .pdisc{opacity:.3}
 @keyframes vScroll24{to{transform:translateX(-24px)}}@keyframes vScroll28{to{transform:translateX(-28px)}}@keyframes vScroll40{to{transform:translateX(-40px)}}
 @keyframes vTrd{to{transform:translateX(-24px)}}
 @keyframes vRumble{0%{transform:translateY(0)}100%{transform:translateY(.35px)}}
 @keyframes vRock{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(1.2px) rotate(-2.2deg)}75%{transform:translateX(-1.2px) rotate(2deg)}}
 @keyframes vSway{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.2px) rotate(-1.5deg)}}
 @keyframes vProp{0%{transform:scaleY(1)}50%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
-@media(prefers-reduced-motion:reduce){.vmodes button.anim svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.vmodes svg *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -383,7 +385,7 @@ body:not(.rs-sep) .rmix [data-vm],body:not(.rs-sep) .rmix .rsep{display:none}.rm
       <h1>WW<span id="bob0">0</span></h1>
       <div class="vmodes" id="vModes" role="radiogroup" aria-label="Vehicles">
         <button data-vm="tanks" role="radio"><svg viewBox="0 0 88 40" aria-hidden="true"><defs><clipPath id="vcT"><rect x="0" y="0" width="88" height="40" rx="6"/></clipPath><clipPath id="vcTr"><rect x="22" y="4" width="44" height="7" rx="3"/><rect x="22" y="29" width="44" height="7" rx="3"/></clipPath></defs>
-<g clip-path="url(#vcT)"><g class="mv gnd" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="currentColor" opacity=".3"><path d="M-30 2.5h5"/><path d="M-18 37.5h4"/><circle cx="-23" cy="20" r=".8"/><circle cx="-11" cy="8" r=".6"/><circle cx="-27" cy="31" r=".7"/><path d="M-6 2.5h5"/><path d="M6 37.5h4"/><circle cx="1" cy="20" r=".8"/><circle cx="13" cy="8" r=".6"/><circle cx="-3" cy="31" r=".7"/><path d="M18 2.5h5"/><path d="M30 37.5h4"/><circle cx="25" cy="20" r=".8"/><circle cx="37" cy="8" r=".6"/><circle cx="21" cy="31" r=".7"/><path d="M42 2.5h5"/><path d="M54 37.5h4"/><circle cx="49" cy="20" r=".8"/><circle cx="61" cy="8" r=".6"/><circle cx="45" cy="31" r=".7"/><path d="M66 2.5h5"/><path d="M78 37.5h4"/><circle cx="73" cy="20" r=".8"/><circle cx="85" cy="8" r=".6"/><circle cx="69" cy="31" r=".7"/><path d="M90 2.5h5"/><path d="M102 37.5h4"/><circle cx="97" cy="20" r=".8"/><circle cx="109" cy="8" r=".6"/><circle cx="93" cy="31" r=".7"/><path d="M114 2.5h5"/><path d="M126 37.5h4"/><circle cx="121" cy="20" r=".8"/><circle cx="133" cy="8" r=".6"/><circle cx="117" cy="31" r=".7"/></g></g>
+<g clip-path="url(#vcT)"><g class="mv gnd" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"><path d="M-30 2h6"/><path d="M-17 38h5"/><path d="M-23 0.5h3"/><path d="M-6 2h6"/><path d="M7 38h5"/><path d="M1 0.5h3"/><path d="M18 2h6"/><path d="M31 38h5"/><path d="M25 0.5h3"/><path d="M42 2h6"/><path d="M55 38h5"/><path d="M49 0.5h3"/><path d="M66 2h6"/><path d="M79 38h5"/><path d="M73 0.5h3"/><path d="M90 2h6"/><path d="M103 38h5"/><path d="M97 0.5h3"/><path d="M114 2h6"/><path d="M127 38h5"/><path d="M121 0.5h3"/></g><g class="wake tmk" stroke="currentColor" stroke-width="5" opacity=".1"><path d="M0 7.5H22"/><path d="M0 32.5H22"/></g></g>
 <g class="rumble"><rect x="22" y="4" width="44" height="7" rx="3" fill="#1d1e1a"/><rect x="22" y="29" width="44" height="7" rx="3" fill="#1d1e1a"/><g clip-path="url(#vcTr)"><g class="mv trd" stroke="#4a4c42" stroke-width="1.6"><path d="M-8 0v40"/><path d="M-4 0v40"/><path d="M0 0v40"/><path d="M4 0v40"/><path d="M8 0v40"/><path d="M12 0v40"/><path d="M16 0v40"/><path d="M20 0v40"/><path d="M24 0v40"/><path d="M28 0v40"/><path d="M32 0v40"/><path d="M36 0v40"/><path d="M40 0v40"/><path d="M44 0v40"/><path d="M48 0v40"/><path d="M52 0v40"/><path d="M56 0v40"/><path d="M60 0v40"/><path d="M64 0v40"/><path d="M68 0v40"/><path d="M72 0v40"/><path d="M76 0v40"/><path d="M80 0v40"/><path d="M84 0v40"/><path d="M88 0v40"/><path d="M92 0v40"/><path d="M96 0v40"/></g></g><rect x="24" y="10" width="40" height="20" rx="5" fill="currentColor"/><rect x="44" y="17" width="30" height="6" fill="#2b2c27"/><circle cx="44" cy="20" r="9" fill="currentColor" stroke="#0006" stroke-width="2"/></g></svg><b>Tanks</b><small>Walls, ricochets, quick turns</small></button>
         <button data-vm="boats" role="radio"><svg viewBox="0 0 88 40" aria-hidden="true"><defs><clipPath id="vcB"><rect x="0" y="0" width="88" height="40" rx="6"/></clipPath></defs>
 <g clip-path="url(#vcB)"><g class="mv wav" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".35"><path d="M-30 6q2.5-2 5 0t5 0"/><path d="M-16 34q2.5-2 5 0t5 0"/><path d="M-24 20q2-1.6 4 0"/><path d="M-10 13q2-1.6 4 0"/><path d="M-28 27q2-1.6 4 0"/><path d="M-2 6q2.5-2 5 0t5 0"/><path d="M12 34q2.5-2 5 0t5 0"/><path d="M4 20q2-1.6 4 0"/><path d="M18 13q2-1.6 4 0"/><path d="M0 27q2-1.6 4 0"/><path d="M26 6q2.5-2 5 0t5 0"/><path d="M40 34q2.5-2 5 0t5 0"/><path d="M32 20q2-1.6 4 0"/><path d="M46 13q2-1.6 4 0"/><path d="M28 27q2-1.6 4 0"/><path d="M54 6q2.5-2 5 0t5 0"/><path d="M68 34q2.5-2 5 0t5 0"/><path d="M60 20q2-1.6 4 0"/><path d="M74 13q2-1.6 4 0"/><path d="M56 27q2-1.6 4 0"/><path d="M82 6q2.5-2 5 0t5 0"/><path d="M96 34q2.5-2 5 0t5 0"/><path d="M88 20q2-1.6 4 0"/><path d="M102 13q2-1.6 4 0"/><path d="M84 27q2-1.6 4 0"/><path d="M110 6q2.5-2 5 0t5 0"/><path d="M124 34q2.5-2 5 0t5 0"/><path d="M116 20q2-1.6 4 0"/><path d="M130 13q2-1.6 4 0"/><path d="M112 27q2-1.6 4 0"/></g>
@@ -470,7 +472,7 @@ body:not(.rs-sep) .rmix [data-vm],body:not(.rs-sep) .rmix .rsep{display:none}.rm
       <div class="edrow edpaint">
         <div class="edgrp" id="edMods"></div>
         <span class="edsep"></span>
-        <button id="edMir" title="Paint on both halves at once">Mirror: Both</button><button id="edUndo" title="Ctrl+Z">Undo</button><button id="edClear">Clear</button><button id="edSize" title="Normal arenas suit up to 4 tanks, big ones up to 8">Size: Normal</button><button id="edVm" title="Which vehicles this level is for">For: Tanks</button>
+        <button id="edMir" title="Paint on both halves at once">Mirror: Both</button><button id="edUndo" title="Ctrl+Z">Undo</button><button id="edRedo" title="Ctrl+Y">Redo</button><button id="edClear">Clear</button><button id="edSize" title="Normal arenas suit up to 4 tanks, big ones up to 8">Size: Normal</button><button id="edVm" title="Which vehicles this level is for">For: Tanks</button>
         <span class="edsep"></span>
         <button id="edZo" title="Zoom out (or pinch / mouse wheel)">－</button><button id="edZi" title="Zoom in (or pinch / mouse wheel)">＋</button>
       </div>
@@ -2505,16 +2507,16 @@ function edZoom(f,px=innerWidth/2,py=innerHeight/2,qx=px,qy=py){const s=view.s,w
   ED.cx=wx-(qx-innerWidth/2)/ns;ED.cy=wy-(qy-top-ah/2)/ns;resize()}
 const EDP=new Map();let edPinch=null;
 function edPinchStart(){const [a,b]=[...EDP.values()];edPinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};
-  if(ED.down){ED.down=false;const h=ED.hist.pop();if(h)ED.rows=h;edRebuild()}}// two fingers: that was a pinch, not a paint
+  if(ED.down){ED.down=false;const h=ED.hist.pop();if(h)ED.rows=h;ED.redo=ED.redoBak||[];edRebuild()}}// two fingers: that was a pinch, not a paint
 function edPinchMove(){const [a,b]=[...EDP.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
   edZoom(d/edPinch.d,edPinch.mx,edPinch.my,mx,my);edPinch={d,mx,my}}
 cv.addEventListener('wheel',e=>{if(state!=='edit')return;e.preventDefault();edZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 function edDown(e){e.preventDefault();if(e.button===1){ED.pan={x:e.clientX,y:e.clientY,cx:ED.cx??W/2,cy:ED.cy??H/2};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}if(e.pointerType==='touch'){if(e.isPrimary){EDP.clear();edPinch=null}/* first finger of a new touch: forget fingers whose lift we never heard about (they made one finger act like a pinch) */EDP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(EDP.size===2){edPinchStart();return}if(EDP.size>2)return}
   const c=edCell(e);if(!c)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  ED.hist.push(ED.rows.slice());if(ED.hist.length>60)ED.hist.shift();
+  edPush();if(ED.hist.length>60)ED.hist.shift();
   const cur=ED.rows[c.y][c.x],br=edBrush();const fam=edFam(br);if(e.button!==2&&fam&&edFam(cur)===fam){ED.rot=(fam.indexOf(cur)+1)%4;ED.paint=fam[ED.rot];edFill()}else
   ED.paint=e.button===2?'.':ED.tool==='S'?(cur===br?'.':br):cur===br&&br!=='.'?'.':br;
-  ED.down=true;ED.last=c.y*GW+c.x;if(!edPaint(c.x,c.y))ED.hist.pop();SFX.blip(ED.paint==='.'?.8:1.1)}
+  ED.down=true;ED.last=c.y*GW+c.x;if(!edPaint(c.x,c.y)){ED.hist.pop();ED.redo=ED.redoBak||[]}SFX.blip(ED.paint==='.'?.8:1.1)}
 function edMove(e){if(ED.pan){if((ED.z||1)>1.001){ED.cx=ED.pan.cx-(e.clientX-ED.pan.x)/view.s;ED.cy=ED.pan.cy-(e.clientY-ED.pan.y)/view.s;resize()}return}if(e.pointerType==='touch'&&EDP.has(e.pointerId)){EDP.get(e.pointerId).x=e.clientX;EDP.get(e.pointerId).y=e.clientY;if(EDP.size>=2&&edPinch){edPinchMove();return}}const c=edCell(e);ED.hover=c?c.y*GW+c.x:-1;if(!ED.down||!c||ED.paint in SP_CH)return;const k=c.y*GW+c.x;if(k===ED.last)return;
   // fill the gap if the pointer skipped cells
   const lx=ED.last%GW,ly=(ED.last/GW)|0,n=Math.max(Math.abs(c.x-lx),Math.abs(c.y-ly));for(let i=1;i<=n;i++)edPaint(Math.round(lx+(c.x-lx)*i/n),Math.round(ly+(c.y-ly)*i/n));ED.last=k}
@@ -2548,7 +2550,7 @@ function edFill(){const sel=$('edLoad');const ul=userLevels();
     +`<button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)"><span class="swt" style="background:#e8b02a"></span>Hole under: ${ED.under?'On':'Off'}</button>`
     +`<button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)"><span class="swt" style="background:#d8322a"></span>Explosive: ${ED_EXP[ED.exp]}</button>`;
   $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big':'Size: Normal';$('edVm').textContent='For: '+(ED.vm==='boats'?'Boats':'Tanks');$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
-function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];edFill();edRebuild()}
+function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];ED.redo=[];edFill();edRebuild()}
 function openEditor(keep){
   if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){setDims(d.rows[0].length,d.rows.length);ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:'';ED.vm=d.vm==='boats'?'boats':'tanks'}else{setDims(32,18);ED.rows=blankRows();ED.name='';ED.vm=VMODE}}
   else setDims(ED.rows[0].length,ED.rows.length);
@@ -2564,12 +2566,14 @@ function parseLevel(txt){txt=String(txt||'').trim();let o=null;try{o=JSON.parse(
 function levelCode(){return JSON.stringify({ww0level:1,n:(ED.name||'My level').trim(),rows:ED.rows})}
 function edKey(e){
   if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;
-  if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();edUndo();return}
+  if((e.ctrlKey||e.metaKey)&&(e.code==='KeyY'||(e.code==='KeyZ'&&e.shiftKey))){e.preventDefault();edRedo();return}if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();edUndo();return}
   const n=+e.key;if(n>=1&&n<=ED_TOOLS.length){ED.tool=ED_TOOLS[n-1][0];edFill()}
   if(e.code==='KeyR'&&(ED.tool==='t'||ED.tool==='q')){ED.rot=(ED.rot+1)%4;edFill()}if(e.code==='KeyH'){ED.under=!ED.under;edFill()}if(e.code==='KeyC'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill()}if(e.code==='KeyX'){ED.exp=(ED.exp+1)%3;edFill()}
   if(e.code==='KeyM')setMus(!AU.musOn);
 }
-function edUndo(){const r=ED.hist.pop();if(!r){edMsg('Nothing to undo.');return}ED.rows=r;edRebuild();SFX.blip(.9)}
+function edPush(){ED.hist.push(ED.rows.slice());if(ED.hist.length>60)ED.hist.shift();ED.redoBak=ED.redo||[];ED.redo=[]}
+function edUndo(){const r=ED.hist.pop();if(!r){edMsg('Nothing to undo.');return}(ED.redo=ED.redo||[]).push(ED.rows.slice());ED.rows=r;edRebuild();SFX.blip(.9)}
+function edRedo(){const r=ED.redo&&ED.redo.pop();if(!r){edMsg('Nothing to redo.');return}ED.hist.push(ED.rows.slice());ED.rows=r;edRebuild();SFX.blip(1.1)}
 function drawEdOverlay(g){
   const key=map?map.key:'';const tile={'#':'#b7ab8c',o:'#060705','.':'#2d3326',S:'#2d3326'};
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=ED.rows[y][x];if(key[y*GW+x]===ch)continue;
@@ -2591,13 +2595,13 @@ document.addEventListener('click',e=>{const m=$('edMenu');if(!m.classList.contai
 const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;if(ED.tool!=='t'&&ED.tool!=='q')ED.tool='t';edFill();return}if(b.dataset.m==='spc'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()};$('edTools').addEventListener('click',edToolClick);$('edMods').addEventListener('click',edToolClick);
 cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('auxclick',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('mousedown',e=>{if(state==='edit'&&e.button===1)e.preventDefault()});
 $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
-$('edUndo').addEventListener('click',edUndo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
+$('edUndo').addEventListener('click',edUndo);$('edRedo').addEventListener('click',edRedo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
 $('edVm').addEventListener('click',()=>{ED.vm=ED.vm==='boats'?'tanks':'boats';edFill();edRebuild();edMsg(ED.vm==='boats'?'This level is for boats: it shows up when Boats is picked.':'This level is for tanks.','good')});
 $('edSize').addEventListener('click',()=>{// switch between a normal and a big arena: keeps what fits, centered
-  const old=ED.rows,ow=GW,oh=GH,big=GW<=32;ED.hist=[];setDims(big?40:32,big?22:18);const dx=(GW-ow)>>1,dy=(GH-oh)>>1;
+  const old=ED.rows,ow=GW,oh=GH,big=GW<=32;ED.hist=[];ED.redo=[];setDims(big?40:32,big?22:18);const dx=(GW-ow)>>1,dy=(GH-oh)>>1;
   const r=blankRows().map(row=>[...row]);for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const ox=x-dx,oy=y-dy;if(ox>0&&oy>0&&ox<ow-1&&oy<oh-1&&r[y][x]!=='S'){const ch=old[oy][ox];if(!(ch in SP_CH))r[y][x]=ch}}
   ED.rows=r.map(a=>a.join(''));resize();edFill();edRebuild();edMsg(big?'Big arena: room for 8 tanks, so it needs 8 spawns.':'Normal arena: 4 spawns, up to 4 tanks.','good')});
-$('edClear').addEventListener('click',()=>{ED.hist.push(ED.rows.slice());ED.rows=blankRows();edRebuild()});
+$('edClear').addEventListener('click',()=>{edPush();ED.rows=blankRows();edRebuild()});
 $('edName').addEventListener('input',e=>{ED.name=e.target.value.replace(/[^\w .'!?-]/g,'').slice(0,20);store.set('edDraft',{n:ED.name,rows:ED.rows})});
 $('edLoad').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(!v)return;
   if(v==='new')edLoadLevel({rows:blankRows()},'');else if(v[0]==='b'){const m=MAPS[+v.slice(1)];if(m)edLoadLevel(m,m.n+' copy')}else{const l=userLevels()[+v.slice(1)];if(l)edLoadLevel(l,l.n)}});
@@ -2615,8 +2619,8 @@ $('edCopy').addEventListener('click',async()=>{const t=levelCode();let ok=false;
   edMsg(ok?'Level code copied. Paste it in a message to share it, or press Ctrl+V in the editor to load one.':'Could not copy here, sorry. Try Download file.',ok?'good':'bad')});
 $('edImport').addEventListener('click',()=>$('edFile').click());
 $('edFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>20000){edMsg('That file is too big to be a level.','bad');return}
-  f.text().then(t=>{const l=parseLevel(t);if(!l){edMsg('That file isn\'t a WW0 level.','bad');return}ED.hist.push(ED.rows.slice());edLoadLevel(l,l.n);edMsg(`Opened "${l.n}". Save it to add it to your arenas.`,'good')})});
-addEventListener('paste',e=>{if(state!=='edit'||(e.target&&e.target.tagName==='INPUT'))return;const l=parseLevel(e.clipboardData&&e.clipboardData.getData('text'));if(!l)return;e.preventDefault();ED.hist.push(ED.rows.slice());edLoadLevel(l,l.n);edMsg(`Loaded "${l.n}" from the clipboard. Save it to add it to your arenas.`,'good')});
+  f.text().then(t=>{const l=parseLevel(t);if(!l){edMsg('That file isn\'t a WW0 level.','bad');return}edPush();edLoadLevel(l,l.n);edMsg(`Opened "${l.n}". Save it to add it to your arenas.`,'good')})});
+addEventListener('paste',e=>{if(state!=='edit'||(e.target&&e.target.tagName==='INPUT'))return;const l=parseLevel(e.clipboardData&&e.clipboardData.getData('text'));if(!l)return;e.preventDefault();edPush();edLoadLevel(l,l.n);edMsg(`Loaded "${l.n}" from the clipboard. Save it to add it to your arenas.`,'good')});
 $('edDel').addEventListener('click',()=>{const ls=userLevels();const i=ls.findIndex(l=>l.n===ED.name);if(i<0){edMsg(ls.length?'Pick one of your saved levels (★) in "Load a level" first, then press Delete level.':'You have no saved levels yet.','bad');return}
   if(!ED.delArm||performance.now()-ED.delArm>3000){ED.delArm=performance.now();$('edDel').textContent=`Delete "${ED.name}"?`;edMsg('Press again to delete it for good.','bad');return}
   ls.splice(i,1);store.set('levels',ls);{const gi=MAPS.length+i;if(mapIdx===gi)mapIdx=-1;else if(mapIdx>gi)mapIdx--}store.set('lvOff',(store.get('lvOff',[])||[]).filter(x=>x!=='u:'+ED.name));saveLobby();edMsg(`Deleted "${ED.name}". The level stays open here until you load another one.`);ED.name=ED.name+' copy';edFill()});
@@ -3596,6 +3600,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.69','Dec 20','Redo',['Level editor: new Redo button (Ctrl+Y or Ctrl+Shift+Z)','Vehicle cards: the picked card keeps its animation going; the moving ground, waves and wind only show while it moves','Calmer tank ground on its card, with faint track marks']],
 ['0.68','Dec 20','Pitch dark',['New Vision option "Pitch dark": you can\'t see the map, only the blocks your view lands on right now','Bots shoot crates open when they\'re stuck or have nowhere to go, so they stop sitting still','Blind bots break crates while searching, and narrow their search over time (no more stalemates when someone hides behind crates)','Random rules: "Same for all" (one set, with boat-only extras marked) or "Per vehicle"','The Random button spans all three cards','New card animations: tank tracks roll over moving ground, the boat rocks on passing waves, the plane has wind and a spinning propeller']],
 ['0.67','Dec 21','Random vehicles',['New Random button under the vehicle cards: every round rolls Tanks or Boats, each with its own arena and rules','Tap a card while Random is on to leave that vehicle out (with only one left, Random turns off)','"Rules for" buttons in Game rules let you set each vehicle\'s rules while Random is on','The cards do a little move when picked: the tank rolls, the boat bobs along']],
 ['0.66','Dec 20','Connection warnings',['Online: a red signal icon shows over players with a slow connection, and a note says whose internet it is (yours, the host\'s, or another player\'s)','Health power ups can be picked up at full health: they show "Full" and do nothing, so you still find out what a mystery power up was','Power ups left on the field no longer show up in the level editor or menu']],
