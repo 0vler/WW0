@@ -143,29 +143,47 @@ function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   const B=t.bot,now=SIMT;B.seen=B.seen||new Map();
   // a bot sees no farther than a player's Blind camera shows round their own tank (that view is zoomed in on you)
   const z=W>1600?1.32:1.14,hw=W/2/z-20,hh=H/2/z-20;
+  /* what a player would know (tuned against a recording of 5 people in Dark/Blind): what's in view, plus rough clues from shots and explosions they hear */
+  const clue=(x,y,r)=>{if(!B.clue||now-B.clue.t>.5||r<B.clue.r)B.clue={x,y,r,t:now}};
+  let viewNow=null;
   for(const o of tanks){if(!o.alive||!isFoe(t,o))continue;const d=Math.hypot(o.x-t.x,o.y-t.y),onScr=Math.abs(o.x-t.x)<hw&&Math.abs(o.y-t.y)<hh;
-    if(d<BLIND.near+20||(now-(o.firedT||-9)<1&&d<650))B.seen.set(o,now);
-    else if(onScr&&Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)){
+    let see=d<BLIND.near+20;
+    if(!see&&onScr&&Math.abs(angDiff(t.tur,Math.atan2(o.y-t.y,o.x-t.x)))<BLIND.half&&los(t.x,t.y,o.x,o.y,0)){
       /* a clear view = seen. Only a sliver through a narrow gap = a chance to notice, much better for harder bots */
-      if(los(t.x,t.y,o.x,o.y,7)||Math.random()<DT*.35/Math.max(.02,B.S.react))B.seen.set(o,now)}}
+      if(los(t.x,t.y,o.x,o.y,7)||Math.random()<DT*.35/Math.max(.02,B.S.react))see=true}
+    if(see){B.seen.set(o,now);viewNow=viewNow||o;B.trail={o,x:o.x,y:o.y,vx:o.vx,vy:o.vy,t:now};B.clue=null}
+    else if(now-(o.firedT||-9)<DT*1.5&&d<900&&Math.random()<.07+.13*(1-B.S.react)){/* heard a shot: roughly where it came from, rougher when far away. People only went after about 1 in 8 shots they could hear */const e=d*.3;clue(o.x+rnd(-e,e),o.y+rnd(-e,e),40+d*.2)}}
+  for(const e of BOOMS){if(now-e.t>DT*1.5||e.t<=(B.boomHeard||-9))continue;B.boomHeard=e.t;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d>120&&d<1100&&Math.random()<.3+.4*(1-B.S.react))clue(e.x,e.y,90)}
   const known=tanks.filter(o=>o.alive&&isFoe(t,o)&&now-(B.seen.get(o)||-99)<2.5);
-  if(known.length){B.srchT=0;return botThink0(t,known)}B.srchT=(B.srchT||0)+DT;
-  // nobody in sight: wander toward a rough guess of where someone is (like hearing them), without shooting
+  if(known.length&&viewNow){B.srchT=0;B.lostT=null;return botThink0(t,known)}
+  /* just lost sight of someone: people keep firing where they went for about a second (half their shots in the recording, 10-18 degrees off) */
+  const T=B.trail;
+  if(T&&T.o.alive&&now-T.t<1.9){if(B.lostT==null){B.lostT=now;B.trailOn=Math.random()<.5+.45*B.St.pf}
+    const I=botThink0(t,known.length?known:[T.o]);if(!B.trailOn)return I;
+    const g=now-T.t,px=T.x+T.vx*g*.6,py=T.y+T.vy*g*.6;if(!B.trailErr||now-B.trailErr.t>.6)B.trailErr={a:rnd(-.45,.45)*(.5+B.S.aimErr*4),t:now};
+    I.aim=Math.atan2(py-t.y,px-t.x)+B.trailErr.a;I.fire=t.cd<=0&&Math.abs(angDiff(t.tur,I.aim))<.15&&!(B.care&&!shotSafe(t,t.tur));return I}
+  if(T&&now-T.t<12)clue(T.x+T.vx*.8,T.y+T.vy*.8,70);B.trail=null;
+  B.srchT=(B.srchT||0)+DT;
+  // nobody in sight: drive toward a guess (a clue if there is one, otherwise somewhere new), and look around on the way
   const real=tanks.filter(o=>o.alive&&isFoe(t,o));if(!real.length)return botThink0(t,null);
   const mk=c=>({x:(c%GW)*CELL+25,y:((c/GW)|0)*CELL+25,vx:0,vy:0,hp:1,alive:true,human:false,team:-1,decoy:true}),free=c=>map.grid[c]===0||(map.grid[c]===T_BLOCK&&!(map.bf[c]&(B_HOLE|B_EXP)));
-  /* heard an explosion (not far, not one I'm already heading to): go and look there */
-  for(const e of BOOMS){if(now-e.t>.6||e.t<=(B.boomHeard||-9))continue;B.boomHeard=e.t;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d<120||d>1100)continue;
-    if(Math.random()<.35+.6*(1-B.S.react)){B.decoy=mk(cellOf(e.x,e.y));B.decoyT=now+rnd(5,8);B.dir=Math.atan2(e.y-t.y,e.x-t.x);break}}
+  const C=B.clue&&now-B.clue.t<14?B.clue:null;
+  if(C&&C.t>(B.clueUsed||-9)){B.clueUsed=C.t;B.decoyT=0}/* a new clue: go and look there */
   if(!B.decoy||now>B.decoyT||Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<90||(Math.hypot(B.decoy.x-t.x,B.decoy.y-t.y)<300&&los(t.x,t.y,B.decoy.x,B.decoy.y,0))){/* got there, or can see the spot and nobody's there: guess again */
-    /* keep hunting the same foe, and keep going roughly the same way: switching every few seconds made bots drive back and forth */
-    if(!B.dfoe||!B.dfoe.alive||!real.includes(B.dfoe)||Math.random()<.15)B.dfoe=pick(real);const f=B.dfoe,cx=(f.x/CELL)|0,cy=(f.y/CELL)|0,opts=[],fwd=[];
-    const rr=B.srchT>15?4:9;/* searching a long time: the guesses get closer */for(let y=cy-rr;y<=cy+rr;y++)for(let x=cx-rr;x<=cx+rr;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;const c=y*GW+x;if(!free(c))continue;opts.push(c);
-      if(B.dir!=null&&Math.hypot(x*CELL+25-t.x,y*CELL+25-t.y)>150&&Math.cos(angDiff(Math.atan2(y*CELL+25-t.y,x*CELL+25-t.x),B.dir))>.3)fwd.push(c)}
-    const c=fwd.length?pick(fwd):opts.length?pick(opts):cellOf(f.x,f.y);B.decoy=mk(c);B.decoyT=now+rnd(7,11);B.dir=Math.atan2(B.decoy.y-t.y,B.decoy.x-t.x)}
-  B.hear=B.srchT>8?real.reduce((a,o)=>Math.hypot(o.x-t.x,o.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?o:a):null;/* long search: a rough sense of where they are, to break toward */
+    let cx,cy,rr,far=false;
+    if(C){cx=(C.x/CELL)|0;cy=(C.y/CELL)|0;rr=Math.min(8,Math.round((C.r+(now-C.t)*35)/CELL))}
+    else if(B.srchT>35){/* a very long search: a vague sense of where someone is, so a round can't stall forever */if(!B.dfoe||!real.includes(B.dfoe))B.dfoe=pick(real);cx=(B.dfoe.x/CELL)|0;cy=(B.dfoe.y/CELL)|0;rr=7}
+    else{cx=(t.x/CELL)|0;cy=(t.y/CELL)|0;rr=Math.max(GW,GH);far=true}/* no idea: go somewhere new, roughly the way I was going */
+    const opts=[],fwd=[];
+    for(let y=cy-rr;y<=cy+rr;y++)for(let x=cx-rr;x<=cx+rr;x++){if(x<1||y<1||x>=GW-1||y>=GH-1)continue;const c=y*GW+x;if(!free(c))continue;const dd=Math.hypot(x*CELL+25-t.x,y*CELL+25-t.y);if(far&&(dd<350||dd>1100))continue;opts.push(c);
+      if(B.dir!=null&&dd>150&&Math.cos(angDiff(Math.atan2(y*CELL+25-t.y,x*CELL+25-t.x),B.dir))>.3)fwd.push(c)}
+    const c=fwd.length&&!C?pick(fwd):opts.length?pick(opts):cellOf(t.x,t.y);B.decoy=mk(c);B.decoyT=now+rnd(7,11);B.dir=Math.atan2(B.decoy.y-t.y,B.decoy.x-t.x)}
+  B.hear=C?{x:C.x,y:C.y}:B.srchT>35&&B.dfoe?B.dfoe:B.decoy;/* where to break crates toward */
   const I=botThink0(t,[B.decoy]);B.hear=null;
   if((B.breach>=0&&map.grid[B.breach]===T_BLOCK)||(B.chip>=0&&map.grid[B.chip]===T_BLOCK)){B.decoyT=Math.max(B.decoyT,now+1.5);return I}/* a crate is in the way of the search: shoot it open (keep this route until it's gone) */
-  I.fire=false;I.aim=Math.atan2(I.my||Math.sin(t.tur),I.mx||Math.cos(t.tur));return I}
+  /* look around while driving: people's guns pointed 40-75 degrees away from where they drove, swinging about 100 degrees a second */
+  B.scanP=B.scanP??rnd(0,6.28);const mv=Math.atan2(I.my||Math.sin(t.ang),I.mx||Math.cos(t.ang));
+  I.fire=false;I.aim=mv+1.25*Math.sin(now*2.1+B.scanP)+(C?.5*angDiff(mv,Math.atan2(C.y-t.y,C.x-t.x)):0);return I}
 // a crate worth breaking: close, in clear view, roughly toward the enemy, not explosive right next to us
 function chipPick(t,f){const cx=(t.x/CELL)|0,cy=(t.y/CELL)|0,fa=Math.atan2(f.y-t.y,f.x-t.x);let best=-1,bs=1e9;
   for(let y=cy-8;y<=cy+8;y++)for(let x=cx-8;x<=cx+8;x++){if(x<0||y<0||x>=GW||y>=GH)continue;const c=y*GW+x;if(map.grid[c]!==T_BLOCK)continue;
