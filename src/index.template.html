@@ -18,7 +18,7 @@
 <div id="ui">
   <div id="hud"></div>
   <div id="feed"></div>
-  <div id="banner" class="off"></div><div id="bobWin" class="off"></div>
+  <div id="banner" class="off"></div><div id="champ" class="hide" aria-live="polite"></div><div id="bobWin" class="off"></div>
   <div id="toasts" aria-live="polite"></div><div id="netWarn" class="hide" role="status"></div>
   <div id="padCur" class="hide"></div><div id="padHint" class="hide"></div>
   <div id="hint" class="hide"><span class="hint-kb">Esc or P to pause</span><span class="hint-pad"><span class="gp" data-k="st"></span>pause · <span class="gp" data-k="sel"></span>chat</span></div>
@@ -144,6 +144,7 @@
     </div>
   </section>
   <section id="rres" class="screen hide">
+    <div class="winwrap"><div class="wincard" id="rrWin"></div>
     <div class="box center" style="max-width:620px">
       <h1 id="rrT" style="font-size:clamp(32px,6vw,54px)"></h1>
       <table class="rtab" id="rrTab"></table>
@@ -151,7 +152,7 @@
       <div class="hide" id="rrQp"><p class="wait" id="rrQs"></p><div class="row" style="margin:6px 0 0"><button class="go" id="rrReady" style="margin:0">Ready</button><button class="ghost" id="rrQLeave">Leave</button></div></div>
       <div class="hide" id="rrWait"><p class="wait">Waiting for host…</p><button class="ghost" id="rrLeave">Leave game</button></div>
       <p class="sub" id="rrNote" style="margin:8px 0 0;font-size:13px"></p>
-    </div>
+    </div></div>
   </section>
   <section id="gallery" class="screen hide" style="z-index:70">
     <div class="box" style="max-width:1060px">
@@ -249,13 +250,14 @@
     </div>
   </section>
   <section id="over" class="screen hide">
+    <div class="winwrap"><div class="wincard" id="ovWin"></div>
     <div class="box center" style="max-width:540px">
-      <h1 id="ovT" style="font-size:clamp(44px,8vw,76px)"></h1>
+      <h1 id="ovT" style="font-size:clamp(34px,6vw,60px)"></h1>
       <div class="stand" id="stand"></div>
       <table class="rtab" id="mstats"></table>
       <div class="row" id="overBtns"><button class="go" id="again" style="margin:0"><span class="gp" data-k="st"></span>Rematch</button><button class="ghost" id="toMenu"><span class="gp" data-k="e"></span>Menu</button></div>
       <p class="sub" id="overNote" style="margin:12px 0 0;font-size:14px">Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu</p>
-    </div>
+    </div></div>
   </section>
 </div>
 <script>

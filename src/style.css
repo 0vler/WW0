@@ -366,3 +366,44 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
 #reqPop div{display:flex;gap:8px}#reqPop button{flex:1;height:38px}#reqPop .tbar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffd23a;transform-origin:left;animation:rqbar linear forwards}
 @keyframes rqbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .grules .rgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.grules .opt{grid-template-columns:34px minmax(60px,1fr) 34px}.grules .opt button{height:34px}
+/* ---- who won: a card beside the stats on every after-round and after-match screen ---- */
+.winwrap{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,22px);width:100%;height:100%;min-height:0}
+.winwrap>.box{flex:0 1 auto;min-width:0}
+.wincard{flex:0 0 auto;zoom:var(--mz,1);width:clamp(150px,20vw,230px);padding:18px 14px 16px;border-radius:16px;text-align:center;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--wc,#ffb020) 26%,transparent),rgba(24,28,19,.94) 70%);border:2px solid color-mix(in srgb,var(--wc,#ffb020) 70%,transparent);
+  box-shadow:0 0 30px color-mix(in srgb,var(--wc,#ffb020) 30%,transparent),0 30px 80px rgba(0,0,0,.5);animation:wcIn .45s cubic-bezier(.2,1.4,.4,1) both}
+.wincard:empty{display:none}
+.wincard .wcc{display:block;color:var(--wc);margin:0 auto 6px;width:max-content;filter:drop-shadow(0 0 8px var(--wc)) drop-shadow(0 0 18px var(--wc));animation:crownPop .7s .15s cubic-bezier(.2,1.6,.4,1) both,crownGlow 1.6s .9s ease-in-out infinite}
+.wincard .wcc svg{width:clamp(70px,10vw,110px);height:auto;display:block}
+.wincard .wcn{font:400 clamp(26px,3.4vw,40px)/1 "Saira Stencil One",sans-serif;color:var(--wc);word-break:break-word;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.wincard .wcs{margin-top:6px;font-weight:700;font-size:14px;color:var(--ink);opacity:.85;letter-spacing:.04em;text-transform:uppercase}
+.wincard.draw{--wc:#9aa38a}.wincard.draw .wcn{color:var(--ink)}
+.wincard.champ{width:clamp(170px,23vw,260px);border-width:3px}
+.wincard.champ::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--wc) 22%,transparent) 0 8deg,transparent 8deg 22deg);animation:rays 14s linear infinite;z-index:0}
+.wincard.champ>*{position:relative;z-index:1}
+.wincard.champ .wcs{color:#ffd24a;opacity:1;font-size:15px}
+@keyframes wcIn{0%{opacity:0;transform:translateX(-24px) scale(.9)}100%{opacity:1;transform:none}}
+@keyframes rays{to{transform:rotate(360deg)}}
+@media (max-width:700px) and (orientation:portrait){.winwrap{flex-direction:column}.wincard{width:min(92vw,420px);display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px}.wincard .wcc{margin:0}.wincard .wcc svg{width:58px}.wincard.champ{width:min(92vw,420px)}}
+@media (max-height:520px){.wincard{padding:10px 10px 12px;width:clamp(130px,22vw,190px)}.wincard .wcc svg{width:62px}.wincard .wcn{font-size:24px}}
+/* ---- match won: its own moment, much bigger than a round win ---- */
+#champ{position:absolute;inset:0;z-index:62;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--wc) 18%,rgba(0,0,0,.25)) 0%,rgba(0,0,0,.78) 75%);animation:chIn .35s ease-out both}
+#champ.hide{display:none}
+#champ .chr{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--wc) 28%,transparent) 0 6deg,transparent 6deg 18deg);animation:rays 18s linear infinite,chFade .8s ease-out both;opacity:.55}
+#champ .chk{position:relative;font:700 clamp(14px,2.2vw,22px) "Chakra Petch",sans-serif;letter-spacing:.5em;color:#ffd24a;text-shadow:0 0 18px rgba(255,200,60,.6);animation:chUp .5s .55s both}
+#champ .chc{position:relative;color:var(--wc);filter:drop-shadow(0 0 14px var(--wc)) drop-shadow(0 0 40px var(--wc));animation:chDrop .9s .1s cubic-bezier(.3,1.5,.5,1) both,crownGlow 1.6s 1.1s ease-in-out infinite}
+#champ .chc svg{width:clamp(120px,22vmin,230px);height:auto;display:block}
+#champ .chn{position:relative;font:400 clamp(48px,11vmin,130px)/1 "Saira Stencil One",sans-serif;color:var(--wc);text-shadow:0 6px 0 rgba(0,0,0,.5),0 0 40px color-mix(in srgb,var(--wc) 60%,transparent);animation:chSlam .45s .7s cubic-bezier(.2,1.8,.4,1) both;text-align:center;padding:0 12px}
+#champ .chw{position:relative;font:400 clamp(26px,5vmin,54px)/1.1 "Saira Stencil One",sans-serif;color:var(--ink);letter-spacing:.06em;animation:chUp .45s 1.05s both}
+#champ .chs{position:relative;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;animation:chUp .45s 1.35s both}
+#champ .chs span{padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.45);font-weight:700;font-size:clamp(13px,1.8vmin,17px)}
+#champ .cf{position:absolute;top:-4vh;width:9px;height:15px;border-radius:2px;animation:cfFall linear both}
+@keyframes chIn{from{opacity:0}to{opacity:1}}
+@keyframes chFade{from{opacity:0;transform:scale(.6)}to{opacity:.55}}
+@keyframes chDrop{0%{transform:translateY(-70vh) rotate(-30deg) scale(.6);opacity:0}60%{opacity:1}75%{transform:translateY(6px) rotate(4deg) scale(1.08)}100%{transform:none}}
+@keyframes chSlam{0%{transform:scale(2.6);opacity:0;letter-spacing:.3em}100%{transform:none;opacity:1}}
+@keyframes chUp{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes cfFall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
+@media (prefers-reduced-motion:reduce){#champ *,.wincard,.wincard *{animation:none!important}}
+@media (max-height:520px){#ovT{font-size:30px!important;margin:0 0 4px}#rrT{font-size:30px!important;margin:0 0 4px}#over .stand{margin:8px auto;gap:5px}#over .stand>div{padding:5px 10px}#over .box,#rres .box{padding:10px 14px}}
