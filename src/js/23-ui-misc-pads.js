@@ -45,7 +45,11 @@ function handlePads(){
   if(ev.length||mv>=0){const gp=pads()[ev.length?ev[0].pad:mv];setInMode('pad',gp)}
   showPadCursor(scr);
   if(scr&&ev.length){const rest=[];for(const e of ev){initAudio();
-      if(e.btn===5||e.btn===7){padClick();continue}
+      if(e.btn===5||e.btn===7){PC.pp=e.pad;padClick();continue}
+      /* A clicks what the pointer is on; on the menu a new controller's A still joins it */
+      if(e.btn===0&&(PC.hover||padOnMap())&&!(scr.id==='menu'&&!slotCfg.some(s=>s.c==='Gamepad'&&s.pad===e.pad))){PC.pp=e.pad;padClick();continue}
+      if(e.btn===0&&scr.id==='over'){$('again').click();continue}
+      if(e.btn===0&&scr.id==='pause'){pause(false);continue}
       if(e.btn===1&&scr.id!=='menu'&&uiBack(scr))continue;
       if(e.btn===8&&NET.mode){chatOpen($('chatBox').classList.contains('hide'));continue}
       if(scr.id==='chatBox'||scr.id==='settings'||scr.id==='howto'||scr.id==='tlay')continue;

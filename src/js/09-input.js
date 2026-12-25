@@ -8,7 +8,7 @@ addEventListener('keydown',e=>{
   if(state!=='menu'&&!e.metaKey&&!e.ctrlKey&&!/^F\d/.test(e.code)&&e.code!=='Tab')e.preventDefault();
   else if(GAMEKEYS.has(e.code)&&state!=='menu')e.preventDefault();
   keys.add(e.code);initAudio();
-  if(e.code==='Escape'){if(!$('chatBox').classList.contains('hide')){chatOpen(false);return}if(state!=='menu'&&subScreenBack())return;{const sc=uiScreen();if(sc&&!['menu','pause','rres','over','guest','gleave'].includes(sc.id)&&uiBack(sc))return}togglePause()}
+  if(e.code==='Escape'){if(!$('chatBox').classList.contains('hide')){chatOpen(false);return}if(state!=='menu'&&subScreenBack())return;{const sc=uiScreen();if(sc&&!['menu','pause','rres','over','guest','gleave','editor','reqPop','codeAsk','qp','bobT'].includes(sc.id)&&uiBack(sc))return}togglePause()}
   if(state==='rwait'&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')&&NET.mode!=='guest'&&!NET.qp){continueRound();return}
   if(e.code==='KeyP'&&!localUsesKey('KeyP')&&state!=='menu'){togglePause();return}
   if(e.code==='KeyT'&&NET.mode&&!localUsesKey('KeyT')){e.preventDefault();chatOpen(true);return}
@@ -106,8 +106,8 @@ addEventListener('keydown',()=>setInMode('kbm'),true);
 addEventListener('pointerdown',e=>setInMode(e.pointerType==='touch'?'touch':'kbm'),true);
 {let mx=0,my=0;addEventListener('mousemove',e=>{if(Math.abs(e.clientX-mx)+Math.abs(e.clientY-my)>6&&inMode==='pad')setInMode('kbm');mx=e.clientX;my=e.clientY},true)}
 // the screen a gamepad is pointing at (null while you're driving)
-const UI_ORDER=['chatBox','settings','howto','galUp','gallery','lvMgr','pfMgr','tlay','pause','rres','over','gleave','guest','menu'];
-function uiScreen(){if(state==='edit')return null;for(const id of UI_ORDER){const el=$(id);if(el&&!el.classList.contains('hide')&&(id!=='menu'||state==='menu'))return el}return null}
+const UI_ORDER=['reqPop','codeAsk','chatBox','bobT','settings','howto','galUp','gallery','lvMgr','pfMgr','qp','tlay','pause','rres','over','gleave','guest','menu','editor'];
+function uiScreen(){for(const id of UI_ORDER){const el=$(id);if(el&&!el.classList.contains('hide')&&(id!=='menu'||state==='menu')&&(id!=='editor'||state==='edit'))return el}return null}
 function uiItems(scr){return [...scr.querySelectorAll('button,input,select,summary,[data-nav]')].filter(el=>{if(el.disabled)return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;const d=el.closest('details');if(d&&!d.open&&el.tagName!=='SUMMARY')return false;return getComputedStyle(el).visibility!=='hidden'})}
 function uiFocus(el){if(!el)return;try{el.focus({preventScroll:true})}catch(_){}el.scrollIntoView({block:'nearest',inline:'nearest'})}
 function uiStart(scr){const it=uiItems(scr);uiFocus(it.find(e=>e.classList.contains('go'))||it[0])}
@@ -125,24 +125,29 @@ function padCursor(scr){if(!scr)return -1;let moved=false,who=-1;const dt=1/60;
     let dx=Math.abs(ax)>.15?ax:0,dy=Math.abs(ay)>.15?ay:0;if(B(14))dx=-.35;if(B(15))dx=.35;if(B(12))dy=-.35;if(B(13))dy=.35;
     if(dx||dy){lastAct=performance.now();const m=Math.hypot(dx,dy),sp=(260+1100*m*m)*Math.min(1,m)/m;PC.x=clamp(PC.x+dx*sp*dt,2,innerWidth-2);PC.y=clamp(PC.y+dy*sp*dt,2,innerHeight-2);moved=true;who=i}
     if(Math.abs(ry)>.2||Math.abs(rx)>.2){const el=scrollerAt(PC.x,PC.y,scr);if(el){el.scrollTop+=ry*900*dt;el.scrollLeft+=rx*900*dt}moved=true;who=i}
-    const trig=(gp.buttons[7]&&gp.buttons[7].value)||0;if(PC.drag&&(B(5)||trig>.4)){setRange(PC.drag,PC.x)}else PC.drag=null});
+    const trig=(gp.buttons[7]&&gp.buttons[7].value)||0;if(PC.drag&&(B(5)||trig>.4)){setRange(PC.drag,PC.x)}else PC.drag=null;
+    if(PC.paint&&i===PC.pp){if(B(0)||B(5)||trig>.4){if(dx||dy)edMove(padEv())}else{PC.paint=false;edUp(padEv())}}});
   return moved?who:-1}
 function scrollerAt(x,y,scr){let el=document.elementFromPoint(x,y);while(el&&el!==document.body){const st=getComputedStyle(el);if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight+2)return el;el=el.parentElement}return scr.querySelector('.box')||scr}
 function showPadCursor(scr){const on=!!scr&&inMode==='pad';const c=$('padCur'),h=$('padHint');
-  if(on!==PC.vis){PC.vis=on;c.classList.toggle('hide',!on);h.classList.toggle('hide',!on);if(on){h.innerHTML=`<span><span class="gp" data-k="ls">L</span>move</span><span><span class="gp" data-k="rt">RT</span>select</span><span><span class="gp" data-k="rs">R</span>scroll</span><span><span class="gp" data-k="e"></span>back</span>`;fillGlyphs()}}
+  if(on!==PC.vis){PC.vis=on;c.classList.toggle('hide',!on);h.classList.toggle('hide',!on);if(on){h.innerHTML=`<span><span class="gp" data-k="ls">L</span>move</span><span><span class="gp" data-k="s"></span>or <span class="gp" data-k="rt">RT</span>select</span><span><span class="gp" data-k="rs">R</span>scroll</span><span><span class="gp" data-k="e"></span>back</span>`;fillGlyphs()}}
   if(!on){if(PC.hover){PC.hover.classList.remove('padhover');PC.hover=null}return}
   c.style.transform=`translate(${PC.x}px,${PC.y}px)`;
   let el=document.elementFromPoint(PC.x,PC.y);el=el&&el.closest('button,input,select,summary,label,a,[data-nav]');if(el&&el.tagName==='LABEL'){const f=el.querySelector('input,button');el=f||null}
   if(el!==PC.hover){if(PC.hover)PC.hover.classList.remove('padhover');PC.hover=el;if(el){el.classList.add('padhover');SFX.blip&&SFX.blip(1.7)}}}
 function setRange(r,x){const b=r.getBoundingClientRect();const v=+r.min+(clamp((x-b.left)/b.width,0,1))*(+r.max-+r.min);const st=+r.step||1;r.value=Math.round(v/st)*st;r.dispatchEvent(new Event('input',{bubbles:true}))}
-function padClick(){const el=PC.hover;const c=$('padCur');c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);if(!el)return;
+const padEv=(t='mouse')=>({clientX:PC.x,clientY:PC.y,button:0,pointerType:t,pointerId:-7,isPrimary:true,preventDefault(){}});
+function padOnMap(){if(state!=='edit')return false;const el=document.elementFromPoint(PC.x,PC.y);return el===cv}
+function padClick(){const el=PC.hover;const c=$('padCur');c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);if(!el){if(padOnMap()){PC.paint=true;edDown(padEv())}return}
   if(el.tagName==='INPUT'&&el.type==='range'){PC.drag=el;setRange(el,PC.x);return}
   if(el.tagName==='INPUT'||el.tagName==='SELECT'){el.focus();if(el.tagName==='SELECT')el.click();return}
   el.click()}
 function uiPress(scr){const cur=document.activeElement;if(!uiItems(scr).includes(cur)){uiStart(scr);if(scr.id==='rres'||scr.id==='over'){const f=document.activeElement;if(f&&f.classList.contains('go'))f.click()}return}
   if(cur.tagName==='INPUT'&&cur.type!=='range'){cur.focus();return}cur.click()}
 function uiBack(scr){const id=scr.id;
-  if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
+  if(id==='reqPop'){const b=scr.querySelector('[data-rq="n"]');if(b)b.click()}else if(id==='codeAsk'){const b=scr.querySelector('[data-a="n"]');if(b)b.click()}
+  else if(id==='bobT')bobClose();else if(id==='qp')$('qpLeaveB').click();else if(id==='editor')$('edBack').click();
+  else if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
   else if(id==='galUp')$('guCancel').click();else if(id==='gallery')$('galBack').click();else if(id==='lvMgr')$('lmBack').click();else if(id==='pfMgr')$('pfBack').click();
   else if(id==='pause')pause(false);else if(id==='over')toMenu();else if(id==='gleave')$('gleave').classList.add('hide');else return false;return true}
 const NAVR={};

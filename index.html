@@ -378,6 +378,47 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
 #reqPop div{display:flex;gap:8px}#reqPop button{flex:1;height:38px}#reqPop .tbar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffd23a;transform-origin:left;animation:rqbar linear forwards}
 @keyframes rqbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .grules .rgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.grules .opt{grid-template-columns:34px minmax(60px,1fr) 34px}.grules .opt button{height:34px}
+/* ---- who won: a card beside the stats on every after-round and after-match screen ---- */
+.winwrap{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,22px);width:100%;height:100%;min-height:0}
+.winwrap>.box{flex:0 1 auto;min-width:0}
+.wincard{flex:0 0 auto;zoom:var(--mz,1);width:clamp(150px,20vw,230px);padding:18px 14px 16px;border-radius:16px;text-align:center;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--wc,#ffb020) 26%,transparent),rgba(24,28,19,.94) 70%);border:2px solid color-mix(in srgb,var(--wc,#ffb020) 70%,transparent);
+  box-shadow:0 0 30px color-mix(in srgb,var(--wc,#ffb020) 30%,transparent),0 30px 80px rgba(0,0,0,.5);animation:wcIn .45s cubic-bezier(.2,1.4,.4,1) both}
+.wincard:empty{display:none}
+.wincard .wcc{display:block;color:var(--wc);margin:0 auto 6px;width:max-content;filter:drop-shadow(0 0 8px var(--wc)) drop-shadow(0 0 18px var(--wc));animation:crownPop .7s .15s cubic-bezier(.2,1.6,.4,1) both,crownGlow 1.6s .9s ease-in-out infinite}
+.wincard .wcc svg{width:clamp(70px,10vw,110px);height:auto;display:block}
+.wincard .wcn{font:400 clamp(26px,3.4vw,40px)/1 "Saira Stencil One",sans-serif;color:var(--wc);word-break:break-word;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.wincard .wcs{margin-top:6px;font-weight:700;font-size:14px;color:var(--ink);opacity:.85;letter-spacing:.04em;text-transform:uppercase}
+.wincard.draw{--wc:#9aa38a}.wincard.draw .wcn{color:var(--ink)}
+.wincard.champ{width:clamp(170px,23vw,260px);border-width:3px}
+.wincard.champ::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--wc) 22%,transparent) 0 8deg,transparent 8deg 22deg);animation:rays 14s linear infinite;z-index:0}
+.wincard.champ>*{position:relative;z-index:1}
+.wincard.champ .wcs{color:#ffd24a;opacity:1;font-size:15px}
+@keyframes wcIn{0%{opacity:0;transform:translateX(-24px) scale(.9)}100%{opacity:1;transform:none}}
+@keyframes rays{to{transform:rotate(360deg)}}
+@media (max-width:700px) and (orientation:portrait){.winwrap{flex-direction:column}.wincard{width:min(92vw,420px);display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px}.wincard .wcc{margin:0}.wincard .wcc svg{width:58px}.wincard.champ{width:min(92vw,420px)}}
+@media (max-height:520px){.wincard{padding:10px 10px 12px;width:clamp(130px,22vw,190px)}.wincard .wcc svg{width:62px}.wincard .wcn{font-size:24px}}
+/* ---- match won: its own moment, much bigger than a round win ---- */
+#champ{position:absolute;inset:0;z-index:62;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--wc) 18%,rgba(0,0,0,.25)) 0%,rgba(0,0,0,.78) 75%);animation:chIn .35s ease-out both}
+#champ.hide{display:none}
+#champ .chr{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--wc) 28%,transparent) 0 6deg,transparent 6deg 18deg);animation:rays 18s linear infinite,chFade .8s ease-out both;opacity:.55}
+#champ .chk{position:relative;font:700 clamp(14px,2.2vw,22px) "Chakra Petch",sans-serif;letter-spacing:.5em;color:#ffd24a;text-shadow:0 0 18px rgba(255,200,60,.6);animation:chUp .5s .55s both}
+#champ .chc{position:relative;color:var(--wc);filter:drop-shadow(0 0 14px var(--wc)) drop-shadow(0 0 40px var(--wc));animation:chDrop .9s .1s cubic-bezier(.3,1.5,.5,1) both,crownGlow 1.6s 1.1s ease-in-out infinite}
+#champ .chc svg{width:clamp(120px,22vmin,230px);height:auto;display:block}
+#champ .chn{position:relative;font:400 clamp(48px,11vmin,130px)/1 "Saira Stencil One",sans-serif;color:var(--wc);text-shadow:0 6px 0 rgba(0,0,0,.5),0 0 40px color-mix(in srgb,var(--wc) 60%,transparent);animation:chSlam .45s .7s cubic-bezier(.2,1.8,.4,1) both;text-align:center;padding:0 12px}
+#champ .chw{position:relative;font:400 clamp(26px,5vmin,54px)/1.1 "Saira Stencil One",sans-serif;color:var(--ink);letter-spacing:.06em;animation:chUp .45s 1.05s both}
+#champ .chs{position:relative;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;animation:chUp .45s 1.35s both}
+#champ .chs span{padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.45);font-weight:700;font-size:clamp(13px,1.8vmin,17px)}
+#champ .cf{position:absolute;top:-4vh;width:9px;height:15px;border-radius:2px;animation:cfFall linear both}
+@keyframes chIn{from{opacity:0}to{opacity:1}}
+@keyframes chFade{from{opacity:0;transform:scale(.6)}to{opacity:.55}}
+@keyframes chDrop{0%{transform:translateY(-70vh) rotate(-30deg) scale(.6);opacity:0}60%{opacity:1}75%{transform:translateY(6px) rotate(4deg) scale(1.08)}100%{transform:none}}
+@keyframes chSlam{0%{transform:scale(2.6);opacity:0;letter-spacing:.3em}100%{transform:none;opacity:1}}
+@keyframes chUp{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes cfFall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
+@media (prefers-reduced-motion:reduce){#champ *,.wincard,.wincard *{animation:none!important}}
+@media (max-height:520px){#ovT{font-size:30px!important;margin:0 0 4px}#rrT{font-size:30px!important;margin:0 0 4px}#over .stand{margin:8px auto;gap:5px}#over .stand>div{padding:5px 10px}#over .box,#rres .box{padding:10px 14px}}
 </style>
 </head>
 <body>
@@ -385,7 +426,7 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
 <div id="ui">
   <div id="hud"></div>
   <div id="feed"></div>
-  <div id="banner" class="off"></div><div id="bobWin" class="off"></div>
+  <div id="banner" class="off"></div><div id="champ" class="hide" aria-live="polite"></div><div id="bobWin" class="off"></div>
   <div id="toasts" aria-live="polite"></div><div id="netWarn" class="hide" role="status"></div>
   <div id="padCur" class="hide"></div><div id="padHint" class="hide"></div>
   <div id="hint" class="hide"><span class="hint-kb">Esc or P to pause</span><span class="hint-pad"><span class="gp" data-k="st"></span>pause · <span class="gp" data-k="sel"></span>chat</span></div>
@@ -511,6 +552,7 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
     </div>
   </section>
   <section id="rres" class="screen hide">
+    <div class="winwrap"><div class="wincard" id="rrWin"></div>
     <div class="box center" style="max-width:620px">
       <h1 id="rrT" style="font-size:clamp(32px,6vw,54px)"></h1>
       <table class="rtab" id="rrTab"></table>
@@ -518,7 +560,7 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
       <div class="hide" id="rrQp"><p class="wait" id="rrQs"></p><div class="row" style="margin:6px 0 0"><button class="go" id="rrReady" style="margin:0">Ready</button><button class="ghost" id="rrQLeave">Leave</button></div></div>
       <div class="hide" id="rrWait"><p class="wait">Waiting for host…</p><button class="ghost" id="rrLeave">Leave game</button></div>
       <p class="sub" id="rrNote" style="margin:8px 0 0;font-size:13px"></p>
-    </div>
+    </div></div>
   </section>
   <section id="gallery" class="screen hide" style="z-index:70">
     <div class="box" style="max-width:1060px">
@@ -616,13 +658,14 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
     </div>
   </section>
   <section id="over" class="screen hide">
+    <div class="winwrap"><div class="wincard" id="ovWin"></div>
     <div class="box center" style="max-width:540px">
-      <h1 id="ovT" style="font-size:clamp(44px,8vw,76px)"></h1>
+      <h1 id="ovT" style="font-size:clamp(34px,6vw,60px)"></h1>
       <div class="stand" id="stand"></div>
       <table class="rtab" id="mstats"></table>
       <div class="row" id="overBtns"><button class="go" id="again" style="margin:0"><span class="gp" data-k="st"></span>Rematch</button><button class="ghost" id="toMenu"><span class="gp" data-k="e"></span>Menu</button></div>
       <p class="sub" id="overNote" style="margin:12px 0 0;font-size:14px">Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu</p>
-    </div>
+    </div></div>
   </section>
 </div>
 <script>
@@ -1740,7 +1783,7 @@ addEventListener('keydown',e=>{
   if(state!=='menu'&&!e.metaKey&&!e.ctrlKey&&!/^F\d/.test(e.code)&&e.code!=='Tab')e.preventDefault();
   else if(GAMEKEYS.has(e.code)&&state!=='menu')e.preventDefault();
   keys.add(e.code);initAudio();
-  if(e.code==='Escape'){if(!$('chatBox').classList.contains('hide')){chatOpen(false);return}if(state!=='menu'&&subScreenBack())return;{const sc=uiScreen();if(sc&&!['menu','pause','rres','over','guest','gleave'].includes(sc.id)&&uiBack(sc))return}togglePause()}
+  if(e.code==='Escape'){if(!$('chatBox').classList.contains('hide')){chatOpen(false);return}if(state!=='menu'&&subScreenBack())return;{const sc=uiScreen();if(sc&&!['menu','pause','rres','over','guest','gleave','editor','reqPop','codeAsk','qp','bobT'].includes(sc.id)&&uiBack(sc))return}togglePause()}
   if(state==='rwait'&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')&&NET.mode!=='guest'&&!NET.qp){continueRound();return}
   if(e.code==='KeyP'&&!localUsesKey('KeyP')&&state!=='menu'){togglePause();return}
   if(e.code==='KeyT'&&NET.mode&&!localUsesKey('KeyT')){e.preventDefault();chatOpen(true);return}
@@ -1838,8 +1881,8 @@ addEventListener('keydown',()=>setInMode('kbm'),true);
 addEventListener('pointerdown',e=>setInMode(e.pointerType==='touch'?'touch':'kbm'),true);
 {let mx=0,my=0;addEventListener('mousemove',e=>{if(Math.abs(e.clientX-mx)+Math.abs(e.clientY-my)>6&&inMode==='pad')setInMode('kbm');mx=e.clientX;my=e.clientY},true)}
 // the screen a gamepad is pointing at (null while you're driving)
-const UI_ORDER=['chatBox','settings','howto','galUp','gallery','lvMgr','pfMgr','tlay','pause','rres','over','gleave','guest','menu'];
-function uiScreen(){if(state==='edit')return null;for(const id of UI_ORDER){const el=$(id);if(el&&!el.classList.contains('hide')&&(id!=='menu'||state==='menu'))return el}return null}
+const UI_ORDER=['reqPop','codeAsk','chatBox','bobT','settings','howto','galUp','gallery','lvMgr','pfMgr','qp','tlay','pause','rres','over','gleave','guest','menu','editor'];
+function uiScreen(){for(const id of UI_ORDER){const el=$(id);if(el&&!el.classList.contains('hide')&&(id!=='menu'||state==='menu')&&(id!=='editor'||state==='edit'))return el}return null}
 function uiItems(scr){return [...scr.querySelectorAll('button,input,select,summary,[data-nav]')].filter(el=>{if(el.disabled)return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;const d=el.closest('details');if(d&&!d.open&&el.tagName!=='SUMMARY')return false;return getComputedStyle(el).visibility!=='hidden'})}
 function uiFocus(el){if(!el)return;try{el.focus({preventScroll:true})}catch(_){}el.scrollIntoView({block:'nearest',inline:'nearest'})}
 function uiStart(scr){const it=uiItems(scr);uiFocus(it.find(e=>e.classList.contains('go'))||it[0])}
@@ -1857,24 +1900,29 @@ function padCursor(scr){if(!scr)return -1;let moved=false,who=-1;const dt=1/60;
     let dx=Math.abs(ax)>.15?ax:0,dy=Math.abs(ay)>.15?ay:0;if(B(14))dx=-.35;if(B(15))dx=.35;if(B(12))dy=-.35;if(B(13))dy=.35;
     if(dx||dy){lastAct=performance.now();const m=Math.hypot(dx,dy),sp=(260+1100*m*m)*Math.min(1,m)/m;PC.x=clamp(PC.x+dx*sp*dt,2,innerWidth-2);PC.y=clamp(PC.y+dy*sp*dt,2,innerHeight-2);moved=true;who=i}
     if(Math.abs(ry)>.2||Math.abs(rx)>.2){const el=scrollerAt(PC.x,PC.y,scr);if(el){el.scrollTop+=ry*900*dt;el.scrollLeft+=rx*900*dt}moved=true;who=i}
-    const trig=(gp.buttons[7]&&gp.buttons[7].value)||0;if(PC.drag&&(B(5)||trig>.4)){setRange(PC.drag,PC.x)}else PC.drag=null});
+    const trig=(gp.buttons[7]&&gp.buttons[7].value)||0;if(PC.drag&&(B(5)||trig>.4)){setRange(PC.drag,PC.x)}else PC.drag=null;
+    if(PC.paint&&i===PC.pp){if(B(0)||B(5)||trig>.4){if(dx||dy)edMove(padEv())}else{PC.paint=false;edUp(padEv())}}});
   return moved?who:-1}
 function scrollerAt(x,y,scr){let el=document.elementFromPoint(x,y);while(el&&el!==document.body){const st=getComputedStyle(el);if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight+2)return el;el=el.parentElement}return scr.querySelector('.box')||scr}
 function showPadCursor(scr){const on=!!scr&&inMode==='pad';const c=$('padCur'),h=$('padHint');
-  if(on!==PC.vis){PC.vis=on;c.classList.toggle('hide',!on);h.classList.toggle('hide',!on);if(on){h.innerHTML=`<span><span class="gp" data-k="ls">L</span>move</span><span><span class="gp" data-k="rt">RT</span>select</span><span><span class="gp" data-k="rs">R</span>scroll</span><span><span class="gp" data-k="e"></span>back</span>`;fillGlyphs()}}
+  if(on!==PC.vis){PC.vis=on;c.classList.toggle('hide',!on);h.classList.toggle('hide',!on);if(on){h.innerHTML=`<span><span class="gp" data-k="ls">L</span>move</span><span><span class="gp" data-k="s"></span>or <span class="gp" data-k="rt">RT</span>select</span><span><span class="gp" data-k="rs">R</span>scroll</span><span><span class="gp" data-k="e"></span>back</span>`;fillGlyphs()}}
   if(!on){if(PC.hover){PC.hover.classList.remove('padhover');PC.hover=null}return}
   c.style.transform=`translate(${PC.x}px,${PC.y}px)`;
   let el=document.elementFromPoint(PC.x,PC.y);el=el&&el.closest('button,input,select,summary,label,a,[data-nav]');if(el&&el.tagName==='LABEL'){const f=el.querySelector('input,button');el=f||null}
   if(el!==PC.hover){if(PC.hover)PC.hover.classList.remove('padhover');PC.hover=el;if(el){el.classList.add('padhover');SFX.blip&&SFX.blip(1.7)}}}
 function setRange(r,x){const b=r.getBoundingClientRect();const v=+r.min+(clamp((x-b.left)/b.width,0,1))*(+r.max-+r.min);const st=+r.step||1;r.value=Math.round(v/st)*st;r.dispatchEvent(new Event('input',{bubbles:true}))}
-function padClick(){const el=PC.hover;const c=$('padCur');c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);if(!el)return;
+const padEv=(t='mouse')=>({clientX:PC.x,clientY:PC.y,button:0,pointerType:t,pointerId:-7,isPrimary:true,preventDefault(){}});
+function padOnMap(){if(state!=='edit')return false;const el=document.elementFromPoint(PC.x,PC.y);return el===cv}
+function padClick(){const el=PC.hover;const c=$('padCur');c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);if(!el){if(padOnMap()){PC.paint=true;edDown(padEv())}return}
   if(el.tagName==='INPUT'&&el.type==='range'){PC.drag=el;setRange(el,PC.x);return}
   if(el.tagName==='INPUT'||el.tagName==='SELECT'){el.focus();if(el.tagName==='SELECT')el.click();return}
   el.click()}
 function uiPress(scr){const cur=document.activeElement;if(!uiItems(scr).includes(cur)){uiStart(scr);if(scr.id==='rres'||scr.id==='over'){const f=document.activeElement;if(f&&f.classList.contains('go'))f.click()}return}
   if(cur.tagName==='INPUT'&&cur.type!=='range'){cur.focus();return}cur.click()}
 function uiBack(scr){const id=scr.id;
-  if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
+  if(id==='reqPop'){const b=scr.querySelector('[data-rq="n"]');if(b)b.click()}else if(id==='codeAsk'){const b=scr.querySelector('[data-a="n"]');if(b)b.click()}
+  else if(id==='bobT')bobClose();else if(id==='qp')$('qpLeaveB').click();else if(id==='editor')$('edBack').click();
+  else if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
   else if(id==='galUp')$('guCancel').click();else if(id==='gallery')$('galBack').click();else if(id==='lvMgr')$('lmBack').click();else if(id==='pfMgr')$('pfBack').click();
   else if(id==='pause')pause(false);else if(id==='over')toMenu();else if(id==='gleave')$('gleave').classList.add('hide');else return false;return true}
 const NAVR={};
@@ -2771,13 +2819,31 @@ function showAnnounce(k,a,b){
   else if(k==='cd'){banner(`<span class="cdn">${a|0}</span>`,760);rosterShow(cfg&&cfg.blind?blindRoster():'');SFX.tick(a|0)}
   else if(k==='go'){banner('<span class="cdn cdgo">Go!</span>',650);rosterShow('');SFX.go()}
   else if(k==='rwin'){banner(`${crown(colOf(a|0),'pop')}${cspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
-  else if(k==='mwin'){banner(`${crown(colOf(a|0),'pop big')}${cspan(a|0)} wins it all`,2400);SFX.matchWin()}
+  else if(k==='mwin'){showChamp([2,a|0,0]);SFX.matchWin()}
   else if(k==='draw'){banner('Draw',2000);SFX.draw()}
   else if(k==='twin'){banner(`${TEAM_C[a|0]?crown(TEAM_C[a|0].c,'pop'):''}${tspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
-  else if(k==='tmwin'){banner(`${TEAM_C[a|0]?crown(TEAM_C[a|0].c,'pop big'):''}${tspan(a|0)} wins it all`,2400);SFX.matchWin()}
+  else if(k==='tmwin'){showChamp([1,a|0,0]);SFX.matchWin()}
 }
 let styleLock={},MST={};const RR={k:[0,0,0],auto:0};
 const rTitle=k=>Array.isArray(k)?(k[0]===1?`${tspan(k[1]|0)} takes round ${k[2]|0}`:k[0]===2?`${cspan(k[1]|0)} takes round ${k[2]|0}`:`Round ${k[2]|0}: draw`):'Round over';
+/* who won, in a card beside the stats: k = [1 team | 2 player | 0 draw, who, round] */
+function winInfo(k){if(!Array.isArray(k))return null;if(k[0]===2){const s=k[1]|0,t=tanks.find(x=>x.slot===s),c=(t?t.col:COLORS[s]||COLORS[0]).c;return {c,n:pname(s)}}
+  if(k[0]===1&&TEAM_C[k[1]|0])return {c:TEAM_C[k[1]|0].c,n:TEAM_C[k[1]|0].n+' team'};return null}
+function winCard(el,k,champ){const w=winInfo(k);if(!el)return;el.className='wincard'+(champ?' champ':'')+(w?'':' draw');
+  if(!w){el.style.removeProperty('--wc');el.innerHTML=`<div class="wcn">Draw</div><div class="wcs">Nobody scores</div>`;return}
+  el.style.setProperty('--wc',w.c);el.innerHTML=`<span class="wcc">${CROWN_SVG}</span><div><div class="wcn">${esc(w.n)}</div><div class="wcs">${champ?'Wins the match':'Takes round '+(k[2]|0)}</div></div>`;
+  el.style.animation='none';void el.offsetWidth;el.style.animation=''}
+/* the match is won: the whole screen celebrates (much bigger than a round win) */
+function showChamp(k){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.style.setProperty('--wc',w.c);
+  const rows=tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0));
+  const sc=cfg&&cfg.teams?'':rows.map(t=>`<span style="color:${t.col.c}">${esc(pname(t.slot))} ${scores[t.slot]|0}</span>`).join('');
+  let cf='';for(let i=0;i<46;i++){const c=i%3===0?'#ffd24a':i%3===1?w.c:'#fff';cf+=`<i class="cf" style="left:${(Math.random()*100).toFixed(1)}%;background:${c};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(.5+Math.random()*1.4).toFixed(2)}s;--dx:${Math.round(Math.random()*160-80)}px;--rot:${Math.round(Math.random()*1440-720)}deg"></i>`}
+  el.innerHTML=`<div class="chr"></div><div class="chk">CHAMPION</div><span class="chc">${CROWN_SVG}</span><div class="chn">${esc(w.n)}</div><div class="chw">wins the match</div>${sc?`<div class="chs">${sc}</div>`:''}${cf}`;
+  el.classList.remove('hide');$('banner').classList.add('off');
+  /* fireworks over the winner in the arena */
+  const win=k[0]===2?tanks.filter(t=>t.slot===(k[1]|0)):tanks.filter(t=>t.team===(k[1]|0));
+  for(let i=0;i<6;i++)setTimeout(()=>{if(!['matchEnd','e'].includes(state)&&state!=='net')return;for(const t of win){const x=t.x+rnd(-120,120),y=t.y+rnd(-90,90);sparkBurst(x,y,34,i%2?'#ffd24a':w.c,520);parts.push({k:'ring',x,y,r:8,R:90,life:.45,age:0})}},500+i*380)}
+function hideChamp(){const el=$('champ');if(el){el.classList.add('hide');el.innerHTML=''}}
 // after each round: a stats table, then the host (or anyone on this device) presses Continue
 const pct=(h,n)=>n?Math.round(h/n*100)+'%':'–';
 function rRows(){return tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)||b.st.kills-a.st.kills).map(t=>[t.slot,t.st.kills,t.st.shots,t.st.hits,t.st.best,t.st.rico,t.alive?1:0,scores[t.slot]|0,t.st.taken|0])}
@@ -2785,7 +2851,8 @@ function mRows(){return tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.s
 function statTable(rows,match){const R=Array.isArray(rows)?rows.filter(r=>Array.isArray(r)&&COLORS[r[0]]):[];
   return `<tr><th>${match?'Match stats':'Player'}</th><th>Wins</th><th>Kills</th><th>Accuracy</th><th>Longest kill</th><th>Ricochet kills</th></tr>`+R.map(r=>{const C=COLORS[r[0]];
     return `<tr class="${r[6]?'':'dead'}"><td style="color:${C.c}">${esc(pname(r[0]))}${!match&&r[6]?' <small>survived</small>':''}</td><td>${r[7]|0}</td><td>${r[1]|0}</td><td>${pct(r[3]|0,r[2]|0)} <small>${r[3]|0}/${r[2]|0}</small></td><td>${r[4]?(r[4]|0)+' m':'–'}</td><td>${r[5]|0}</td></tr>`}).join('')}
-function showRoundStats(){state='rwait';$('rrT').innerHTML=rTitle(RR.k);$('rrTab').innerHTML=statTable(rRows());
+const rHead=k=>Array.isArray(k)&&k[2]?`Round ${k[2]|0}`:'Round over';
+function showRoundStats(){state='rwait';$('rrT').innerHTML=rHead(RR.k);winCard($('rrWin'),RR.k);$('rrTab').innerHTML=statTable(rRows());
   const anyHuman=tanks.some(t=>t.human);RR.auto=NET.qp?15:anyHuman?0:6;QPV.rrd=0;
   $('rrBtns').classList.toggle('hide',!!NET.qp);$('rrWait').classList.add('hide');$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp)rrQpTick();
   $('rrNote').innerHTML=NET.qp?'':anyHuman?(NET.mode==='host'?'Everyone waits for you. ':'')+'<span class="hint-kb"><kbd>Enter</kbd> continues</span>':'Only AI tanks: next round starts by itself.';
@@ -2795,7 +2862,7 @@ function rrQpReady(){const H=qpHumans();let n=0;for(const h of H){if(h.key==='ho
 function rrQpTick(){if(!NET.qp||NET.mode!=='host'||state!=='rwait')return;const [n,tot]=rrQpReady();RR.q=[Math.ceil(Math.max(0,RR.auto)),n,tot];rrQpShow(RR.q,QPV.rrd===round);if(tot&&n>=tot)continueRound()}
 function rrQpShow(q,me){if(!Array.isArray(q))return;$('rrQs').textContent=`Next round in ${q[0]|0} s · ${q[1]|0}/${q[2]|0} ready`;$('rrReady').textContent=me?'Ready ✓':'Ready';$('rrReady').classList.toggle('go',!me);$('rrReady').classList.toggle('ghost',!!me)}
 function continueRound(){if(state!=='rwait')return;$('rres').classList.add('hide');SFX.blip(1.2);startRound()}
-function guestRoundStats(g){$('rrT').innerHTML=rTitle(g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.toggle('hide',!!NET.qp);$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp){NET.rrRound=Array.isArray(g.rt)?g.rt[2]|0:0;NET.lastRq=g.rq;rrQpShow(g.rq,NET.rrReady===NET.rrRound&&NET.rrRound>0)}$('rrNote').textContent='';$('rres').classList.remove('hide')}
+function guestRoundStats(g){$('rrT').innerHTML=rHead(g.rt);winCard($('rrWin'),g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.toggle('hide',!!NET.qp);$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp){NET.rrRound=Array.isArray(g.rt)?g.rt[2]|0:0;NET.lastRq=g.rq;rrQpShow(g.rq,NET.rrReady===NET.rrRound&&NET.rrRound>0)}$('rrNote').textContent='';$('rres').classList.remove('hide')}
 const CD_LEN=3.4;// round title, then 3, 2, 1, Go
 // one mode's saved rules -> the match settings that can differ per mode (Match tab, aiming and vision stay shared)
 function mixRules(r){const I=(k,A)=>{const v=r&&k in r?r[k]|0:eval(k);return A[v]!==undefined?A[v]:A[eval(k)]};
@@ -2814,7 +2881,7 @@ function startMatch(keep){
   ['menu','over','pause','rres'].forEach(id=>$(id).classList.add('hide'));
   startRound();
 }
-function startRound(){
+function startRound(){hideChamp();
   round++;
   if(cfg.mix){const was=cfg.vm;cfg.vm=pick(cfg.mix);const R=cfg.vmR[cfg.vm];if(R){Object.assign(cfg,R,{puOff:R.puOff.slice()});TUNE.bounces=cfg.bounces;TUNE.speed=cfg.spd}if(round>1&&was!==cfg.vm)vflash(cfg.vm)}
   const AM=allMaps(),nOn=cfg.slots.filter(s=>s.c!=='Off').length;
@@ -2857,20 +2924,20 @@ function endRound(){store.set('learn',LEARN);recLast();
   for(const t of tanks)if(t.pf&&t.human&&t.ctrl!=='Online')pfAdd(t.pf,{rounds:1,rwins:rWon(t)?1:0});
   state='roundEnd';stTimer=2.6;if(MUS.mode==='tense')setMusicMode('game');
   if(cfg.teams&&alive.length){const tm=alive[0].team;const mem=tanks.filter(t=>t.team===tm);mem.forEach(t=>{scores[t.slot]++;chipFx(t.slot,'bump')});hud();
-    if(mem.some(t=>scores[t.slot]>=cfg.wins)){announce('tmwin',tm,0);stTimer=2.8;state='matchEnd';pfMatchEnd(t=>t.team===tm)}else announce('twin',tm,round)}
+    if(mem.some(t=>scores[t.slot]>=cfg.wins)){announce('tmwin',tm,0);stTimer=4.6;state='matchEnd';pfMatchEnd(t=>t.team===tm)}else announce('twin',tm,round)}
   else if(alive.length===1){const w=alive[0];scores[w.slot]++;hud();chipFx(w.slot,'bump');
-    if(scores[w.slot]>=cfg.wins){announce('mwin',w.slot,0);stTimer=2.8;state='matchEnd';pfMatchEnd(t=>t===w)}
+    if(scores[w.slot]>=cfg.wins){announce('mwin',w.slot,0);stTimer=4.6;state='matchEnd';pfMatchEnd(t=>t===w)}
     else announce('rwin',w.slot,round);
   }else announce('draw',0,0);
 }
 function pfMatchEnd(won){for(const t of tanks)if(t.pf&&t.human&&t.ctrl!=='Online')pfAdd(t.pf,{matches:1,wins:won(t)?1:0})}
 function descOf(t){return t.desc||(t.bot?t.bot.level+' '+t.label:t.ctrl==='Online'?'Online'+(t.gctl?' · '+t.gctl:''):t.ctrl)}
 function showOver(guest){
-  if(!guest)state='over';SFX.over();
+  if(!guest)state='over';SFX.over();hideChamp();
   setMusicMode('menu');$('hint').classList.add('hide');
   if(!tanks.length)return;
   const w=tanks.reduce((a,t)=>(scores[t.slot]|0)>(scores[a.slot]|0)?t:a,tanks[0]);
-  $('ovT').innerHTML=cfg&&cfg.teams&&w.team>=0?`${TEAM_C[w.team]?crown(TEAM_C[w.team].c,'pop big'):''}${tspan(w.team)} wins`:`${crown(w.col.c,'pop big')}${cspan(w.slot)} wins`;
+  $('ovT').textContent='Match over';winCard($('ovWin'),cfg&&cfg.teams&&w.team>=0?[1,w.team,0]:[2,w.slot,0],true);
   $('stand').innerHTML=tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)).map(t=>`<div style="color:${t.col.c}"><span>${(cfg&&cfg.teams?t.team===w.team:t===w)?crown(t.col.c):''}${esc(pname(t.slot))} <small style="color:var(--dim)">${esc(descOf(t))}</small></span><span>${scores[t.slot]|0}</span></div>`).join('');
   $('mstats').innerHTML=guest?(Array.isArray(guest.ms)?statTable(guest.ms,true):''):statTable(mRows(),true);
   $('overBtns').classList.toggle('hide',!!guest);
@@ -2912,7 +2979,7 @@ function togglePause(){
   if(NET.qp&&NET.mode==='host'){$('qpEsc').classList.toggle('hide');return}
   if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');$('gPause').classList.toggle('hide',!!NET.qp);renderGuestPlayers();$('gRules2').innerHTML=rulesHTML(NET.lastLb);const g=NET.prev,mineP=g&&g.st==='z'&&typeof g.pk==='string'&&myKeys().includes(g.pk);$('gPause').textContent=mineP?'Resume game':g&&g.st==='z'?'Paused':NET.pz?'Pause game':'Ask host to pause';$('gPause').dataset.r=mineP?'1':'';$('gPing').textContent=NET.rtt?`Connection to the host: ${Math.round(NET.rtt)} ms`:''}return}
   if(state==='paused')pause(false);else if(state==='resuming'){state=RES.to;pause(true)}else if(['play','countdown','roundEnd','slowmo','matchEnd','rwait'].includes(state))pause(true)}
-function toMenu(){state='menu';rosterShow('');NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];pickups=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}if(TS.edit&&!TS.fromSet)touchMoveMode(false);{const back=$('qp').classList.contains('hide')?'menu':'qp';if(!$('settings').classList.contains('hide')){setFrom=back;$(back).classList.add('hide')}if(!$('howto').classList.contains('hide')){howFrom=back;$(back).classList.add('hide')}}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
+function toMenu(){state='menu';hideChamp();rosterShow('');NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];pickups=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}if(TS.edit&&!TS.fromSet)touchMoveMode(false);{const back=$('qp').classList.contains('hide')?'menu':'qp';if(!$('settings').classList.contains('hide')){setFrom=back;$(back).classList.add('hide')}if(!$('howto').classList.contains('hide')){howFrom=back;$(back).classList.add('hide')}}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
 
 // ================= lobby =================
 // Each of the 4 slots is locked to its color. A slot is Off, a Player (with a control) or an AI (level + style).
@@ -3712,6 +3779,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.75','Dec 25','Winner cards and a real champion moment',['After every round, a card beside the stats shows who won, with the crown, in their color','Team wins show the team name and color; draws say so','After the match, the card shows the champion with spinning rays','Winning the match now fills the screen: crown drop, big name, scores, confetti','Fireworks go off over the winner in the arena','A little more time to enjoy the win before the final screen','Smaller titles on the end screens so they fit phones','Controller: A now clicks whatever the pointer is on, on every screen','Controller: A on the final screen means Rematch; A on the pause screen resumes','Controller: B goes back from more places (Quick play, editor, pop-ups)','Controller: the pointer works in the level editor; hold A over the map to paint','Controller: the pointer shows on rule-change and game-code pop-ups']],
 ['0.74','Dec 22','AI that plays like people in the dark',['AI in Dark and Blind was tuned against a recording of 5 people playing','AI no longer secretly knows roughly where you are: it goes after shots and explosions it hears, and where it last saw you','AI keeps firing where you went for a moment after losing sight of you','AI looks around while driving instead of only straight ahead','Play recorder lasts about twice as long (about 80 minutes with 5 players)']],
 ['0.73','Dec 21','Floating crates and fixes',['Boat arenas: crates and cork float, a ram nudges them a little and they bob back to their spot','Quick play: the same rules box as hosting, and you can ask for several changes in one vote','AI breaks both crates when two block a gap between half blocks','AI in Dark and Blind keeps searching one way and breaks crates on the way, instead of driving back and forth','AI in Dark and Blind hears explosions and goes to look','Explosive crates in a pile of crates or cork: no more lag spike or stack of sounds','Bigger crown when someone wins the match','Your profile color is used again when you rejoin a game','Music, SFX and full screen buttons never cover menus or the pause button']],
 ['0.72','Dec 21','Request changes',['Joining someone: you get the host\'s own Game rules box, with the same tabs','Change any setting (or the vehicle) and press Request change: changed settings get a yellow outline and show what they are now','The host gets a pop-up on top of everything with Accept or Decline, and 20 seconds to answer']],
@@ -3868,7 +3936,11 @@ function handlePads(){
   if(ev.length||mv>=0){const gp=pads()[ev.length?ev[0].pad:mv];setInMode('pad',gp)}
   showPadCursor(scr);
   if(scr&&ev.length){const rest=[];for(const e of ev){initAudio();
-      if(e.btn===5||e.btn===7){padClick();continue}
+      if(e.btn===5||e.btn===7){PC.pp=e.pad;padClick();continue}
+      /* A clicks what the pointer is on; on the menu a new controller's A still joins it */
+      if(e.btn===0&&(PC.hover||padOnMap())&&!(scr.id==='menu'&&!slotCfg.some(s=>s.c==='Gamepad'&&s.pad===e.pad))){PC.pp=e.pad;padClick();continue}
+      if(e.btn===0&&scr.id==='over'){$('again').click();continue}
+      if(e.btn===0&&scr.id==='pause'){pause(false);continue}
       if(e.btn===1&&scr.id!=='menu'&&uiBack(scr))continue;
       if(e.btn===8&&NET.mode){chatOpen($('chatBox').classList.contains('hide'));continue}
       if(scr.id==='chatBox'||scr.id==='settings'||scr.id==='howto'||scr.id==='tlay')continue;
