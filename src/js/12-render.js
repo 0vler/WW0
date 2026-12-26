@@ -194,9 +194,9 @@ function render(){
   // shake is capped in screen pixels: a bit less on small screens
   const cap=clamp(Math.min(innerWidth,innerHeight)*.016,4,13)*SHAKE_LV,sh=Math.min(shake*shake*16*v.s*cam.z,cap)/(v.s*cam.z);const sx=rnd(-1,1)*sh,sy=rnd(-1,1)*sh;
   const z=1+punch;
-  const SV=splitViews(),VIEWS=SV||[{r:null,z:cam.z,cx:cam.x,cy:cam.y,scx:v.x+W*v.s/2,scy:v.y+H*v.s/2}];
+  const SV=splitViews(),VIEWS=SV||[{r:null,z:cam.z,cx:cam.x,cy:cam.y,scx:v.x+vW()*v.s/2,scy:v.y+vH()*v.s/2}];
   for(const VW of VIEWS){
-  ctx.save();if(VW.r||cam.z>1.001||Math.abs(cam.x-W/2)>.5||Math.abs(cam.y-H/2)>.5){ctx.beginPath();if(VW.r)ctx.rect(VW.r[0],VW.r[1],VW.r[2],VW.r[3]);else ctx.rect(v.x,v.y,W*v.s,H*v.s);ctx.clip()}
+  ctx.save();if(VW.r||cam.z>1.001||Math.abs(cam.x-W/2)>.5||Math.abs(cam.y-H/2)>.5||vW()<W){ctx.beginPath();if(VW.r)ctx.rect(VW.r[0],VW.r[1],VW.r[2],VW.r[3]);else ctx.rect(v.x,v.y,vW()*v.s,vH()*v.s);ctx.clip()}
   {const S=v.s*VW.z,ox=VW.scx-VW.cx*S,oy=VW.scy-VW.cy*S;ctx.setTransform(v.dpr*S,0,0,v.dpr*S,v.dpr*(ox+sx),v.dpr*(oy+sy))}
   ctx.translate(punchX,punchY);ctx.scale(z,z);ctx.translate(-punchX,-punchY);
   syncGround();ctx.drawImage(groundL,0,0,W,H);
@@ -252,7 +252,7 @@ function render(){
   if(AIM_GUIDE&&touchLayout&&TS.R){const me=NET.mode==='guest'?tanks.find(t=>t.slot===NET.mySlot):tanks.find(t=>t.ctrl==='Touch');if(me){if(NET.mode==='guest'&&NET.myAim!=null)me.tur=NET.myAim;drawAimGuide(me)}}
   ctx.drawImage(vigL,0,0,W,H);
   ctx.restore();}
-  ctx.setTransform(v.dpr,0,0,v.dpr,0,0);if(SV)drawSplitLines(SV);
+  ctx.setTransform(v.dpr,0,0,v.dpr,0,0);if(SV)drawSplitLines(SV);else drawEdgeArrows();
   if(screenFlash>0&&!FLASH_LOW){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=screenFlash*.5;ctx.fillStyle='#ffd9a0';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
   const locals=tanks.filter(t=>NET.mode==='guest'?t.slot===NET.mySlot:t.human&&t.ctrl!=='Online');
   const allOut=locals.length>0&&locals.every(t=>!t.alive)&&['play','slowmo','net'].includes(state);
@@ -263,3 +263,18 @@ function render(){
   if(hurt>0){const g=ctx.createRadialGradient(innerWidth/2,innerHeight/2,Math.min(innerWidth,innerHeight)*.35,innerWidth/2,innerHeight/2,Math.max(innerWidth,innerHeight)*.7);g.addColorStop(0,'rgba(255,30,20,0)');g.addColorStop(1,`rgba(255,30,20,${hurt*.45})`);ctx.fillStyle=g;ctx.fillRect(0,0,innerWidth,innerHeight)}
 }
 
+
+// huge arenas: a small arrow in their color at the screen edge for every tank the camera can't show (none in Dark/Blind, except teammates)
+function drawEdgeArrows(){if(!isHuge()||!cfg||!map||RP.on||!['play','countdown','slowmo','roundEnd','matchEnd','paused','resuming','net'].includes(state))return;
+  const v=view,S=v.s*cam.z,ox=v.x+VW*v.s/2-cam.x*S,oy=v.y+VH*v.s/2-cam.y*S,m=Math.max(18,22*v.s*1.4);
+  const L=v.x+m,T=v.y+m,R=v.x+VW*v.s-m,B=v.y+VH*v.s-m,cx=(L+R)/2,cy=(T+B)/2;const me=camLocals();
+  ctx.save();ctx.lineJoin='round';
+  for(const t of tanks){if(!t.alive)continue;const sx=ox+t.x*S,sy=oy+t.y*S;if(sx>v.x-8&&sx<v.x+VW*v.s+8&&sy>v.y-8&&sy<v.y+VH*v.s+8)continue;
+    if(cfg.blind&&!me.includes(t)&&!(cfg.teams&&me.some(o=>o.team===t.team)))continue;
+    const dx=sx-cx,dy=sy-cy,k=Math.min(Math.abs(dx)>1e-6?((dx>0?R:L)-cx)/dx:1e9,Math.abs(dy)>1e-6?((dy>0?B:T)-cy)/dy:1e9),px=cx+dx*k,py=cy+dy*k,a=Math.atan2(dy,dx);
+    const far=Math.hypot(dx,dy)/S,al=clamp(1.15-far/2600,.5,1),sz=(me.includes(t)?13:10)*clamp(v.s*1.5,.85,1.4);
+    ctx.globalAlpha=al;ctx.translate(px,py);ctx.rotate(a);
+    ctx.beginPath();ctx.moveTo(sz,0);ctx.lineTo(-sz*.75,-sz*.8);ctx.lineTo(-sz*.35,0);ctx.lineTo(-sz*.75,sz*.8);ctx.closePath();
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(5,6,4,.75)';ctx.stroke();ctx.fillStyle=t.col.c;ctx.fill();
+    ctx.setTransform(v.dpr,0,0,v.dpr,0,0)}
+  ctx.restore()}

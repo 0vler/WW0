@@ -6,7 +6,7 @@ const SWT_CLIP={t:['inset(0 0 50% 0)','inset(0 0 0 50%)','inset(50% 0 0 0)','ins
 function edBrush(){if(ED.tool==='S')return 'SRU'[ED.spc|0];if(ED.tool==='t')return HALF_CH[ED.rot&3];if(ED.tool==='q')return SLANT_CH[ED.rot&3];if(ED.tool!=='x'&&ED.tool!=='c')return ED.tool;return CH_OF[(ED.tool==='c'?B_CORK:0)|(ED.under?B_HOLE:0)|(ED.exp?B_EXP:0)|(ED.exp===2?B_ONE:0)]}
 const MIRRORS=['Off','Left-right','Top-bottom','Both'];
 function blankRows(){const r=[];const big=GW>32;for(let y=0;y<GH;y++){let row='';for(let x=0;x<GW;x++)row+=(x===0||y===0||x===GW-1||y===GH-1)?'#':'.';r.push(row)}
-  for(const [x,y] of [[2,2],[GW-3,2],[2,GH-3],[GW-3,GH-3],...(big?[[13,6],[GW-14,6],[13,GH-7],[GW-14,GH-7]]:[])])r[y]=r[y].slice(0,x)+'S'+r[y].slice(x+1);return r}
+  for(const [x,y] of [[2,2],[GW-3,2],[2,GH-3],[GW-3,GH-3],...(big?(()=>{const a=Math.round(GW/3),b=Math.floor((GH-1)/3.5);return [[a,b],[GW-1-a,b],[a,GH-1-b],[GW-1-a,GH-1-b]]})():[])])r[y]=r[y].slice(0,x)+'S'+r[y].slice(x+1);return r}
 function edMsg(t,cls){const m=$('edMsg');m.textContent=t;m.className=cls||''}
 function edSetCell(x,y,ch){if(x<=0||y<=0||x>=GW-1||y>=GH-1)return false;const r=ED.rows[y];if(r[x]===ch)return false;ED.rows[y]=r.slice(0,x)+ch+r.slice(x+1);return true}
 function edMirrors(x,y){const pts=[[x,y]],m=ED.mirror;if(m===1||m===3)pts.push([GW-1-x,y]);if(m===2||m===3)pts.push([x,GH-1-y]);if(m===3)pts.push([GW-1-x,GH-1-y]);return pts}
@@ -59,7 +59,7 @@ function edCheck(){const p=edProblem();if(p){edMsg(p,'bad');return}const t=edTip
 function edFill(){const sel=$('edLoad');const ul=userLevels();
   sel.innerHTML='<option value="">Load a level…</option><option value="new">New empty level</option>'+MAPS.map((m,i)=>`<option value="b${i}">${esc(m.n)} (built-in)</option>`).join('')+ul.map((l,i)=>`<option value="u${i}">★ ${esc(l.n)}</option>`).join('');
   edToolbar();
-  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big':'Size: Normal';$('edVm').textContent='For: '+(ED.vm==='boats'?'Boats':'Tanks');$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
+  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent='Size: '+(GW>40?'Huge':GW>32?'Big':'Normal');$('edVm').textContent='For: '+(ED.vm==='boats'?'Boats':'Tanks');$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
 function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];ED.redo=[];edFill();edRebuild()}
 function openEditor(keep){
   if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){setDims(d.rows[0].length,d.rows.length);ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:'';ED.vm=d.vm==='boats'?'boats':'tanks'}else{setDims(32,18);ED.rows=blankRows();ED.name='';ED.vm=VMODE}}
@@ -108,9 +108,9 @@ $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
 $('edUndo').addEventListener('click',edUndo);$('edRedo').addEventListener('click',edRedo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
 $('edVm').addEventListener('click',()=>{ED.vm=ED.vm==='boats'?'tanks':'boats';edFill();edRebuild();edMsg(ED.vm==='boats'?'This level is for boats: it shows up when Boats is picked.':'This level is for tanks.','good')});
 $('edSize').addEventListener('click',()=>{// switch between a normal and a big arena: keeps what fits, centered
-  const old=ED.rows,ow=GW,oh=GH,big=GW<=32;ED.hist=[];ED.redo=[];setDims(big?40:32,big?22:18);const dx=(GW-ow)>>1,dy=(GH-oh)>>1;
+  const old=ED.rows,ow=GW,oh=GH,Z=SIZES[(SIZES.findIndex(z=>z.w===GW)+1)%SIZES.length];ED.hist=[];ED.redo=[];setDims(Z.w,Z.h);const dx=(GW-ow)>>1,dy=(GH-oh)>>1;
   const r=blankRows().map(row=>[...row]);for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const ox=x-dx,oy=y-dy;if(ox>0&&oy>0&&ox<ow-1&&oy<oh-1&&r[y][x]!=='S'){const ch=old[oy][ox];if(!(ch in SP_CH))r[y][x]=ch}}
-  ED.rows=r.map(a=>a.join(''));resize();edFill();edRebuild();edMsg(big?'Big arena: room for 8 tanks, so it needs 8 spawns.':'Normal arena: 4 spawns, up to 4 tanks.','good')});
+  ED.rows=r.map(a=>a.join(''));resize();edFill();edRebuild();edMsg(Z.huge?'Huge arena: room for 8 tanks, and the camera follows the action.':Z.w>32?'Big arena: room for 8 tanks, so it needs 8 spawns.':'Normal arena: 4 spawns, up to 4 tanks.','good')});
 $('edClear').addEventListener('click',()=>{edPush();ED.rows=blankRows();edRebuild()});
 $('edName').addEventListener('input',e=>{ED.name=e.target.value.replace(/[^\w .'!?-]/g,'').slice(0,20);store.set('edDraft',{n:ED.name,rows:ED.rows})});
 $('edLoad').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(!v)return;
@@ -140,7 +140,7 @@ function packLevel(name,rows,vm){const inner=rows.slice(1,rows.length-1).map(r=>
   let out='';for(let i=0;i<inner.length;){let j=i;while(j<inner.length&&inner[j]===inner[i])j++;const n=j-i;out+=inner[i]+(n>1?n:'');i=j}
   return 'L='+encodeURIComponent(name.slice(0,20))+'~'+out+(vm==='boats'?'~b':'')}
 function unpackLevel(h){const m=/^L=([^~]*)~([A-Za-z\-0-9]+)(~b)?$/.exec(h);if(!m)return null;let inner='';const re=/([A-Za-z\-])(\d*)/g;let t;
-  while((t=re.exec(m[2]))){inner+=t[1].repeat(t[2]?Math.min(+t[2],760):1);if(inner.length>760)return null}
+  while((t=re.exec(m[2]))){inner+=t[1].repeat(t[2]?Math.min(+t[2],LV_MAXIN):1);if(inner.length>LV_MAXIN)return null}
   const z=SIZES.find(z=>inner.length===(z.w-2)*(z.h-2));if(!z)return null;const gw=z.w,gh=z.h;inner=inner.replace(/W/g,'#').replace(/-/g,'.');
   const rows=[];for(let y=0;y<gh;y++){if(y===0||y===gh-1){rows.push('#'.repeat(gw));continue}rows.push('#'+inner.slice((y-1)*(gw-2),y*(gw-2))+'#')}
   let n='Shared level';try{n=decodeURIComponent(m[1]).slice(0,20)||n}catch(e){}

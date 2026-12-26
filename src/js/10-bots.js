@@ -142,7 +142,7 @@ const NOHEAT=null;
 function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   const B=t.bot,now=SIMT;B.seen=B.seen||new Map();
   // a bot sees no farther than a player's Blind camera shows round their own tank (that view is zoomed in on you)
-  const z=W>1600?1.32:1.14,hw=W/2/z-20,hh=H/2/z-20;
+  const z=VW>1600?1.32:1.14,hw=VW/2/z-20,hh=VH/2/z-20;
   /* what a player would know (tuned against a recording of 5 people in Dark/Blind): what's in view, plus rough clues from shots and explosions they hear */
   const clue=(x,y,r)=>{if(!B.clue||now-B.clue.t>.5||r<B.clue.r)B.clue={x,y,r,t:now}};
   let viewNow=null;
