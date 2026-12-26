@@ -18,7 +18,7 @@ function drawBooms(g){for(const p of parts){if(!p.boom)continue;const a=1-p.age/
     else if(p.k==='light'){g.globalAlpha=a*a;g.drawImage(SPR.light,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
     else if(p.k==='ring'){g.globalAlpha=a*.7;g.strokeStyle='#ffe3b0';g.lineWidth=7*a+1;g.beginPath();g.arc(p.x,p.y,lerp(p.r,p.R,1-a*a),0,7);g.stroke()}}
   g.globalCompositeOperation='source-over';g.globalAlpha=1}
-function blindState(){if(!cfg||!cfg.blind||!(INGAME.includes(state)||state==='paused'))return null;
+function blindState(){if(RP.on||!cfg||!cfg.blind||!(INGAME.includes(state)||state==='paused'))return null;
   const mine=NET.mode==='guest'?tanks.filter(t=>t.slot===NET.mySlot):tanks.filter(t=>t.human&&t.ctrl!=='Online');const me=mine.find(t=>t.alive);
   if(me)return {v:me,eyes:[me],full:true};return {v:null,eyes:tanks.filter(t=>t.alive),full:false}}
 function blindViewer(){const b=blindState();return b&&b.full?b.v:null}
@@ -72,7 +72,7 @@ function drawFindMe(g){if(NET.mode==='guest'||state!=='countdown')return;const L
   g.restore()}
 function introTank(){if(NET.mode==='guest'){if(state!=='net'||!NET.introT||performance.now()-NET.introT>550)return null;const me=tanks.find(t=>t.slot===NET.mySlot);return me&&me.alive?me:null}
   if(state!=='countdown'||stTimer<CD_LEN-.55)return null;const mine=tanks.filter(t=>t.human&&t.ctrl!=='Online');return mine.length===1&&mine[0].alive?mine[0]:null}
-function camTarget(){const live=tanks.filter(t=>t.alive);
+function camTarget(){if(RP.on&&RP.cam)return RP.cam;const live=tanks.filter(t=>t.alive);
   {const it=introTank();if(it){const z=2.4,hw=W/2/z,hh=H/2/z;return {z,x:clamp(it.x,hw,W-hw),y:clamp(it.y,hh,H-hh),intro:1}}}
   {const bv=cam.on&&blindViewer();if(bv){const z=W>1600?1.32:1.14,hw=W/2/z,hh=H/2/z;return {z,x:clamp(bv.x,hw,W-hw),y:clamp(bv.y,hh,H-hh)}}}
   if(!cam.on||state==='edit'||state==='menu'||live.length<1||!['play','countdown','slowmo','roundEnd','matchEnd','paused','net'].includes(state))return {z:1,x:W/2,y:H/2};

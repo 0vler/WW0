@@ -50,6 +50,7 @@ function handlePads(){
         if(bs.length>1){const i=Math.max(0,bs.findIndex(b=>b.classList.contains('on')));bs[(i+(e.btn===5?1:-1)+bs.length)%bs.length].click();continue}if(e.btn===4)continue}
       /* d-pad left / right changes the rule under the pointer */
       if((e.btn===14||e.btn===15)&&PC.opt){const bs=[...PC.opt.querySelectorAll('button')].filter(b=>!b.disabled);if(bs.length){(e.btn===14?bs[0]:bs[bs.length-1]).click()}continue}
+      if(e.btn===3&&RP.on&&(scr.id==='rres'||scr.id==='over')){rpToggleHide();continue}
       if(e.btn===5||e.btn===7){PC.pp=e.pad;padClick();continue}
       /* A clicks what the pointer is on; on the menu a new controller's A still joins it */
       if(e.btn===0&&(PC.hover||padOnMap())&&!(scr.id==='menu'&&!slotCfg.some(s=>s.c==='Gamepad'&&s.pad===e.pad))){PC.pp=e.pad;padClick();continue}

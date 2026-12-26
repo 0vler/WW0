@@ -84,6 +84,7 @@
       <div class="presets" id="presets"></div></details>
       <div class="row playRow">
         <div class="tools"><button class="ghost" id="edOpen" title="Make your own arenas">🛠 Editor</button><button class="ghost" id="lmOpen" title="All maps on this device and your playlists">🗺 Maps</button><button class="ghost" id="galOpen" title="Browse and download levels other people made">🌐 Gallery</button><button class="ghost" id="pfOpen" title="Player profiles: names, colors, controls and stats">👤 Profiles</button><button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">⚙ Settings</button><button class="ghost" id="howOpen" title="How to play">❓ Help</button><button class="ver" id="verTag" title="Version log"></button></div>
+        <div class="mhist hide" id="mHist"></div>
         <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
         <button class="go" id="start">Play</button>
       </div>
@@ -266,7 +267,7 @@
     <div class="winwrap"><div class="wincard" id="ovWin"></div>
     <div class="box center" style="max-width:540px">
       <h1 id="ovT" style="font-size:clamp(34px,6vw,60px)"></h1>
-      <div class="stand" id="stand"></div>
+      <div class="stand" id="stand"></div><div class="awards" id="ovAw"></div>
       <table class="rtab" id="mstats"></table>
       <div class="row" id="overBtns"><button class="go" id="again" style="margin:0"><span class="gp" data-k="st"></span>Rematch</button><button class="ghost" id="toMenu"><span class="gp" data-k="e"></span>Menu</button></div>
       <p class="sub" id="overNote" style="margin:12px 0 0;font-size:14px">Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu</p>
