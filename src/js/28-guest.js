@@ -2,7 +2,7 @@
 function guestInputTick(){
   const me=tanks.find(t=>t.slot===NET.mySlot);
   if(NET.gpad==null||!pads()[NET.gpad]){const k=pads().findIndex(g=>g);NET.gpad=k>=0?k:null}
-  const I=readInput({ctrl:GUEST_CTL[NET.ctlIdx],pad:NET.gpad,x:me?me.x:W/2,y:me?me.y:H/2});
+  const I=readInput({ctrl:GUEST_CTL[NET.ctlIdx],pad:NET.gpad,x:me?me.x:W/2,y:me?me.y:H/2,tur:me?me.tur:undefined});
   if(I.fire&&!NET.lastFire){NET.fc++;const now=performance.now(),k=puOf(me);if(me&&me.alive&&NET.prev&&NET.prev.st==='p'&&!gunOff(me,I.aim!=null?I.aim:NET.myAim)&&now-(NET.shotT||0)>TUNE.cooldown*1000*(vk(me).reload||1)*(k==='rapid'?.5:1)*((rldN(NET.prev&&NET.prev.vm===1?'boats':'tanks')[NET.hostRl|0]||{v:1}).v)){NET.shotT=now;{const gp=store.get('gPf','');if(gp)pfAdd(gp,{shots:1})}fxShot(me,k==='big'||k==='boom'||k==='triple'||k==='rapid'?k:'n')}}NET.lastFire=I.fire;
   NET.in=I;NET.myAim=I.aim!=null?I.aim:(I.lock?NET.myAim:null);
 }

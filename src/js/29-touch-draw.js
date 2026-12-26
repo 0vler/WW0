@@ -28,7 +28,7 @@ function drawDpad(g,G,col){const D=G.D,d=dpad(TS.L,G),r=D.r;
   g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(D.x,D.y,r*.13,0,7);g.fill();
   g.font=`700 ${Math.round(clamp(G.R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';if(innerHeight>480)g.fillText('DRIVE',D.x,D.y-r-10)}
 function drawSticks(col,tank){
-  const g=ctx,G=touchGeo(),R=G.R;
+  const g=ctx,G=floatG(touchGeo()),R=G.R;
   const base=(s,b,label)=>{const v=stick(s,b,R);
     g.globalAlpha=s?1:.7;
     g.fillStyle='rgba(10,12,8,.38)';g.beginPath();g.arc(b.x,b.y,R+10,0,7);g.fill();
@@ -40,7 +40,9 @@ function drawSticks(col,tank){
     g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;g.stroke();
     g.font=`700 ${Math.round(clamp(R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';if(innerHeight>480||label==='DRIVE')g.fillText(label,b.x,b.y-R-16);
     g.globalAlpha=1};
-  if(aimOn())base(TS.L,G.L,'DRIVE');else drawDpad(g,G,col);if(G.A)base(TS.R,G.A,'AIM');
+  if(aimOn())base(TS.L,G.L,'DRIVE');else drawDpad(g,G,col);if(G.A&&!TTAP)base(TS.R,G.A,'AIM');
+  if(G.A&&TTAP){const s=TS.R&&TS.R.tap?TS.R:TS.tf;if(s){g.strokeStyle=col.c;g.lineWidth=3;g.globalAlpha=.85;g.beginPath();g.arc(s.x,s.y,22,0,7);g.stroke();g.beginPath();g.moveTo(s.x-30,s.y);g.lineTo(s.x-12,s.y);g.moveTo(s.x+12,s.y);g.lineTo(s.x+30,s.y);g.moveTo(s.x,s.y-30);g.lineTo(s.x,s.y-12);g.moveTo(s.x,s.y+12);g.lineTo(s.x,s.y+30);g.stroke();g.globalAlpha=1}
+    else if(innerHeight>480){g.font=`700 ${Math.round(clamp(R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.55)';g.fillText('TAP TO AIM',G.A.x,G.A.y)}}
   // fire button: a shell icon, with the reload shown around the rim
   const F0=G.F,down=!!TS.F,cd=tank&&tank.cd>0?clamp(tank.cd/TUNE.cooldown,0,1):0;const fv0=fireStick(G),fv=fv0&&fv0.m>.45?fv0:null;
   if(down){g.globalAlpha=.6;g.fillStyle='rgba(10,12,8,.38)';g.beginPath();g.arc(F0.x,F0.y,F0.r*1.5+6,0,7);g.fill();g.strokeStyle=col.c;g.lineWidth=2;g.stroke();g.globalAlpha=1}

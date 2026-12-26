@@ -549,3 +549,4 @@ body.tl #rpTag{top:52px}body.tl #rpHide{top:auto;bottom:10px}
 .jx{display:grid;justify-items:end;gap:2px;font-size:13px}.jx em{font-style:normal;font-weight:700}
 .jrd{color:var(--dim)}.jrd.on{color:#6fdc5a;font-weight:700}.jask{color:var(--acc,#ffb020);font-weight:700}
 @media (max-width:520px){.jcards{grid-template-columns:1fr 1fr}.jc{padding:6px 8px;gap:6px}.jc svg{width:28px}}
+body.istouch #settings label.tmove{display:flex;justify-content:space-between}
