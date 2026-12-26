@@ -45,7 +45,7 @@ function rpApply(f){const c=RP.clip;for(const r of f.tk){const t=RP.ghost.find(x
 /* camera: one still frame per clip that fits the shooter, the target and the whole path of the shot */
 function rpFrame(c){const k=c.k;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
   const from=c.k.t-1.6;for(const f of c.fr){if(f.t<from)continue;for(const r of f.tk)if(r[0]===k.v||r[0]===k.k)add(r[1],r[2]);for(const s of f.sh)if(k.k<0||s[5]===k.k)add(s[1],s[2])}
-  if(x0>x1){return {z:1,x:W/2,y:H/2}}const pad=170,z=clamp(Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2)),1,1.6),hw=W/2/z,hh=H/2/z;return {z,x:clamp((x0+x1)/2,hw,W-hw),y:clamp((y0+y1)/2,hh,H-hh)}}
+  if(x0>x1){return {z:ZFULL,x:W/2,y:H/2}}const pad=170;return camClamp((x0+x1)/2,(y0+y1)/2,clamp(Math.min(VW/(x1-x0+pad*2),VH/(y1-y0+pad*2)),isHuge()?ZFULL:1,1.6))}
 function rpBoom(t){if(RP.fx&&SFX.boom)rpQuiet(()=>SFX.boom(t.x));parts.push({k:'flash',x:t.x,y:t.y,life:.22,age:0,r:160},{k:'light',x:t.x,y:t.y,life:.8,age:0,r:280},{k:'ring',x:t.x,y:t.y,life:.5,age:0,r:20,R:160});
   for(let i=0;i<20;i++){const a=rnd(0,6.28),s=rnd(30,170);parts.push({k:'fire',x:t.x+rnd(-10,10),y:t.y+rnd(-10,10),vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.35,.9),age:0,r:rnd(14,30)})}
   for(let i=0;i<14;i++){const a=rnd(0,6.28),s=rnd(20,90);parts.push({k:'smoke',x:t.x,y:t.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(1,2),age:0,r:rnd(14,24),g:rnd(20,40),dark:true})}

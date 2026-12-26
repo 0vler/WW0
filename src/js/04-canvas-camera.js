@@ -51,7 +51,7 @@ function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.he
 // several players on one device: at the start of a round the screen splits, one section zoomed on each tank, then they zoom out and merge
 function splitViews(){if(NET.mode==='guest'||state!=='countdown'||!cam.on||!map)return null;const L=tanks.filter(t=>t.human&&t.ctrl!=='Online'&&t.alive);if(L.length<2||L.length>4)return null;
   const el=CD_LEN-stTimer,HOLD=.6,MERGE=.85;if(el>HOLD+MERGE)return null;const q=el<HOLD?0:(el-HOLD)/MERGE,p=q*q*(3-2*q);
-  const v=view,AX=v.x,AY=v.y,AW=W*v.s,AH=H*v.s;let R;
+  const v=view,AX=v.x,AY=v.y,AW=VW*v.s,AH=VH*v.s;let R;
   if(L.length===2){L.sort((a,b)=>a.x-b.x);R=[[AX,AY,AW/2,AH],[AX+AW/2,AY,AW/2,AH]]}
   else if(L.length===3){L.sort((a,b)=>a.x-b.x);// the one on their own side gets a tall half, the other two share the other half
     if(L[1].x-L[0].x>L[2].x-L[1].x){const pr=L.slice(1).sort((a,b)=>a.y-b.y);L.splice(1,2,...pr);R=[[AX,AY,AW/2,AH],[AX+AW/2,AY,AW/2,AH/2],[AX+AW/2,AY+AH/2,AW/2,AH/2]]}
@@ -72,18 +72,28 @@ function drawFindMe(g){if(NET.mode==='guest'||state!=='countdown')return;const L
   g.restore()}
 function introTank(){if(NET.mode==='guest'){if(state!=='net'||!NET.introT||performance.now()-NET.introT>550)return null;const me=tanks.find(t=>t.slot===NET.mySlot);return me&&me.alive?me:null}
   if(state!=='countdown'||stTimer<CD_LEN-.55)return null;const mine=tanks.filter(t=>t.human&&t.ctrl!=='Online');return mine.length===1&&mine[0].alive?mine[0]:null}
+// keeps a camera centre inside the arena (an arena smaller than the window just stays centred)
+function camClamp(x,y,z){const hw=VW/2/z,hh=VH/2/z;return {z,x:hw*2>=W?W/2:clamp(x,hw,W-hw),y:hh*2>=H?H/2:clamp(y,hh,H-hh)}}
+function camLocals(){if(NET.mode==='guest')return tanks.filter(t=>t.slot===NET.mySlot&&t.alive);return tanks.filter(t=>t.alive&&t.human&&t.ctrl!=='Online')}
 function camTarget(){if(RP.on&&RP.cam)return RP.cam;const live=tanks.filter(t=>t.alive);
-  {const it=introTank();if(it){const z=2.4,hw=W/2/z,hh=H/2/z;return {z,x:clamp(it.x,hw,W-hw),y:clamp(it.y,hh,H-hh),intro:1}}}
-  {const bv=cam.on&&blindViewer();if(bv){const z=W>1600?1.32:1.14,hw=W/2/z,hh=H/2/z;return {z,x:clamp(bv.x,hw,W-hw),y:clamp(bv.y,hh,H-hh)}}}
-  if(!cam.on||state==='edit'||state==='menu'||live.length<1||!['play','countdown','slowmo','roundEnd','matchEnd','paused','net'].includes(state))return {z:1,x:W/2,y:H/2};
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const t of live){x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x);y1=Math.max(y1,t.y)}
-  const pad=260,zmax=W>1600?1.32:1.14;const z=clamp(Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2)),1,zmax);
-  const hw=W/2/z,hh=H/2/z;return {z,x:clamp((x0+x1)/2,hw,W-hw),y:clamp((y0+y1)/2,hh,H-hh)}}
-function updateCam(dt){const T=camTarget();if(cam.W!==W||cam.snap){cam.W=W;cam.snap=false;cam.z=T.intro?T.z:1;cam.x=T.intro?T.x:W/2;cam.y=T.intro?T.y:H/2}const k=state==='edit'||state==='menu'?1:Math.min(1,dt*(T.z<cam.z?(cam.z>1.6?4.6:6.5):1.2));cam.z+=(T.z-cam.z)*k;
-  const hw=W/2/cam.z,hh=H/2/cam.z;cam.x=clamp(cam.x+(T.x-cam.x)*k,hw,W-hw);cam.y=clamp(cam.y+(T.y-cam.y)*k,hh,H-hh);
+  {const it=introTank();if(it)return {...camClamp(it.x,it.y,2.4),intro:1}}
+  {const bv=cam.on&&blindViewer();if(bv)return camClamp(bv.x,bv.y,VW>1600?1.32:1.14)}
+  if(!cam.on||state==='edit'||state==='menu'||live.length<1||!['play','countdown','slowmo','roundEnd','matchEnd','paused','net'].includes(state))return {z:isHuge()&&state!=='edit'?ZFULL:1,x:W/2,y:H/2};
+  const pad=260,zmax=VW>1600?1.32:1.14;
+  const box=L=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const t of L){x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x);y1=Math.max(y1,t.y)}return {x0,y0,x1,y1,z:Math.min(VW/(x1-x0+pad*2),VH/(y1-y0+pad*2))}};
+  if(!isHuge()){const b=box(live);return camClamp((b.x0+b.x1)/2,(b.y0+b.y1)/2,clamp(b.z,1,zmax))}
+  /* huge arenas: follow this device's players and the fights near them. The camera never zooms out past a big arena's view,
+     except to keep this device's own players on screen. Tanks further off get arrows at the screen edge */
+  const me=camLocals(),F=me.length?me:live,near=live.filter(t=>F.includes(t)||F.some(f=>Math.hypot(f.x-t.x,f.y-t.y)<CAM_NEAR));
+  const bf=box(F),ba=box(near),zlo=clamp(bf.z,ZFULL,1);
+  if(ba.z>=zlo)return camClamp((ba.x0+ba.x1)/2,(ba.y0+ba.y1)/2,clamp(ba.z,zlo,zmax));
+  return camClamp((bf.x0+bf.x1)/2,(bf.y0+bf.y1)/2,clamp(bf.z,ZFULL,zmax))}
+const CAM_NEAR=820;
+function updateCam(dt){const T=camTarget();if(cam.W!==W||cam.snap){cam.W=W;cam.snap=false;const h=isHuge()&&!T.intro&&state!=='edit'&&state!=='menu';cam.z=T.intro||h?T.z:1;cam.x=T.intro||h?T.x:W/2;cam.y=T.intro||h?T.y:H/2}const k=state==='edit'||state==='menu'?1:Math.min(1,dt*(T.z<cam.z?(cam.z>1.6?4.6:6.5):1.2));cam.z+=(T.z-cam.z)*k;
+  const c=camClamp(cam.x+(T.x-cam.x)*k,cam.y+(T.y-cam.y)*k,cam.z);cam.x=c.x;cam.y=c.y;
   if(lastPtr&&state!=='edit'){const p=scr2w(lastPtr.x,lastPtr.y);mouse.x=p.x;mouse.y=p.y}}
 // screen point -> arena point (with the camera)
-function scr2w(x,y){const S=view.s*cam.z,cx=view.x+W*view.s/2,cy=view.y+H*view.s/2;return {x:(x-cx)/S+cam.x,y:(y-cy)/S+cam.y}}
+function scr2w(x,y){const S=view.s*cam.z,cx=view.x+vW()*view.s/2,cy=view.y+vH()*view.s/2;return {x:(x-cx)/S+cam.x,y:(y-cy)/S+cam.y}}
 function wantTouchLayout(){return isTouchDev&&(!!TS.edit||INGAME.includes(state))&&(NET.mode==='guest'?GUEST_CTL[NET.ctlIdx]==='Touch':tanks.some(t=>t.ctrl==='Touch'))}
 const groundL=document.createElement('canvas'),decalL=document.createElement('canvas'),wallL=document.createElement('canvas'),vigL=document.createElement('canvas'),blkL=document.createElement('canvas');
 const gctx=groundL.getContext('2d'),dctx=decalL.getContext('2d'),wctx=wallL.getContext('2d'),bctx=blkL.getContext('2d');
@@ -96,19 +106,19 @@ function resize(){
   const tl=wantTouchLayout();touchLayout=tl;
   // touch: the controls get their own space, beside the arena (phones) or under it (tablets), whichever leaves the arena bigger
   SI=safeIns();const sideW=Math.round(Math.max(clamp(innerWidth*.14,96,180),Math.max(SI.l,SI.r)*.8+84)),band=Math.round(clamp(innerHeight*.2,120,190));
-  const sSide=Math.min((innerWidth-2*sideW)/W,innerHeight/H),sBot=Math.min(innerWidth/W,(innerHeight-band)/H);
+  const sSide=Math.min((innerWidth-2*sideW)/VW,innerHeight/VH),sBot=Math.min(innerWidth/VW,(innerHeight-band)/VH);
   const mode=!tl?'':sBot>sSide*1.08?'bottom':'side';
   document.body.classList.toggle('tl',mode==='side');document.body.classList.toggle('tlb',mode==='bottom');document.body.classList.toggle('hudb',!mode&&!isTouchDev);/* computers: names and scores along the bottom, like on tablets */
   let s,side=0,bh=0;
-  if(mode==='side'){side=sideW;s=sSide}else if(mode==='bottom'){bh=band;s=sBot}else s=Math.min(innerWidth/W,innerHeight/H);
-  view={s,x:(innerWidth-W*s)/2,y:(innerHeight-bh-H*s)/2,dpr,side,band:bh,mode};
+  if(mode==='side'){side=sideW;s=sSide}else if(mode==='bottom'){bh=band;s=sBot}else s=Math.min(innerWidth/VW,innerHeight/VH);
+  view={s,x:(innerWidth-VW*s)/2,y:(innerHeight-bh-VH*s)/2,dpr,side,band:bh,mode};
   if(state==='edit'){const top=($('editor').offsetHeight||0)+6,ah=innerHeight-top-6;const s0=Math.min((innerWidth-12)/W,ah/H);ED.z=clamp(ED.z||1,1,5);s=s0*ED.z;
     if(ED.z<=1.001){ED.cx=W/2;ED.cy=H/2}
     const hw=innerWidth/2/s,hh=ah/2/s;ED.cx=W>hw*2?clamp(ED.cx,hw-CELL,W-hw+CELL):W/2;ED.cy=H>hh*2?clamp(ED.cy,hh-CELL,H-hh+CELL):H/2;
     view={s,x:innerWidth/2-ED.cx*s,y:ED.z<=1.001?top:top+ah/2-ED.cy*s,dpr,side:0,band:0,mode:''}}
   const k=tl?1:clamp(s/.8,.8,2.2),mz=clamp(Math.min(innerWidth/1180,innerHeight/860),1,1.8);
   const rs=document.documentElement.style;rs.setProperty('--k',k.toFixed(3));rs.setProperty('--mz',mz.toFixed(3));rs.setProperty('--vx',view.x.toFixed(1)+'px');rs.setProperty('--vy',view.y.toFixed(1)+'px');rs.setProperty('--side',side+'px');rs.setProperty('--sl',(SI.l*.8).toFixed(0)+'px');rs.setProperty('--sr',(SI.r*.8).toFixed(0)+'px');rs.setProperty('--band',bh+'px');
-  const nrs=clamp(Math.ceil(s*dpr*2)/2,1,2);
+  const nrs=clamp(Math.ceil(s*dpr*2)/2,1,Math.max(1,Math.floor(Math.sqrt((isTouchDev?9.5e6:14e6)/(W*H))*2)/2));/* huge arenas: phones can't hold several giant layers, so they get a lower layer resolution */
   if(nrs!==RS){RS=nrs;buildStatic(true)}
 }
 function sprite(r,stops){const c=document.createElement('canvas');c.width=c.height=r*2;const x=c.getContext('2d');const g=x.createRadialGradient(r,r,0,r,r,r);stops.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,r*2,r*2);return c}

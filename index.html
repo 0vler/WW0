@@ -881,7 +881,7 @@ body.tl #hud .chip{position:relative}body.tl #hud.many .chip.mp::after{position:
   </section>
   <section id="gallery" class="screen hide" style="z-index:70">
     <div class="box" style="max-width:1060px"><div class="bkrow"><button class="bkb" id="galBack" title="Back (Esc)"><span class="gp" data-k="e"></span>‹ Back</button></div>
-      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option></select><select id="galSort" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="lk">Most liked</option></select><button class="ghost hide" id="galRev" title="Levels that are hidden, reported or have a rude-looking name">Review</button><button class="ghost hide" id="galSelfLk" title="Take back likes that players gave their own levels">Clear self-likes</button><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button></div>
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Level gallery</h1><input id="galQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="galSize" aria-label="Arena size"><option value="">All sizes</option><option value="32">Normal size</option><option value="40">Big size</option><option value="56">Huge size</option></select><select id="galSort" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="lk">Most liked</option></select><button class="ghost hide" id="galRev" title="Levels that are hidden, reported or have a rude-looking name">Review</button><button class="ghost hide" id="galSelfLk" title="Take back likes that players gave their own levels">Clear self-likes</button><button class="ghost" id="galMine">Mine</button><button class="ghost" id="galRef">Refresh</button></div>
       <div class="revbox hide" id="galRevBox"><span>Hide several at once: paste level IDs (from Claude's check), separated by spaces or commas.</span><input id="galIds" placeholder="Level IDs" autocomplete="off" spellcheck="false"><button class="ghost" id="galIdsGo">Hide these</button></div>
       <p class="sub" id="galMsg" style="margin:6px 0"><i class="spin"></i>Loading…</p>
       <div class="galgrid" id="galGrid"></div>
@@ -1006,11 +1006,18 @@ body.tl #hud .chip{position:relative}body.tl #hud.many .chip.mp::after{position:
 {
 // ================= constants & tuning =================
 const CELL=50,MAXP=8;
-let W=1600,H=900,GW=32,GH=18,NC=GW*GH;// normal arenas are 32x18 cells (4 spawns), big ones 40x22 (8 spawns)
-const SIZES=[{w:32,h:18,sp:4},{w:40,h:22,sp:8}];
-function setDims(w,h){if(w===GW&&h===GH)return false;GW=w;GH=h;NC=w*h;W=w*CELL;H=h*CELL;return true}
+let W=1600,H=900,GW=32,GH=18,NC=GW*GH;// normal arenas are 32x18 cells (4 spawns), big ones 40x22 (8 spawns), huge ones 56x32 (8 spawns)
+// the camera window: how much of the arena fits on screen at zoom 1. Normal and big arenas fit whole; huge ones show a big-arena-sized part
+const VWMAX=2000,VHMAX=1100;let VW=W,VH=H,ZFULL=1;
+const SIZES=[{w:32,h:18,sp:4},{w:40,h:22,sp:8},{w:56,h:32,sp:8,huge:1}];
+function setDims(w,h){if(w===GW&&h===GH)return false;GW=w;GH=h;NC=w*h;W=w*CELL;H=h*CELL;VW=Math.min(W,VWMAX);VH=Math.min(H,VHMAX);ZFULL=Math.min(1,VW/W,VH/H);return true}
+const isHuge=()=>W>VWMAX||H>VHMAX,LV_MAXIN=Math.max(...SIZES.map(z=>(z.w-2)*(z.h-2)));
+// the camera window in the editor is the whole arena (it has its own zoom)
+const vW=()=>state==='edit'?W:VW,vH=()=>state==='edit'?H:VH;
 const sizeOf=rows=>Array.isArray(rows)?SIZES.find(z=>rows.length===z.h&&rows.every(r=>typeof r==='string'&&r.length===z.w))||null:null;
-const isBigLv=m=>!!(m&&(m.big||(Array.isArray(m.rows)&&m.rows.length===22)));
+const isBigLv=m=>!!(m&&(m.big||m.huge||(Array.isArray(m.rows)&&m.rows.length>18)));
+const sizeName=m=>isHugeLv(m)?'Huge':isBigLv(m)?'Big':'Normal';
+const isHugeLv=m=>!!(m&&(m.huge||(Array.isArray(m.rows)&&m.rows.length===32)));
 const TUNE={speed:190,accel:8.5,turn:8,turretTurn:11,radius:21,hp:3,cooldown:.42,maxShells:4,shellSpeed:560,shellR:5,bounces:1,shellLife:3.2,recoil:70,knock:190};
 const SPEEDS=[{n:'Slow',v:150},{n:'Normal',v:190},{n:'Fast',v:235}];
 const HPS=[{n:'One shot',v:1},{n:'2 hits',v:2},{n:'3 hits',v:3},{n:'5 hits',v:5}];
@@ -1096,7 +1103,11 @@ const MAPS=[
  {n:"Archipelago",vm:'boats',rows:["################################", "#..............................#", "#.S.......za........za.......S.#", "#.........wq........wq.........#", "#...za....................za...#", "#...wq.....z#a....z#a.....wq...#", "#..........###....###..........#", "#......x...w#q....w#q...x......#", "#..............................#", "#..............................#", "#......x...z#a....z#a...x......#", "#..........###....###..........#", "#...za.....w#q....w#q.....za...#", "#...wq....................wq...#", "#.........za........za.........#", "#.S.......wq........wq.......S.#", "#..............................#", "################################"]},
  {n:"Docks",vm:'boats',rows:["################################", "#......#................#......#", "#.S....#................#....S.#", "#......#..x..........x..#......#", "#......t................t......#", "#..............................#", "##x##......................##x##", "#...........xx....xx...........#", "#..............................#", "#..............................#", "#...........xx....xx...........#", "##x##......................##x##", "#..............................#", "#......u................u......#", "#......#..x..........x..#......#", "#.S....#................#....S.#", "#......#................#......#", "################################"]},
  {n:"Lagoon",vm:'boats',big:1,rows:["########################################", "#......................................#", "#.S..................................S.#", "#.......za....................za.......#", "#.......wq.....za......za.....wq.......#", "#..............##......##..............#", "#...za.........wq......wq.........za...#", "#...wq............................wq...#", "#..........S...z#a....z#a...S..........#", "#..............###....###..............#", "#...........x..w#q....w#q..x...........#", "#...........x..z#a....z#a..x...........#", "#..............###....###..............#", "#..........S...w#q....w#q...S..........#", "#...za............................za...#", "#...wq.........za......za.........wq...#", "#..............##......##..............#", "#.......za.....wq......wq.....za.......#", "#.......wq....................wq.......#", "#.S..................................S.#", "#......................................#", "########################################"]}
-
+,
+// huge arenas (56x32): the camera follows the action
+ {n:"Frontier",huge:1,rows:["########################################################", "#......................................................#", "#.S.........#..............................#.........S.#", "#...........#.......xx............xx.......#...........#", "#...####....#.......xx............xx.......#....####...#", "#......#........................................#......#", "#......#.........za..................za.........#......#", "#................wq.....##....##.....wq................#", "####.....x..............##....##..............x.....####", "#........x...S.........#........#.........S...x........#", "#........x...........#............#...........x........#", "#...za...............#............#...............za...#", "#...wq.......####....#....c..c....#....####.......wq...#", "#......................................................#", "#.........xx................................xx.........#", "#.........xx.......z#a............z#a.......xx.........#", "#.........xx.......w#q............w#q.......xx.........#", "#.........xx................................xx.........#", "#......................................................#", "#...za.......####....#....c..c....#....####.......za...#", "#...wq...............#............#...............wq...#", "#........x...........#............#...........x........#", "#........x...S.........#........#.........S...x........#", "####.....x..............##....##..............x.....####", "#................za.....##....##.....za................#", "#......#.........wq..................wq.........#......#", "#......#........................................#......#", "#...####....#.......xx............xx.......#....####...#", "#...........#.......xx............xx.......#...........#", "#.S.........#..............................#.........S.#", "#......................................................#", "########################################################"]},
+ {n:"Citadel",huge:1,rows:["########################################################", "#.........#..................................#.........#", "#.S.......#..................................#.......S.#", "#.........#.....xxx..................xxx.....#.........#", "#.....x...e..................................e...x.....#", "#####.....#.........z####xx##xx####a.........#.....#####", "#...................#..............#...................#", "#...........S.......#..............#.......S...........#", "#..........za.......#..c........c..#.......za..........#", "#....xx....wq.......#..c........c..#.......wq....xx....#", "#....xx.............x..............x.............xx....#", "#...................x..............x...................#", "####..x...#####.....#..............#.....#####...x..####", "#.....x.............#....######....#.............x.....#", "#...................#..............#...................#", "#..........x........#..............#........x..........#", "#..........x........#..............#........x..........#", "#...................#..............#...................#", "#.....x.............#....######....#.............x.....#", "####..x...#####.....#..............#.....#####...x..####", "#...................x..............x...................#", "#....xx.............x..............x.............xx....#", "#....xx....za.......#..c........c..#.......za....xx....#", "#..........wq.......#..c........c..#.......wq..........#", "#...........S.......#..............#.......S...........#", "#...................#..............#...................#", "#####.....#.........w####xx##xx####q.........#.....#####", "#.....x...e..................................e...x.....#", "#.........#.....xxx..................xxx.....#.........#", "#.S.......#..................................#.......S.#", "#.........#..................................#.........#", "########################################################"]},
+ {n:"Open Sea",vm:'boats',huge:1,rows:["########################################################", "#..........................##..........................#", "#.S........................##........................S.#", "#.....z#a.....za........................za.....z#a.....#", "#.....w#q.....wq........................wq.....w#q.....#", "#......................................................#", "#...za..............za............za..............za...#", "#...##.....za.......##............##.......za.....##...#", "#...wq.....##.......wq............wq.......##.....wq...#", "#..........##.S............##............S.##..........#", "##.........wq..............................wq.........##", "#z......................x......x......................a#", "#.........za............x......x............za.........#", "#.........wq........za............za........wq.........#", "#.....x.............wq............wq.............x.....#", "###.........z#a..........................z#a.........###", "###.........w#q..........................w#q.........###", "#.....x.............za............za.............x.....#", "#.........za........wq............wq........za.........#", "#.........wq............x......x............wq.........#", "#w......................x......x......................q#", "##.........za..............................za.........##", "#..........##.S............##............S.##..........#", "#...za.....##.......za............za.......##.....za...#", "#...##.....wq.......##............##.......wq.....##...#", "#...wq..............wq............wq..............wq...#", "#......................................................#", "#.....z#a.....za........................za.....z#a.....#", "#.....w#q.....wq........................wq.....w#q.....#", "#.S........................##........................S.#", "#..........................##..........................#", "########################################################"]}
 ];
 const mapMode=m=>m&&m.vm==='boats'?'boats':'tanks';
 // Level chars: # wall, x crate (breaks after 3 shots), p pit block (breaks into a hole), o hole (shells fly over, tanks can't cross), S spawn, . floor
@@ -1440,7 +1451,7 @@ function drawBlind(g,B){const m=BLIND.mask,Q=2;if(m.width!==Math.ceil(W/Q)||m.he
 // several players on one device: at the start of a round the screen splits, one section zoomed on each tank, then they zoom out and merge
 function splitViews(){if(NET.mode==='guest'||state!=='countdown'||!cam.on||!map)return null;const L=tanks.filter(t=>t.human&&t.ctrl!=='Online'&&t.alive);if(L.length<2||L.length>4)return null;
   const el=CD_LEN-stTimer,HOLD=.6,MERGE=.85;if(el>HOLD+MERGE)return null;const q=el<HOLD?0:(el-HOLD)/MERGE,p=q*q*(3-2*q);
-  const v=view,AX=v.x,AY=v.y,AW=W*v.s,AH=H*v.s;let R;
+  const v=view,AX=v.x,AY=v.y,AW=VW*v.s,AH=VH*v.s;let R;
   if(L.length===2){L.sort((a,b)=>a.x-b.x);R=[[AX,AY,AW/2,AH],[AX+AW/2,AY,AW/2,AH]]}
   else if(L.length===3){L.sort((a,b)=>a.x-b.x);// the one on their own side gets a tall half, the other two share the other half
     if(L[1].x-L[0].x>L[2].x-L[1].x){const pr=L.slice(1).sort((a,b)=>a.y-b.y);L.splice(1,2,...pr);R=[[AX,AY,AW/2,AH],[AX+AW/2,AY,AW/2,AH/2],[AX+AW/2,AY+AH/2,AW/2,AH/2]]}
@@ -1461,18 +1472,28 @@ function drawFindMe(g){if(NET.mode==='guest'||state!=='countdown')return;const L
   g.restore()}
 function introTank(){if(NET.mode==='guest'){if(state!=='net'||!NET.introT||performance.now()-NET.introT>550)return null;const me=tanks.find(t=>t.slot===NET.mySlot);return me&&me.alive?me:null}
   if(state!=='countdown'||stTimer<CD_LEN-.55)return null;const mine=tanks.filter(t=>t.human&&t.ctrl!=='Online');return mine.length===1&&mine[0].alive?mine[0]:null}
+// keeps a camera centre inside the arena (an arena smaller than the window just stays centred)
+function camClamp(x,y,z){const hw=VW/2/z,hh=VH/2/z;return {z,x:hw*2>=W?W/2:clamp(x,hw,W-hw),y:hh*2>=H?H/2:clamp(y,hh,H-hh)}}
+function camLocals(){if(NET.mode==='guest')return tanks.filter(t=>t.slot===NET.mySlot&&t.alive);return tanks.filter(t=>t.alive&&t.human&&t.ctrl!=='Online')}
 function camTarget(){if(RP.on&&RP.cam)return RP.cam;const live=tanks.filter(t=>t.alive);
-  {const it=introTank();if(it){const z=2.4,hw=W/2/z,hh=H/2/z;return {z,x:clamp(it.x,hw,W-hw),y:clamp(it.y,hh,H-hh),intro:1}}}
-  {const bv=cam.on&&blindViewer();if(bv){const z=W>1600?1.32:1.14,hw=W/2/z,hh=H/2/z;return {z,x:clamp(bv.x,hw,W-hw),y:clamp(bv.y,hh,H-hh)}}}
-  if(!cam.on||state==='edit'||state==='menu'||live.length<1||!['play','countdown','slowmo','roundEnd','matchEnd','paused','net'].includes(state))return {z:1,x:W/2,y:H/2};
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const t of live){x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x);y1=Math.max(y1,t.y)}
-  const pad=260,zmax=W>1600?1.32:1.14;const z=clamp(Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2)),1,zmax);
-  const hw=W/2/z,hh=H/2/z;return {z,x:clamp((x0+x1)/2,hw,W-hw),y:clamp((y0+y1)/2,hh,H-hh)}}
-function updateCam(dt){const T=camTarget();if(cam.W!==W||cam.snap){cam.W=W;cam.snap=false;cam.z=T.intro?T.z:1;cam.x=T.intro?T.x:W/2;cam.y=T.intro?T.y:H/2}const k=state==='edit'||state==='menu'?1:Math.min(1,dt*(T.z<cam.z?(cam.z>1.6?4.6:6.5):1.2));cam.z+=(T.z-cam.z)*k;
-  const hw=W/2/cam.z,hh=H/2/cam.z;cam.x=clamp(cam.x+(T.x-cam.x)*k,hw,W-hw);cam.y=clamp(cam.y+(T.y-cam.y)*k,hh,H-hh);
+  {const it=introTank();if(it)return {...camClamp(it.x,it.y,2.4),intro:1}}
+  {const bv=cam.on&&blindViewer();if(bv)return camClamp(bv.x,bv.y,VW>1600?1.32:1.14)}
+  if(!cam.on||state==='edit'||state==='menu'||live.length<1||!['play','countdown','slowmo','roundEnd','matchEnd','paused','net'].includes(state))return {z:isHuge()&&state!=='edit'?ZFULL:1,x:W/2,y:H/2};
+  const pad=260,zmax=VW>1600?1.32:1.14;
+  const box=L=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const t of L){x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x);y1=Math.max(y1,t.y)}return {x0,y0,x1,y1,z:Math.min(VW/(x1-x0+pad*2),VH/(y1-y0+pad*2))}};
+  if(!isHuge()){const b=box(live);return camClamp((b.x0+b.x1)/2,(b.y0+b.y1)/2,clamp(b.z,1,zmax))}
+  /* huge arenas: follow this device's players and the fights near them. The camera never zooms out past a big arena's view,
+     except to keep this device's own players on screen. Tanks further off get arrows at the screen edge */
+  const me=camLocals(),F=me.length?me:live,near=live.filter(t=>F.includes(t)||F.some(f=>Math.hypot(f.x-t.x,f.y-t.y)<CAM_NEAR));
+  const bf=box(F),ba=box(near),zlo=clamp(bf.z,ZFULL,1);
+  if(ba.z>=zlo)return camClamp((ba.x0+ba.x1)/2,(ba.y0+ba.y1)/2,clamp(ba.z,zlo,zmax));
+  return camClamp((bf.x0+bf.x1)/2,(bf.y0+bf.y1)/2,clamp(bf.z,ZFULL,zmax))}
+const CAM_NEAR=820;
+function updateCam(dt){const T=camTarget();if(cam.W!==W||cam.snap){cam.W=W;cam.snap=false;const h=isHuge()&&!T.intro&&state!=='edit'&&state!=='menu';cam.z=T.intro||h?T.z:1;cam.x=T.intro||h?T.x:W/2;cam.y=T.intro||h?T.y:H/2}const k=state==='edit'||state==='menu'?1:Math.min(1,dt*(T.z<cam.z?(cam.z>1.6?4.6:6.5):1.2));cam.z+=(T.z-cam.z)*k;
+  const c=camClamp(cam.x+(T.x-cam.x)*k,cam.y+(T.y-cam.y)*k,cam.z);cam.x=c.x;cam.y=c.y;
   if(lastPtr&&state!=='edit'){const p=scr2w(lastPtr.x,lastPtr.y);mouse.x=p.x;mouse.y=p.y}}
 // screen point -> arena point (with the camera)
-function scr2w(x,y){const S=view.s*cam.z,cx=view.x+W*view.s/2,cy=view.y+H*view.s/2;return {x:(x-cx)/S+cam.x,y:(y-cy)/S+cam.y}}
+function scr2w(x,y){const S=view.s*cam.z,cx=view.x+vW()*view.s/2,cy=view.y+vH()*view.s/2;return {x:(x-cx)/S+cam.x,y:(y-cy)/S+cam.y}}
 function wantTouchLayout(){return isTouchDev&&(!!TS.edit||INGAME.includes(state))&&(NET.mode==='guest'?GUEST_CTL[NET.ctlIdx]==='Touch':tanks.some(t=>t.ctrl==='Touch'))}
 const groundL=document.createElement('canvas'),decalL=document.createElement('canvas'),wallL=document.createElement('canvas'),vigL=document.createElement('canvas'),blkL=document.createElement('canvas');
 const gctx=groundL.getContext('2d'),dctx=decalL.getContext('2d'),wctx=wallL.getContext('2d'),bctx=blkL.getContext('2d');
@@ -1485,19 +1506,19 @@ function resize(){
   const tl=wantTouchLayout();touchLayout=tl;
   // touch: the controls get their own space, beside the arena (phones) or under it (tablets), whichever leaves the arena bigger
   SI=safeIns();const sideW=Math.round(Math.max(clamp(innerWidth*.14,96,180),Math.max(SI.l,SI.r)*.8+84)),band=Math.round(clamp(innerHeight*.2,120,190));
-  const sSide=Math.min((innerWidth-2*sideW)/W,innerHeight/H),sBot=Math.min(innerWidth/W,(innerHeight-band)/H);
+  const sSide=Math.min((innerWidth-2*sideW)/VW,innerHeight/VH),sBot=Math.min(innerWidth/VW,(innerHeight-band)/VH);
   const mode=!tl?'':sBot>sSide*1.08?'bottom':'side';
   document.body.classList.toggle('tl',mode==='side');document.body.classList.toggle('tlb',mode==='bottom');document.body.classList.toggle('hudb',!mode&&!isTouchDev);/* computers: names and scores along the bottom, like on tablets */
   let s,side=0,bh=0;
-  if(mode==='side'){side=sideW;s=sSide}else if(mode==='bottom'){bh=band;s=sBot}else s=Math.min(innerWidth/W,innerHeight/H);
-  view={s,x:(innerWidth-W*s)/2,y:(innerHeight-bh-H*s)/2,dpr,side,band:bh,mode};
+  if(mode==='side'){side=sideW;s=sSide}else if(mode==='bottom'){bh=band;s=sBot}else s=Math.min(innerWidth/VW,innerHeight/VH);
+  view={s,x:(innerWidth-VW*s)/2,y:(innerHeight-bh-VH*s)/2,dpr,side,band:bh,mode};
   if(state==='edit'){const top=($('editor').offsetHeight||0)+6,ah=innerHeight-top-6;const s0=Math.min((innerWidth-12)/W,ah/H);ED.z=clamp(ED.z||1,1,5);s=s0*ED.z;
     if(ED.z<=1.001){ED.cx=W/2;ED.cy=H/2}
     const hw=innerWidth/2/s,hh=ah/2/s;ED.cx=W>hw*2?clamp(ED.cx,hw-CELL,W-hw+CELL):W/2;ED.cy=H>hh*2?clamp(ED.cy,hh-CELL,H-hh+CELL):H/2;
     view={s,x:innerWidth/2-ED.cx*s,y:ED.z<=1.001?top:top+ah/2-ED.cy*s,dpr,side:0,band:0,mode:''}}
   const k=tl?1:clamp(s/.8,.8,2.2),mz=clamp(Math.min(innerWidth/1180,innerHeight/860),1,1.8);
   const rs=document.documentElement.style;rs.setProperty('--k',k.toFixed(3));rs.setProperty('--mz',mz.toFixed(3));rs.setProperty('--vx',view.x.toFixed(1)+'px');rs.setProperty('--vy',view.y.toFixed(1)+'px');rs.setProperty('--side',side+'px');rs.setProperty('--sl',(SI.l*.8).toFixed(0)+'px');rs.setProperty('--sr',(SI.r*.8).toFixed(0)+'px');rs.setProperty('--band',bh+'px');
-  const nrs=clamp(Math.ceil(s*dpr*2)/2,1,2);
+  const nrs=clamp(Math.ceil(s*dpr*2)/2,1,Math.max(1,Math.floor(Math.sqrt((isTouchDev?9.5e6:14e6)/(W*H))*2)/2));/* huge arenas: phones can't hold several giant layers, so they get a lower layer resolution */
   if(nrs!==RS){RS=nrs;buildStatic(true)}
 }
 function sprite(r,stops){const c=document.createElement('canvas');c.width=c.height=r*2;const x=c.getContext('2d');const g=x.createRadialGradient(r,r,0,r,r,r);stops.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,r*2,r*2);return c}
@@ -2448,7 +2469,7 @@ const NOHEAT=null;
 function botThink(t){if(!cfg||!cfg.blind)return botThink0(t,null);
   const B=t.bot,now=SIMT;B.seen=B.seen||new Map();
   // a bot sees no farther than a player's Blind camera shows round their own tank (that view is zoomed in on you)
-  const z=W>1600?1.32:1.14,hw=W/2/z-20,hh=H/2/z-20;
+  const z=VW>1600?1.32:1.14,hw=VW/2/z-20,hh=VH/2/z-20;
   /* what a player would know (tuned against a recording of 5 people in Dark/Blind): what's in view, plus rough clues from shots and explosions they hear */
   const clue=(x,y,r)=>{if(!B.clue||now-B.clue.t>.5||r<B.clue.r)B.clue={x,y,r,t:now}};
   let viewNow=null;
@@ -2960,9 +2981,9 @@ function render(){
   // shake is capped in screen pixels: a bit less on small screens
   const cap=clamp(Math.min(innerWidth,innerHeight)*.016,4,13)*SHAKE_LV,sh=Math.min(shake*shake*16*v.s*cam.z,cap)/(v.s*cam.z);const sx=rnd(-1,1)*sh,sy=rnd(-1,1)*sh;
   const z=1+punch;
-  const SV=splitViews(),VIEWS=SV||[{r:null,z:cam.z,cx:cam.x,cy:cam.y,scx:v.x+W*v.s/2,scy:v.y+H*v.s/2}];
+  const SV=splitViews(),VIEWS=SV||[{r:null,z:cam.z,cx:cam.x,cy:cam.y,scx:v.x+vW()*v.s/2,scy:v.y+vH()*v.s/2}];
   for(const VW of VIEWS){
-  ctx.save();if(VW.r||cam.z>1.001||Math.abs(cam.x-W/2)>.5||Math.abs(cam.y-H/2)>.5){ctx.beginPath();if(VW.r)ctx.rect(VW.r[0],VW.r[1],VW.r[2],VW.r[3]);else ctx.rect(v.x,v.y,W*v.s,H*v.s);ctx.clip()}
+  ctx.save();if(VW.r||cam.z>1.001||Math.abs(cam.x-W/2)>.5||Math.abs(cam.y-H/2)>.5||vW()<W){ctx.beginPath();if(VW.r)ctx.rect(VW.r[0],VW.r[1],VW.r[2],VW.r[3]);else ctx.rect(v.x,v.y,vW()*v.s,vH()*v.s);ctx.clip()}
   {const S=v.s*VW.z,ox=VW.scx-VW.cx*S,oy=VW.scy-VW.cy*S;ctx.setTransform(v.dpr*S,0,0,v.dpr*S,v.dpr*(ox+sx),v.dpr*(oy+sy))}
   ctx.translate(punchX,punchY);ctx.scale(z,z);ctx.translate(-punchX,-punchY);
   syncGround();ctx.drawImage(groundL,0,0,W,H);
@@ -3018,7 +3039,7 @@ function render(){
   if(AIM_GUIDE&&touchLayout&&TS.R){const me=NET.mode==='guest'?tanks.find(t=>t.slot===NET.mySlot):tanks.find(t=>t.ctrl==='Touch');if(me){if(NET.mode==='guest'&&NET.myAim!=null)me.tur=NET.myAim;drawAimGuide(me)}}
   ctx.drawImage(vigL,0,0,W,H);
   ctx.restore();}
-  ctx.setTransform(v.dpr,0,0,v.dpr,0,0);if(SV)drawSplitLines(SV);
+  ctx.setTransform(v.dpr,0,0,v.dpr,0,0);if(SV)drawSplitLines(SV);else drawEdgeArrows();
   if(screenFlash>0&&!FLASH_LOW){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=screenFlash*.5;ctx.fillStyle='#ffd9a0';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
   const locals=tanks.filter(t=>NET.mode==='guest'?t.slot===NET.mySlot:t.human&&t.ctrl!=='Online');
   const allOut=locals.length>0&&locals.every(t=>!t.alive)&&['play','slowmo','net'].includes(state);
@@ -3029,6 +3050,21 @@ function render(){
   if(hurt>0){const g=ctx.createRadialGradient(innerWidth/2,innerHeight/2,Math.min(innerWidth,innerHeight)*.35,innerWidth/2,innerHeight/2,Math.max(innerWidth,innerHeight)*.7);g.addColorStop(0,'rgba(255,30,20,0)');g.addColorStop(1,`rgba(255,30,20,${hurt*.45})`);ctx.fillStyle=g;ctx.fillRect(0,0,innerWidth,innerHeight)}
 }
 
+
+// huge arenas: a small arrow in their color at the screen edge for every tank the camera can't show (none in Dark/Blind, except teammates)
+function drawEdgeArrows(){if(!isHuge()||!cfg||!map||RP.on||!['play','countdown','slowmo','roundEnd','matchEnd','paused','resuming','net'].includes(state))return;
+  const v=view,S=v.s*cam.z,ox=v.x+VW*v.s/2-cam.x*S,oy=v.y+VH*v.s/2-cam.y*S,m=Math.max(18,22*v.s*1.4);
+  const L=v.x+m,T=v.y+m,R=v.x+VW*v.s-m,B=v.y+VH*v.s-m,cx=(L+R)/2,cy=(T+B)/2;const me=camLocals();
+  ctx.save();ctx.lineJoin='round';
+  for(const t of tanks){if(!t.alive)continue;const sx=ox+t.x*S,sy=oy+t.y*S;if(sx>v.x-8&&sx<v.x+VW*v.s+8&&sy>v.y-8&&sy<v.y+VH*v.s+8)continue;
+    if(cfg.blind&&!me.includes(t)&&!(cfg.teams&&me.some(o=>o.team===t.team)))continue;
+    const dx=sx-cx,dy=sy-cy,k=Math.min(Math.abs(dx)>1e-6?((dx>0?R:L)-cx)/dx:1e9,Math.abs(dy)>1e-6?((dy>0?B:T)-cy)/dy:1e9),px=cx+dx*k,py=cy+dy*k,a=Math.atan2(dy,dx);
+    const far=Math.hypot(dx,dy)/S,al=clamp(1.15-far/2600,.5,1),sz=(me.includes(t)?13:10)*clamp(v.s*1.5,.85,1.4);
+    ctx.globalAlpha=al;ctx.translate(px,py);ctx.rotate(a);
+    ctx.beginPath();ctx.moveTo(sz,0);ctx.lineTo(-sz*.75,-sz*.8);ctx.lineTo(-sz*.35,0);ctx.lineTo(-sz*.75,sz*.8);ctx.closePath();
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(5,6,4,.75)';ctx.stroke();ctx.fillStyle=t.col.c;ctx.fill();
+    ctx.setTransform(v.dpr,0,0,v.dpr,0,0)}
+  ctx.restore()}
 // ================= level editor =================
 const ED={spc:0,rot:0,rows:null,name:'',mirror:3,tool:'#',under:false,exp:0,hist:[],testing:false,down:false,paint:null,last:-1,hover:-1,delArm:0};
 const ED_TOOLS=[['#','Wall','#b7ab8c'],['t','Half','#b7ab8c'],['q','Slant','#b7ab8c'],['x','Crate','#a8733a'],['c','Cork','#c0915a'],['o','Hole','#060705'],['S','Spawn','#ffb020'],['.','Erase','#2d3326']];
@@ -3037,7 +3073,7 @@ const SWT_CLIP={t:['inset(0 0 50% 0)','inset(0 0 0 50%)','inset(50% 0 0 0)','ins
 function edBrush(){if(ED.tool==='S')return 'SRU'[ED.spc|0];if(ED.tool==='t')return HALF_CH[ED.rot&3];if(ED.tool==='q')return SLANT_CH[ED.rot&3];if(ED.tool!=='x'&&ED.tool!=='c')return ED.tool;return CH_OF[(ED.tool==='c'?B_CORK:0)|(ED.under?B_HOLE:0)|(ED.exp?B_EXP:0)|(ED.exp===2?B_ONE:0)]}
 const MIRRORS=['Off','Left-right','Top-bottom','Both'];
 function blankRows(){const r=[];const big=GW>32;for(let y=0;y<GH;y++){let row='';for(let x=0;x<GW;x++)row+=(x===0||y===0||x===GW-1||y===GH-1)?'#':'.';r.push(row)}
-  for(const [x,y] of [[2,2],[GW-3,2],[2,GH-3],[GW-3,GH-3],...(big?[[13,6],[GW-14,6],[13,GH-7],[GW-14,GH-7]]:[])])r[y]=r[y].slice(0,x)+'S'+r[y].slice(x+1);return r}
+  for(const [x,y] of [[2,2],[GW-3,2],[2,GH-3],[GW-3,GH-3],...(big?(()=>{const a=Math.round(GW/3),b=Math.floor((GH-1)/3.5);return [[a,b],[GW-1-a,b],[a,GH-1-b],[GW-1-a,GH-1-b]]})():[])])r[y]=r[y].slice(0,x)+'S'+r[y].slice(x+1);return r}
 function edMsg(t,cls){const m=$('edMsg');m.textContent=t;m.className=cls||''}
 function edSetCell(x,y,ch){if(x<=0||y<=0||x>=GW-1||y>=GH-1)return false;const r=ED.rows[y];if(r[x]===ch)return false;ED.rows[y]=r.slice(0,x)+ch+r.slice(x+1);return true}
 function edMirrors(x,y){const pts=[[x,y]],m=ED.mirror;if(m===1||m===3)pts.push([GW-1-x,y]);if(m===2||m===3)pts.push([x,GH-1-y]);if(m===3)pts.push([GW-1-x,GH-1-y]);return pts}
@@ -3090,7 +3126,7 @@ function edCheck(){const p=edProblem();if(p){edMsg(p,'bad');return}const t=edTip
 function edFill(){const sel=$('edLoad');const ul=userLevels();
   sel.innerHTML='<option value="">Load a level…</option><option value="new">New empty level</option>'+MAPS.map((m,i)=>`<option value="b${i}">${esc(m.n)} (built-in)</option>`).join('')+ul.map((l,i)=>`<option value="u${i}">★ ${esc(l.n)}</option>`).join('');
   edToolbar();
-  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big':'Size: Normal';$('edVm').textContent='For: '+(ED.vm==='boats'?'Boats':'Tanks');$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
+  $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent='Size: '+(GW>40?'Huge':GW>32?'Big':'Normal');$('edVm').textContent='For: '+(ED.vm==='boats'?'Boats':'Tanks');$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
 function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];ED.redo=[];edFill();edRebuild()}
 function openEditor(keep){
   if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){setDims(d.rows[0].length,d.rows.length);ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:'';ED.vm=d.vm==='boats'?'boats':'tanks'}else{setDims(32,18);ED.rows=blankRows();ED.name='';ED.vm=VMODE}}
@@ -3139,9 +3175,9 @@ $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
 $('edUndo').addEventListener('click',edUndo);$('edRedo').addEventListener('click',edRedo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
 $('edVm').addEventListener('click',()=>{ED.vm=ED.vm==='boats'?'tanks':'boats';edFill();edRebuild();edMsg(ED.vm==='boats'?'This level is for boats: it shows up when Boats is picked.':'This level is for tanks.','good')});
 $('edSize').addEventListener('click',()=>{// switch between a normal and a big arena: keeps what fits, centered
-  const old=ED.rows,ow=GW,oh=GH,big=GW<=32;ED.hist=[];ED.redo=[];setDims(big?40:32,big?22:18);const dx=(GW-ow)>>1,dy=(GH-oh)>>1;
+  const old=ED.rows,ow=GW,oh=GH,Z=SIZES[(SIZES.findIndex(z=>z.w===GW)+1)%SIZES.length];ED.hist=[];ED.redo=[];setDims(Z.w,Z.h);const dx=(GW-ow)>>1,dy=(GH-oh)>>1;
   const r=blankRows().map(row=>[...row]);for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const ox=x-dx,oy=y-dy;if(ox>0&&oy>0&&ox<ow-1&&oy<oh-1&&r[y][x]!=='S'){const ch=old[oy][ox];if(!(ch in SP_CH))r[y][x]=ch}}
-  ED.rows=r.map(a=>a.join(''));resize();edFill();edRebuild();edMsg(big?'Big arena: room for 8 tanks, so it needs 8 spawns.':'Normal arena: 4 spawns, up to 4 tanks.','good')});
+  ED.rows=r.map(a=>a.join(''));resize();edFill();edRebuild();edMsg(Z.huge?'Huge arena: room for 8 tanks, and the camera follows the action.':Z.w>32?'Big arena: room for 8 tanks, so it needs 8 spawns.':'Normal arena: 4 spawns, up to 4 tanks.','good')});
 $('edClear').addEventListener('click',()=>{edPush();ED.rows=blankRows();edRebuild()});
 $('edName').addEventListener('input',e=>{ED.name=e.target.value.replace(/[^\w .'!?-]/g,'').slice(0,20);store.set('edDraft',{n:ED.name,rows:ED.rows})});
 $('edLoad').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(!v)return;
@@ -3171,7 +3207,7 @@ function packLevel(name,rows,vm){const inner=rows.slice(1,rows.length-1).map(r=>
   let out='';for(let i=0;i<inner.length;){let j=i;while(j<inner.length&&inner[j]===inner[i])j++;const n=j-i;out+=inner[i]+(n>1?n:'');i=j}
   return 'L='+encodeURIComponent(name.slice(0,20))+'~'+out+(vm==='boats'?'~b':'')}
 function unpackLevel(h){const m=/^L=([^~]*)~([A-Za-z\-0-9]+)(~b)?$/.exec(h);if(!m)return null;let inner='';const re=/([A-Za-z\-])(\d*)/g;let t;
-  while((t=re.exec(m[2]))){inner+=t[1].repeat(t[2]?Math.min(+t[2],760):1);if(inner.length>760)return null}
+  while((t=re.exec(m[2]))){inner+=t[1].repeat(t[2]?Math.min(+t[2],LV_MAXIN):1);if(inner.length>LV_MAXIN)return null}
   const z=SIZES.find(z=>inner.length===(z.w-2)*(z.h-2));if(!z)return null;const gw=z.w,gh=z.h;inner=inner.replace(/W/g,'#').replace(/-/g,'.');
   const rows=[];for(let y=0;y<gh;y++){if(y===0||y===gh-1){rows.push('#'.repeat(gw));continue}rows.push('#'+inner.slice((y-1)*(gw-2),y*(gw-2))+'#')}
   let n='Shared level';try{n=decodeURIComponent(m[1]).slice(0,20)||n}catch(e){}
@@ -3349,7 +3385,7 @@ function startRound(){hideChamp();rpRoundStart();
   const AM=allMaps(),nOn=cfg.slots.filter(s=>s.c!=='Off').length;
   // random arena: big arenas only when more than 4 tanks play
   const mine=AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===(cfg.vm||'tanks')),fits=mine.filter(i=>spawnsOf(AM[i])>=nOn&&!(cfg.qp&&AM[i].user)),inPool=fits.filter(i=>!lvOut(AM[i])&&(cfg.teams||!isTeamLv(levelRows(AM[i]))));
-  let pool=inPool.filter(i=>nOn>4||cfg.bigAny||!isBigLv(AM[i]));if(!pool.length)pool=inPool.length?inPool:fits.length?fits:mine;
+  let pool=inPool.filter(i=>cfg.bigAny||(isHugeLv(AM[i])?nOn>5:nOn>4||!isBigLv(AM[i])));if(!pool.length)pool=inPool.length?inPool:fits.length?fits:mine;
   const plMi=cfg.pl?plNext(nOn):-1;
   const mi=plMi>=0?plMi:cfg.map<0||cfg.map>=AM.length||mapMode(AM[cfg.map])!==(cfg.vm||'tanks')?(pool.length?pick(pool):0):cfg.map;
   buildMap(mi);
@@ -3474,7 +3510,7 @@ if(!store.get('lv5',0)){const up=v=>v==='Bot: Hard'?'Bot: Insane':v==='Bot: Norm
   slotCfg=slotCfg.map(x=>typeof x==='string'?up(x):x&&typeof x==='object'?{...x,c:up(x.c),lb:up(x.lb)}:x);store.set('lv5',1);store.set('slots3',slotCfg)}
 slotCfg=slotCfg.map(normSlot);slotCfg.forEach((s,i)=>{if(s.team==null)s.team=i%2});
 if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>isKeysOnly(s.c));if(i>=0)slotCfg[i].c='Touch'}
-pzIdx=store.get('pz',0)===1?1:0;let ramIdx=clamp(store.get('ram',1)|0,0,2),waveIdx=clamp(store.get('wave',1)|0,0,2),gunIdx=clamp(store.get('gun',1)|0,0,2),rldIdx=clamp(store.get('rld',RLD_DEF[store.get('vmode','tanks')]??0)|0,0,2),modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=(m=>{if(!store.get('mapv2',0)){store.set('mapv2',1);if(m>=8){m+=4;store.set('map',m)}}return m})(store.get('map',-1)),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=clamp(store.get('vis',0)|0,0,2),bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
+pzIdx=store.get('pz',0)===1?1:0;let ramIdx=clamp(store.get('ram',1)|0,0,2),waveIdx=clamp(store.get('wave',1)|0,0,2),gunIdx=clamp(store.get('gun',1)|0,0,2),rldIdx=clamp(store.get('rld',RLD_DEF[store.get('vmode','tanks')]??0)|0,0,2),modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=(m=>{if(!store.get('mapv2',0)){store.set('mapv2',1);if(m>=8){m+=4;store.set('map',m)}}/* v0.89: 3 huge built-in arenas were added before the user levels */if(!store.get('mapv3',0)){store.set('mapv3',1);if(m>=12){m+=3;store.set('map',m)}for(const k of ['map_tanks','map_boats']){const v=store.get(k,-1);if(v>=12)store.set(k,v+3)}}return m})(store.get('map',-1)),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=clamp(store.get('vis',0)|0,0,2),bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
 let mysIdx=store.get('mys',0)===1?1:0;const ONOFF2=['Off','On'];
 // ---- player profiles: kept on this device only (no accounts) ----
 const PF_STATS=['started','matches','wins','rounds','rwins','kills','deaths','hits','taken','shots','best','bob'];
@@ -4312,6 +4348,7 @@ $('sChamp').addEventListener('click',()=>champPreview());
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.89','Dec 26','Huge arenas',['New Huge arena size: 56x32 tiles, twice the area of Big, for up to 8 players','3 built-in huge arenas: Frontier and Citadel for tanks, Open Sea for boats','On huge arenas the camera follows you and the fights near you. It never zooms out further than a Big arena\'s view, except to keep everyone playing on this device on screen','Arrows in their color at the screen edge show where tanks out of view are (none in Dark or Blind, except teammates)','Editor: the Size button goes Normal, Big, Huge. Share links, party sharing and the gallery all take huge levels, and the gallery can filter by Huge size','Random arena picks huge arenas when 6 or more tanks play, or always with Random arena set to All sizes']],
 ['0.88','Dec 26','Bug pass',['Deep check of v0.75 to v0.87: 160 AI matches (tanks, boats, random), random clicking on every screen, online drops, lag and rejoins to the champion screen. Only the bugs below turned up','Champion preview (Settings): keys no longer reach the game behind it, so pressing P can\'t unpause a match and pop Settings up over live play','Controller B backs out of the champion preview and A shows the next one','Narrow player cards: the Player/AI button drops its little icon so the color name isn\'t cut to "Or…"']],
 ['0.87','Dec 26','Text fits everywhere',['Checked every screen on 8 phone, tablet and computer sizes for text that spills out or overlaps, and fixed what turned up','Round results and match over: the big round banner, kill feed and side score list no longer show through or over the results','Hide results now sits in the results\' own button row instead of covering the boxes (Show results still floats in the corner)','Long names get cut with … in the score list instead of spilling out','Best-stat pills like "15 m" stay on one line','Long words wrap inside their box instead of running out of it','The music/SFX/full screen buttons are more solid, so text scrolling under them doesn\'t show through','Tablets held upright with many players: the score list sits top-left in two columns instead of running off the bottom','Lobby: the ⇄ next to a long color name no longer gets squeezed']],
 ['0.86','Dec 26','Small fixes',['Phones: the corner brackets on the color lock and ricochet champion screens sit further out, around the whole title','Settings: Champion screens > Preview all 8 plays every champion animation (tap for the next one)','Replays: the label at the top fades away after a couple of seconds','Round results: the countdown ring on Continue is easy to see now (it empties as time runs out)','Champion screens: their sounds are louder and the music steps back for a few seconds so you can hear them']],
@@ -4577,7 +4614,7 @@ function friendList(){const P=NET.presentNow||new Set();if(!P.size)return '';
 // ---- levels shared in a party: anyone sends one of their saved levels; everyone can save it, the host can also play it ----
 // a level packed for sharing/uploading: rows joined by '/', run-length coded. Boat levels end with an extra '//' (older copies just skip them)
 function lvPack(rows,vm){const s=rows.join('/')+(vm==='boats'?'//':'');let o='';for(let i=0;i<s.length;){let j=i;while(j<s.length&&s[j]===s[i])j++;o+=s[i]+(j-i>1?j-i:'');i=j}return o}
-function lvUnpack(p){if(typeof p!=='string'||p.length>2000)return null;let s='';const re=/([^0-9])(\d*)/g;let t;while((t=re.exec(p))){s+=t[1].repeat(t[2]?Math.min(+t[2],1000):1);if(s.length>1200)return null}let vm;if(s.endsWith('//')){vm='boats';s=s.slice(0,-2)}const rows=s.split('/');if(!okRows(rows))return null;if(vm)rows.vm=vm;return rows}
+function lvUnpack(p){if(typeof p!=='string'||p.length>4000)return null;let s='';const re=/([^0-9])(\d*)/g;let t;while((t=re.exec(p))){s+=t[1].repeat(t[2]?Math.min(+t[2],2000):1);if(s.length>2000)return null}let vm;if(s.endsWith('//')){vm='boats';s=s.slice(0,-2)}const rows=s.split('/');if(!okRows(rows))return null;if(vm)rows.vm=vm;return rows}
 NET.lvs=[];NET.lvOut=null;NET.lvSaved=new Set();
 function shareLevel(i){const l=userLevels()[i];if(!l)return;const e={id:Math.random().toString(36).slice(2,9),from:myChatName()||'Host',n:cleanLvName(l.n),p:lvPack(l.rows,l.vm)};
   if(NET.mode==='host'){addShared(e);notice(`${e.from} shared the level "${e.n}"`)}else NET.lvOut=e;SFX.blip(1.3);renderShare()}
@@ -4691,7 +4728,7 @@ function lmUnique(n){const ls=userLevels();let k=2,b=n.slice(0,17),o=n.slice(0,2
 function lmRender(){const q=$('lmQ').value.trim().toLowerCase(),f=$('lmF').value,off=store.get('lvOff',[])||[];
   const L=lmList().filter(o=>(!q||o.m.n.toLowerCase().includes(q))&&(!f||(f==='b')!==o.user));
   $('lmGrid').innerHTML=L.map(o=>{const n=spN(o.rows.join('')),inS=!off.includes(lvKey(o.m)),sel=mapIdx===o.i;
-    return `<div class="gcard${sel?' sel':''}" data-i="${o.i}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(o.m.n)}">${esc(o.m.n)}</b></div><small>${mapMode(o.m)==='boats'?'⛵ Boats · ':''}${o.user?'':'Built-in · '}${o.rows.length>18?'Big':'Normal'} · ${n} spawns${isTeamLv(o.rows)?' · Teams':''}</small>
+    return `<div class="gcard${sel?' sel':''}" data-i="${o.i}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(o.m.n)}">${esc(o.m.n)}</b></div><small>${mapMode(o.m)==='boats'?'⛵ Boats · ':''}${o.user?'':'Built-in · '}${o.rows.length>22?'Huge':o.rows.length>18?'Big':'Normal'} · ${n} spawns${isTeamLv(o.rows)?' · Teams':''}</small>
     <div class="gb"><button data-l="play">${sel?'✓ Selected':'▶ Play'}</button><button data-l="shuf" class="${inS?'done':''}" title="Can come up when the arena is Random">${inS?'In Random ✓':'Not in Random'}</button><button data-l="pl" title="Add to a playlist">＋ Playlist</button><button data-l="edit">Edit</button><button data-l="dup">Duplicate</button><button data-l="link">Copy link</button>${o.user?`<button data-l="up">Upload</button><button data-l="del" class="del">Delete</button>`:''}</div></div>`}).join('');
   $('lmGrid').querySelectorAll('.gcard').forEach(el=>{const o=L.find(x=>x.i===+el.dataset.i);if(o)drawMini(el.querySelector('canvas'),o.rows)});
   if(!$('lmMsg').dataset.keep)$('lmMsg').textContent=`${L.length} level${L.length===1?'':'s'}.`;$('lmMsg').dataset.keep=''}
@@ -4797,7 +4834,7 @@ function plNext(nOn){const P=cfg.pl;if(!P)return -1;const AM=allMaps(),vm=cfg.vm
     P.last=P.bag.shift();return P.last}
   const i=L[(P.i|0)%L.length];P.i=(P.i|0)+1;return i}
 /* what the Arena rule shows */
-function arenaLabel(){const id=arenaPl();if(vmRandom())return 'Random (per vehicle)';if(id){const p=plGet(id);return '🔁 '+p.n}return mapIdx<0?'🎲 Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'')}
+function arenaLabel(){const id=arenaPl();if(vmRandom())return 'Random (per vehicle)';if(id){const p=plGet(id);return '🔁 '+p.n}return mapIdx<0?'🎲 Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' ('+sizeName(allMaps()[mapIdx]).toLowerCase()+')':'')}
 function arenaMini(){const cv=$('o-mapMini');if(!cv)return;const id=arenaPl(),AM=allMaps();let i=mapIdx;if(id){const L=plMaps(plGet(id),VMODE);i=L.length?L[0]:-1}
   const key=(id||'')+'|'+i+'|'+VMODE+'|'+(i>=0?levelRows(AM[i]).join('').length:0);if(cv.dataset.k===key)return;cv.dataset.k=key;
   if(i>=0&&AM[i]){drawMini(cv,levelRows(AM[i]));cv.classList.remove('rnd')}else{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);cv.classList.add('rnd')}
@@ -4817,7 +4854,7 @@ function apRender(){const AM=allMaps(),id=arenaPl(),nOn=slotCfg.filter(s=>s.c!==
   for(const p of plList()){const L=plMaps(p,VMODE);h+=card(`data-ap="p" data-id="${p.id}"`,id===p.id,'🔁 '+p.n,`${L.length} ${VMODES[VMODE].n.toLowerCase().slice(0,-1)} map${L.length===1?'':'s'}${p.k.length>L.length?` (+${p.k.length-L.length} other)`:''} · ${p.sh?'shuffled':'in order'}`)}
   h+=`<div class="gcard apc apnew" data-ap="new"><div class="plus">＋</div><b>New playlist</b><small>Pick maps in Manage maps</small></div></div>`;
   h+=`<h3 class="aph">One map every round</h3><div class="galgrid apgrid">`;
-  AM.forEach((m,i)=>{if(mapMode(m)!==VMODE)return;const n=spawnsOf(m);h+=card(`data-ap="m" data-i="${i}"`,!id&&mapIdx===i,m.n,`${m.user?'Yours':'Built-in'} · ${isBigLv(m)?'Big':'Normal'} · ${n} spawns${n<nOn?' <i class="warn">(too few)</i>':''}`)});
+  AM.forEach((m,i)=>{if(mapMode(m)!==VMODE)return;const n=spawnsOf(m);h+=card(`data-ap="m" data-i="${i}"`,!id&&mapIdx===i,m.n,`${m.user?'Yours':'Built-in'} · ${sizeName(m)} · ${n} spawns${n<nOn?' <i class="warn">(too few)</i>':''}`)});
   h+='</div>';$('apBody').innerHTML=h;
   $('apBody').querySelectorAll('.apc').forEach(el=>{const cv=el.querySelector('canvas');if(!cv)return;const k=el.dataset.ap;let i=-1;
     if(k==='m')i=+el.dataset.i;else if(k==='p'){const L=plMaps(plGet(el.dataset.id),VMODE);i=L.length?L[0]:-1}else if(k==='r'){const L=AM.map((m,j)=>j).filter(j=>mapMode(AM[j])===VMODE&&!lvOut(AM[j]));i=L.length?L[(Date.now()/4000|0)%L.length]:-1}
@@ -5596,7 +5633,7 @@ function rpApply(f){const c=RP.clip;for(const r of f.tk){const t=RP.ghost.find(x
 /* camera: one still frame per clip that fits the shooter, the target and the whole path of the shot */
 function rpFrame(c){const k=c.k;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
   const from=c.k.t-1.6;for(const f of c.fr){if(f.t<from)continue;for(const r of f.tk)if(r[0]===k.v||r[0]===k.k)add(r[1],r[2]);for(const s of f.sh)if(k.k<0||s[5]===k.k)add(s[1],s[2])}
-  if(x0>x1){return {z:1,x:W/2,y:H/2}}const pad=170,z=clamp(Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2)),1,1.6),hw=W/2/z,hh=H/2/z;return {z,x:clamp((x0+x1)/2,hw,W-hw),y:clamp((y0+y1)/2,hh,H-hh)}}
+  if(x0>x1){return {z:ZFULL,x:W/2,y:H/2}}const pad=170;return camClamp((x0+x1)/2,(y0+y1)/2,clamp(Math.min(VW/(x1-x0+pad*2),VH/(y1-y0+pad*2)),isHuge()?ZFULL:1,1.6))}
 function rpBoom(t){if(RP.fx&&SFX.boom)rpQuiet(()=>SFX.boom(t.x));parts.push({k:'flash',x:t.x,y:t.y,life:.22,age:0,r:160},{k:'light',x:t.x,y:t.y,life:.8,age:0,r:280},{k:'ring',x:t.x,y:t.y,life:.5,age:0,r:20,R:160});
   for(let i=0;i<20;i++){const a=rnd(0,6.28),s=rnd(30,170);parts.push({k:'fire',x:t.x+rnd(-10,10),y:t.y+rnd(-10,10),vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.35,.9),age:0,r:rnd(14,30)})}
   for(let i=0;i<14;i++){const a=rnd(0,6.28),s=rnd(20,90);parts.push({k:'smoke',x:t.x,y:t.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(1,2),age:0,r:rnd(14,24),g:rnd(20,40),dark:true})}
@@ -5787,7 +5824,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','click','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(document.hidden)return;if(!AU.ac&&ev!=='pointerdown'){initAudio();return}if(AU.ac&&AU.ac.state!=='running')AU.ac.resume().catch(()=>{})},{passive:true,capture:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={RP,BUB,hook:()=>({GAL,galRender,MAPS,levelRows}),SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={RP,BUB,get cam(){return cam},get view(){return {W,H,VW,VH,ZFULL,...view}},hook:()=>({GAL,galRender,MAPS,levelRows}),SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>

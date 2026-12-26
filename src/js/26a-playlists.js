@@ -17,7 +17,7 @@ function plNext(nOn){const P=cfg.pl;if(!P)return -1;const AM=allMaps(),vm=cfg.vm
     P.last=P.bag.shift();return P.last}
   const i=L[(P.i|0)%L.length];P.i=(P.i|0)+1;return i}
 /* what the Arena rule shows */
-function arenaLabel(){const id=arenaPl();if(vmRandom())return 'Random (per vehicle)';if(id){const p=plGet(id);return '🔁 '+p.n}return mapIdx<0?'🎲 Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'')}
+function arenaLabel(){const id=arenaPl();if(vmRandom())return 'Random (per vehicle)';if(id){const p=plGet(id);return '🔁 '+p.n}return mapIdx<0?'🎲 Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' ('+sizeName(allMaps()[mapIdx]).toLowerCase()+')':'')}
 function arenaMini(){const cv=$('o-mapMini');if(!cv)return;const id=arenaPl(),AM=allMaps();let i=mapIdx;if(id){const L=plMaps(plGet(id),VMODE);i=L.length?L[0]:-1}
   const key=(id||'')+'|'+i+'|'+VMODE+'|'+(i>=0?levelRows(AM[i]).join('').length:0);if(cv.dataset.k===key)return;cv.dataset.k=key;
   if(i>=0&&AM[i]){drawMini(cv,levelRows(AM[i]));cv.classList.remove('rnd')}else{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);cv.classList.add('rnd')}
@@ -37,7 +37,7 @@ function apRender(){const AM=allMaps(),id=arenaPl(),nOn=slotCfg.filter(s=>s.c!==
   for(const p of plList()){const L=plMaps(p,VMODE);h+=card(`data-ap="p" data-id="${p.id}"`,id===p.id,'🔁 '+p.n,`${L.length} ${VMODES[VMODE].n.toLowerCase().slice(0,-1)} map${L.length===1?'':'s'}${p.k.length>L.length?` (+${p.k.length-L.length} other)`:''} · ${p.sh?'shuffled':'in order'}`)}
   h+=`<div class="gcard apc apnew" data-ap="new"><div class="plus">＋</div><b>New playlist</b><small>Pick maps in Manage maps</small></div></div>`;
   h+=`<h3 class="aph">One map every round</h3><div class="galgrid apgrid">`;
-  AM.forEach((m,i)=>{if(mapMode(m)!==VMODE)return;const n=spawnsOf(m);h+=card(`data-ap="m" data-i="${i}"`,!id&&mapIdx===i,m.n,`${m.user?'Yours':'Built-in'} · ${isBigLv(m)?'Big':'Normal'} · ${n} spawns${n<nOn?' <i class="warn">(too few)</i>':''}`)});
+  AM.forEach((m,i)=>{if(mapMode(m)!==VMODE)return;const n=spawnsOf(m);h+=card(`data-ap="m" data-i="${i}"`,!id&&mapIdx===i,m.n,`${m.user?'Yours':'Built-in'} · ${sizeName(m)} · ${n} spawns${n<nOn?' <i class="warn">(too few)</i>':''}`)});
   h+='</div>';$('apBody').innerHTML=h;
   $('apBody').querySelectorAll('.apc').forEach(el=>{const cv=el.querySelector('canvas');if(!cv)return;const k=el.dataset.ap;let i=-1;
     if(k==='m')i=+el.dataset.i;else if(k==='p'){const L=plMaps(plGet(el.dataset.id),VMODE);i=L.length?L[0]:-1}else if(k==='r'){const L=AM.map((m,j)=>j).filter(j=>mapMode(AM[j])===VMODE&&!lvOut(AM[j]));i=L.length?L[(Date.now()/4000|0)%L.length]:-1}

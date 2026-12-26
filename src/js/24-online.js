@@ -20,7 +20,7 @@ function friendList(){const P=NET.presentNow||new Set();if(!P.size)return '';
 // ---- levels shared in a party: anyone sends one of their saved levels; everyone can save it, the host can also play it ----
 // a level packed for sharing/uploading: rows joined by '/', run-length coded. Boat levels end with an extra '//' (older copies just skip them)
 function lvPack(rows,vm){const s=rows.join('/')+(vm==='boats'?'//':'');let o='';for(let i=0;i<s.length;){let j=i;while(j<s.length&&s[j]===s[i])j++;o+=s[i]+(j-i>1?j-i:'');i=j}return o}
-function lvUnpack(p){if(typeof p!=='string'||p.length>2000)return null;let s='';const re=/([^0-9])(\d*)/g;let t;while((t=re.exec(p))){s+=t[1].repeat(t[2]?Math.min(+t[2],1000):1);if(s.length>1200)return null}let vm;if(s.endsWith('//')){vm='boats';s=s.slice(0,-2)}const rows=s.split('/');if(!okRows(rows))return null;if(vm)rows.vm=vm;return rows}
+function lvUnpack(p){if(typeof p!=='string'||p.length>4000)return null;let s='';const re=/([^0-9])(\d*)/g;let t;while((t=re.exec(p))){s+=t[1].repeat(t[2]?Math.min(+t[2],2000):1);if(s.length>2000)return null}let vm;if(s.endsWith('//')){vm='boats';s=s.slice(0,-2)}const rows=s.split('/');if(!okRows(rows))return null;if(vm)rows.vm=vm;return rows}
 NET.lvs=[];NET.lvOut=null;NET.lvSaved=new Set();
 function shareLevel(i){const l=userLevels()[i];if(!l)return;const e={id:Math.random().toString(36).slice(2,9),from:myChatName()||'Host',n:cleanLvName(l.n),p:lvPack(l.rows,l.vm)};
   if(NET.mode==='host'){addShared(e);notice(`${e.from} shared the level "${e.n}"`)}else NET.lvOut=e;SFX.blip(1.3);renderShare()}

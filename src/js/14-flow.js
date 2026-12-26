@@ -144,7 +144,7 @@ function startRound(){hideChamp();rpRoundStart();
   const AM=allMaps(),nOn=cfg.slots.filter(s=>s.c!=='Off').length;
   // random arena: big arenas only when more than 4 tanks play
   const mine=AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===(cfg.vm||'tanks')),fits=mine.filter(i=>spawnsOf(AM[i])>=nOn&&!(cfg.qp&&AM[i].user)),inPool=fits.filter(i=>!lvOut(AM[i])&&(cfg.teams||!isTeamLv(levelRows(AM[i]))));
-  let pool=inPool.filter(i=>nOn>4||cfg.bigAny||!isBigLv(AM[i]));if(!pool.length)pool=inPool.length?inPool:fits.length?fits:mine;
+  let pool=inPool.filter(i=>cfg.bigAny||(isHugeLv(AM[i])?nOn>5:nOn>4||!isBigLv(AM[i])));if(!pool.length)pool=inPool.length?inPool:fits.length?fits:mine;
   const plMi=cfg.pl?plNext(nOn):-1;
   const mi=plMi>=0?plMi:cfg.map<0||cfg.map>=AM.length||mapMode(AM[cfg.map])!==(cfg.vm||'tanks')?(pool.length?pick(pool):0):cfg.map;
   buildMap(mi);
