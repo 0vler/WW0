@@ -45,6 +45,11 @@ function handlePads(){
   if(ev.length||mv>=0){const gp=pads()[ev.length?ev[0].pad:mv];setInMode('pad',gp)}
   showPadCursor(scr);
   if(scr&&ev.length){const rest=[];for(const e of ev){initAudio();
+      /* LB / RB switch tabs wherever there's a rules tab row */
+      if(e.btn===4||e.btn===5){const bar=[...scr.querySelectorAll('.rtabs')].find(b=>b.offsetParent);const bs=bar?[...bar.querySelectorAll('button[data-rt]')].filter(b=>b.offsetParent):[];
+        if(bs.length>1){const i=Math.max(0,bs.findIndex(b=>b.classList.contains('on')));bs[(i+(e.btn===5?1:-1)+bs.length)%bs.length].click();continue}if(e.btn===4)continue}
+      /* d-pad left / right changes the rule under the pointer */
+      if((e.btn===14||e.btn===15)&&PC.opt){const bs=[...PC.opt.querySelectorAll('button')].filter(b=>!b.disabled);if(bs.length){(e.btn===14?bs[0]:bs[bs.length-1]).click()}continue}
       if(e.btn===5||e.btn===7){PC.pp=e.pad;padClick();continue}
       /* A clicks what the pointer is on; on the menu a new controller's A still joins it */
       if(e.btn===0&&(PC.hover||padOnMap())&&!(scr.id==='menu'&&!slotCfg.some(s=>s.c==='Gamepad'&&s.pad===e.pad))){PC.pp=e.pad;padClick();continue}

@@ -1,13 +1,13 @@
 // ---- join screen: guests see the host's own rules box (same tabs and layout) and can ask for changes. The host gets a pop-up to accept or decline ----
 const GR_OPTS={mode:['modeIdx',()=>MODES.map(x=>x.n)],ff:['ffIdx',()=>ONOFF.map(x=>x.n)],wins:['winIdx',()=>WINS.map(String)],hp:['hpIdx',()=>HPS.map(x=>x.n)],spd:['spdIdx',()=>SPEEDS.map(x=>x.n)],aim:['aimIdx',()=>AIMS.map(x=>x.n)],bnc:['bncIdx',()=>BOUNCES.map(String)],self:['selfIdx',()=>ONOFF.map(x=>x.n)],
-  ram:['ramIdx',()=>RAMS.map(x=>x.n)],wave:['waveIdx',()=>WAVES.map(x=>x.n)],gun:['gunIdx',()=>GUNS.map(x=>x.n)],pu:['puIdx',()=>PU_RATES.map(x=>x.n)],mys:['mysIdx',()=>ONOFF2.slice()],pum:['pumIdx',()=>PUMODES.map(x=>x.n)],blast:['blastIdx',()=>BLASTS.map(x=>x.n)],chain:['chainIdx',()=>CHAINS.map(x=>x.n)],vis:['visIdx',()=>VISM.map(x=>x.n)],big:['bigIdx',()=>BIGRND.map(x=>x.n)]};
+  ram:['ramIdx',()=>RAMS.map(x=>x.n)],wave:['waveIdx',()=>WAVES.map(x=>x.n)],gun:['gunIdx',()=>GUNS.map(x=>x.n)],rld:['rldIdx',vm=>rldN(vm||(NET.mode==='guest'?NET.hostVm:VMODE)).map(x=>x.n)],pu:['puIdx',()=>PU_RATES.map(x=>x.n)],mys:['mysIdx',()=>ONOFF2.slice()],pum:['pumIdx',()=>PUMODES.map(x=>x.n)],blast:['blastIdx',()=>BLASTS.map(x=>x.n)],chain:['chainIdx',()=>CHAINS.map(x=>x.n)],vis:['visIdx',()=>VISM.map(x=>x.n)],big:['bigIdx',()=>BIGRND.map(x=>x.n)]};
 const GR_KEY=Object.fromEntries(Object.entries(GR_OPTS).map(([o,[k,L]])=>[k,[o,L]]));// rule key -> [option, labels]
-const GR_NAME={modeIdx:'Mode',ffIdx:'Friendly fire',winIdx:'First to',hpIdx:'Health',spdIdx:'Speed',aimIdx:'Aiming',bncIdx:'Ricochets',selfIdx:'Self-hits',ramIdx:'Ramming',waveIdx:'Waves',gunIdx:'Gun speed',puIdx:'Power ups',mysIdx:'Mystery power ups',pumIdx:'Power up spots',blastIdx:'Crate blast size',chainIdx:'Crate chain reach',visIdx:'Vision',bigIdx:'Random arena',vm:'Vehicles'};
+const GR_NAME={modeIdx:'Mode',ffIdx:'Friendly fire',winIdx:'First to',hpIdx:'Health',spdIdx:'Speed',aimIdx:'Aiming',bncIdx:'Ricochets',selfIdx:'Self-hits',ramIdx:'Ramming',waveIdx:'Waves',gunIdx:'Gun speed',rldIdx:'Reload',puIdx:'Power ups',mysIdx:'Mystery power ups',pumIdx:'Power up spots',blastIdx:'Crate blast size',chainIdx:'Crate chain reach',visIdx:'Vision',bigIdx:'Random arena',vm:'Vehicles'};
 const VM_N={tanks:'Tanks',boats:'Boats'};
 const GR={E:{},rt:'m',seq:(Date.now()/1000|0)-1.7e9,/* keeps growing across reloads (the host ignores numbers it has already seen) */sent:0,built:false,lb:null};
-function grLabel(k,i,vm){if(k==='vm')return VM_N[i]||'Tanks';const g=GR_KEY[k];if(!g)return '';const L=g[1]();const s=L[i]!=null?String(L[i]):'';if(k==='hpIdx'&&vm==='boats'&&HPS[i]&&HPS[i].v>1)return Math.ceil(HPS[i].v*1.5)+' hits';return s}
+function grLabel(k,i,vm){if(k==='vm')return VM_N[i]||'Tanks';const g=GR_KEY[k];if(!g)return '';const L=g[1](vm);const s=L[i]!=null?String(L[i]):'';if(k==='hpIdx'&&vm==='boats'&&HPS[i]&&HPS[i].v>1)return Math.ceil(HPS[i].v*1.5)+' hits';return s}
 function grBuild(){const el=$('gRules');if(!el)return;
-  const strip=h=>h.replace(/\sid="[^"]*"/g,'');
+  const strip=h=>h.replace(/\sid="[^"]*"/g,'').replace(/ chg\b/g,'').replace(/<button class="rrs"[^>]*>[^<]*<\/button>/g,'');
   const tabs=strip($('rTabs').innerHTML);
   const opts=[...$('rGrid').querySelectorAll(':scope>.opt')].map(o=>{const b=o.querySelector('button[data-o]'),k=b?b.dataset.o:'';const lab=o.querySelector('label').textContent;
     if(GR_OPTS[k])return `<div class="${o.className}" data-c="${o.dataset.c}" data-go="${k}"><label>${esc(lab)}</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`;
@@ -63,7 +63,7 @@ function reqShow(){let el=$('reqPop');const r=(NET.rqs||[])[0];if(!r){if(el)el.c
 // ---- Quick play: the same rules box (only the rules quick play lets you change). A request goes to a vote: it passes unless more than half say no ----
 const QG_OPTS=['mode','wins','vis','hp','spd','aim','bnc','pu','mys'];
 const QG={E:{},rt:'m',built:false,cur:null,d:null};
-function qgBuild(el){const strip=h=>h.replace(/\sid="[^"]*"/g,'');
+function qgBuild(el){const strip=h=>h.replace(/\sid="[^"]*"/g,'').replace(/ chg\b/g,'').replace(/<button class="rrs"[^>]*>[^<]*<\/button>/g,'');
   const opts=[...$('rGrid').querySelectorAll(':scope>.opt')].map(o=>{const b=o.querySelector('button[data-o]'),k=b?b.dataset.o:'';if(!QG_OPTS.includes(k))return '';
     return `<div class="opt" data-c="${o.dataset.c}" data-go="${k}"><label>${esc(o.querySelector('label').textContent)}</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`}).join('')+
     `<div class="opt" data-c="m" data-go="ai"><label>AI level</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`;

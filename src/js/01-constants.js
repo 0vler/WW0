@@ -138,6 +138,9 @@ const PU_RATES=[{n:'Off',v:0},{n:'Few',v:1},{n:'Normal',v:2},{n:'Lots',v:3}];
 const PU_RATE=[null,{every:15,max:2,first:9},{every:9,max:2,first:5},{every:5,max:4,first:3}];
 // boat-only rules
 const RAMS=[{n:'Off',v:0},{n:'On',v:1},{n:'Strong',v:2}],WAVES=[{n:'Off',v:0},{n:'Light',v:1},{n:'Strong',v:1.8}],GUNS=[{n:'Very slow',v:.16},{n:'Slow',v:.24},{n:'Medium',v:.4}];
+/* reload choices per vehicle: tanks keep today's speed as default, boats default to the middle (their old speed is now Fast) */
+const RLD={tanks:[{n:'Normal',v:1},{n:'Slow',v:1.15},{n:'Slower',v:1.3}],boats:[{n:'Fast',v:1},{n:'Normal',v:1.2},{n:'Slow',v:1.4}]},RLD_DEF={tanks:0,boats:1};
+const rldN=vm=>RLD[vm==='boats'?'boats':'tanks'];
 const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],CHAINS=[{n:'1 block',v:1},{n:'2 blocks',v:2},{n:'3 blocks',v:3}],PUMODES=[{n:'Fair',v:0},{n:'Random',v:1}],VISM=[{n:'Normal',v:0},{n:'Dark',v:1},{n:'Blind',v:2}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
 // shell kinds: n normal, big, boom (explosive), triple, rapid
 function shellSpec(k){const r=TUNE.shellR,v=TUNE.shellSpeed,b=TUNE.bounces;

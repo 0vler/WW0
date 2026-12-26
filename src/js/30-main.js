@@ -10,7 +10,7 @@ function step(dt){
     if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;popShells();hud()}}
     else if(state==='roundEnd'||state==='matchEnd'){stTimer-=dt;if(stTimer<=0){if(state==='matchEnd')showOver();else showRoundStats()}}
   }else if(state==='resuming'){const n=Math.ceil(RES.t);if(n!==RES.n&&n>0){RES.n=n;announce('cd',n)}RES.t-=dt;if(RES.t<=0){state=RES.to;announce('go',0,0)}
-  }else if(state==='rwait'){updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0&&(RR.auto-=dt)<=0)continueRound()}
+  }else if(state==='rwait'){updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0){RR.auto-=dt;$('rcont').style.setProperty('--p',(1-Math.max(0,RR.auto)/(RR.autoT||1)).toFixed(3));if(RR.auto<=0)continueRound()}}
   else if(state==='slowmo'){tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);stTimer-=dt/timeScale;if(stTimer<=0){timeScale=1;endRound()}}
   else if(state==='menu'||state==='over')updateParts(dt);
   engineSound();
@@ -94,7 +94,7 @@ function engineSound(){if(AU.ac&&AU.eng){const sp=tanks.reduce((a,t)=>a+(t.alive
   if(AU.wat){AU.wat.gain.setTargetAtTime(B?Math.min(.07,n*.025):0,T,.25);AU.watF.frequency.setTargetAtTime(500+Math.min(700,n*220),T,.3)}}}
 const INGAME=['play','countdown','roundEnd','slowmo','matchEnd','net','resuming'];
 function overlays(){
-  const ing=INGAME.includes(state);$('bPause').classList.toggle('hide',!(ing||state==='net')||touchLayout);
+  const ing=INGAME.includes(state);document.body.classList.toggle('ingame',ing);$('bPause').classList.toggle('hide',!(ing||state==='net')||touchLayout);
   if(wantTouchLayout()!==touchLayout)resize();
   const port=isTouchDev&&ing&&innerHeight>innerWidth;
   $('rotate').classList.toggle('hide',!port);

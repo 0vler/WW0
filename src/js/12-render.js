@@ -90,6 +90,20 @@ const BADGE_T=3.6;
 function badgeOf(t){const d=descOf(t);const on=/^Online/.test(d);const c=d.replace(/^Online( · )?/,'');
   const ic=/^(Easy|Normal|Hard|Insane|Brutal)/.test(c)?'🤖':/Gamepad/.test(c)?'🎮':/mouse/.test(c)?'🖱':/keys/.test(c)?'⌨':/Touch/.test(c)?'👆':'';
   return (on?'🌐 ':'')+(ic?ic+' ':'')+(/^(Easy|Normal|Hard|Insane|Brutal)/.test(c)?'AI '+c:c||'Online')}
+const isMine=t=>NET.mode==='guest'?t.slot===NET.mySlot:!!(t.human&&t.ctrl!=='Online');
+/* the first 2 seconds of every round: a bouncing arrow over your own tank */
+function drawYou(g,t){if(!t.alive||!isMine(t)||!(t.spawnT<2.6))return;const a=clamp((2.6-t.spawnT)/.4,0,1)*clamp((t.spawnT-.2)/.3,0,1);if(a<=0)return;
+  const mine=tanks.filter(isMine).length,txt=mine>1?pname(t.slot):'You',bob=Math.sin(performance.now()/130)*4,below=t.y<170,y=below?t.y+78+bob:t.y-104+bob;
+  g.save();g.globalAlpha=a;g.font='800 15px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(txt).width+18;
+  g.fillStyle=t.col.c;rr(g,t.x-w/2,y-12,w,24,12);g.fill();g.beginPath();if(below){g.moveTo(t.x-7,y-12);g.lineTo(t.x+7,y-12);g.lineTo(t.x,y-21)}else{g.moveTo(t.x-7,y+12);g.lineTo(t.x+7,y+12);g.lineTo(t.x,y+21)}g.closePath();g.fill();
+  g.fillStyle='#111';g.fillText(txt,t.x,y+1);g.restore()}
+/* a thin bar under your own tank while the gun reloads */
+function reloadFrac(t){if(NET.mode==='guest'){const k=puOf(t),T=TUNE.cooldown*1000*(vk(t).reload||1)*(k==='rapid'?.5:1)*((rldN(NET.prev&&NET.prev.vm===1?'boats':'tanks')[NET.hostRl|0]||{v:1}).v);return clamp((performance.now()-(NET.shotT||0))/T,0,1)}
+  return t.cdM>0?clamp(1-t.cd/t.cdM,0,1):1}
+function drawReload(g,t){if(!t.alive||!isMine(t))return;const f=reloadFrac(t),now=performance.now();
+  if(f<1)t.rlDone=0;else if(!t.rlDone)t.rlDone=now;const a=f<1?1:1-clamp((now-t.rlDone-350)/300,0,1);if(a<=0)return;
+  const n=maxHp(),w=n>3?9:12,tot=n*w+(n-1)*3,y=t.y-38+10;/* right under the health pips */
+  g.save();g.globalAlpha=a;g.fillStyle='rgba(0,0,0,.55)';rr(g,t.x-tot/2-4,y,tot+8,5,2.5);g.fill();g.fillStyle=f<1?'rgba(255,255,255,.75)':t.col.c;rr(g,t.x-tot/2,y+1.25,tot*f,2.5,1.25);g.fill();g.restore()}
 function drawBadge(g,t){if(!t.alive||t.spawnT>BADGE_T)return;const a=clamp((BADGE_T-t.spawnT)/.4,0,1)*clamp(t.spawnT/.3,0,1);
   const txt=badgeOf(t);g.save();g.globalAlpha=a;g.font='700 13px "Chakra Petch",sans-serif';const w=g.measureText(txt).width+16,below=t.y<150,y=below?t.y+46:t.y-72;
   g.fillStyle='rgba(10,12,8,.82)';rr(g,t.x-w/2,y-11,w,22,11);g.fill();g.strokeStyle=t.col.c;g.lineWidth=1.5;g.stroke();
@@ -220,7 +234,7 @@ function render(){
   drawLasers(ctx);
   const BS=blindState();if(BS){drawBlind(ctx,BS);if(BS.full)drawBooms(ctx)}const bv=BS&&BS.full?BS.v:null;
   if(state==='edit')drawEdOverlay(ctx);
-  if(cfg){tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawTags(ctx,t)});tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawBadge(ctx,t)})}
+  if(cfg){tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawTags(ctx,t)});tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawBadge(ctx,t)});tanks.forEach(t=>{drawReload(ctx,t);drawYou(ctx,t)})}
   for(const p of parts){if(p.k!=='text')continue;if(bv&&!blindSeesPt(bv,p.x,p.y+30,20))continue;const a=1-p.age/p.life;ctx.globalAlpha=a;ctx.font='700 20px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(p.s,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.s,p.x,p.y)}
   ctx.globalAlpha=1;
   const mt=!aimOn()?null:NET.mode==='guest'?(isKeysOnly(GUEST_CTL[NET.ctlIdx])?tanks.find(t=>t.slot===NET.mySlot&&t.alive):null):tanks.find(t=>isKeysOnly(t.ctrl)&&t.alive);
