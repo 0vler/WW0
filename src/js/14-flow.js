@@ -3,9 +3,12 @@ function hud(){
   $('hud').classList.toggle('many',tanks.length>4);
   const many=tanks.length>4;
   const mpOn=t=>!!cfg&&cfg.wins>1&&(scores[t.slot]|0)>=cfg.wins-1&&!['over'].includes(state);
-  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}${mpOn(t)?' mp':''}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;--tm:${TEAM_C[t.team].c}`:''}">${t.alive?'':`<span class="dsk">${SKULL}</span>`}${['roundEnd','matchEnd','rwait','over'].includes(state)&&RR.k&&((RR.k[0]===2&&RR.k[1]===t.slot)||(RR.k[0]===1&&cfg&&cfg.teams&&RR.k[1]===t.team))?crown(t.col.c,'pop'):''}<span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bob?'':t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span>${many?`<b class="sc">${scores[t.slot]|0}</b>`:''}<span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
+  /* phones with many players: dead players fold into one row of small skulls in their colors */
+  const fold=many&&document.body.classList.contains('tl'),dead=fold?tanks.filter(t=>!t.alive):[];
+  $('hud').innerHTML=(fold?tanks.filter(t=>t.alive):tanks).map(t=>`<div class="chip ${t.alive?'':'dead'}${mpOn(t)?' mp':''}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;--tm:${TEAM_C[t.team].c}`:''}">${t.alive?'':`<span class="dsk">${SKULL}</span>`}${['roundEnd','matchEnd','rwait','over'].includes(state)&&RR.k&&((RR.k[0]===2&&RR.k[1]===t.slot)||(RR.k[0]===1&&cfg&&cfg.teams&&RR.k[1]===t.team))?crown(t.col.c,'pop'):''}<span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bob?'':t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span>${many?`<b class="sc">${scores[t.slot]|0}</b>`:''}<span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
   {const live=tanks.filter(t=>t.alive);let txt='';if(tanks.length>2&&INGAME.concat(['paused','net']).includes(state)){if(cfg&&cfg.teams){const a=live.filter(t=>t.team===0).length,b=live.filter(t=>t.team===1).length;txt=`<span style="color:${TEAM_C[0].c}">${a}</span> v <span style="color:${TEAM_C[1].c}">${b}</span> left`}else txt=`${live.length} left`}
-   if(txt)$('hud').insertAdjacentHTML('beforeend',`<div class="chip left">${txt}</div>`)}
+   if(dead.length)$('hud').insertAdjacentHTML('beforeend',`<div class="chip deadrow">${dead.map(t=>`<span class="dk" style="color:${t.col.c}" title="${esc(pname(t.slot))}">${SKULL}<b>${scores[t.slot]|0}</b></span>`).join('')}</div>`);
+   if(txt&&!fold)$('hud').insertAdjacentHTML('beforeend',`<div class="chip left">${txt}</div>`)}
   rndTag()
 }
 /* round number and what you play to, small at the top (in the HUD strip on phones) */
@@ -48,12 +51,12 @@ function winCard(el,k,champ){const w=winInfo(k);if(!el)return;el.className='winc
 function showChamp(k){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.style.setProperty('--wc',w.c);
   const rows=tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0));
   const sc=cfg&&cfg.teams?'':rows.map(t=>`<span style="color:${t.col.c}">${esc(pname(t.slot))} ${scores[t.slot]|0}</span>`).join('');
-  let cf='';for(let i=0;i<46;i++){const c=i%3===0?'#ffd24a':i%3===1?w.c:'#fff';cf+=`<i class="cf" style="left:${(Math.random()*100).toFixed(1)}%;background:${c};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(.5+Math.random()*1.4).toFixed(2)}s;--dx:${Math.round(Math.random()*160-80)}px;--rot:${Math.round(Math.random()*1440-720)}deg"></i>`}
+  let cf='';for(let i=0;i<18;i++){const c=i%3===0?'#ffd24a':i%3===1?w.c:'#fff';cf+=`<i class="cf" style="left:${(Math.random()*100).toFixed(1)}%;background:${c};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(.5+Math.random()*1.4).toFixed(2)}s;--dx:${Math.round(Math.random()*160-80)}px;--rot:${Math.round(Math.random()*1440-720)}deg"></i>`}
   el.innerHTML=`<div class="chr"></div><div class="chk">CHAMPION</div><span class="chc">${CROWN_SVG}</span><div class="chn">${esc(w.n)}</div><div class="chw">wins the match</div>${sc?`<div class="chs">${sc}</div>`:''}${cf}`;
   el.classList.remove('hide');$('banner').classList.add('off');
   /* fireworks over the winner in the arena */
   const win=k[0]===2?tanks.filter(t=>t.slot===(k[1]|0)):tanks.filter(t=>t.team===(k[1]|0));
-  for(let i=0;i<6;i++)setTimeout(()=>{if(!['matchEnd','e'].includes(state)&&state!=='net')return;for(const t of win){const x=t.x+rnd(-120,120),y=t.y+rnd(-90,90);sparkBurst(x,y,34,i%2?'#ffd24a':w.c,520);parts.push({k:'ring',x,y,r:8,R:90,life:.45,age:0})}},500+i*380)}
+  for(let i=0;i<3;i++)setTimeout(()=>{if(!['matchEnd','e'].includes(state)&&state!=='net')return;for(const t of win){const x=t.x+rnd(-120,120),y=t.y+rnd(-90,90);sparkBurst(x,y,34,i%2?'#ffd24a':w.c,520);parts.push({k:'ring',x,y,r:8,R:90,life:.45,age:0})}},500+i*380)}
 function hideChamp(){const el=$('champ');if(el){el.classList.add('hide');el.innerHTML=''}}
 // after each round: a stats table, then the host (or anyone on this device) presses Continue
 const pct=(h,n)=>n?Math.round(h/n*100)+'%':'–';
@@ -62,8 +65,8 @@ function mRows(){return tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.s
 function statTable(rows,match){const R=Array.isArray(rows)?rows.filter(r=>Array.isArray(r)&&COLORS[r[0]]):[];
   /* the best of each column gets a yellow outline */const acc=r=>(r[2]|0)>=2?Math.round((r[3]|0)/(r[2]|0)*1000):0;const best={1:Math.max(0,...R.map(r=>r[1]|0)),2:Math.max(0,...R.map(acc)),4:Math.max(0,...R.map(r=>r[4]|0)),5:Math.max(0,...R.map(r=>r[5]|0))};
   return `<tr><th>${match?'Match stats':'Player'}</th><th>Wins</th><th>Kills</th><th>Accuracy</th><th>Longest kill</th><th>Ricochet kills</th></tr>`+R.map(r=>{const C=COLORS[r[0]];
-    const B=(i,v)=>v>0&&v===best[i]?' class="best"':'';
-    return `<tr class="${r[6]?'':'dead'}"><td style="color:${C.c}">${esc(pname(r[0]))}${!match&&r[6]?' <small>survived</small>':''}</td><td>${r[7]|0}</td><td${B(1,r[1]|0)}>${r[1]|0}</td><td${B(2,acc(r))}>${pct(r[3]|0,r[2]|0)} <small>${r[3]|0}/${r[2]|0}</small></td><td${B(4,r[4]|0)}>${r[4]?(r[4]|0)+' m':'–'}</td><td${B(5,r[5]|0)}>${r[5]|0}</td></tr>`}).join('')}
+    const B=(i,v,h)=>v>0&&v===best[i]?`<span class="bp">${h}</span>`:h;
+    return `<tr class="${r[6]?'':'dead'}"><td style="color:${C.c}">${esc(pname(r[0]))}${!match&&r[6]?' <small>survived</small>':''}</td><td>${r[7]|0}</td><td>${B(1,r[1]|0,r[1]|0)}</td><td>${B(2,acc(r),`${pct(r[3]|0,r[2]|0)} <small>${r[3]|0}/${r[2]|0}</small>`)}</td><td>${B(4,r[4]|0,r[4]?(r[4]|0)+' m':'–')}</td><td>${B(5,r[5]|0,r[5]|0)}</td></tr>`}).join('')}
 const rHead=k=>Array.isArray(k)&&k[2]?`Round ${k[2]|0}`:'Round over';
 function showRoundStats(){state='rwait';$('rrT').innerHTML=rHead(RR.k)+rrPips(rRows(),cfg.wins);winCard($('rrWin'),RR.k);$('rrTab').innerHTML=statTable(rRows());
   const anyHuman=tanks.some(t=>t.human);RR.auto=NET.qp?15:anyHuman?0:6;RR.autoT=RR.auto;$('rcont').classList.toggle('auto',RR.auto>0);$('rcont').style.setProperty('--p',0);QPV.rrd=0;
@@ -157,7 +160,6 @@ function showOver(guest){
   $('overBtns').classList.toggle('hide',!!guest);
   $('overNote').innerHTML=guest?'Waiting for the host to start a rematch…':'';
   $('ovAw').innerHTML=awardsHTML(guest?guest.ms:mRows());
-  mhAdd(cfg&&cfg.teams&&w.team>=0&&TEAM_C[w.team]?{n:TEAM_C[w.team].n+' team',c:TEAM_C[w.team].c}:{n:pname(w.slot),c:w.col.c},tanks.length,cfg&&cfg.vm);
   $('over').classList.remove('hide');if(!guest)rpMatchLoop()
 }
 let state0='play',pAsk=-1;const RES={to:'play',t:0,n:0};
@@ -203,14 +205,11 @@ function rrPips(rows,wins){if(!Array.isArray(rows)||!wins||wins<2)return '';
   return `<div class="rrpips">${rows.filter(r=>Array.isArray(r)&&COLORS[r[0]]).map(r=>`<span style="color:${COLORS[r[0]].c}">${esc(pname(r[0]))}${Array.from({length:wins},(_,i)=>`<i class="${i<(r[7]|0)?'f':''}"></i>`).join('')}</span>`).join('')}<span class="ft">first to ${wins}</span></div>`}
 /* end of match awards, as cards that flip in */
 function awardsHTML(rows){if(!Array.isArray(rows))return '';const R=rows.filter(r=>Array.isArray(r)&&COLORS[r[0]]);if(R.length<2)return '';
-  const top=(f,min=1)=>{let b=null,bv=-1;for(const r of R){const v=f(r);if(v>=min&&v>bv){bv=v;b=r}}return b&&R.filter(r=>f(r)===bv).length===1?[b,bv]:null};
-  const low=(f)=>{let b=null,bv=1e9;for(const r of R){const v=f(r);if(v<bv){bv=v;b=r}}return b&&R.filter(r=>f(r)===bv).length===1?[b,bv]:null};
-  const A=[];const sh=top(r=>(r[2]|0)>=4?Math.round((r[3]|0)/(r[2]|0)*100):-1,0);if(sh)A.push(['🎯','Sharpshooter',sh[0],sh[1]+'% hits']);
-  const sv=low(r=>r[9]|0);if(sv)A.push(['🛡️','Survivor',sv[0],(sv[1]|0)+' death'+(sv[1]===1?'':'s')]);
-  const rk=top(r=>r[5]|0);if(rk)A.push(['↯','Ricochet king',rk[0],rk[1]+' ricochet kill'+(rk[1]>1?'s':'')]);
-  const lk=top(r=>r[4]|0);if(lk)A.push(['📏','Longest shot',lk[0],lk[1]+' m']);
-  const md=top(r=>r[9]|0);if(md)A.push(['💀','Most deaths',md[0],md[1]+' death'+(md[1]>1?'s':'')]);
-  return A.slice(0,4).map(([ic,t,r,v],i)=>`<div class="aw" style="--d:${(.5+i*.22).toFixed(2)}s;--ac:${COLORS[r[0]].c}"><div class="awi"><b>${ic}</b><span>${t}</span><em style="color:${COLORS[r[0]].c}">${esc(pname(r[0]))}</em><small>${esc(v)}</small></div></div>`).join('')}
-/* last 5 matches, shown on the menu */
-function mhAdd(w,n,vm){const L=(store.get('mhist',[])||[]).filter(x=>x&&x.n);L.unshift({n:String(w.n).slice(0,24),c:w.c,p:n|0,vm:vm==='boats'?'b':'t',t:Date.now()});store.set('mhist',L.slice(0,5))}
-function mhRender(){const el=$('mHist');if(!el)return;const L=(store.get('mhist',[])||[]).filter(x=>x&&x.n);const h=L.length?`<span class="mhl">Last matches</span>`+L.map(x=>`<span class="mh" title="${new Date(x.t).toLocaleString()}">${crown(x.c)}<b style="color:${x.c}">${esc(x.n)}</b><small>${x.vm==='b'?'⛵':''}${x.p} players</small></span>`).join(''):'';if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}el.classList.toggle('hide',!L.length)}
+  /* awards are earned, not handed out: each has a bar to clear, and a tie means nobody gets it */
+  const rounds=Math.max(1,round|0);const one=(f,ok)=>{const c=R.filter(ok);if(!c.length)return null;let bv=-1e9,b=null;for(const r of c){const v=f(r);if(v>bv){bv=v;b=r}}return c.filter(r=>f(r)===bv).length===1?b:null};
+  const acc=r=>(r[2]|0)?(r[3]|0)/(r[2]|0):0;const A=[];
+  let w=one(acc,r=>(r[2]|0)>=8&&acc(r)>=.45);if(w)A.push(['🎯','Sharpshooter',w,Math.round(acc(w)*100)+'% hits']);
+  w=one(r=>r[5]|0,r=>(r[5]|0)>=2&&(r[5]|0)>=(r[1]|0)/2);if(w)A.push(['↯','Ricochet king',w,(w[5]|0)+' of '+(w[1]|0)+' kills off a bounce']);
+  w=one(r=>-(r[9]|0),r=>(r[9]|0)<=Math.floor(rounds/4)&&rounds>=3);if(w)A.push(['🛡️','Survivor',w,(w[9]|0)?(w[9]|0)+' death'+((w[9]|0)>1?'s':'')+' in '+rounds+' rounds':'never died']);
+  w=one(r=>r[4]|0,r=>(r[4]|0)>=60);if(w)A.push(['📏','Long shot',w,(w[4]|0)+' m kill']);
+  return A.map(([ic,t,r,v],i)=>`<div class="aw" style="--d:${(.5+i*.22).toFixed(2)}s;--ac:${COLORS[r[0]].c}"><div class="awi"><b>${ic}</b><span>${t}</span><em style="color:${COLORS[r[0]].c}">${esc(pname(r[0]))}</em><small>${esc(v)}</small></div></div>`).join('')}
