@@ -165,7 +165,7 @@ function renderPausePlayers(){const el=$('pList');if(!el)return;if(!tanks.length
   const live=NET.mode==='host'?NET.presentNow||new Set():new Set();
   const watchers=[...live].filter(k=>!tankOfKey(k)&&!NET.kicked.has(k));
   let h=tanks.slice().sort((a,b)=>a.slot-b.slot).map(t=>{const C=COLORS[t.slot];let who=esc(pname(t.slot)),d='',acts='';
-    if(t.ctrl==='Online'){d='🌐 Online'+(t.gctl?' · '+esc(t.gctl):'')+`<i class="png" style="background:${pingC((NET.info.get(t.peer)||{}).rt)}"></i>`;
+    if(t.ctrl==='Online'){d='🌐 Online'+(t.gctl?' · '+esc(t.gctl):'')+`${t.away?' · <b class="recon">reconnecting…</b>':''}${barsHTML((NET.info.get(t.peer)||{}).rt,t.away)}`;
       acts=pAsk===t.slot?`<span>Remove ${who}?</span><button class="ghost" data-pa="kick" data-s="${t.slot}">Remove</button><button class="ghost" data-pa="nok" data-s="${t.slot}">Cancel</button>`
         :`<button class="ghost" data-pa="ai" data-s="${t.slot}">AI takes over</button><button class="ghost" data-pa="ask" data-s="${t.slot}">Remove</button>`}
     else if(t.bot){d='🤖 AI '+esc(t.bot.level)+' · '+esc(t.label);if(t.back&&t.back.key)d+=` <i>(${t.back.auto?'holding for':'benched:'} ${esc(gName(t.back.key))})</i>`;else if(t.back)d+=' <i>(filling in for the player)</i>';
@@ -179,7 +179,7 @@ function renderPausePlayers(){const el=$('pList');if(!el)return;if(!tanks.length
 
 function pause(on){
   if(on&&state!=='paused'){state0=state;state='paused';pAsk=-1;renderPausePlayers();if(NET.mode==='host'&&!NET.pausedByKey)notice(`${myChatName()} paused the game`);
-    $('pCode').innerHTML=NET.mode==='host'?`<span>Game code <b style="letter-spacing:.08em">${esc(NET.code.slice(4).toUpperCase())}</b></span><button class="ghost" id="pCopy">Copy invite link</button>`:'';const pc=$('pCopy');if(pc)pc.onclick=()=>copyLink(pc);
+    $('pCode').innerHTML=NET.mode==='host'?`<span>Game code <b class="bigc">${esc(NET.code.slice(4).toUpperCase())}</b></span><button class="ghost" id="pCopy">📋 Copy invite link</button>`:'';const pc=$('pCopy');if(pc)pc.onclick=()=>copyLink(pc);
     $('rres').classList.add('hide');$('pause').classList.remove('hide')}else if(!on&&state==='paused'){NET.pausedBy='';NET.pausedByKey='';$('pause').classList.add('hide');
     if(!$('settings').classList.contains('hide')){$('settings').classList.add('hide');setFrom=null}if(!$('howto').classList.contains('hide')){$('howto').classList.add('hide');howFrom=null}if(TS.edit){store.set('touchPos',TPOS);TS.fromSet=false;touchMoveMode(false);$('pause').classList.add('hide')}
     if(state0==='rwait'){state='rwait';$('rres').classList.remove('hide')}
