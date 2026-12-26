@@ -106,7 +106,7 @@ addEventListener('keydown',()=>setInMode('kbm'),true);
 addEventListener('pointerdown',e=>setInMode(e.pointerType==='touch'?'touch':'kbm'),true);
 {let mx=0,my=0;addEventListener('mousemove',e=>{if(Math.abs(e.clientX-mx)+Math.abs(e.clientY-my)>6&&inMode==='pad')setInMode('kbm');mx=e.clientX;my=e.clientY},true)}
 // the screen a gamepad is pointing at (null while you're driving)
-const UI_ORDER=['reqPop','codeAsk','chatBox','bobT','settings','howto','galUp','gallery','lvMgr','pfMgr','qp','tlay','pause','rres','over','gleave','guest','menu','editor'];
+const UI_ORDER=['reqPop','codeAsk','chatBox','bobT','settings','howto','galUp','gallery','arPick','lvMgr','pfMgr','qp','tlay','pause','rres','over','gleave','guest','menu','editor'];
 function uiScreen(){for(const id of UI_ORDER){const el=$(id);if(el&&!el.classList.contains('hide')&&(id!=='menu'||state==='menu')&&(id!=='editor'||state==='edit'))return el}return null}
 function uiItems(scr){return [...scr.querySelectorAll('button,input,select,summary,[data-nav]')].filter(el=>{if(el.disabled)return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;const d=el.closest('details');if(d&&!d.open&&el.tagName!=='SUMMARY')return false;return getComputedStyle(el).visibility!=='hidden'})}
 function uiFocus(el){if(!el)return;try{el.focus({preventScroll:true})}catch(_){}el.scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -154,7 +154,7 @@ function uiBack(scr){const id=scr.id;
   if(id==='reqPop'){const b=scr.querySelector('[data-rq="n"]');if(b)b.click()}else if(id==='codeAsk'){const b=scr.querySelector('[data-a="n"]');if(b)b.click()}
   else if(id==='bobT')bobClose();else if(id==='qp')$('qpLeaveB').click();else if(id==='editor')$('edBack').click();
   else if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
-  else if(id==='galUp')$('guCancel').click();else if(id==='gallery')$('galBack').click();else if(id==='lvMgr')$('lmBack').click();else if(id==='pfMgr')$('pfBack').click();
+  else if(id==='galUp')$('guCancel').click();else if(id==='gallery')$('galBack').click();else if(id==='lvMgr')$('lmBack').click();else if(id==='arPick')closeArena();else if(id==='pfMgr')$('pfBack').click();
   else if(id==='pause')pause(false);else if(id==='over')toMenu();else if(id==='gleave')$('gleave').classList.add('hide');else return false;return true}
 const NAVR={};
 function padNav(){const out=[],now=performance.now();pads().forEach((gp,i)=>{if(!gp)return;const B=k=>gp.buttons[k]&&gp.buttons[k].pressed,ax=gp.axes[0]||0,ay=gp.axes[1]||0;

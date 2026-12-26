@@ -5,17 +5,18 @@ function lmRender(){const q=$('lmQ').value.trim().toLowerCase(),f=$('lmF').value
   const L=lmList().filter(o=>(!q||o.m.n.toLowerCase().includes(q))&&(!f||(f==='b')!==o.user));
   $('lmGrid').innerHTML=L.map(o=>{const n=spN(o.rows.join('')),inS=!off.includes(lvKey(o.m)),sel=mapIdx===o.i;
     return `<div class="gcard${sel?' sel':''}" data-i="${o.i}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(o.m.n)}">${esc(o.m.n)}</b></div><small>${mapMode(o.m)==='boats'?'⛵ Boats · ':''}${o.user?'':'Built-in · '}${o.rows.length>18?'Big':'Normal'} · ${n} spawns${isTeamLv(o.rows)?' · Teams':''}</small>
-    <div class="gb"><button data-l="play">${sel?'✓ Selected':'▶ Play'}</button><button data-l="shuf" class="${inS?'done':''}" title="Can come up when the arena is Random">${inS?'In shuffle ✓':'Not in shuffle'}</button><button data-l="edit">Edit</button><button data-l="dup">Duplicate</button><button data-l="link">Copy link</button>${o.user?`<button data-l="up">Upload</button><button data-l="del" class="del">Delete</button>`:''}</div></div>`}).join('');
+    <div class="gb"><button data-l="play">${sel?'✓ Selected':'▶ Play'}</button><button data-l="shuf" class="${inS?'done':''}" title="Can come up when the arena is Random">${inS?'In Random ✓':'Not in Random'}</button><button data-l="pl" title="Add to a playlist">＋ Playlist</button><button data-l="edit">Edit</button><button data-l="dup">Duplicate</button><button data-l="link">Copy link</button>${o.user?`<button data-l="up">Upload</button><button data-l="del" class="del">Delete</button>`:''}</div></div>`}).join('');
   $('lmGrid').querySelectorAll('.gcard').forEach(el=>{const o=L.find(x=>x.i===+el.dataset.i);if(o)drawMini(el.querySelector('canvas'),o.rows)});
   if(!$('lmMsg').dataset.keep)$('lmMsg').textContent=`${L.length} level${L.length===1?'':'s'}.`;$('lmMsg').dataset.keep=''}
 function lmSay(t){$('lmMsg').textContent=t;$('lmMsg').dataset.keep='1'}
-function openLevels(){initAudio();$('menu').classList.add('hide');$('lvMgr').classList.remove('hide');lmRender()}
+function openLevels(){initAudio();$('menu').classList.add('hide');$('lvMgr').classList.remove('hide');lmTab(LM_TAB)}
 function closeLevels(){$('lvMgr').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 $('lmOpen').addEventListener('click',openLevels);$('lmBack').addEventListener('click',closeLevels);
 $('lmQ').addEventListener('input',lmRender);$('lmF').addEventListener('change',lmRender);
 $('lmNew').addEventListener('click',()=>{$('lvMgr').classList.add('hide');openEditor(false);setDims(32,18);edLoadLevel({rows:blankRows()},'')});
 $('lmGrid').addEventListener('click',async e=>{const b=e.target.closest('button[data-l]');if(!b)return;const i=+b.closest('.gcard').dataset.i,m=allMaps()[i];if(!m)return;const a=b.dataset.l,rows=levelRows(m);
   if(a==='play'){if(mapMode(m)!==VMODE)setVMode(mapMode(m));mapIdx=i;saveLobby();closeLevels();$('rulesBox').open=true;rulesTab('a');showNotice(`Arena set to "${m.n}". Press Play!`,-1);hostSend(performance.now(),true)}
+  else if(a==='pl'){plPop(b,i);return}
   else if(a==='shuf'){let off=store.get('lvOff',[])||[];const k=lvKey(m);off=off.includes(k)?off.filter(x=>x!==k):[...off,k];store.set('lvOff',off);lmRender()}
   else if(a==='edit'){$('lvMgr').classList.add('hide');openEditor(false);edLoadLevel(m,m.user?m.n:lmUnique(m.n+' edit'));edMsg(m.user?`Editing "${m.n}". Save keeps your changes.`:`Editing a copy of "${m.n}". Save it to keep it.`,'good')}
   else if(a==='dup'){const ls=userLevels(),n=lmUnique(m.n+' copy');ls.push(mapMode(m)==='boats'?{n,rows,vm:'boats'}:{n,rows});store.set('levels',ls);lmSay(`Made "${n}".`);lmRender()}
