@@ -1157,6 +1157,7 @@ const PU={
   laser:{n:'Aim laser',c:'#5ae6ff',dur:10,d:'See where your shot will go and bounce, for 10 seconds.'},
   shield:{n:'Shield',c:'#7fa8ff',dur:8,d:'Blocks the next hit, for up to 8 seconds.'},
   triple:{n:'Triple shot',c:'#c591ff',ammo:2,d:'Two shots of 3 shells at once. They don\'t bounce.'},
+  mine:{n:'Mine',c:'#d9c07a',ammo:3,d:'Fire drops a mine instead of shooting (3 mines). It arms after a second, then any tank that drives over it sets it off, you too.'},
   dizzy:{n:'Bamboozled',c:'#e6e1cf',dur:6,trap:1,d:'A trap! Whoever grabs it drives the wrong way for 6 seconds. AI gets confused too.'}};
 const MYS={n:'Mystery',c:'#e8c96a'};
 const PU_KEYS=Object.keys(PU);
@@ -1296,6 +1297,7 @@ const SFX={
   bump(x,k){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.8);samp('wood',t,o,rnd(.55,.7),.5+.4*k);samp('thud',t,o,rnd(.8,.95),.5*k);samp('splash',t+.02,o,rnd(.85,1.05),.4+.4*k)},// bouncing off a wall or rock
   ram(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,1);samp('impact',t,o,.8,.8);samp('wood',t,o,rnd(.5,.6),.9);samp('crash',t+.01,o,rnd(.8,.9),.45);samp('splash',t+.03,o,.8,.8)},
   sink(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.9);samp('splash',t+.05,o,.6,1);samp('splash',t+.25,o,.75,.6);[.9,1.5,2.1,2.8,3.4].forEach((d,i)=>samp(i%2?'bubble2':'bubble',t+d,o,rnd(.55,.8),.35-i*.05))},
+  mine(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.32);samp('latch',t,o,rnd(.8,.88),.55);samp('click',t+.07,o,rnd(1.15,1.25),.35);samp('thud',t,o,1.5,.25)},// a mine set down: a soft metal clunk and a click
   plop(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.4);samp('drip',t,o,rnd(.75,.95),.35)},// a shell that runs out drops into the water
   join(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('lock',t,AU.sfx,1,.8);tone(t,'triangle',660,660,.1,.12,AU.sfx);tone(t+.08,'triangle',990,990,.15,.12,AU.sfx)},
   round(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('whoosh',t,AU.sfx,.8,.5);samp('lock',t+.12,AU.sfx,.9,.8)},
@@ -1843,7 +1845,7 @@ function makeTank(slot,sc,sp){
   return t;
 }
 function fire(t){
-  if(t.cd>0||!t.alive)return false;if(gunOff(t,t.aimWant))return false;t.firedT=SIMT;
+  if(t.cd>0||!t.alive)return false;if(puOf(t)==='mine')return dropMine(t);if(gunOff(t,t.aimWant))return false;t.firedT=SIMT;
   const P=puOf(t);
   if(shells.filter(s=>s.owner===t).length>=maxSh(t))return false;
   const kind=P==='big'||P==='boom'||P==='triple'||P==='rapid'?P:'n';
@@ -1876,7 +1878,7 @@ function shellBoom(s){
   batched(()=>{for(let ny=cy-1;ny<=cy+1;ny++)for(let nx=cx-1;nx<=cx+1;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(map.grid[k]!==T_BLOCK)continue;
     if(map.bf[k]&B_EXP){if(!(map.fuse[k]>0)){map.fuse[k]=BLAST_GAP*.5;map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=1}}
     else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}});
-  blastFx(x,y,0,.8);
+  mineChain(area);blastFx(x,y,0,.8);
 }
 function fxShot(t,kind){
   const ca=Math.cos(t.tur),sa=Math.sin(t.tur),x=t.x+ca*34,y=t.y+sa*34;
@@ -1912,7 +1914,7 @@ function blast(c,by,vx=0,vy=0,depth=0){
     const dd=Math.max(Math.abs(nx-cx),Math.abs(ny-cy)),ex=map.bf[k]&B_EXP;if(ex?dd>C:dd>R)continue;
     if(ex){if(!(map.fuse[k]>0)){map.fuse[k]=Math.max(BLAST_MIN,BLAST_GAP/(1+depth));map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=depth+1}}
     else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}});
-  map.bver++;
+  mineChain(area);map.bver++;
 }
 const blastR=()=>cfg&&cfg.blastR>1?Math.min(3,cfg.blastR|0):1,chainR=()=>cfg&&cfg.chainR>1?Math.min(3,cfg.chainR|0):1;
 function updateFuses(dt){if(!map||!map.fuse)return;for(const c of map.blocks){if(map.fuse[c]>0){map.fuse[c]-=dt;if(map.fuse[c]<=0){map.fuse[c]=0;blast(c,map.fuseBy&&map.fuseBy[c],0,0,map.fuseD&&map.fuseD[c]||0)}}}}
@@ -2152,6 +2154,73 @@ function flApply(a){if(!map)return;map.flo=map.flo||new Map();const seen=new Set
     const f=flGet(c);f.x=clamp((+e[1]||0)/10,-FL_MAX,FL_MAX);f.y=clamp((+e[2]||0)/10,-FL_MAX,FL_MAX)}
   for(const c of [...map.flo.keys()])if(!seen.has(c)){map.flo.delete(c);flDirty=true}
   flSync()}
+// ================= mines (power up) =================
+// Fire drops a mine instead of shooting: under a tank, off the stern of a boat. It arms about 1 s later, once nothing sits on it,
+// then any tank that drives over it sets it off (its owner too). Shots and nearby blasts set it off early.
+const MINE={arm:1,r:11,max:3,trig:5};
+let mines=[],mineId=0;
+function dropMine(t){
+  if(t.cd>0||!t.alive)return false;
+  /* too many of yours on the field: the oldest one goes off */{const own=mines.filter(m=>m.owner===t&&!m.dead);if(own.length>=MINE.max*2)mineBoom(own[0])}
+  const v=vk(t);let x=t.x,y=t.y;
+  if(v.cap){const back=-(Math.abs(v.cap[0])+v.radius()+MINE.r+3);const ca=Math.cos(t.ang),sa=Math.sin(t.ang),bx=t.x+ca*back,by=t.y+sa*back;if(!hitsWall(bx,by,MINE.r)&&los(t.x,t.y,bx,by)){x=bx;y=by}}
+  x=clamp(x,CELL+MINE.r,W-CELL-MINE.r);y=clamp(y,CELL+MINE.r,H-CELL-MINE.r);
+  const m={id:++mineId,x,y,owner:t,age:0,armed:false,fuse:0};mines.push(m);
+  t.cd=.45;t.cdM=t.cd;if(t.pu&&t.pu.n!=null){t.pu.n--;if(t.pu.n<=0)t.pu=null}
+  SFX.mine(x);recEv('M',t.slot,m.id,r1(x),r1(y));window.__mstat=window.__mstat||{d:0,b:0};window.__mstat.d++;
+  return true}
+function mineOn(m){return tanks.some(t=>t.alive&&bodyD2(t,m.x,m.y)<(vk(t).radius()+MINE.r)**2)}
+function updateMines(dt){if(!mines.length)return;
+  for(const m of mines){if(m.dead)continue;m.age+=dt;
+    if(!m.armed&&m.age>=MINE.arm&&!mineOn(m)){m.armed=true;m.armT=0}
+    if(m.armed)m.armT+=dt;
+    if(m.fuse>0){m.fuse-=dt;if(m.fuse<=0){mineBoom(m);continue}}
+    if(m.armed)for(const t of tanks){if(t.alive&&!t.away&&bodyD2(t,m.x,m.y)<(vk(t).radius()+MINE.r-MINE.trig)**2){mineBoom(m);break}}
+    if(m.dead)continue;
+    for(const s of shells){if(s.dead)continue;if((s.x-m.x)**2+(s.y-m.y)**2<(s.r+MINE.r)**2){s.dead=true;s.how='mine';if(s.k==='boom')s.pop=false;mineBoom(m,s.owner);break}}}
+  mines=mines.filter(m=>!m.dead)}
+function mineBoom(m,by){if(m.dead)return;m.dead=true;if(window.__mstat)window.__mstat.b++;recEv('X',m.id);shellBoom({x:m.x,y:m.y,vx:0,vy:0,owner:m.owner,b:0,age:1,mine:1})}
+// a blast sets off the mines inside it, a beat later (so a row of mines goes off one after another)
+function mineChain(area){for(const m of mines){if(m.dead||m.fuse>0)continue;if(m.x>area.x&&m.x<area.x+area.w&&m.y>area.y&&m.y<area.y+area.h)m.fuse=.14}}
+function clearMines(){mines=[]}
+const mAge=m=>m.g?(performance.now()-m.t0)/1000:m.age;
+// look: a two-tier disc in the owner's color, four little boxes on its sides, and a small red light that softly pulses once armed
+function drawMines(g){if(!mines.length)return;const now=performance.now()/1000;
+  for(const m of mines){m.age=mAge(m);const C=m.owner&&m.owner.col?m.owner.col:COLORS[0],pop=clamp(m.age/.18,0,1),r=MINE.r*(.6+.4*pop),x=m.x,y=m.y;
+    g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(x+1.5,y+2.5,r+1,r*.8,0,0,7);g.fill();g.globalAlpha=1;
+    /* four little boxes, top, right, bottom, left */g.fillStyle='#3a3e33';g.strokeStyle='#14170f';g.lineWidth=1;
+    for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const bx=x+dx*r*.95,by=y+dy*r*.95,w=dx?4.2:5.2,h=dx?5.2:4.2;g.fillRect(bx-w/2,by-h/2,w,h);g.strokeRect(bx-w/2,by-h/2,w,h)}
+    /* lower tier, darker, then the raised top tier with a light edge */
+    g.fillStyle=C.d||'#333';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#14170f';g.lineWidth=1.2;g.stroke();
+    g.fillStyle=C.c;g.beginPath();g.arc(x-.4,y-.6,r*.64,0,7);g.fill();
+    g.globalAlpha=.45;g.strokeStyle=C.l||'#fff';g.lineWidth=1;g.beginPath();g.arc(x-.4,y-.6,r*.64,Math.PI*1.05,Math.PI*1.75);g.stroke();g.globalAlpha=1;
+    g.fillStyle='#1b1d16';g.beginPath();g.arc(x-.4,y-.6,2.6,0,7);g.fill();
+    const lit=m.armed?.55+.4*Math.sin(now*2.4+m.id):.18;g.globalAlpha=lit;g.fillStyle='#ff3a2a';g.beginPath();g.arc(x-.4,y-.6,1.7,0,7);g.fill();
+    if(m.armed){g.globalAlpha=lit*.25;g.beginPath();g.arc(x-.4,y-.6,3.6,0,7);g.fill()}}
+  g.globalAlpha=1}
+// placing one: a thin ring in your color closes in on the mine, drawn over your tank. No flash, so it doesn't give you away in the dark
+function drawMineRings(g){for(const m of mines){const A=mAge(m);if(A>.5)continue;const q=A/.5,e=1-Math.pow(1-q,3),C=m.owner&&m.owner.col?m.owner.col:COLORS[0];
+    g.globalAlpha=(1-q)*.85;g.strokeStyle=C.l||C.c;g.lineWidth=2.5;g.beginPath();g.arc(m.x,m.y,lerp(46,MINE.r+2,e),0,7);g.stroke()}g.globalAlpha=1}
+// AI: drops mines when chased or at a chokepoint, and steers around mines it has seen
+function botMineAdj(t,I){if(!I||!t.bot)return I;const B=t.bot;
+  if(puOf(t)==='mine'){I.fire=false;B.mineT=(B.mineT||0)+DT;
+    const own=mines.some(m=>m.owner===t&&Math.hypot(m.x-t.x,m.y-t.y)<130),sp=Math.hypot(t.vx,t.vy);
+    if(!own&&t.cd<=0&&B.mineT>.8&&sp>30){
+      const foes=tanks.filter(o=>o.alive&&o!==t&&isFoe(t,o));
+      const chased=foes.some(o=>{const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);return d<420&&(dx*t.vx+dy*t.vy)<0&&los(t.x,t.y,o.x,o.y)});
+      const cx=Math.floor(t.x/CELL),cy=Math.floor(t.y/CELL);let n=0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(solidAt(cx+dx,cy+dy))n++;
+      const choke=n>=2&&foes.some(o=>Math.hypot(o.x-t.x,o.y-t.y)<900);
+      if(chased||choke||B.mineT>4){I.fire=true;B.mineT=rnd(-1,0)}}}
+  // remember mines it saw arm (and its own), then steer around them
+  B.km=B.km||new Set();const bv=cfg&&cfg.blind;
+  for(const m of mines){if(!m.armed||B.km.has(m.id))continue;const d=Math.hypot(m.x-t.x,m.y-t.y);if(m.owner===t||(d<300&&(bv?blindSeesPt(t,m.x,m.y,4):los(t.x,t.y,m.x,m.y,0))))B.km.add(m.id)}
+  if(I.mx||I.my){let ax=0,ay=0;for(const m of mines){if(!m.armed||!B.km.has(m.id))continue;const dx=t.x-m.x,dy=t.y-m.y,d=Math.hypot(dx,dy)||1;if(d>120)continue;
+      if(-(dx*I.mx+dy*I.my)/d<-.2)continue;/* only mines ahead */const k=(120-d)/120;ax+=dx/d*k*1.6;ay+=dy/d*k*1.6}
+    if(ax||ay){I.mx+=ax;I.my+=ay;const L=Math.hypot(I.mx,I.my);if(L>1){I.mx/=L;I.my/=L}}}
+  /* a seen mine in the way, nothing better to shoot: shoot it from a safe distance to clear the path */
+  if(puOf(t)!=='mine'&&!I.fire&&(I.mx||I.my)){let best=null,bd=1e9;for(const m of mines){if(!m.armed||!B.km.has(m.id))continue;const dx=m.x-t.x,dy=m.y-t.y,d=Math.hypot(dx,dy);if(d<95||d>260)continue;if((dx*I.mx+dy*I.my)/d<.6)continue;if(!los(t.x,t.y,m.x,m.y,0))continue;if(d<bd){bd=d;best=m}}
+    if(best&&!tanks.some(o=>o.alive&&o!==t&&isFoe(t,o)&&(bv?blindSeesPt(t,o.x,o.y,10):los(t.x,t.y,o.x,o.y,0)))){const a=Math.atan2(best.y-t.y,best.x-t.x);I.aim=a;if(t.cd<=0&&Math.abs(angDiff(t.tur,a))<.08)I.fire=true}}
+  return I}
 // ================= input =================
 const keys=new Set();let mouse={x:W/2,y:H/2,down:false};
 const GAMEKEYS=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','ShiftLeft','ShiftRight','ControlRight','KeyW','KeyA','KeyS','KeyD']);
@@ -2259,7 +2328,7 @@ function readInput(t){
   else if(c==='Touch')touchInput(I,t);
   else if(c==='Online')return netInput(t);
   else if(c==='Gamepad'){const gp=t.pad!=null?pads()[t.pad]:null;if(gp)padInput(gp,I)}
-  else if(t.bot)return botThink(t);
+  else if(t.bot)return botMineAdj(t,botThink(t));
   if(!aimOn()){I.aim=null;if(c==='Touch')I.lock=false}
   return I;
 }
@@ -2760,7 +2829,7 @@ function treadFx(t,moved){if(vk(t).wake){wakeFx(t,moved);return}
 function shellBlock(s,c){const used=!!(map.bf[c]&B_CORK)||(s.b===0&&s.age*Math.hypot(s.vx,s.vy)<30);
   if(s.hitC!==c||s.age-s.hitAge>.06){s.hitC=c;s.hitAge=s.age;hitBlock(c,s)}return used}
 function updateShells(dt){
-  const SUB=3,sd=dt/SUB;coolHeat(dt);updateFuses(dt);updateFloat(dt);
+  const SUB=3,sd=dt/SUB;coolHeat(dt);updateFuses(dt);updateFloat(dt);updateMines(dt);
   for(const s of shells){
     let dead=false;s.age+=dt;addHeat(s);
     s.trail.push({x:s.x,y:s.y});if(s.trail.length>7)s.trail.shift();
@@ -2944,6 +3013,7 @@ function drawPuIcon(g,k,x,y,r,bare){const D=k==='mystery'?MYS:PU[k];if(!D)return
   else if(k==='laser'){g.setLineDash([2.2*u,2*u]);P([[-6,5],[1,-4],[6,1]]);g.setLineDash([]);g.beginPath();g.arc(-6*u,5*u,1.8*u,0,7);g.fill()}
   else if(k==='shield'){P([[0,-6.5],[5.5,-4],[5,1.5],[0,6.5],[-5,1.5],[-5.5,-4]],true)}
   else if(k==='triple'){P([[-6,0],[6,0]]);P([[-6,0],[5,-5]]);P([[-6,0],[5,5]])}
+  else if(k==='mine'){g.beginPath();g.arc(0,1*u,4.6*u,0,7);g.fill();for(let i=0;i<6;i++){const a=i/6*Math.PI*2-Math.PI/2;g.beginPath();g.moveTo(Math.cos(a)*4*u,1*u+Math.sin(a)*4*u);g.lineTo(Math.cos(a)*6.6*u,1*u+Math.sin(a)*6.6*u);g.stroke()}g.fillStyle='#14170f';g.beginPath();g.arc(0,1*u,1.6*u,0,7);g.fill()}
   else if(k==='dizzy'){g.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*3.6,rr=(1+i/40*5.6)*u;i?g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):g.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.stroke()}
   else if(k==='mystery'){g.font=`700 ${13*u}px "Chakra Petch",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('?',0,u*.8)}
   g.restore()}
@@ -3000,6 +3070,7 @@ function render(){
   ctx.drawImage(decalL,0,0,W,H);
   ctx.drawImage(blkL,0,0,W,H);drawFloaters(ctx);
   if(map.fuse)for(const c of map.blocks)if(map.fuse[c]>0){const R=flRect(c),x=R.x+2,y=R.y+2,k=.5+.5*Math.sin(performance.now()/40);ctx.globalAlpha=.25+.45*k;ctx.fillStyle='#ff5a2a';ctx.fillRect(x,y,CELL-4,CELL-11);ctx.globalAlpha=1}
+  drawMines(ctx);
   tanks.forEach(t=>{if(!t.alive)drawTank(ctx,t)});
   for(const p of parts)if(p.dust){const a=1-p.age/p.life;ctx.globalAlpha=a*.35;const r=p.r+p.g*p.age;ctx.drawImage(SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   for(const p of parts)if(p.k==='wake'){const a=1-p.age/p.life,r=p.r+p.g*p.age;ctx.globalAlpha=a*a*.22;ctx.fillStyle='#e8fbff';ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.55,p.a||0,0,7);ctx.fill()}
@@ -3008,7 +3079,7 @@ function render(){
   if(cfg&&cfg.teams)tanks.forEach(t=>{if(t.alive&&TEAM_C[t.team]){ctx.globalAlpha=.85;ctx.strokeStyle=TEAM_C[t.team].c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t.x,t.y,31,0,7);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=TEAM_C[t.team].c;ctx.fill();ctx.globalAlpha=1}});
   drawPickups(ctx);
   tanks.forEach(t=>{if(t.alive)drawTank(ctx,t)});
-  tanks.forEach(t=>drawShieldFx(ctx,t));
+  tanks.forEach(t=>drawShieldFx(ctx,t));drawMineRings(ctx);
   if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=frozenAim(t,g?NET.myAim:t.aimWant);drawGunLag(ctx,t,aim);
     if(t.alive&&aim!=null&&gunOff(t,aim)&&(g?GUEST_CTL[NET.ctlIdx]:t.ctrl)==='Gamepad')drawTouchPtr(ctx,t,aim)}// gamepad players also see where they are trying to aim while the gun catches up
   ctx.globalCompositeOperation='lighter';tanks.forEach(t=>{if(t.alive&&t.spawnT<1.1)drawSpawn(ctx,t)});ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
@@ -3140,7 +3211,7 @@ function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0]
 function openEditor(keep){
   if(!keep||!ED.rows){const d=store.get('edDraft',null);if(d&&Array.isArray(d.rows)&&okRows(d.rows)){setDims(d.rows[0].length,d.rows.length);ED.rows=d.rows.slice();ED.name=typeof d.n==='string'?d.n:'';ED.vm=d.vm==='boats'?'boats':'tanks'}else{setDims(32,18);ED.rows=blankRows();ED.name='';ED.vm=VMODE}}
   else setDims(ED.rows[0].length,ED.rows.length);
-  ED.z=1;state='edit';pickups=[];shells=[];parts=[];['menu','over','pause'].forEach(id=>$(id).classList.add('hide'));$('editor').classList.remove('hide');document.body.classList.add('editing');
+  ED.z=1;state='edit';pickups=[];clearMines();shells=[];parts=[];['menu','over','pause'].forEach(id=>$(id).classList.add('hide'));$('editor').classList.remove('hide');document.body.classList.add('editing');
   edFill();resize();edRebuild()}
 function closeEditor(){$('editor').classList.add('hide');document.body.classList.remove('editing');state='menu';$('menu').classList.remove('hide');map=null;renderLobby();resize()}
 function okRows(r){return !!sizeOf(r)&&r.every(x=>LV_RE.test(x))}
@@ -3401,7 +3472,7 @@ function startRound(){hideChamp();rpRoundStart();
   const mi=plMi>=0?plMi:cfg.map<0||cfg.map>=AM.length||mapMode(AM[cfg.map])!==(cfg.vm||'tanks')?(pool.length?pick(pool):0):cfg.map;
   buildMap(mi);
   buildStatic(false);
-  tanks=[];shells=[];parts=[];pickups=[];puT=cfg.pu?PU_RATE[cfg.pu].first:0;$('feed').innerHTML='';
+  tanks=[];shells=[];parts=[];pickups=[];clearMines();puT=cfg.pu?PU_RATE[cfg.pu].first:0;$('feed').innerHTML='';
   const active=cfg.slots.map((s,i)=>({s,i})).filter(o=>o.s.c!=='Off');
   // use the level's own spawns first, extra ones only when there are more tanks than that
   const nsp=Math.max(Math.min(map.spD||4,map.spawns.length),Math.min(active.length,map.spawns.length));let order;
@@ -3490,7 +3561,7 @@ function togglePause(){if(CHPV)return;
   if(NET.qp&&NET.mode==='host'){$('qpEsc').classList.toggle('hide');return}
   if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');$('gPause').classList.toggle('hide',!!NET.qp);renderGuestPlayers();$('gRules2').innerHTML=rulesHTML(NET.lastLb);const g=NET.prev,mineP=g&&g.st==='z'&&typeof g.pk==='string'&&myKeys().includes(g.pk);$('gPause').textContent=mineP?'Resume game':g&&g.st==='z'?'Paused':NET.pz?'Pause game':'Ask host to pause';$('gPause').dataset.r=mineP?'1':'';$('gPing').textContent=NET.rtt?`Connection to the host: ${Math.round(NET.rtt)} ms`:''}return}
   if(state==='paused')pause(false);else if(state==='resuming'){state=RES.to;pause(true)}else if(['play','countdown','roundEnd','slowmo','matchEnd','rwait'].includes(state))pause(true)}
-function toMenu(){rpStop();state='menu';hideChamp();rosterShow('');NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];pickups=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}if(TS.edit&&!TS.fromSet)touchMoveMode(false);{const back=$('qp').classList.contains('hide')?'menu':'qp';if(!$('settings').classList.contains('hide')){setFrom=back;$(back).classList.add('hide')}if(!$('howto').classList.contains('hide')){howFrom=back;$(back).classList.add('hide')}}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
+function toMenu(){rpStop();state='menu';hideChamp();rosterShow('');NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];clearMines();parts=[];pickups=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}if(TS.edit&&!TS.fromSet)touchMoveMode(false);{const back=$('qp').classList.contains('hide')?'menu':'qp';if(!$('settings').classList.contains('hide')){setFrom=back;$(back).classList.add('hide')}if(!$('howto').classList.contains('hide')){howFrom=back;$(back).classList.add('hide')}}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
 
 
 /* the match so far: dots per player under the round title */
@@ -4359,6 +4430,7 @@ $('sChamp').addEventListener('click',()=>champPreview());
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.91','Dec 26','💥 NEW POWER UP: MINES',['New power up: Mine! Grab it and Fire drops a mine instead of a shell, 3 per pickup','Tanks drop mines right underneath; boats drop them off the back','Mines arm after a second, then blow up under the next tank that drives over them, yours included','Same blast as an explosive shell: 1 hit, a big shove, and it breaks nearby crates','Shoot a mine to set it off early; explosions set off nearby mines, so they chain','Mines are a two-tier disc in your color with a softly pulsing red light','Dropping one makes a quiet clunk everyone nearby hears, and a ring in your color closes in on it (no flash, so it won\'t give you away in the dark)','Dark and Blind: mines stay hidden outside your view','AI drops mines when chased or at chokepoints, steers around mines it has seen, and shoots ones in its way','Works online and shows up in replays; toggle it in Power ups like the others']],
 ['0.90','Dec 26','Editor Turn button',['Editor: Turn button on the right edge while painting a half or slanted piece (R still works)','Version log: shorter, plain lines']],
 ['0.89','Dec 26','Huge arenas',['New Huge arena size: 56x32, twice the area of Big, up to 8 players','3 huge arenas: Frontier and Citadel (tanks), Open Sea (boats)','Huge arenas: camera follows you and nearby fights, zooms out no further than a Big arena (except to fit everyone on this device)','Colored arrows at the screen edge point to tanks out of view (not in Dark/Blind, except teammates)','Editor: Size goes Normal / Big / Huge; share links, party sharing and gallery take huge levels; gallery Huge filter','Random arena: huge arenas with 6+ tanks, or with All sizes']],
 ['0.88','Dec 26','Bug pass',['Checked v0.75 to v0.87 with 160 AI matches, random clicking and online drop/lag/rejoin runs','Champion preview: keys no longer reach the game behind it (P could unpause a match)','Champion preview: controller B exits, A shows the next one','Narrow player cards: Player/AI button drops its icon so color names fit']],
@@ -5135,7 +5207,7 @@ function hostSend(now,force){
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     sx:NET.sx&&NET.sx.length?NET.sx:undefined,aw:tanks.filter(t=>t.away).map(t=>t.slot),tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
-    bl:cfg&&cfg.blind?(cfg.dark?2:1):0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff(),fl:flPack()};
+    bl:cfg&&cfg.blind?(cfg.dark?2:1):0,sh:shells.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),s.owner.slot,s.b,SH_K.indexOf(s.k||'n')]),pu:pickups.map(p=>[p.id,cfg.mys?-1:PU_KEYS.indexOf(p.k),Math.round(p.x),Math.round(p.y),Math.round(p.age*10)]),mn:mines.length?mines.map(m=>[m.id,Math.round(m.x),Math.round(m.y),m.owner.slot,m.armed?1:0,Math.round(m.age*100)]):undefined,br:blastR(),bn:NET.bn,kf:NET.kf,nm:NAMES.slice(),bob:(tanks.find(t=>t.bob)||{slot:-1}).slot,tms:cfg.teams?1:0,aim:cfg.aim===false?0:1,bk:blockDiff(),fl:flPack()};
   if(g&&map.user)g.lv=map.key;
   if(g&&state==='rwait'){g.rs=rRows();g.rt=RR.k;if(NET.qp)g.rq=RR.q}
   if(g&&state==='over')g.ms=mRows();
@@ -5467,7 +5539,7 @@ function applySnap(g){
     buildMap(mi,lvl);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();
     tanks=g.tk.filter(x=>Array.isArray(x)&&COLORS[x[0]]).map(x=>({slot:x[0],col:COLORS[x[0]],x:num(x[1],0,W),y:num(x[2],0,H),ang:num(x[3],-2e3,2e3)/100,tur:num(x[4],-2e3,2e3)/100,vk:VEHICLES[x[16]]?x[16]:'tank',hp:x[5]|0,alive:!!x[6],vx:0,vy:0,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:true,ctrl:'',kills:0,spawnT:0}));if(typeof g.bob==='number'&&g.bob>=0){const b=tanks.find(t=>t.slot===g.bob);if(b){b.bob=true;b.col=BOB_COL}}
     musGame();tanks.forEach((t,i)=>SFX.spawn(t.x,i));
-    pickups=[];
+    pickups=[];mines=[];
     if(!P){NET.kfShown=Math.max(0,...(Array.isArray(g.kf)?g.kf.map(e=>Array.isArray(e)?e[0]|0:0):[0]))}
   }
   if(Array.isArray(g.sx)){const top=g.sx.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);if(NET.sxShown==null||top<NET.sxShown)NET.sxShown=top;else for(const e of g.sx)if(Array.isArray(e)&&(e[0]|0)>NET.sxShown&&(e[1]==='bump'||e[1]==='ram')){NET.sxShown=e[0]|0;SFX[e[1]](num(e[2],0,W),num(e[3],0,100)/100)}}
@@ -5489,6 +5561,7 @@ function applySnap(g){
       const dz=num(x[15]|0,0,600)/10;if(!newRound&&alive&&dz>0&&!(t.dz>0))fxGrab(t,'dizzy');t.dz=dz}
     t.hp=hp;t.alive=alive;
   }
+  {const M0=new Map(mines.map(m=>[m.id,m])),now=performance.now();mines=(Array.isArray(g.mn)?g.mn:[]).filter(a=>Array.isArray(a)&&COLORS[a[3]]).map(a=>{const o=M0.get(a[0]);if(!o)SFX.mine(num(a[1],0,W));return {id:a[0],x:num(a[1],0,W),y:num(a[2],0,H),owner:{col:COLORS[a[3]],slot:a[3]},armed:!!a[4],g:1,t0:o?o.t0:now-num(a[5],0,1e5)*10,armT:1}})}
   {const P2=new Map(pickups.map(p=>[p.id,p]));pickups=(Array.isArray(g.pu)?g.pu:[]).filter(Array.isArray).map(a=>({id:a[0],k:(a[1]|0)<0?'mystery':PU_KEYS[a[1]]||'speed',x:num(a[2],0,W),y:num(a[3],0,H),age:num(a[4],0,999)/10}));
     if(!newRound&&pickups.some(p=>!P2.has(p.id)))SFX.puSpawn(W/2)}
   const prevSh=new Map((P&&!newRound&&Array.isArray(P.sh)?P.sh:[]).map(s=>[s[0],s]));
@@ -5607,7 +5680,7 @@ function rpRoundStart(){rpStop();RP.t=0;RP.acc=0;RP.frames=[];RP.grids=[];RP.kil
 function rpMatchStart(){RP.match=[]}
 function rpRec(dt){if(!map||!cfg||RP.on)return;RP.t+=dt;RP.acc+=dt;if(RP.acc<1/RP_HZ)return;RP.acc%=1/RP_HZ;
   if(map.bver!==RP.lastBver){RP.lastBver=map.bver;RP.grids.push({t:RP.t,g:map.grid.slice(),h:map.bhp.slice()})}
-  RP.frames.push({t:RP.t,tk:tanks.map(t=>[t.slot,t.x,t.y,t.ang,t.tur,t.alive?1:0,t.hp,t.sinkT||0]),sh:shells.map(s=>[s.id,s.x,s.y,s.vx,s.vy,s.owner.slot,s.k,s.r||5])});
+  RP.frames.push({t:RP.t,tk:tanks.map(t=>[t.slot,t.x,t.y,t.ang,t.tur,t.alive?1:0,t.hp,t.sinkT||0]),sh:shells.map(s=>[s.id,s.x,s.y,s.vx,s.vy,s.owner.slot,s.k,s.r||5]),mn:mines.length?mines.map(m=>[m.id,m.x,m.y,m.owner.slot,m.armed?1:0,m.age]):null});
   if(RP.frames.length>RP_HZ*150)RP.frames.shift()}
 function rpKill(t,by,m,b,cr){if(!cfg||RP.on)return;RP.kills.push({t:RP.t,v:t.slot,k:by&&by!==t?by.slot:-1,m:m|0,b:b|0,cr:cr|0,hum:!!(by&&by.human)})}
 /* how exciting a kill is: ricochets and distance count most */
@@ -5624,16 +5697,17 @@ function rpLine(c){const k=c.k,nm=s=>{const C=COLORS[s];return `<span style="col
   return `${nm(k.k)} → ${nm(k.v)}${k.b?`, ${k.b} bounce${k.b>1?'s':''}`:''}${k.m&&!k.cr?`, ${k.m} m`:''}`}
 /* play a list of clips. kind: 'round' (loop), 'final' (once, slow motion at the kill), 'match' (loop) */
 function rpPlay(list,kind,then){if(!list.length){if(then)then();return}
-  if(!RP.on){RP.real={tanks,shells};RP.vm0=cfg&&cfg.vm}RP.on=true;RP.kind=kind;RP.list=list;RP.ci=-1;RP.once=then||null;document.body.classList.add('rpon');rpNext()}
+  if(!RP.on){RP.real={tanks,shells,mines};RP.vm0=cfg&&cfg.vm}RP.on=true;RP.kind=kind;RP.list=list;RP.ci=-1;RP.once=then||null;document.body.classList.add('rpon');rpNext()}
 function rpNext(){RP.ci++;if(RP.ci>=RP.list.length){if(RP.kind!=='final'){RP.ci=0}else{const f=RP.once;RP.once=null;rpStop();if(f)f();return}}
   const c=RP.clip=RP.list[RP.ci];RP.ct=Math.max(c.fr[0].t,RP.kind==='final'?c.k.t-1.8:0);RP.gi=0;RP.lastFx=-1;RP.gsh=new Map();
   if(cfg)cfg.vm=c.vm;if(!map||map.idx!==c.mi){buildMap(c.mi);buildStatic(false)}
   if(c.g0){map.grid.set(c.g0.g);map.bhp.set(c.g0.h);map.bver++;syncBlocks();drawBlocks()}
   RP.cam=rpFrame(c);cam.z=RP.cam.z;cam.x=RP.cam.x;cam.y=RP.cam.y;document.body.classList.toggle('rpfinal',RP.kind==='final');RP.fx=RP.kind==='final'||document.body.classList.contains('rphide');
   RP.ghost=c.proto.map(t=>Object.assign({},t,{spawnT:99,cdM:0,away:false,flash:0,aimWant:null,fireT:0,wreckSmoke:0,hurtV:0,pu:null,shieldT:0,dz:0,trail:null}));
-  shells=[];tanks=RP.ghost;parts.length=0;RP.init=true;rpApply(c.fr.find(f=>f.t>=RP.ct)||c.fr[0]);RP.init=false;rpTag()}
-function rpStop(){if(!RP.on)return;RP.on=false;RP.clip=null;RP.cam=null;if(RP.real){tanks=RP.real.tanks;shells=RP.real.shells;RP.real=null;if(cfg&&RP.vm0)cfg.vm=RP.vm0}parts.length=0;document.body.classList.remove('rpon','rphide','rpfinal');const el=$('rpTag');if(el)el.classList.add('hide');const hb=$('rpHide');if(hb)hb.classList.add('hide')}
+  shells=[];mines=[];tanks=RP.ghost;parts.length=0;RP.init=true;rpApply(c.fr.find(f=>f.t>=RP.ct)||c.fr[0]);RP.init=false;rpTag()}
+function rpStop(){if(!RP.on)return;RP.on=false;RP.clip=null;RP.cam=null;if(RP.real){tanks=RP.real.tanks;shells=RP.real.shells;mines=RP.real.mines||[];RP.real=null;if(cfg&&RP.vm0)cfg.vm=RP.vm0}parts.length=0;document.body.classList.remove('rpon','rphide','rpfinal');const el=$('rpTag');if(el)el.classList.add('hide');const hb=$('rpHide');if(hb)hb.classList.add('hide')}
 function rpApply(f){const c=RP.clip;for(const r of f.tk){const t=RP.ghost.find(x=>x.slot===r[0]);if(!t)continue;t.x=r[1];t.y=r[2];t.ang=r[3];t.tur=r[4];const was=t.alive;t.alive=!!r[5];t.hp=r[6];t.sinkT=r[7];if(was&&!t.alive&&f.t>RP.lastFx){rpBoom(t)}}
+  mines=(f.mn||[]).map(r=>({id:r[0],x:r[1],y:r[2],owner:RP.ghost.find(x=>x.slot===r[3])||RP.ghost[0],armed:!!r[4],age:r[5]}));
   const seen=new Set();shells=f.sh.map(r=>{seen.add(r[0]);let s=RP.gsh.get(r[0]);const ow=RP.ghost.find(x=>x.slot===r[5])||RP.ghost[0];
     if(!s){s={id:r[0],x:r[1],y:r[2],vx:r[3],vy:r[4],owner:ow,b:0,age:1,trail:[],k:r[6],r:r[7]};RP.gsh.set(r[0],s);if(!RP.init){if(RP.fx)rpQuiet(()=>SFX.shot(ow.x,r[6]));ow.recoil=1;parts.push({k:'flash',x:r[1],y:r[2],life:.08,age:0,r:40})}}
     else if(RP.fx&&((Math.sign(r[3])!==Math.sign(s.vx)&&Math.abs(s.vx)>5)||(Math.sign(r[4])!==Math.sign(s.vy)&&Math.abs(s.vy)>5))){rpQuiet(()=>SFX.bounce&&SFX.bounce(r[1]));sparkBurst(r[1],r[2],6,'#ffd27a',200)}
@@ -5836,7 +5910,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','click','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(document.hidden)return;if(!AU.ac&&ev!=='pointerdown'){initAudio();return}if(AU.ac&&AU.ac.state!=='running')AU.ac.resume().catch(()=>{})},{passive:true,capture:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={RP,BUB,get cam(){return cam},get view(){return {W,H,VW,VH,ZFULL,...view}},hook:()=>({GAL,galRender,MAPS,levelRows}),SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__mm=()=>mines.map(m=>[m.x|0,m.y|0,m.armed]);window.__ww0={ev:s=>eval(s),RP,BUB,get cam(){return cam},get view(){return {W,H,VW,VH,ZFULL,...view}},hook:()=>({GAL,galRender,MAPS,levelRows}),SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>

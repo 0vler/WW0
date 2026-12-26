@@ -105,7 +105,7 @@ function readInput(t){
   else if(c==='Touch')touchInput(I,t);
   else if(c==='Online')return netInput(t);
   else if(c==='Gamepad'){const gp=t.pad!=null?pads()[t.pad]:null;if(gp)padInput(gp,I)}
-  else if(t.bot)return botThink(t);
+  else if(t.bot)return botMineAdj(t,botThink(t));
   if(!aimOn()){I.aim=null;if(c==='Touch')I.lock=false}
   return I;
 }

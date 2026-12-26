@@ -142,6 +142,7 @@ const PU={
   laser:{n:'Aim laser',c:'#5ae6ff',dur:10,d:'See where your shot will go and bounce, for 10 seconds.'},
   shield:{n:'Shield',c:'#7fa8ff',dur:8,d:'Blocks the next hit, for up to 8 seconds.'},
   triple:{n:'Triple shot',c:'#c591ff',ammo:2,d:'Two shots of 3 shells at once. They don\'t bounce.'},
+  mine:{n:'Mine',c:'#d9c07a',ammo:3,d:'Fire drops a mine instead of shooting (3 mines). It arms after a second, then any tank that drives over it sets it off, you too.'},
   dizzy:{n:'Bamboozled',c:'#e6e1cf',dur:6,trap:1,d:'A trap! Whoever grabs it drives the wrong way for 6 seconds. AI gets confused too.'}};
 const MYS={n:'Mystery',c:'#e8c96a'};
 const PU_KEYS=Object.keys(PU);

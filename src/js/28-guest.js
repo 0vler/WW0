@@ -39,7 +39,7 @@ function applySnap(g){
     buildMap(mi,lvl);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();
     tanks=g.tk.filter(x=>Array.isArray(x)&&COLORS[x[0]]).map(x=>({slot:x[0],col:COLORS[x[0]],x:num(x[1],0,W),y:num(x[2],0,H),ang:num(x[3],-2e3,2e3)/100,tur:num(x[4],-2e3,2e3)/100,vk:VEHICLES[x[16]]?x[16]:'tank',hp:x[5]|0,alive:!!x[6],vx:0,vy:0,flash:0,recoil:0,tread:0,lastMark:0,smokeT:0,hurtV:0,human:true,ctrl:'',kills:0,spawnT:0}));if(typeof g.bob==='number'&&g.bob>=0){const b=tanks.find(t=>t.slot===g.bob);if(b){b.bob=true;b.col=BOB_COL}}
     musGame();tanks.forEach((t,i)=>SFX.spawn(t.x,i));
-    pickups=[];
+    pickups=[];mines=[];
     if(!P){NET.kfShown=Math.max(0,...(Array.isArray(g.kf)?g.kf.map(e=>Array.isArray(e)?e[0]|0:0):[0]))}
   }
   if(Array.isArray(g.sx)){const top=g.sx.reduce((m,e)=>Array.isArray(e)?Math.max(m,e[0]|0):m,0);if(NET.sxShown==null||top<NET.sxShown)NET.sxShown=top;else for(const e of g.sx)if(Array.isArray(e)&&(e[0]|0)>NET.sxShown&&(e[1]==='bump'||e[1]==='ram')){NET.sxShown=e[0]|0;SFX[e[1]](num(e[2],0,W),num(e[3],0,100)/100)}}
@@ -61,6 +61,7 @@ function applySnap(g){
       const dz=num(x[15]|0,0,600)/10;if(!newRound&&alive&&dz>0&&!(t.dz>0))fxGrab(t,'dizzy');t.dz=dz}
     t.hp=hp;t.alive=alive;
   }
+  {const M0=new Map(mines.map(m=>[m.id,m])),now=performance.now();mines=(Array.isArray(g.mn)?g.mn:[]).filter(a=>Array.isArray(a)&&COLORS[a[3]]).map(a=>{const o=M0.get(a[0]);if(!o)SFX.mine(num(a[1],0,W));return {id:a[0],x:num(a[1],0,W),y:num(a[2],0,H),owner:{col:COLORS[a[3]],slot:a[3]},armed:!!a[4],g:1,t0:o?o.t0:now-num(a[5],0,1e5)*10,armT:1}})}
   {const P2=new Map(pickups.map(p=>[p.id,p]));pickups=(Array.isArray(g.pu)?g.pu:[]).filter(Array.isArray).map(a=>({id:a[0],k:(a[1]|0)<0?'mystery':PU_KEYS[a[1]]||'speed',x:num(a[2],0,W),y:num(a[3],0,H),age:num(a[4],0,999)/10}));
     if(!newRound&&pickups.some(p=>!P2.has(p.id)))SFX.puSpawn(W/2)}
   const prevSh=new Map((P&&!newRound&&Array.isArray(P.sh)?P.sh:[]).map(s=>[s[0],s]));

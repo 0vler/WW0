@@ -148,6 +148,7 @@ function drawPuIcon(g,k,x,y,r,bare){const D=k==='mystery'?MYS:PU[k];if(!D)return
   else if(k==='laser'){g.setLineDash([2.2*u,2*u]);P([[-6,5],[1,-4],[6,1]]);g.setLineDash([]);g.beginPath();g.arc(-6*u,5*u,1.8*u,0,7);g.fill()}
   else if(k==='shield'){P([[0,-6.5],[5.5,-4],[5,1.5],[0,6.5],[-5,1.5],[-5.5,-4]],true)}
   else if(k==='triple'){P([[-6,0],[6,0]]);P([[-6,0],[5,-5]]);P([[-6,0],[5,5]])}
+  else if(k==='mine'){g.beginPath();g.arc(0,1*u,4.6*u,0,7);g.fill();for(let i=0;i<6;i++){const a=i/6*Math.PI*2-Math.PI/2;g.beginPath();g.moveTo(Math.cos(a)*4*u,1*u+Math.sin(a)*4*u);g.lineTo(Math.cos(a)*6.6*u,1*u+Math.sin(a)*6.6*u);g.stroke()}g.fillStyle='#14170f';g.beginPath();g.arc(0,1*u,1.6*u,0,7);g.fill()}
   else if(k==='dizzy'){g.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*3.6,rr=(1+i/40*5.6)*u;i?g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):g.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.stroke()}
   else if(k==='mystery'){g.font=`700 ${13*u}px "Chakra Petch",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('?',0,u*.8)}
   g.restore()}
@@ -204,6 +205,7 @@ function render(){
   ctx.drawImage(decalL,0,0,W,H);
   ctx.drawImage(blkL,0,0,W,H);drawFloaters(ctx);
   if(map.fuse)for(const c of map.blocks)if(map.fuse[c]>0){const R=flRect(c),x=R.x+2,y=R.y+2,k=.5+.5*Math.sin(performance.now()/40);ctx.globalAlpha=.25+.45*k;ctx.fillStyle='#ff5a2a';ctx.fillRect(x,y,CELL-4,CELL-11);ctx.globalAlpha=1}
+  drawMines(ctx);
   tanks.forEach(t=>{if(!t.alive)drawTank(ctx,t)});
   for(const p of parts)if(p.dust){const a=1-p.age/p.life;ctx.globalAlpha=a*.35;const r=p.r+p.g*p.age;ctx.drawImage(SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   for(const p of parts)if(p.k==='wake'){const a=1-p.age/p.life,r=p.r+p.g*p.age;ctx.globalAlpha=a*a*.22;ctx.fillStyle='#e8fbff';ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.55,p.a||0,0,7);ctx.fill()}
@@ -212,7 +214,7 @@ function render(){
   if(cfg&&cfg.teams)tanks.forEach(t=>{if(t.alive&&TEAM_C[t.team]){ctx.globalAlpha=.85;ctx.strokeStyle=TEAM_C[t.team].c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t.x,t.y,31,0,7);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=TEAM_C[t.team].c;ctx.fill();ctx.globalAlpha=1}});
   drawPickups(ctx);
   tanks.forEach(t=>{if(t.alive)drawTank(ctx,t)});
-  tanks.forEach(t=>drawShieldFx(ctx,t));
+  tanks.forEach(t=>drawShieldFx(ctx,t));drawMineRings(ctx);
   if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=frozenAim(t,g?NET.myAim:t.aimWant);drawGunLag(ctx,t,aim);
     if(t.alive&&aim!=null&&gunOff(t,aim)&&(g?GUEST_CTL[NET.ctlIdx]:t.ctrl)==='Gamepad')drawTouchPtr(ctx,t,aim)}// gamepad players also see where they are trying to aim while the gun catches up
   ctx.globalCompositeOperation='lighter';tanks.forEach(t=>{if(t.alive&&t.spawnT<1.1)drawSpawn(ctx,t)});ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;

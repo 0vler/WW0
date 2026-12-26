@@ -7,7 +7,7 @@ function rpRoundStart(){rpStop();RP.t=0;RP.acc=0;RP.frames=[];RP.grids=[];RP.kil
 function rpMatchStart(){RP.match=[]}
 function rpRec(dt){if(!map||!cfg||RP.on)return;RP.t+=dt;RP.acc+=dt;if(RP.acc<1/RP_HZ)return;RP.acc%=1/RP_HZ;
   if(map.bver!==RP.lastBver){RP.lastBver=map.bver;RP.grids.push({t:RP.t,g:map.grid.slice(),h:map.bhp.slice()})}
-  RP.frames.push({t:RP.t,tk:tanks.map(t=>[t.slot,t.x,t.y,t.ang,t.tur,t.alive?1:0,t.hp,t.sinkT||0]),sh:shells.map(s=>[s.id,s.x,s.y,s.vx,s.vy,s.owner.slot,s.k,s.r||5])});
+  RP.frames.push({t:RP.t,tk:tanks.map(t=>[t.slot,t.x,t.y,t.ang,t.tur,t.alive?1:0,t.hp,t.sinkT||0]),sh:shells.map(s=>[s.id,s.x,s.y,s.vx,s.vy,s.owner.slot,s.k,s.r||5]),mn:mines.length?mines.map(m=>[m.id,m.x,m.y,m.owner.slot,m.armed?1:0,m.age]):null});
   if(RP.frames.length>RP_HZ*150)RP.frames.shift()}
 function rpKill(t,by,m,b,cr){if(!cfg||RP.on)return;RP.kills.push({t:RP.t,v:t.slot,k:by&&by!==t?by.slot:-1,m:m|0,b:b|0,cr:cr|0,hum:!!(by&&by.human)})}
 /* how exciting a kill is: ricochets and distance count most */
@@ -24,16 +24,17 @@ function rpLine(c){const k=c.k,nm=s=>{const C=COLORS[s];return `<span style="col
   return `${nm(k.k)} → ${nm(k.v)}${k.b?`, ${k.b} bounce${k.b>1?'s':''}`:''}${k.m&&!k.cr?`, ${k.m} m`:''}`}
 /* play a list of clips. kind: 'round' (loop), 'final' (once, slow motion at the kill), 'match' (loop) */
 function rpPlay(list,kind,then){if(!list.length){if(then)then();return}
-  if(!RP.on){RP.real={tanks,shells};RP.vm0=cfg&&cfg.vm}RP.on=true;RP.kind=kind;RP.list=list;RP.ci=-1;RP.once=then||null;document.body.classList.add('rpon');rpNext()}
+  if(!RP.on){RP.real={tanks,shells,mines};RP.vm0=cfg&&cfg.vm}RP.on=true;RP.kind=kind;RP.list=list;RP.ci=-1;RP.once=then||null;document.body.classList.add('rpon');rpNext()}
 function rpNext(){RP.ci++;if(RP.ci>=RP.list.length){if(RP.kind!=='final'){RP.ci=0}else{const f=RP.once;RP.once=null;rpStop();if(f)f();return}}
   const c=RP.clip=RP.list[RP.ci];RP.ct=Math.max(c.fr[0].t,RP.kind==='final'?c.k.t-1.8:0);RP.gi=0;RP.lastFx=-1;RP.gsh=new Map();
   if(cfg)cfg.vm=c.vm;if(!map||map.idx!==c.mi){buildMap(c.mi);buildStatic(false)}
   if(c.g0){map.grid.set(c.g0.g);map.bhp.set(c.g0.h);map.bver++;syncBlocks();drawBlocks()}
   RP.cam=rpFrame(c);cam.z=RP.cam.z;cam.x=RP.cam.x;cam.y=RP.cam.y;document.body.classList.toggle('rpfinal',RP.kind==='final');RP.fx=RP.kind==='final'||document.body.classList.contains('rphide');
   RP.ghost=c.proto.map(t=>Object.assign({},t,{spawnT:99,cdM:0,away:false,flash:0,aimWant:null,fireT:0,wreckSmoke:0,hurtV:0,pu:null,shieldT:0,dz:0,trail:null}));
-  shells=[];tanks=RP.ghost;parts.length=0;RP.init=true;rpApply(c.fr.find(f=>f.t>=RP.ct)||c.fr[0]);RP.init=false;rpTag()}
-function rpStop(){if(!RP.on)return;RP.on=false;RP.clip=null;RP.cam=null;if(RP.real){tanks=RP.real.tanks;shells=RP.real.shells;RP.real=null;if(cfg&&RP.vm0)cfg.vm=RP.vm0}parts.length=0;document.body.classList.remove('rpon','rphide','rpfinal');const el=$('rpTag');if(el)el.classList.add('hide');const hb=$('rpHide');if(hb)hb.classList.add('hide')}
+  shells=[];mines=[];tanks=RP.ghost;parts.length=0;RP.init=true;rpApply(c.fr.find(f=>f.t>=RP.ct)||c.fr[0]);RP.init=false;rpTag()}
+function rpStop(){if(!RP.on)return;RP.on=false;RP.clip=null;RP.cam=null;if(RP.real){tanks=RP.real.tanks;shells=RP.real.shells;mines=RP.real.mines||[];RP.real=null;if(cfg&&RP.vm0)cfg.vm=RP.vm0}parts.length=0;document.body.classList.remove('rpon','rphide','rpfinal');const el=$('rpTag');if(el)el.classList.add('hide');const hb=$('rpHide');if(hb)hb.classList.add('hide')}
 function rpApply(f){const c=RP.clip;for(const r of f.tk){const t=RP.ghost.find(x=>x.slot===r[0]);if(!t)continue;t.x=r[1];t.y=r[2];t.ang=r[3];t.tur=r[4];const was=t.alive;t.alive=!!r[5];t.hp=r[6];t.sinkT=r[7];if(was&&!t.alive&&f.t>RP.lastFx){rpBoom(t)}}
+  mines=(f.mn||[]).map(r=>({id:r[0],x:r[1],y:r[2],owner:RP.ghost.find(x=>x.slot===r[3])||RP.ghost[0],armed:!!r[4],age:r[5]}));
   const seen=new Set();shells=f.sh.map(r=>{seen.add(r[0]);let s=RP.gsh.get(r[0]);const ow=RP.ghost.find(x=>x.slot===r[5])||RP.ghost[0];
     if(!s){s={id:r[0],x:r[1],y:r[2],vx:r[3],vy:r[4],owner:ow,b:0,age:1,trail:[],k:r[6],r:r[7]};RP.gsh.set(r[0],s);if(!RP.init){if(RP.fx)rpQuiet(()=>SFX.shot(ow.x,r[6]));ow.recoil=1;parts.push({k:'flash',x:r[1],y:r[2],life:.08,age:0,r:40})}}
     else if(RP.fx&&((Math.sign(r[3])!==Math.sign(s.vx)&&Math.abs(s.vx)>5)||(Math.sign(r[4])!==Math.sign(s.vy)&&Math.abs(s.vy)>5))){rpQuiet(()=>SFX.bounce&&SFX.bounce(r[1]));sparkBurst(r[1],r[2],6,'#ffd27a',200)}

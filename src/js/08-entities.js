@@ -8,7 +8,7 @@ function makeTank(slot,sc,sp){
   return t;
 }
 function fire(t){
-  if(t.cd>0||!t.alive)return false;if(gunOff(t,t.aimWant))return false;t.firedT=SIMT;
+  if(t.cd>0||!t.alive)return false;if(puOf(t)==='mine')return dropMine(t);if(gunOff(t,t.aimWant))return false;t.firedT=SIMT;
   const P=puOf(t);
   if(shells.filter(s=>s.owner===t).length>=maxSh(t))return false;
   const kind=P==='big'||P==='boom'||P==='triple'||P==='rapid'?P:'n';
@@ -41,7 +41,7 @@ function shellBoom(s){
   batched(()=>{for(let ny=cy-1;ny<=cy+1;ny++)for(let nx=cx-1;nx<=cx+1;nx++){if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const k=ny*GW+nx;if(map.grid[k]!==T_BLOCK)continue;
     if(map.bf[k]&B_EXP){if(!(map.fuse[k]>0)){map.fuse[k]=BLAST_GAP*.5;map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=1}}
     else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}});
-  blastFx(x,y,0,.8);
+  mineChain(area);blastFx(x,y,0,.8);
 }
 function fxShot(t,kind){
   const ca=Math.cos(t.tur),sa=Math.sin(t.tur),x=t.x+ca*34,y=t.y+sa*34;
@@ -77,7 +77,7 @@ function blast(c,by,vx=0,vy=0,depth=0){
     const dd=Math.max(Math.abs(nx-cx),Math.abs(ny-cy)),ex=map.bf[k]&B_EXP;if(ex?dd>C:dd>R)continue;
     if(ex){if(!(map.fuse[k]>0)){map.fuse[k]=Math.max(BLAST_MIN,BLAST_GAP/(1+depth));map.fuseBy=map.fuseBy||{};map.fuseBy[k]=by;map.fuseD=map.fuseD||{};map.fuseD[k]=depth+1}}
     else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}});
-  map.bver++;
+  mineChain(area);map.bver++;
 }
 const blastR=()=>cfg&&cfg.blastR>1?Math.min(3,cfg.blastR|0):1,chainR=()=>cfg&&cfg.chainR>1?Math.min(3,cfg.chainR|0):1;
 function updateFuses(dt){if(!map||!map.fuse)return;for(const c of map.blocks){if(map.fuse[c]>0){map.fuse[c]-=dt;if(map.fuse[c]<=0){map.fuse[c]=0;blast(c,map.fuseBy&&map.fuseBy[c],0,0,map.fuseD&&map.fuseD[c]||0)}}}}

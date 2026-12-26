@@ -93,6 +93,7 @@ const SFX={
   bump(x,k){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.8);samp('wood',t,o,rnd(.55,.7),.5+.4*k);samp('thud',t,o,rnd(.8,.95),.5*k);samp('splash',t+.02,o,rnd(.85,1.05),.4+.4*k)},// bouncing off a wall or rock
   ram(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,1);samp('impact',t,o,.8,.8);samp('wood',t,o,rnd(.5,.6),.9);samp('crash',t+.01,o,rnd(.8,.9),.45);samp('splash',t+.03,o,.8,.8)},
   sink(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.9);samp('splash',t+.05,o,.6,1);samp('splash',t+.25,o,.75,.6);[.9,1.5,2.1,2.8,3.4].forEach((d,i)=>samp(i%2?'bubble2':'bubble',t+d,o,rnd(.55,.8),.35-i*.05))},
+  mine(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.32);samp('latch',t,o,rnd(.8,.88),.55);samp('click',t+.07,o,rnd(1.15,1.25),.35);samp('thud',t,o,1.5,.25)},// a mine set down: a soft metal clunk and a click
   plop(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.4);samp('drip',t,o,rnd(.75,.95),.35)},// a shell that runs out drops into the water
   join(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('lock',t,AU.sfx,1,.8);tone(t,'triangle',660,660,.1,.12,AU.sfx);tone(t+.08,'triangle',990,990,.15,.12,AU.sfx)},
   round(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('whoosh',t,AU.sfx,.8,.5);samp('lock',t+.12,AU.sfx,.9,.8)},
