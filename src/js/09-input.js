@@ -20,7 +20,11 @@ addEventListener('blur',()=>{keys.clear();mouse.down=false;TS.L=TS.R=TS.F=null;i
 const TS={L:null,R:null,F:null,ftap:0,aimed:false,seen:false};
 const isTouchDev=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 if(isTouchDev)document.body.classList.add('touch');
+/* touch settings: control size, floating drive stick, tap the arena to aim */
+const TSZ_K=[.8,1,1.22],TSZ_N=['Small','Medium','Large'];let TSZ=clamp(store.get('tsize',1)|0,0,2),TFLOAT=!!store.get('tfloat',false),TTAP=!!store.get('ttap',false);
 function touchGeo(){return applyTPos(touchGeoBase())}
+/* with the floating stick the drive control sits where your finger first touched */
+function floatG(G){const s=TS.L;if(!s||s.bx==null)return G;const o=Object.assign({},G);if(G.D)o.D=Object.assign({},G.D,{x:s.bx,y:s.by});o.L={x:s.bx,y:s.by};return o}
 function touchGeoBase(){const g=touchGeo0();if(!aimOn()){g.F={x:g.A.x,y:g.A.y,r:g.R*.8};g.A=null;
   // arrow pad: a bigger round pad than the drive stick
   const r=g.R*1.1+8;g.D={x:Math.max(g.L.x,r+8),y:Math.min(g.L.y,innerHeight-r-6),r}}return g}
@@ -30,11 +34,12 @@ function applyTPos(g){const p=TPOS[tKey()];if(!p)return g;for(const k of ['L','A
 function tControls(G){const c=[[G.D?'D':'L',G.D||G.L,G.D?G.D.r:G.R],['F',G.F,G.F.r]];if(G.A)c.push(['A',G.A,G.R]);return c}
 function tNearest(G,x,y,lim){let best=null,bd=lim;for(const [k,c,r] of tControls(G)){const d=Math.hypot(x-c.x,y-c.y)/Math.max(r,30);if(d<bd){bd=d;best={k,c}}}return best}
 function touchGeo0(){
-  if(view.mode==='bottom'){const R=clamp(view.band*.4,48,72),by=innerHeight-view.band/2+4,fr=R*.6,m=R+24;
+  const K=TSZ_K[TSZ]||1;
+  if(view.mode==='bottom'){const R=clamp(view.band*.4,48,72)*K,by=innerHeight-view.band/2+4,fr=R*.6,m=R+24;
     return {R,L:{x:m,y:by},A:{x:innerWidth-m,y:by},F:{x:innerWidth-m*2-fr-4,y:by+R*.25,r:fr}}}
-  const side=view.side||clamp(innerWidth*.14,96,180),R=clamp(Math.min(innerHeight*.17,side*.56),50,72),by=innerHeight-R-14,cx=Math.max(R+14,side*.5+R*.2);
+  const side=view.side||clamp(innerWidth*.14,96,180),R=clamp(Math.min(innerHeight*.17,side*.56),50,72)*K,by=innerHeight-R-14,cx=Math.max(R+14,side*.5+R*.2);
   const fr=R*.6;return {R,L:{x:cx,y:by},A:{x:innerWidth-cx,y:by},F:{x:innerWidth-Math.max(fr+12,side*.5),y:by-R-20-fr,r:fr}}}
-function tStart(e){const G=touchGeo(),x=e.clientX,y=e.clientY,o={id:e.pointerId,x,y,t0:performance.now(),far:0};TS.seen=true;
+function tStart(e){const G=touchGeo(),x=e.clientX,y=e.clientY,o={id:e.pointerId,x,y,t0:performance.now(),far:0,x0:x,y0:y};TS.seen=true;if(TFLOAT){o.bx=x;o.by=y}if(TTAP&&aimOn())o.tap=true;
   if(TS.edit){const n=tNearest(G,x,y,2.5);if(n)TS.drag={id:e.pointerId,k:n.k,dx:n.c.x-x,dy:n.c.y-y};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
   if(TPOS[tKey()]){// moved controls: grab whichever one is nearest
     const n=tNearest(G,x,y,1e9);const k=n.k==='D'?'L':n.k;
@@ -46,7 +51,8 @@ function tStart(e){const G=touchGeo(),x=e.clientX,y=e.clientY,o={id:e.pointerId,
   try{cv.setPointerCapture(e.pointerId)}catch(_){}}
 function tMove(e){if(TS.edit){const d=TS.drag;if(d&&d.id===e.pointerId){const p=TPOS[tKey()]||(TPOS[tKey()]={});const G=touchGeoBase();if(!p.F)for(const [k,c] of tControls(G))p[k]=[c.x/innerWidth,c.y/innerHeight];p[d.k]=[(e.clientX+d.dx)/innerWidth,(e.clientY+d.dy)/innerHeight]}return}const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY;if(k==='R'&&G.A){const v=stick(s,G.A,G.R);s.far=Math.max(s.far,v.m)}}}}
 function tEnd(e){if(TS.edit){if(TS.drag&&TS.drag.id===e.pointerId){TS.drag=null;store.set('touchPos',TPOS)}return}const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(!s||s.id!==e.pointerId)continue;
-  if(k==='R'&&performance.now()-s.t0<250&&s.far<.35)TS.ftap++;// a quick tap on the aim stick fires too
+  if(k==='R'&&s.tap){if(performance.now()-s.t0<300&&Math.hypot(s.x-s.x0,s.y-s.y0)<28)TS.tf={x:s.x,y:s.y,t:performance.now()}}// tap to aim: a quick tap turns and fires at that spot
+  else if(k==='R'&&performance.now()-s.t0<250&&s.far<.35)TS.ftap++;// a quick tap on the aim stick fires too
   TS[k]=null}}
 function stick(s,base,R){if(!s)return null;let x=(s.x-base.x)/(R*.8),y=(s.y-base.y)/(R*.8);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return {x,y,m:Math.min(1,m)}}
 // the fire button is a stick too: press to shoot, hold to keep shooting, drag it to aim while you shoot
@@ -58,12 +64,15 @@ function dpad(s,G){if(!s)return null;const D=G.D||{x:G.L.x,y:G.L.y,r:G.R};const 
   if(cx&&cy&&s.fb!==cy){if(Math.abs(dx)>Math.abs(dy))cy=0;else cx=0}
   return {mx:cx,my:cy,fb:s.fb||0}}
 let ftapSeen=0;
-function touchInput(I){const G=touchGeo(),A=G.A?stick(TS.R,G.A,G.R):null,F=fireStick(G);
+function touchInput(I,t){const G=floatG(touchGeo()),tap=TTAP&&aimOn(),A=G.A&&!tap?stick(TS.R,G.A,G.R):null,F=fireStick(G);
+  if(tap&&t){const at=(sx,sy)=>{const w=scr2w(sx,sy);return Math.atan2(w.y-t.y,w.x-t.x)};
+    if(TS.R&&TS.R.tap){I.aim=at(TS.R.x,TS.R.y);TS.tf=null}
+    else if(TS.tf){const a=at(TS.tf.x,TS.tf.y),age=performance.now()-TS.tf.t;I.aim=a;const off=t.tur!=null?Math.abs(Math.atan2(Math.sin(a-t.tur),Math.cos(a-t.tur))):9;if(off<.1||age>(t.tur!=null?600:280)){I.fire=true;TS.tf=null}}}
   if(!aimOn()){const d=dpad(TS.L,G);if(d){I.mx=d.mx;I.my=d.my}}
   else{const L=stick(TS.L,G.L,G.R);if(L&&L.m>.12){const k=Math.min(1,(L.m-.12)/.7)/L.m;I.mx=L.x*k;I.my=L.y*k}}
   if(F&&F.m>.45)I.aim=Math.atan2(F.y,F.x);else if(A&&A.m>.2)I.aim=Math.atan2(A.y,A.x);
-  I.fire=!!TS.F;if(TS.ftap!==ftapSeen){ftapSeen=TS.ftap;I.fire=true}
-  I.lock=TS.aimed&&aimOn();return I}
+  I.fire=I.fire||!!TS.F;if(TS.ftap!==ftapSeen){ftapSeen=TS.ftap;I.fire=true}
+  I.lock=TS.aimed&&aimOn();if(tap&&(TS.R||TS.tf))I.lock=false;return I}
 cv.addEventListener('pointerdown',e=>{initAudio();if(state==='edit'){edDown(e);return}if(e.pointerType==='touch'){e.preventDefault();tStart(e)}else{mouse.down=true}});
 cv.addEventListener('pointermove',e=>{if(state==='edit'){edMove(e);return}if(e.pointerType==='touch')tMove(e);else{lastPtr={x:e.clientX,y:e.clientY};const p=scr2w(e.clientX,e.clientY);mouse.x=p.x;mouse.y=p.y}});
 addEventListener('pointerup',e=>{if(state==='edit'){edUp(e);return}if(e.pointerType==='touch')tEnd(e);else mouse.down=false});
@@ -86,7 +95,7 @@ function readInput(t){
   const c=t.ctrl;const I={mx:0,my:0,aim:null,fire:false,lock:false};
   if(isKeysOnly(c)){const k=keysOf(c,t.keys);const m=kb(k.up,k.down,k.left,k.right);I.mx=m.x;I.my=m.y;I.fire=keys.has(k.fire)||(c==='Arrows'&&(keys.has('NumpadEnter')||keys.has('ControlRight')));I.lock=keys.has(k.hold);
     if(aimOn()){I.aim=Math.atan2(mouse.y-t.y,mouse.x-t.x);I.fire=I.fire||mouse.down}}
-  else if(c==='Touch')touchInput(I);
+  else if(c==='Touch')touchInput(I,t);
   else if(c==='Online')return netInput(t);
   else if(c==='Gamepad'){const gp=t.pad!=null?pads()[t.pad]:null;if(gp)padInput(gp,I)}
   else if(t.bot)return botThink(t);
