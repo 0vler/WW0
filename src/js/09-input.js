@@ -95,7 +95,7 @@ function readInput(t){
 }
 const padPrev={};
 // which input you're using right now: gamepad glyphs only show while a pad is in use
-const GLY={xbox:{s:'A',e:'B',w:'X',n:'Y',st:'☰',sel:'⧉',rt:'RT',ls:'L',rs:'R'},ps:{s:'✕',e:'○',w:'□',n:'△',st:'Options',sel:'Share',rt:'R2',ls:'L',rs:'R'},nin:{s:'B',e:'A',w:'Y',n:'X',st:'+',sel:'−',rt:'ZR',ls:'L',rs:'R'}};
+const GLY={xbox:{s:'A',e:'B',w:'X',n:'Y',st:'☰',sel:'⧉',rt:'RT',ls:'L',rs:'R',lb:'LB',rb:'RB'},ps:{s:'✕',e:'○',w:'□',n:'△',st:'Options',sel:'Share',rt:'R2',ls:'L',rs:'R',lb:'L1',rb:'R1'},nin:{s:'B',e:'A',w:'Y',n:'X',st:'+',sel:'−',rt:'ZR',ls:'L',rs:'R',lb:'L',rb:'R'}};
 let inMode='kbm',padKind='';
 function padKindOf(gp){const id=String(gp&&gp.id||'');return /054c|playstation|dualsense|dualshock|wireless controller/i.test(id)?'ps':/057e|pro controller|joy-con|switch/i.test(id)?'nin':'xbox'}
 function setInMode(m,gp){if(m==='pad'&&gp){const k=padKindOf(gp);if(k!==padKind){padKind=k;document.body.dataset.pad=k;const G=GLY[k];document.querySelectorAll('.gp').forEach(el=>el.textContent=G[el.dataset.k]||'')}}
@@ -122,18 +122,24 @@ function uiMove(scr,dir){const it=uiItems(scr);const cur=document.activeElement;
 const PC={x:innerWidth/2,y:innerHeight/2,vis:false,hover:null,drag:null};
 function padCursor(scr){if(!scr)return -1;let moved=false,who=-1;const dt=1/60;
   pads().forEach((gp,i)=>{if(!gp)return;const ax=gp.axes[0]||0,ay=gp.axes[1]||0,rx=gp.axes[2]||0,ry=gp.axes[3]||0,B=k=>gp.buttons[k]&&gp.buttons[k].pressed;
-    let dx=Math.abs(ax)>.15?ax:0,dy=Math.abs(ay)>.15?ay:0;if(B(14))dx=-.35;if(B(15))dx=.35;if(B(12))dy=-.35;if(B(13))dy=.35;
+    let dx=Math.abs(ax)>.15?ax:0,dy=Math.abs(ay)>.15?ay:0;if(!PC.opt){if(B(14))dx=-.35;if(B(15))dx=.35}if(B(12))dy=-.35;if(B(13))dy=.35;
     if(dx||dy){lastAct=performance.now();const m=Math.hypot(dx,dy),sp=(260+1100*m*m)*Math.min(1,m)/m;PC.x=clamp(PC.x+dx*sp*dt,2,innerWidth-2);PC.y=clamp(PC.y+dy*sp*dt,2,innerHeight-2);moved=true;who=i}
     if(Math.abs(ry)>.2||Math.abs(rx)>.2){const el=scrollerAt(PC.x,PC.y,scr);if(el){el.scrollTop+=ry*900*dt;el.scrollLeft+=rx*900*dt}moved=true;who=i}
     const trig=(gp.buttons[7]&&gp.buttons[7].value)||0;if(PC.drag&&(B(5)||trig>.4)){setRange(PC.drag,PC.x)}else PC.drag=null;
     if(PC.paint&&i===PC.pp){if(B(0)||B(5)||trig>.4){if(dx||dy)edMove(padEv())}else{PC.paint=false;edUp(padEv())}}});
+  if(!moved&&PC.vis&&!padOnMap()&&!PC.paint)padPull(scr,dt);
   return moved?who:-1}
+let PULL={t:0,its:[]};
+function padPull(scr,dt){const now=performance.now();if(now-PULL.t>300){PULL.t=now;PULL.its=uiItems(scr).filter(e=>e.tagName!=='INPUT'||e.type!=='range').map(e=>e.getBoundingClientRect())}
+  let best=null,bd=56;for(const r of PULL.its){const cx=clamp(PC.x,r.left+4,r.right-4),cy=clamp(PC.y,r.top+4,r.bottom-4),d=Math.hypot(cx-PC.x,cy-PC.y);if(d<bd){bd=d;best=[cx,cy]}}
+  if(best&&bd>.5){const k=Math.min(1,dt*9);PC.x+=(best[0]-PC.x)*k;PC.y+=(best[1]-PC.y)*k}}
 function scrollerAt(x,y,scr){let el=document.elementFromPoint(x,y);while(el&&el!==document.body){const st=getComputedStyle(el);if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight+2)return el;el=el.parentElement}return scr.querySelector('.box')||scr}
 function showPadCursor(scr){const on=!!scr&&inMode==='pad';const c=$('padCur'),h=$('padHint');
   if(on!==PC.vis){PC.vis=on;c.classList.toggle('hide',!on);h.classList.toggle('hide',!on);if(on){h.innerHTML=`<span><span class="gp" data-k="ls">L</span>move</span><span><span class="gp" data-k="s"></span>or <span class="gp" data-k="rt">RT</span>select</span><span><span class="gp" data-k="rs">R</span>scroll</span><span><span class="gp" data-k="e"></span>back</span>`;fillGlyphs()}}
-  if(!on){if(PC.hover){PC.hover.classList.remove('padhover');PC.hover=null}return}
+  if(!on){if(PC.hover){PC.hover.classList.remove('padhover');PC.hover=null}if(PC.opt){PC.opt.classList.remove('padopt');PC.opt=null}return}
   c.style.transform=`translate(${PC.x}px,${PC.y}px)`;
   let el=document.elementFromPoint(PC.x,PC.y);el=el&&el.closest('button,input,select,summary,label,a,[data-nav]');if(el&&el.tagName==='LABEL'){const f=el.querySelector('input,button');el=f||null}
+  {const raw=document.elementFromPoint(PC.x,PC.y),o=raw&&raw.closest('.opt');if(o!==PC.opt){if(PC.opt)PC.opt.classList.remove('padopt');PC.opt=o||null;if(o)o.classList.add('padopt')}}
   if(el!==PC.hover){if(PC.hover)PC.hover.classList.remove('padhover');PC.hover=el;if(el){el.classList.add('padhover');SFX.blip&&SFX.blip(1.7)}}}
 function setRange(r,x){const b=r.getBoundingClientRect();const v=+r.min+(clamp((x-b.left)/b.width,0,1))*(+r.max-+r.min);const st=+r.step||1;r.value=Math.round(v/st)*st;r.dispatchEvent(new Event('input',{bubbles:true}))}
 const padEv=(t='mouse')=>({clientX:PC.x,clientY:PC.y,button:0,pointerType:t,pointerId:-7,isPrimary:true,preventDefault(){}});

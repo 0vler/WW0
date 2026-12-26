@@ -419,6 +419,47 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
 @keyframes cfFall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){#champ *,.wincard,.wincard *{animation:none!important}}
 @media (max-height:520px){#ovT{font-size:30px!important;margin:0 0 4px}#rrT{font-size:30px!important;margin:0 0 4px}#over .stand{margin:8px auto;gap:5px}#over .stand>div{padding:5px 10px}#over .box,#rres .box{padding:10px 14px}}
+/* rules changed from default get a small yellow dot; tabs with changes too */
+.opt.chg>label::after,.rtabs button.chg::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd24a;margin-left:6px;vertical-align:2px;box-shadow:0 0 6px rgba(255,210,74,.7)}
+.puPick.chg{box-shadow:inset 0 0 0 1px rgba(255,210,74,.5);border-radius:10px}
+.rtabs .rrs{margin-left:auto;background:transparent;border:1px dashed var(--line);color:var(--dim)}.rtabs .rrs:disabled{opacity:.35;cursor:default}.rtabs .rrs:not(:disabled){color:var(--ink);border-style:solid}
+/* Continue fills a ring when it will go on by itself */
+#rcont{position:relative}#rcont .aring{display:none}
+#rcont.auto .aring{display:block;position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;background:conic-gradient(#1a1a10 calc(var(--p,0)*360deg),rgba(0,0,0,.25) 0);border:3px solid var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+/* top-left buttons step back while you play */
+#tools{transition:opacity .35s}body.ingame #tools{opacity:.3}body.ingame #tools:hover,body.ingame #tools:focus-within,body.padmode.ingame #tools{opacity:1}
+/* round number, small at the top */
+#rndTag{position:absolute;top:calc(var(--vy,0px) + 8px * var(--k,1));left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font-weight:700;font-size:calc(13px * var(--k,1));color:var(--ink);background:rgba(10,12,8,.6);padding:3px 12px;border-radius:999px;letter-spacing:.03em}
+#rndTag i{font-style:normal;color:var(--dim)}#rndTag.hide,body:not(.hudb) #rndTag,body.editing #rndTag{display:none}
+body.hudb #hint{top:calc(var(--vy,0px) + 40px * var(--k,1))}
+#hud .chip.rnd{color:var(--ink);font-size:calc(12px * var(--k,1))}
+/* match point: the leader's chip glows gold */
+#hud .chip.mp{box-shadow:0 0 0 2px #ffd24a,0 0 16px rgba(255,210,74,.55);animation:mpGlow 1.4s ease-in-out infinite}
+#hud .chip.mp::after{content:"MATCH POINT";font-size:10px;font-weight:800;letter-spacing:.08em;color:#1a1a10;background:#ffd24a;border-radius:4px;padding:1px 5px;margin-left:2px}
+#hud.many .chip.mp::after,body.tl #hud .chip.mp::after{content:"MP"}
+@keyframes mpGlow{50%{box-shadow:0 0 0 2px #ffd24a,0 0 26px rgba(255,210,74,.85)}}
+/* controller pointer: what it's on grows a little and glows */
+button,summary,select{transition:transform .12s,box-shadow .12s}
+.padhover{outline:3px solid #ffb020!important;outline-offset:2px;transform:scale(1.05);box-shadow:0 0 14px rgba(255,176,32,.55)!important}
+/* on a rule, the arrows turn into d-pad glyphs */
+body.padmode .opt.padopt>button{font-size:0!important;position:relative}
+body.padmode .opt.padopt>button::before{font-size:11px;font-weight:800;color:#1a1a10;background:#efe9d6;border-radius:4px;padding:2px 6px;display:inline-block;line-height:1.3;white-space:nowrap;box-shadow:0 2px 0 #8a866f}
+body.padmode .opt.padopt>button:first-of-type::before{content:"◀"}body.padmode .opt.padopt>button:last-of-type::before{content:"▶"}
+body.padmode .opt.padopt{box-shadow:inset 0 0 0 2px rgba(255,176,32,.6);border-radius:10px}
+/* phones and tablets: no text smaller than 13 px */
+@media (pointer:coarse){
+  #tools button,.vmodes button small,.slot .cname i,.slot .tog,.recbox small,#recTags small,kbd,#lvMgr p.sub,#gallery p.sub,#galIdB,#editor button,.edlab,#edMsg,.rtab th,.stand small,#rrNote,#overNote,.rdy,.ver,.rtab td small{font-size:13px!important}
+  #hud .chip,#hud .chip span,#hud .chip small,#hud.many .chip,body.tl #hud.many .chip,body.tl .chip{font-size:13px!important}
+}
+/* phones and tablets: small buttons get an invisible bigger touch area (up to 8 px each side), they look the same */
+@media (pointer:coarse){
+  button{position:relative}
+  button:not(#bob0):not(.chg)::after{content:"";position:absolute;top:max(-8px,min(0px,calc(50% - 22px)));bottom:max(-8px,min(0px,calc(50% - 22px)));left:max(-8px,min(0px,calc(50% - 22px)));right:max(-8px,min(0px,calc(50% - 22px)))}
+}
+/* version log: older versions folded, tap to open */
+details.vl>summary.vh{cursor:pointer;list-style:none}details.vl>summary.vh::-webkit-details-marker{display:none}
+details.vl>summary.vh::before{content:"▸";color:var(--dim);margin-right:6px;transition:transform .15s;display:inline-block}details.vl[open]>summary.vh::before{transform:rotate(90deg)}
+details.vl:not([open]){padding-bottom:4px}
 </style>
 </head>
 <body>
@@ -464,7 +505,7 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
       <div class="pads" id="pads"></div>
       <details class="rulesBox" id="rulesBox"><summary><b id="rTitle">Game rules</b><span id="rulesSum"></span></summary>
       <div class="rmix" id="rMix"><span>Rules</span><button data-rs="same">Same for all</button><button data-rs="sep">Per vehicle</button><i class="rsep"></i><button data-vm="tanks">Tanks</button><button data-vm="boats">Boats</button></div>
-      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t" id="rTabT">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
+      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t" id="rTabT">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button><button class="rrs" id="rReset" title="Put this tab back to default">↺ Reset tab</button></div>
       <div class="rgrid" id="rGrid">
         <div class="opt" data-c="m"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
         <div class="opt" data-c="m" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
@@ -472,6 +513,7 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
         <div class="opt" data-c="t"><label>Health</label><button data-o="hp" data-d="-1">‹</button><span id="o-hp"></span><button data-o="hp" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Speed</label><button data-o="spd" data-d="-1">‹</button><span id="o-spd"></span><button data-o="spd" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Aiming</label><button data-o="aim" data-d="-1">‹</button><span id="o-aim"></span><button data-o="aim" data-d="1">›</button></div>
+        <div class="opt" data-c="t"><label>Reload</label><button data-o="rld" data-d="-1">‹</button><span id="o-rld"></span><button data-o="rld" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
         <div class="opt bo" data-c="t"><label>Ramming</label><button data-o="ram" data-d="-1">‹</button><span id="o-ram"></span><button data-o="ram" data-d="1">›</button></div>
@@ -556,7 +598,7 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
     <div class="box center" style="max-width:620px">
       <h1 id="rrT" style="font-size:clamp(32px,6vw,54px)"></h1>
       <table class="rtab" id="rrTab"></table>
-      <div class="row" id="rrBtns"><button class="go" id="rcont" style="margin:0"><span class="gp" data-k="s"></span>Continue</button><button class="ghost" id="rquit">Quit game</button></div>
+      <div class="row" id="rrBtns"><button class="go" id="rcont" style="margin:0"><span class="gp" data-k="s"></span>Continue<i class="aring" aria-hidden="true"></i></button><button class="ghost" id="rquit">Quit game</button></div>
       <div class="hide" id="rrQp"><p class="wait" id="rrQs"></p><div class="row" style="margin:6px 0 0"><button class="go" id="rrReady" style="margin:0">Ready</button><button class="ghost" id="rrQLeave">Leave</button></div></div>
       <div class="hide" id="rrWait"><p class="wait">Waiting for host…</p><button class="ghost" id="rrLeave">Leave game</button></div>
       <p class="sub" id="rrNote" style="margin:8px 0 0;font-size:13px"></p>
@@ -810,6 +852,9 @@ const PU_RATES=[{n:'Off',v:0},{n:'Few',v:1},{n:'Normal',v:2},{n:'Lots',v:3}];
 const PU_RATE=[null,{every:15,max:2,first:9},{every:9,max:2,first:5},{every:5,max:4,first:3}];
 // boat-only rules
 const RAMS=[{n:'Off',v:0},{n:'On',v:1},{n:'Strong',v:2}],WAVES=[{n:'Off',v:0},{n:'Light',v:1},{n:'Strong',v:1.8}],GUNS=[{n:'Very slow',v:.16},{n:'Slow',v:.24},{n:'Medium',v:.4}];
+/* reload choices per vehicle: tanks keep today's speed as default, boats default to the middle (their old speed is now Fast) */
+const RLD={tanks:[{n:'Normal',v:1},{n:'Slow',v:1.15},{n:'Slower',v:1.3}],boats:[{n:'Fast',v:1},{n:'Normal',v:1.2},{n:'Slow',v:1.4}]},RLD_DEF={tanks:0,boats:1};
+const rldN=vm=>RLD[vm==='boats'?'boats':'tanks'];
 const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],CHAINS=[{n:'1 block',v:1},{n:'2 blocks',v:2},{n:'3 blocks',v:3}],PUMODES=[{n:'Fair',v:0},{n:'Random',v:1}],VISM=[{n:'Normal',v:0},{n:'Dark',v:1},{n:'Blind',v:2}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
 // shell kinds: n normal, big, boom (explosive), triple, rapid
 function shellSpec(k){const r=TUNE.shellR,v=TUNE.shellSpeed,b=TUNE.bounces;
@@ -1468,7 +1513,7 @@ function fire(t){
   const P=puOf(t);
   if(shells.filter(s=>s.owner===t).length>=maxSh(t))return false;
   const kind=P==='big'||P==='boom'||P==='triple'||P==='rapid'?P:'n';
-  t.cd=TUNE.cooldown*(vk(t).reload||1)*(kind==='rapid'?.5:kind==='boom'?1.5:1);if(t.st)t.st.shots++;if(t.pf)pfAdd(t.pf,{shots:1});
+  t.cd=TUNE.cooldown*(vk(t).reload||1)*((rldN(t.vk==='boat'?'boats':'tanks')[cfg&&cfg.rld|0]||{v:1}).v)*(kind==='rapid'?.5:kind==='boom'?1.5:1);t.cdM=t.cd;if(t.st)t.st.shots++;if(t.pf)pfAdd(t.pf,{shots:1});
   if(t.pu&&t.pu.n!=null){t.pu.n--;if(t.pu.n<=0)t.pu=null}
   const ca=Math.cos(t.tur),sa=Math.sin(t.tur);
   const rk=kind==='big'?1.6:kind==='boom'?1.4:kind==='rapid'?(vk(t).wake?.35:.6):1;/* rapid fire kicks less, boats (which glide) much less */t.vx-=ca*TUNE.recoil*rk;t.vy-=sa*TUNE.recoil*rk;
@@ -1870,7 +1915,7 @@ function readInput(t){
 }
 const padPrev={};
 // which input you're using right now: gamepad glyphs only show while a pad is in use
-const GLY={xbox:{s:'A',e:'B',w:'X',n:'Y',st:'☰',sel:'⧉',rt:'RT',ls:'L',rs:'R'},ps:{s:'✕',e:'○',w:'□',n:'△',st:'Options',sel:'Share',rt:'R2',ls:'L',rs:'R'},nin:{s:'B',e:'A',w:'Y',n:'X',st:'+',sel:'−',rt:'ZR',ls:'L',rs:'R'}};
+const GLY={xbox:{s:'A',e:'B',w:'X',n:'Y',st:'☰',sel:'⧉',rt:'RT',ls:'L',rs:'R',lb:'LB',rb:'RB'},ps:{s:'✕',e:'○',w:'□',n:'△',st:'Options',sel:'Share',rt:'R2',ls:'L',rs:'R',lb:'L1',rb:'R1'},nin:{s:'B',e:'A',w:'Y',n:'X',st:'+',sel:'−',rt:'ZR',ls:'L',rs:'R',lb:'L',rb:'R'}};
 let inMode='kbm',padKind='';
 function padKindOf(gp){const id=String(gp&&gp.id||'');return /054c|playstation|dualsense|dualshock|wireless controller/i.test(id)?'ps':/057e|pro controller|joy-con|switch/i.test(id)?'nin':'xbox'}
 function setInMode(m,gp){if(m==='pad'&&gp){const k=padKindOf(gp);if(k!==padKind){padKind=k;document.body.dataset.pad=k;const G=GLY[k];document.querySelectorAll('.gp').forEach(el=>el.textContent=G[el.dataset.k]||'')}}
@@ -1897,18 +1942,24 @@ function uiMove(scr,dir){const it=uiItems(scr);const cur=document.activeElement;
 const PC={x:innerWidth/2,y:innerHeight/2,vis:false,hover:null,drag:null};
 function padCursor(scr){if(!scr)return -1;let moved=false,who=-1;const dt=1/60;
   pads().forEach((gp,i)=>{if(!gp)return;const ax=gp.axes[0]||0,ay=gp.axes[1]||0,rx=gp.axes[2]||0,ry=gp.axes[3]||0,B=k=>gp.buttons[k]&&gp.buttons[k].pressed;
-    let dx=Math.abs(ax)>.15?ax:0,dy=Math.abs(ay)>.15?ay:0;if(B(14))dx=-.35;if(B(15))dx=.35;if(B(12))dy=-.35;if(B(13))dy=.35;
+    let dx=Math.abs(ax)>.15?ax:0,dy=Math.abs(ay)>.15?ay:0;if(!PC.opt){if(B(14))dx=-.35;if(B(15))dx=.35}if(B(12))dy=-.35;if(B(13))dy=.35;
     if(dx||dy){lastAct=performance.now();const m=Math.hypot(dx,dy),sp=(260+1100*m*m)*Math.min(1,m)/m;PC.x=clamp(PC.x+dx*sp*dt,2,innerWidth-2);PC.y=clamp(PC.y+dy*sp*dt,2,innerHeight-2);moved=true;who=i}
     if(Math.abs(ry)>.2||Math.abs(rx)>.2){const el=scrollerAt(PC.x,PC.y,scr);if(el){el.scrollTop+=ry*900*dt;el.scrollLeft+=rx*900*dt}moved=true;who=i}
     const trig=(gp.buttons[7]&&gp.buttons[7].value)||0;if(PC.drag&&(B(5)||trig>.4)){setRange(PC.drag,PC.x)}else PC.drag=null;
     if(PC.paint&&i===PC.pp){if(B(0)||B(5)||trig>.4){if(dx||dy)edMove(padEv())}else{PC.paint=false;edUp(padEv())}}});
+  if(!moved&&PC.vis&&!padOnMap()&&!PC.paint)padPull(scr,dt);
   return moved?who:-1}
+let PULL={t:0,its:[]};
+function padPull(scr,dt){const now=performance.now();if(now-PULL.t>300){PULL.t=now;PULL.its=uiItems(scr).filter(e=>e.tagName!=='INPUT'||e.type!=='range').map(e=>e.getBoundingClientRect())}
+  let best=null,bd=56;for(const r of PULL.its){const cx=clamp(PC.x,r.left+4,r.right-4),cy=clamp(PC.y,r.top+4,r.bottom-4),d=Math.hypot(cx-PC.x,cy-PC.y);if(d<bd){bd=d;best=[cx,cy]}}
+  if(best&&bd>.5){const k=Math.min(1,dt*9);PC.x+=(best[0]-PC.x)*k;PC.y+=(best[1]-PC.y)*k}}
 function scrollerAt(x,y,scr){let el=document.elementFromPoint(x,y);while(el&&el!==document.body){const st=getComputedStyle(el);if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight+2)return el;el=el.parentElement}return scr.querySelector('.box')||scr}
 function showPadCursor(scr){const on=!!scr&&inMode==='pad';const c=$('padCur'),h=$('padHint');
   if(on!==PC.vis){PC.vis=on;c.classList.toggle('hide',!on);h.classList.toggle('hide',!on);if(on){h.innerHTML=`<span><span class="gp" data-k="ls">L</span>move</span><span><span class="gp" data-k="s"></span>or <span class="gp" data-k="rt">RT</span>select</span><span><span class="gp" data-k="rs">R</span>scroll</span><span><span class="gp" data-k="e"></span>back</span>`;fillGlyphs()}}
-  if(!on){if(PC.hover){PC.hover.classList.remove('padhover');PC.hover=null}return}
+  if(!on){if(PC.hover){PC.hover.classList.remove('padhover');PC.hover=null}if(PC.opt){PC.opt.classList.remove('padopt');PC.opt=null}return}
   c.style.transform=`translate(${PC.x}px,${PC.y}px)`;
   let el=document.elementFromPoint(PC.x,PC.y);el=el&&el.closest('button,input,select,summary,label,a,[data-nav]');if(el&&el.tagName==='LABEL'){const f=el.querySelector('input,button');el=f||null}
+  {const raw=document.elementFromPoint(PC.x,PC.y),o=raw&&raw.closest('.opt');if(o!==PC.opt){if(PC.opt)PC.opt.classList.remove('padopt');PC.opt=o||null;if(o)o.classList.add('padopt')}}
   if(el!==PC.hover){if(PC.hover)PC.hover.classList.remove('padhover');PC.hover=el;if(el){el.classList.add('padhover');SFX.blip&&SFX.blip(1.7)}}}
 function setRange(r,x){const b=r.getBoundingClientRect();const v=+r.min+(clamp((x-b.left)/b.width,0,1))*(+r.max-+r.min);const st=+r.step||1;r.value=Math.round(v/st)*st;r.dispatchEvent(new Event('input',{bubbles:true}))}
 const padEv=(t='mouse')=>({clientX:PC.x,clientY:PC.y,button:0,pointerType:t,pointerId:-7,isPrimary:true,preventDefault(){}});
@@ -2485,6 +2536,20 @@ const BADGE_T=3.6;
 function badgeOf(t){const d=descOf(t);const on=/^Online/.test(d);const c=d.replace(/^Online( · )?/,'');
   const ic=/^(Easy|Normal|Hard|Insane|Brutal)/.test(c)?'🤖':/Gamepad/.test(c)?'🎮':/mouse/.test(c)?'🖱':/keys/.test(c)?'⌨':/Touch/.test(c)?'👆':'';
   return (on?'🌐 ':'')+(ic?ic+' ':'')+(/^(Easy|Normal|Hard|Insane|Brutal)/.test(c)?'AI '+c:c||'Online')}
+const isMine=t=>NET.mode==='guest'?t.slot===NET.mySlot:!!(t.human&&t.ctrl!=='Online');
+/* the first 2 seconds of every round: a bouncing arrow over your own tank */
+function drawYou(g,t){if(!t.alive||!isMine(t)||!(t.spawnT<2.6))return;const a=clamp((2.6-t.spawnT)/.4,0,1)*clamp((t.spawnT-.2)/.3,0,1);if(a<=0)return;
+  const mine=tanks.filter(isMine).length,txt=mine>1?pname(t.slot):'You',bob=Math.sin(performance.now()/130)*4,below=t.y<170,y=below?t.y+78+bob:t.y-104+bob;
+  g.save();g.globalAlpha=a;g.font='800 15px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(txt).width+18;
+  g.fillStyle=t.col.c;rr(g,t.x-w/2,y-12,w,24,12);g.fill();g.beginPath();if(below){g.moveTo(t.x-7,y-12);g.lineTo(t.x+7,y-12);g.lineTo(t.x,y-21)}else{g.moveTo(t.x-7,y+12);g.lineTo(t.x+7,y+12);g.lineTo(t.x,y+21)}g.closePath();g.fill();
+  g.fillStyle='#111';g.fillText(txt,t.x,y+1);g.restore()}
+/* a thin bar under your own tank while the gun reloads */
+function reloadFrac(t){if(NET.mode==='guest'){const k=puOf(t),T=TUNE.cooldown*1000*(vk(t).reload||1)*(k==='rapid'?.5:1)*((rldN(NET.prev&&NET.prev.vm===1?'boats':'tanks')[NET.hostRl|0]||{v:1}).v);return clamp((performance.now()-(NET.shotT||0))/T,0,1)}
+  return t.cdM>0?clamp(1-t.cd/t.cdM,0,1):1}
+function drawReload(g,t){if(!t.alive||!isMine(t))return;const f=reloadFrac(t),now=performance.now();
+  if(f<1)t.rlDone=0;else if(!t.rlDone)t.rlDone=now;const a=f<1?1:1-clamp((now-t.rlDone-350)/300,0,1);if(a<=0)return;
+  const n=maxHp(),w=n>3?9:12,tot=n*w+(n-1)*3,y=t.y-38+10;/* right under the health pips */
+  g.save();g.globalAlpha=a;g.fillStyle='rgba(0,0,0,.55)';rr(g,t.x-tot/2-4,y,tot+8,5,2.5);g.fill();g.fillStyle=f<1?'rgba(255,255,255,.75)':t.col.c;rr(g,t.x-tot/2,y+1.25,tot*f,2.5,1.25);g.fill();g.restore()}
 function drawBadge(g,t){if(!t.alive||t.spawnT>BADGE_T)return;const a=clamp((BADGE_T-t.spawnT)/.4,0,1)*clamp(t.spawnT/.3,0,1);
   const txt=badgeOf(t);g.save();g.globalAlpha=a;g.font='700 13px "Chakra Petch",sans-serif';const w=g.measureText(txt).width+16,below=t.y<150,y=below?t.y+46:t.y-72;
   g.fillStyle='rgba(10,12,8,.82)';rr(g,t.x-w/2,y-11,w,22,11);g.fill();g.strokeStyle=t.col.c;g.lineWidth=1.5;g.stroke();
@@ -2615,7 +2680,7 @@ function render(){
   drawLasers(ctx);
   const BS=blindState();if(BS){drawBlind(ctx,BS);if(BS.full)drawBooms(ctx)}const bv=BS&&BS.full?BS.v:null;
   if(state==='edit')drawEdOverlay(ctx);
-  if(cfg){tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawTags(ctx,t)});tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawBadge(ctx,t)})}
+  if(cfg){tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawTags(ctx,t)});tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawBadge(ctx,t)});tanks.forEach(t=>{drawReload(ctx,t);drawYou(ctx,t)})}
   for(const p of parts){if(p.k!=='text')continue;if(bv&&!blindSeesPt(bv,p.x,p.y+30,20))continue;const a=1-p.age/p.life;ctx.globalAlpha=a;ctx.font='700 20px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(p.s,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.s,p.x,p.y)}
   ctx.globalAlpha=1;
   const mt=!aimOn()?null:NET.mode==='guest'?(isKeysOnly(GUEST_CTL[NET.ctlIdx])?tanks.find(t=>t.slot===NET.mySlot&&t.alive):null):tanks.find(t=>isKeysOnly(t.ctrl)&&t.alive);
@@ -2798,10 +2863,17 @@ $('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(
 function hud(){
   $('hud').classList.toggle('many',tanks.length>4);
   const many=tanks.length>4;
-  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;--tm:${TEAM_C[t.team].c}`:''}">${t.alive?'':`<span class="dsk">${SKULL}</span>`}${['roundEnd','matchEnd','rwait','over'].includes(state)&&RR.k&&((RR.k[0]===2&&RR.k[1]===t.slot)||(RR.k[0]===1&&cfg&&cfg.teams&&RR.k[1]===t.team))?crown(t.col.c,'pop'):''}<span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bob?'':t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span>${many?`<b class="sc">${scores[t.slot]|0}</b>`:''}<span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
+  const mpOn=t=>!!cfg&&cfg.wins>1&&(scores[t.slot]|0)>=cfg.wins-1&&!['over'].includes(state);
+  $('hud').innerHTML=tanks.map(t=>`<div class="chip ${t.alive?'':'dead'}${mpOn(t)?' mp':''}" data-s="${t.slot}" style="color:${t.col.c}${cfg&&cfg.teams&&TEAM_C[t.team]?`;--tm:${TEAM_C[t.team].c}`:''}">${t.alive?'':`<span class="dsk">${SKULL}</span>`}${['roundEnd','matchEnd','rwait','over'].includes(state)&&RR.k&&((RR.k[0]===2&&RR.k[1]===t.slot)||(RR.k[0]===1&&cfg&&cfg.teams&&RR.k[1]===t.team))?crown(t.col.c,'pop'):''}<span>${SYM_ON?SYMS[t.slot]+' ':''}${esc(pname(t.slot))}${t.bob?'':t.bot||t.isBot?` <small>${esc(t.label)}</small>`:t.ctrl==='Online'||t.desc&&/^Online/.test(t.desc)?` <small>🌐${esc((t.gctl||String(t.desc||'').replace(/^Online( · )?/,''))?' '+(t.gctl||String(t.desc||'').replace(/^Online( · )?/,'')):'')}</small>`:''}</span>${many?`<b class="sc">${scores[t.slot]|0}</b>`:''}<span class="pips">${Array.from({length:cfg.wins},(_,i)=>`<i class="${i<(scores[t.slot]|0)?'on':''}"></i>`).join('')}</span></div>`).join('');
   {const live=tanks.filter(t=>t.alive);let txt='';if(tanks.length>2&&INGAME.concat(['paused','net']).includes(state)){if(cfg&&cfg.teams){const a=live.filter(t=>t.team===0).length,b=live.filter(t=>t.team===1).length;txt=`<span style="color:${TEAM_C[0].c}">${a}</span> v <span style="color:${TEAM_C[1].c}">${b}</span> left`}else txt=`${live.length} left`}
    if(txt)$('hud').insertAdjacentHTML('beforeend',`<div class="chip left">${txt}</div>`)}
+  rndTag()
 }
+/* round number and what you play to, small at the top (in the HUD strip on phones) */
+function rndTag(){let el=$('rndTag');if(!el){el=document.createElement('div');el.id='rndTag';document.body.appendChild(el)}
+  const r=NET.mode==='guest'?(NET.prev&&NET.prev.r|0):round,on=!!cfg&&r>0&&INGAME.concat(['paused','net']).includes(state)&&!(NET.mode==='guest'&&state==='menu');
+  const h=on?`Round ${r} <i>·</i> first to ${cfg.wins}`:'';if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}el.classList.toggle('hide',!on);
+  if(on&&!document.body.classList.contains('hudb'))$('hud').insertAdjacentHTML('afterbegin',`<div class="chip rnd">R${r} · to ${cfg.wins}</div>`)}
 function blindRoster(){const me=NET.mode==='guest'?NET.mySlot:(tanks.find(t=>t.human&&t.ctrl!=='Online')||{}).slot;
   const L=tanks.filter(t=>t.slot!==me).map(t=>`<span class="rb" style="border-color:${t.col.c};color:${t.col.l}">${esc(pname(t.slot))} <i>${esc(badgeOf(t))}</i></span>`).join('');return L?`<div class="roster">${L}</div>`:''}
 let bannerT=null;
@@ -2853,7 +2925,7 @@ function statTable(rows,match){const R=Array.isArray(rows)?rows.filter(r=>Array.
     return `<tr class="${r[6]?'':'dead'}"><td style="color:${C.c}">${esc(pname(r[0]))}${!match&&r[6]?' <small>survived</small>':''}</td><td>${r[7]|0}</td><td>${r[1]|0}</td><td>${pct(r[3]|0,r[2]|0)} <small>${r[3]|0}/${r[2]|0}</small></td><td>${r[4]?(r[4]|0)+' m':'–'}</td><td>${r[5]|0}</td></tr>`}).join('')}
 const rHead=k=>Array.isArray(k)&&k[2]?`Round ${k[2]|0}`:'Round over';
 function showRoundStats(){state='rwait';$('rrT').innerHTML=rHead(RR.k);winCard($('rrWin'),RR.k);$('rrTab').innerHTML=statTable(rRows());
-  const anyHuman=tanks.some(t=>t.human);RR.auto=NET.qp?15:anyHuman?0:6;QPV.rrd=0;
+  const anyHuman=tanks.some(t=>t.human);RR.auto=NET.qp?15:anyHuman?0:6;RR.autoT=RR.auto;$('rcont').classList.toggle('auto',RR.auto>0);$('rcont').style.setProperty('--p',0);QPV.rrd=0;
   $('rrBtns').classList.toggle('hide',!!NET.qp);$('rrWait').classList.add('hide');$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp)rrQpTick();
   $('rrNote').innerHTML=NET.qp?'':anyHuman?(NET.mode==='host'?'Everyone waits for you. ':'')+'<span class="hint-kb"><kbd>Enter</kbd> continues</span>':'Only AI tanks: next round starts by itself.';
   $('rres').classList.remove('hide');hostSend(performance.now(),true)}
@@ -2866,11 +2938,11 @@ function guestRoundStats(g){$('rrT').innerHTML=rHead(g.rt);winCard($('rrWin'),g.
 const CD_LEN=3.4;// round title, then 3, 2, 1, Go
 // one mode's saved rules -> the match settings that can differ per mode (Match tab, aiming and vision stay shared)
 function mixRules(r){const I=(k,A)=>{const v=r&&k in r?r[k]|0:eval(k);return A[v]!==undefined?A[v]:A[eval(k)]};
-  return {hp:I('hpIdx',HPS).v,spd:I('spdIdx',SPEEDS).v,bounces:I('bncIdx',BOUNCES),self:I('selfIdx',ONOFF).v,pu:I('puIdx',PU_RATES).v,puOff:r&&Array.isArray(r.puOff)?r.puOff.filter(k=>PU[k]):puOff.slice(),blastR:I('blastIdx',BLASTS).v,chainR:I('chainIdx',CHAINS).v,puRnd:I('pumIdx',PUMODES).v===1,bigAny:I('bigIdx',BIGRND).v,ram:I('ramIdx',RAMS).v,wave:I('waveIdx',WAVES).v,gun:I('gunIdx',GUNS).v}}
+  return {hp:I('hpIdx',HPS).v,spd:I('spdIdx',SPEEDS).v,bounces:I('bncIdx',BOUNCES),self:I('selfIdx',ONOFF).v,pu:I('puIdx',PU_RATES).v,puOff:r&&Array.isArray(r.puOff)?r.puOff.filter(k=>PU[k]):puOff.slice(),blastR:I('blastIdx',BLASTS).v,chainR:I('chainIdx',CHAINS).v,puRnd:I('pumIdx',PUMODES).v===1,bigAny:I('bigIdx',BIGRND).v,ram:I('ramIdx',RAMS).v,wave:I('waveIdx',WAVES).v,gun:I('gunIdx',GUNS).v,rld:clamp(r&&'rldIdx' in r?r.rldIdx|0:rldIdx,0,2)}}
 function startMatch(keep){
   pfMatchStart();
   if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
-  cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v>=1,dark:VISM[visIdx].v===2,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v,ram:RAMS[ramIdx].v,wave:WAVES[waveIdx].v,gun:GUNS[gunIdx].v};
+  cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v>=1,dark:VISM[visIdx].v===2,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v,ram:RAMS[ramIdx].v,wave:WAVES[waveIdx].v,rld:rldIdx,gun:GUNS[gunIdx].v};
   if(vmRandom()&&!cfg.qp&&!ED.testing){store.set('rules_'+VMODE,rulesNow());cfg.map=-1;cfg.mix=VMIX.slice();cfg.vmR={};for(const m of cfg.mix)cfg.vmR[m]=mixRules(m===VMODE||VMIXR==='same'?rulesNow():store.get('rules_'+m,null)||rulesNow())}
   TUNE.bounces=cfg.bounces;
   {let b=0;cfg.slots.forEach(s=>{if(s.c==='Bot: Bob'&&(b++||!bobOn()))s.c='Bot: Brutal'})}// only one Bob
@@ -2996,7 +3068,7 @@ if(!store.get('lv5',0)){const up=v=>v==='Bot: Hard'?'Bot: Insane':v==='Bot: Norm
   slotCfg=slotCfg.map(x=>typeof x==='string'?up(x):x&&typeof x==='object'?{...x,c:up(x.c),lb:up(x.lb)}:x);store.set('lv5',1);store.set('slots3',slotCfg)}
 slotCfg=slotCfg.map(normSlot);slotCfg.forEach((s,i)=>{if(s.team==null)s.team=i%2});
 if(isTouchDev&&!slotCfg.some(s=>s.c==='Touch')){const i=slotCfg.findIndex(s=>isKeysOnly(s.c));if(i>=0)slotCfg[i].c='Touch'}
-pzIdx=store.get('pz',0)===1?1:0;let ramIdx=clamp(store.get('ram',1)|0,0,2),waveIdx=clamp(store.get('wave',1)|0,0,2),gunIdx=clamp(store.get('gun',1)|0,0,2),modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=(m=>{if(!store.get('mapv2',0)){store.set('mapv2',1);if(m>=8){m+=4;store.set('map',m)}}return m})(store.get('map',-1)),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=clamp(store.get('vis',0)|0,0,2),bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
+pzIdx=store.get('pz',0)===1?1:0;let ramIdx=clamp(store.get('ram',1)|0,0,2),waveIdx=clamp(store.get('wave',1)|0,0,2),gunIdx=clamp(store.get('gun',1)|0,0,2),rldIdx=clamp(store.get('rld',RLD_DEF[store.get('vmode','tanks')]??0)|0,0,2),modeIdx=store.get('mode',0)===1?1:0,bncIdx=clamp(store.get('bnc',1)|0,0,3),selfIdx=store.get('self',0)===1?1:0,ffIdx=store.get('ff',0)===1?1:0,aimIdx=store.get('aim',0)===1?1:0,winIdx=store.get('wins',1),mapIdx=(m=>{if(!store.get('mapv2',0)){store.set('mapv2',1);if(m>=8){m+=4;store.set('map',m)}}return m})(store.get('map',-1)),hpIdx=clamp(store.get('hp',2)|0,0,HPS.length-1),spdIdx=clamp(store.get('spd',1)|0,0,SPEEDS.length-1),puIdx=clamp(store.get('pu',2)|0,0,3),blastIdx=clamp(store.get('blast',0)|0,0,2),chainIdx=clamp(store.get('chain',0)|0,0,2),pumIdx=store.get('pum',0)===1?1:0,visIdx=clamp(store.get('vis',0)|0,0,2),bigIdx=store.get('bigAny',0)===1?1:0,puOff=(store.get('puOff',[])||[]).filter(k=>PU[k]);if(!store.get('puDz',0)){if(!puOff.includes('dizzy'))puOff.push('dizzy');store.set('puDz',1);store.set('puOff',puOff)}
 let mysIdx=store.get('mys',0)===1?1:0;const ONOFF2=['Off','On'];
 // ---- player profiles: kept on this device only (no accounts) ----
 const PF_STATS=['started','matches','wins','rounds','rwins','kills','deaths','hits','taken','shots','best','bob'];
@@ -3025,7 +3097,7 @@ function pfAdd(id,d){const p=pfById(id);if(!p)return;const S=pst(p,pfVM());for(c
 function pfMatchStart(){for(const s of slotCfg){const p=pfById(s.pf);if(!p||!isLocalPlayer(s))continue;p.ctl=s.c;if(s.c==='Custom keys')p.keys=cleanKeys(s.keys);p.uses[s.c]=(p.uses[s.c]||0)+1;pst(p,VMODE).started++;if(s.name)p.name=s.name}pfSave()}
 const pfAcc=S=>S.shots?Math.round(S.hits/S.shots*100)+'%':'–',pfKD=S=>S.deaths?(S.kills/S.deaths).toFixed(1):String(S.kills);
 const pfMost=p=>{let b='',n=0;for(const k in p.uses)if(p.uses[k]>n){n=p.uses[k];b=k}return b};
-function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb,keys:s.keys,team:s.team,pf:s.pf||null}));store.set('wins',winIdx);store.set('pz',pzIdx);store.set('aim',aimIdx);store.set('mode',modeIdx);store.set('bnc',bncIdx);store.set('ram',ramIdx);store.set('wave',waveIdx);store.set('gun',gunIdx);store.set('self',selfIdx);store.set('ff',ffIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx);store.set('pu',puIdx);store.set('blast',blastIdx);store.set('chain',chainIdx);store.set('pum',pumIdx);store.set('mys',mysIdx);store.set('vis',visIdx);store.set('bigAny',bigIdx);store.set('puOff',puOff)}
+function saveLobby(){store.set('slots3',slotCfg.map(s=>s.c==='Online'?normSlot({c:'Off'}):{c:s.c,style:s.style,name:s.name,lp:s.lp,lb:s.lb,keys:s.keys,team:s.team,pf:s.pf||null}));store.set('wins',winIdx);store.set('pz',pzIdx);store.set('aim',aimIdx);store.set('mode',modeIdx);store.set('bnc',bncIdx);store.set('ram',ramIdx);store.set('wave',waveIdx);store.set('gun',gunIdx);store.set('rld',rldIdx);store.set('self',selfIdx);store.set('ff',ffIdx);store.set('map',mapIdx);store.set('hp',hpIdx);store.set('spd',spdIdx);store.set('pu',puIdx);store.set('blast',blastIdx);store.set('chain',chainIdx);store.set('pum',pumIdx);store.set('mys',mysIdx);store.set('vis',visIdx);store.set('bigAny',bigIdx);store.set('puOff',puOff)}
 const isBotC=c=>c.startsWith('Bot');
 const usesMouse=c=>isKeysOnly(c);
 function playerCtls(){return isTouchDev?['Touch','Gamepad','WASD','Arrows','Custom keys']:['WASD','Arrows','Custom keys','Gamepad']}
@@ -3078,9 +3150,9 @@ function renderLobby(){
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=vmRandom()?'Random (per vehicle)':mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
+  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('o-rld').textContent=rldN(VMODE)[rldIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=vmRandom()?'Random (per vehicle)':mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
   const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mapMode(m)===VMODE)):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
-  renderPads();renderPresets();renderAsks();renderPfBar();$('err').textContent='';
+  renderPads();renderPresets();try{rulesDots()}catch(_){}renderAsks();renderPfBar();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
 }
 function fillPuList(){const el=$('puList');if(el&&!el.childElementCount)el.innerHTML=PU_KEYS.map(k=>`<div><img src="${puImg(k)}" alt=""><span><b>${esc(PU[k].n)}:</b> ${esc(PU[k].d)}</span></div>`).join('')}
@@ -3125,7 +3197,7 @@ $('slots').addEventListener('input',e=>{const el=e.target;if(!el.classList.conta
 $('slots').addEventListener('change',e=>{const el=e.target;if(!el.classList.contains('pfsel'))return;const i=+el.dataset.s,s=slotCfg[i];if(!s)return;const v=el.value;
   if(v==='+'){const p=pfNew(s.name,s);if(!s.name)s.name=p.name;s.pf=p.id;saveLobby();renderLobby();notice(`Saved profile ${p.name}`,i);return}
   if(!v){s.pf=null;saveLobby();renderLobby();return}pfLoad(i,v)});
-const OPTS={ram:[()=>ramIdx,v=>ramIdx=v,RAMS.length],wave:[()=>waveIdx,v=>waveIdx=v,WAVES.length],gun:[()=>gunIdx,v=>gunIdx=v,GUNS.length],mys:[()=>mysIdx,v=>mysIdx=v,2],pu:[()=>puIdx,v=>puIdx=v,PU_RATES.length],blast:[()=>blastIdx,v=>blastIdx=v,BLASTS.length],chain:[()=>chainIdx,v=>chainIdx=v,CHAINS.length],pum:[()=>pumIdx,v=>pumIdx=v,PUMODES.length],vis:[()=>visIdx,v=>visIdx=v,VISM.length],big:[()=>bigIdx,v=>bigIdx=v,BIGRND.length],pz:[()=>pzIdx,v=>pzIdx=v,2],mode:[()=>modeIdx,v=>modeIdx=v,MODES.length],bnc:[()=>bncIdx,v=>bncIdx=v,BOUNCES.length],self:[()=>selfIdx,v=>selfIdx=v,2],ff:[()=>ffIdx,v=>ffIdx=v,2],aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
+const OPTS={ram:[()=>ramIdx,v=>ramIdx=v,RAMS.length],wave:[()=>waveIdx,v=>waveIdx=v,WAVES.length],gun:[()=>gunIdx,v=>gunIdx=v,GUNS.length],rld:[()=>rldIdx,v=>rldIdx=v,3],mys:[()=>mysIdx,v=>mysIdx=v,2],pu:[()=>puIdx,v=>puIdx=v,PU_RATES.length],blast:[()=>blastIdx,v=>blastIdx=v,BLASTS.length],chain:[()=>chainIdx,v=>chainIdx=v,CHAINS.length],pum:[()=>pumIdx,v=>pumIdx=v,PUMODES.length],vis:[()=>visIdx,v=>visIdx=v,VISM.length],big:[()=>bigIdx,v=>bigIdx=v,BIGRND.length],pz:[()=>pzIdx,v=>pzIdx=v,2],mode:[()=>modeIdx,v=>modeIdx=v,MODES.length],bnc:[()=>bncIdx,v=>bncIdx=v,BOUNCES.length],self:[()=>selfIdx,v=>selfIdx=v,2],ff:[()=>ffIdx,v=>ffIdx=v,2],aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
 document.querySelectorAll('.opt button[data-o]').forEach(b=>b.addEventListener('click',()=>{initAudio();SFX.blip(1.2);const d=+b.dataset.d,o=b.dataset.o;
   if(o==='map'){const AM=allMaps(),L=[-1,...AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===VMODE)];const k=L.indexOf(mapIdx);mapIdx=L[((k<0?0:k)+d+L.length)%L.length]}else{const [g,s,n]=OPTS[o];s((g()+d+n)%n)}
   saveLobby();renderLobby()}));
@@ -3205,7 +3277,7 @@ function vflash(m){let el=$('vflash');if(!el){el=document.createElement('div');e
   el.style.background=m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;
   store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mapMode(AM[mi])===m?mi:-1}if(!vmRandom())vflash(m);musRefresh();SFX.blip(m==='boats'?.8:1.3);renderVModes();
-  const r=store.get('rules_'+m,null);if(r&&typeof r==='object')rulesSet(r);else{saveLobby();renderLobby();hostSend(performance.now(),true)}
+  const r=store.get('rules_'+m,null);if(!(r&&'rldIdx' in r))rldIdx=RLD_DEF[m]|0;if(r&&typeof r==='object')rulesSet(r);else{saveLobby();renderLobby();hostSend(performance.now(),true)}
   if(map)buildStatic(false)}
 function setVMix(L){VMIX=L.length>1?L:[];store.set('vmix',VMIX);renderVModes();saveLobby();renderLobby();hostSend(performance.now(),true)}
 function toggleRandom(){if(state!=='menu')return;initAudio();if(vmRandom()){setVMix([]);SFX.blip(.9);return}
@@ -3503,7 +3575,7 @@ var lastAct=performance.now();['pointerdown','keydown','touchstart','wheel'].for
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&Math.abs(e.movementX)+Math.abs(e.movementY)>3)lastAct=performance.now()},{passive:true});
 const idleSec=()=>Math.min(99,(performance.now()-lastAct)/1000|0);
 const QP_IDLE=15,QP_CAP=120,QP_GO=5;
-const QP_DEF={mysIdx:0,modeIdx:0,ffIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0,bigIdx:0,ramIdx:1,waveIdx:1,gunIdx:1};
+const QP_DEF={mysIdx:0,modeIdx:0,ffIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0,bigIdx:0,ramIdx:1,waveIdx:1,gunIdx:1,rldIdx:0};
 const QP={t:-1,wait:0,idle:new Map(),votes:new Map(),req:[],ov:{},aiLvl:'Normal',seq:0,overT:0,beat:0,saved:null,busy:false,iv:null,gone:new Set(),pp:new Map(),mv:null,mig:false,myPings:null};
 const QPV={p:-1,a:-1,rd:false,cseq:0,ans:[],ask:null,open:null};// this device's own votes
 const QP_PRE=['Classic','Chaos','One shot','Hide and seek','Teams'];
@@ -3744,7 +3816,7 @@ function tryStart(){
 }
 $('start').addEventListener('click',tryStart);
 // rule presets: one tap sets a group of rules; "Mine" is whatever you saved
-const RKEYS=['mysIdx','modeIdx','ffIdx','winIdx','hpIdx','spdIdx','aimIdx','bncIdx','selfIdx','puIdx','pumIdx','blastIdx','chainIdx','visIdx','bigIdx','ramIdx','waveIdx','gunIdx'];
+const RKEYS=['mysIdx','modeIdx','ffIdx','winIdx','hpIdx','spdIdx','aimIdx','bncIdx','selfIdx','puIdx','pumIdx','blastIdx','chainIdx','visIdx','bigIdx','ramIdx','waveIdx','gunIdx','rldIdx'];
 const PRESETS=[{n:'Classic',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
   {n:'Chaos',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:2,aimIdx:0,bncIdx:3,selfIdx:0,puIdx:3,pumIdx:1,blastIdx:2,chainIdx:2,visIdx:0}},
   {n:'One shot',v:{modeIdx:0,winIdx:2,hpIdx:0,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:0,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0}},
@@ -3757,17 +3829,32 @@ function renderPresets(){const cur=JSON.stringify(rulesNow()),mine=store.get('my
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;const k=b.dataset.ps;
   if(k==='save'){store.set('myRules',rulesNow());showNotice('Saved these rules as ★ Mine.',-1);renderPresets();return}
   rulesSet(k==='m'?store.get('myRules',{}):PRESETS[+k].v)});
-function rulesTab(k){if(!'mtap'.includes(k)||k.length!==1)k='m';$('rGrid').dataset.show=k;$('rTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rt===k));localStorage.setItem('ww0.rtab',k)}
+function rulesTab(k){if(!'mtap'.includes(k)||k.length!==1)k='m';$('rGrid').dataset.show=k;$('rTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rt===k));localStorage.setItem('ww0.rtab',k);try{rulesDots()}catch(_){}}
 rulesTab(localStorage.getItem('ww0.rtab')||'m');$('rTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-rt]');if(b)rulesTab(b.dataset.rt)});
 {const rb=$('rulesBox');if(localStorage.getItem('ww0.rulesOpen')==='1')rb.open=true;rb.addEventListener('toggle',()=>{localStorage.setItem('ww0.rulesOpen',rb.open?'1':'0');SFX.blip&&SFX.blip(.5)})}
 $('reset').addEventListener('click',()=>{// settings back to default; players too, except friends who are connected online
-  pzIdx=0;aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;puIdx=2;blastIdx=0;chainIdx=0;pumIdx=0;visIdx=0;bigIdx=0;mysIdx=0;ramIdx=1;waveIdx=1;gunIdx=1;puOff=['dizzy'];binding=null;
+  pzIdx=0;aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;puIdx=2;blastIdx=0;chainIdx=0;pumIdx=0;visIdx=0;bigIdx=0;mysIdx=0;ramIdx=1;waveIdx=1;gunIdx=1;rldIdx=RLD_DEF[VMODE]|0;puOff=['dizzy'];binding=null;
   const def=[isTouchDev?'Touch':'WASD','Bot: Normal','Bot: Normal','Off','Off','Off','Off','Off'];
   slotCfg=slotCfg.map((s,i)=>s.c==='Online'?s:normSlot({c:def[i]}));
   saveLobby();renderLobby()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')){initAudio();SFX.blip(1.15)}},true);
 $('resume').addEventListener('click',()=>pause(false));
 $('rcont').addEventListener('click',continueRound);
+
+/* ---- defaults: a dot on every rule that's not the default, and a Reset tab button ---- */
+const RDEF=()=>({mysIdx:0,modeIdx:0,ffIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:2,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:0,bigIdx:0,ramIdx:1,waveIdx:1,gunIdx:1,rldIdx:RLD_DEF[VMODE]|0,pzIdx:0,mapIdx:-1});
+const PUOFF_DEF=['dizzy'];
+const optKey=o=>o==='map'?'mapIdx':o==='pz'?'pzIdx':GR_OPTS[o]?GR_OPTS[o][0]:null;
+function puChanged(){const a=puOff.slice().sort().join(),b=PUOFF_DEF.slice().sort().join();return a!==b}
+function rulesDots(){const g=$('rGrid');if(!g)return;const D=RDEF(),tabs={};
+  g.querySelectorAll('.opt').forEach(el=>{const b=el.querySelector('button[data-o]'),k=b&&optKey(b.dataset.o);const ch=!!k&&eval(k)!==D[k]&&getComputedStyle(el).display!=='none'||false;
+    el.classList.toggle('chg',!!k&&eval(k)!==D[k]);if(k&&eval(k)!==D[k]&&!(el.classList.contains('bo')&&VMODE!=='boats'&&!vmRandom()))tabs[el.dataset.c]=1});
+  const pp=$('puPick');if(pp){pp.classList.toggle('chg',puChanged());if(puChanged())tabs.p=1}
+  $('rTabs').querySelectorAll('button[data-rt]').forEach(b=>b.classList.toggle('chg',!!tabs[b.dataset.rt]));
+  const rb=$('rReset');if(rb){const t=g.dataset.show||'m';rb.disabled=!tabs[t]}}
+$('rReset').addEventListener('click',()=>{const t=$('rGrid').dataset.show||'m',D=RDEF(),v={};
+  $('rGrid').querySelectorAll(`.opt[data-c="${t}"] button[data-o]`).forEach(b=>{const k=optKey(b.dataset.o);if(k)v[k]=D[k]});
+  if(t==='p')v.puOff=PUOFF_DEF.slice();if('mapIdx' in v){mapIdx=-1;delete v.mapIdx}if('pzIdx' in v){pzIdx=0;delete v.pzIdx}rulesSet(v)});
 // settings: reachable from the menu, the pause menu and a friend's menu
 let setFrom=null;
 function openSettings(){recUI();const from=['menu','pause','gleave','guest'].find(id=>!$(id).classList.contains('hide'));setFrom=from||null;if(from)$(from).classList.add('hide');
@@ -3779,6 +3866,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.76','Dec 25','Quick wins',['New Reload rule: tanks keep today\'s speed, with 2 slightly slower choices','Boats reload a bit slower by default; their old speed is now Fast','A yellow dot marks every rule that isn\'t the default, and the tabs that have one','Reset tab button puts just that tab back to default','Continue fills a ring when the next round starts by itself','Top-left buttons fade while you play and come back when you touch them','Round number and first-to shown small at the top','A bouncing You arrow over your tank at the start of every round','A thin reload bar right under your health after each shot, it fades once you can shoot','Match point: the leader glows gold with a Match point tag','Controller: buttons grow and glow under the pointer','Controller: the pointer gently pulls onto the nearest button','Controller: LB and RB switch rules tabs','Controller: on a rule, the arrows turn into d-pad glyphs and the d-pad changes it','Phones: no text smaller than 13 px','Phones: small buttons are easier to tap, they look the same','Version log: older versions are folded, tap one to open it']],
 ['0.75','Dec 25','Winner cards and a real champion moment',['After every round, a card beside the stats shows who won, with the crown, in their color','Team wins show the team name and color; draws say so','After the match, the card shows the champion with spinning rays','Winning the match now fills the screen: crown drop, big name, scores, confetti','Fireworks go off over the winner in the arena','A little more time to enjoy the win before the final screen','Smaller titles on the end screens so they fit phones','Controller: A now clicks whatever the pointer is on, on every screen','Controller: A on the final screen means Rematch; A on the pause screen resumes','Controller: B goes back from more places (Quick play, editor, pop-ups)','Controller: the pointer works in the level editor; hold A over the map to paint','Controller: the pointer shows on rule-change and game-code pop-ups']],
 ['0.74','Dec 22','AI that plays like people in the dark',['AI in Dark and Blind was tuned against a recording of 5 people playing','AI no longer secretly knows roughly where you are: it goes after shots and explosions it hears, and where it last saw you','AI keeps firing where you went for a moment after losing sight of you','AI looks around while driving instead of only straight ahead','Play recorder lasts about twice as long (about 80 minutes with 5 players)']],
 ['0.73','Dec 21','Floating crates and fixes',['Boat arenas: crates and cork float, a ram nudges them a little and they bob back to their spot','Quick play: the same rules box as hosting, and you can ask for several changes in one vote','AI breaks both crates when two block a gap between half blocks','AI in Dark and Blind keeps searching one way and breaks crates on the way, instead of driving back and forth','AI in Dark and Blind hears explosions and goes to look','Explosive crates in a pile of crates or cork: no more lag spike or stack of sounds','Bigger crown when someone wins the match','Your profile color is used again when you rejoin a game','Music, SFX and full screen buttons never cover menus or the pause button']],
@@ -3854,7 +3942,7 @@ const VERSIONS=[
 ['0.2','Dec 14','Website and online',['WW0 website, play with no account','Online play with a code or link','Touch controls','Copycat bot']],
 ['0.1','Dec 14','First playable',['Top-down tank battles with bouncing shells','Bots with different styles','Particles, sounds and music']]];
 const VERSION=VERSIONS[0][0];
-function renderVlog(){const el=$('vlog');if(!el||el.childElementCount)return;el.innerHTML=VERSIONS.map(([v,d,t,L],i)=>`<div class="vl${i?'':' now'}"><div class="vh"><b>v${v}</b><span>${esc(t)}</span><small>${esc(d)}${i?'':' · current'}</small></div><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+function renderVlog(){const el=$('vlog');if(!el||el.childElementCount)return;el.innerHTML=VERSIONS.map(([v,d,t,L],i)=>`<details class="vl${i?'':' now'}"${i?'':' open'}><summary class="vh"><b>v${v}</b><span>${esc(t)}</span><small>${esc(d)}${i?'':' · current'}</small></summary><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
 function openHow(){howFrom=['menu','pause','gleave','guest'].find(id=>!$(id).classList.contains('hide'))||null;if(howFrom)$(howFrom).classList.add('hide');fillPuList();$('howto').classList.remove('hide')}
 $('howOpen').addEventListener('click',openHow);$('hLog').addEventListener('click',()=>{renderVlog();const v=$('vlog');v.classList.toggle('hide');$('hLog').textContent=v.classList.contains('hide')?'📜 Version log':'Hide version log';if(!v.classList.contains('hide'))v.scrollIntoView({block:'start',behavior:'smooth'})});
 $('verTag').textContent='v'+VERSION;$('verTag').addEventListener('click',()=>{openHow();renderVlog();$('vlog').classList.remove('hide');$('hLog').textContent='Hide version log';setTimeout(()=>$('vlog').scrollIntoView({block:'start'}),50)});document.querySelectorAll('[data-how]').forEach(b=>b.addEventListener('click',openHow));
@@ -3936,6 +4024,11 @@ function handlePads(){
   if(ev.length||mv>=0){const gp=pads()[ev.length?ev[0].pad:mv];setInMode('pad',gp)}
   showPadCursor(scr);
   if(scr&&ev.length){const rest=[];for(const e of ev){initAudio();
+      /* LB / RB switch tabs wherever there's a rules tab row */
+      if(e.btn===4||e.btn===5){const bar=[...scr.querySelectorAll('.rtabs')].find(b=>b.offsetParent);const bs=bar?[...bar.querySelectorAll('button[data-rt]')].filter(b=>b.offsetParent):[];
+        if(bs.length>1){const i=Math.max(0,bs.findIndex(b=>b.classList.contains('on')));bs[(i+(e.btn===5?1:-1)+bs.length)%bs.length].click();continue}if(e.btn===4)continue}
+      /* d-pad left / right changes the rule under the pointer */
+      if((e.btn===14||e.btn===15)&&PC.opt){const bs=[...PC.opt.querySelectorAll('button')].filter(b=>!b.disabled);if(bs.length){(e.btn===14?bs[0]:bs[bs.length-1]).click()}continue}
       if(e.btn===5||e.btn===7){PC.pp=e.pad;padClick();continue}
       /* A clicks what the pointer is on; on the menu a new controller's A still joins it */
       if(e.btn===0&&(PC.hover||padOnMap())&&!(scr.id==='menu'&&!slotCfg.some(s=>s.c==='Gamepad'&&s.pad===e.pad))){PC.pp=e.pad;padClick();continue}
@@ -4391,7 +4484,7 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={ri:rulesNow(),rqa:NET.rqa&&NET.rqa.length?NET.rqa:undefined,nc:NET.nc,pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={ri:rulesNow(),rqa:NET.rqa&&NET.rqa.length?NET.rqa:undefined,nc:NET.nc,pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,rl:rldIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     sx:NET.sx&&NET.sx.length?NET.sx:undefined,aw:tanks.filter(t=>t.away).map(t=>t.slot),tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
@@ -4445,7 +4538,7 @@ function guestPeersChange(){
   if(h.presence===NET.lastHP)return;NET.lastHP=h.presence;
   const lb=h.presence.lb,g=h.presence.g;
   if(lb&&Array.isArray(lb.pg))NET.pg=lb.pg;
-  if(lb&&typeof lb.vm==='number'){const hv=lb.vm===1?'boats':'tanks';if(NET.hostVm!==hv){NET.hostVm=hv;musRefresh()}}// lobby music follows the host's mode
+  if(lb&&'rl' in lb)NET.hostRl=lb.rl|0;if(lb&&typeof lb.vm==='number'){const hv=lb.vm===1?'boats':'tanks';if(NET.hostVm!==hv){NET.hostVm=hv;musRefresh()}}// lobby music follows the host's mode
   {const av=g&&g.aim!=null?g.aim:lb&&lb.aim!=null?lb.aim:1;const was=NET.aim;NET.aim=av!==0;if(was!==NET.aim)renderGuestCtl()}
   const mk=myKeys();
   // removed? only if the host kicked THIS connection. Kicked by id while that kicked connection is still here = a second copy of me was removed, not me
@@ -4484,7 +4577,7 @@ function renderGuest(lb){
 '');grRender(lb);
 }
 function setHTML(id,h){const el=$(id);if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
-function rulesHTML(lb){if(!lb)return '';const r=[['Vehicles',Array.isArray(lb.mx)?'Random every round':lb.vm===1?'Boats':'Tanks'],...(lb.vm===1?[['Ramming',(RAMS[lb.rm|0]||RAMS[1]).n],['Waves',(WAVES[lb.wv|0]||WAVES[1]).n],['Gun speed',(GUNS[lb.gn|0]||GUNS[1]).n]]:[]),['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
+function rulesHTML(lb){if(!lb)return '';const r=[['Vehicles',Array.isArray(lb.mx)?'Random every round':lb.vm===1?'Boats':'Tanks'],...(lb.vm===1?[['Ramming',(RAMS[lb.rm|0]||RAMS[1]).n],['Waves',(WAVES[lb.wv|0]||WAVES[1]).n],['Gun speed',(GUNS[lb.gn|0]||GUNS[1]).n]]:[]),['Reload',(rldN(lb.vm===1?'boats':'tanks')[lb.rl|0]||{n:'Normal'}).n],['Mode',lb.tms===1?'Teams':'Free for all']];if(lb.tms===1)r.push(['Friendly fire',lb.ff===1?'Off':'On']);
   r.push(['First to',num(lb.w,1,10)],['Health',String(lb.hp||'')],['Speed',String(lb.sp||'')],['Aiming',lb.aim===0?'Off':'On'],['Ricochets',num(lb.bnc,0,3)],['Self-hits',lb.self===1?'Off':'On'],['Arena',String(lb.m||'')],['Power ups',(PU_RATES[lb.pu|0]||PU_RATES[2]).n+(Array.isArray(lb.puo)&&lb.puo.length&&lb.pu?' (not '+lb.puo.filter(k=>PU[k]).map(k=>PU[k].n.toLowerCase()).join(', ')+')':'')],['Vision',(VISM[lb.vi|0]||VISM[0]).n],['Mystery power ups',lb.my===1?'On':'Off'],['Power up spots',(PUMODES[lb.pm|0]||PUMODES[0]).n],['Crate blast size',(BLASTS[lb.br|0]||BLASTS[0]).n],['Crate chain reach',(CHAINS[lb.cr|0]||CHAINS[0]).n],['Online pause',lb.pz?'Anyone':'Host only']);
   return r.map(([a,b])=>`<div><span>${esc(a)}:</span> <b>${esc(String(b))}</b></div>`).join('')}
 function renderGuestCtl(){const c=GUEST_CTL[NET.ctlIdx];$('gCtl').textContent=c+(isKeysOnly(c)&&NET.aim!==false?' + mouse':'')}
@@ -4547,14 +4640,14 @@ function netWarnTick(){const el=$('netWarn');if(!el)return;const on=NET.mode&&(I
 setInterval(netWarnTick,500);
 // ---- join screen: guests see the host's own rules box (same tabs and layout) and can ask for changes. The host gets a pop-up to accept or decline ----
 const GR_OPTS={mode:['modeIdx',()=>MODES.map(x=>x.n)],ff:['ffIdx',()=>ONOFF.map(x=>x.n)],wins:['winIdx',()=>WINS.map(String)],hp:['hpIdx',()=>HPS.map(x=>x.n)],spd:['spdIdx',()=>SPEEDS.map(x=>x.n)],aim:['aimIdx',()=>AIMS.map(x=>x.n)],bnc:['bncIdx',()=>BOUNCES.map(String)],self:['selfIdx',()=>ONOFF.map(x=>x.n)],
-  ram:['ramIdx',()=>RAMS.map(x=>x.n)],wave:['waveIdx',()=>WAVES.map(x=>x.n)],gun:['gunIdx',()=>GUNS.map(x=>x.n)],pu:['puIdx',()=>PU_RATES.map(x=>x.n)],mys:['mysIdx',()=>ONOFF2.slice()],pum:['pumIdx',()=>PUMODES.map(x=>x.n)],blast:['blastIdx',()=>BLASTS.map(x=>x.n)],chain:['chainIdx',()=>CHAINS.map(x=>x.n)],vis:['visIdx',()=>VISM.map(x=>x.n)],big:['bigIdx',()=>BIGRND.map(x=>x.n)]};
+  ram:['ramIdx',()=>RAMS.map(x=>x.n)],wave:['waveIdx',()=>WAVES.map(x=>x.n)],gun:['gunIdx',()=>GUNS.map(x=>x.n)],rld:['rldIdx',vm=>rldN(vm||(NET.mode==='guest'?NET.hostVm:VMODE)).map(x=>x.n)],pu:['puIdx',()=>PU_RATES.map(x=>x.n)],mys:['mysIdx',()=>ONOFF2.slice()],pum:['pumIdx',()=>PUMODES.map(x=>x.n)],blast:['blastIdx',()=>BLASTS.map(x=>x.n)],chain:['chainIdx',()=>CHAINS.map(x=>x.n)],vis:['visIdx',()=>VISM.map(x=>x.n)],big:['bigIdx',()=>BIGRND.map(x=>x.n)]};
 const GR_KEY=Object.fromEntries(Object.entries(GR_OPTS).map(([o,[k,L]])=>[k,[o,L]]));// rule key -> [option, labels]
-const GR_NAME={modeIdx:'Mode',ffIdx:'Friendly fire',winIdx:'First to',hpIdx:'Health',spdIdx:'Speed',aimIdx:'Aiming',bncIdx:'Ricochets',selfIdx:'Self-hits',ramIdx:'Ramming',waveIdx:'Waves',gunIdx:'Gun speed',puIdx:'Power ups',mysIdx:'Mystery power ups',pumIdx:'Power up spots',blastIdx:'Crate blast size',chainIdx:'Crate chain reach',visIdx:'Vision',bigIdx:'Random arena',vm:'Vehicles'};
+const GR_NAME={modeIdx:'Mode',ffIdx:'Friendly fire',winIdx:'First to',hpIdx:'Health',spdIdx:'Speed',aimIdx:'Aiming',bncIdx:'Ricochets',selfIdx:'Self-hits',ramIdx:'Ramming',waveIdx:'Waves',gunIdx:'Gun speed',rldIdx:'Reload',puIdx:'Power ups',mysIdx:'Mystery power ups',pumIdx:'Power up spots',blastIdx:'Crate blast size',chainIdx:'Crate chain reach',visIdx:'Vision',bigIdx:'Random arena',vm:'Vehicles'};
 const VM_N={tanks:'Tanks',boats:'Boats'};
 const GR={E:{},rt:'m',seq:(Date.now()/1000|0)-1.7e9,/* keeps growing across reloads (the host ignores numbers it has already seen) */sent:0,built:false,lb:null};
-function grLabel(k,i,vm){if(k==='vm')return VM_N[i]||'Tanks';const g=GR_KEY[k];if(!g)return '';const L=g[1]();const s=L[i]!=null?String(L[i]):'';if(k==='hpIdx'&&vm==='boats'&&HPS[i]&&HPS[i].v>1)return Math.ceil(HPS[i].v*1.5)+' hits';return s}
+function grLabel(k,i,vm){if(k==='vm')return VM_N[i]||'Tanks';const g=GR_KEY[k];if(!g)return '';const L=g[1](vm);const s=L[i]!=null?String(L[i]):'';if(k==='hpIdx'&&vm==='boats'&&HPS[i]&&HPS[i].v>1)return Math.ceil(HPS[i].v*1.5)+' hits';return s}
 function grBuild(){const el=$('gRules');if(!el)return;
-  const strip=h=>h.replace(/\sid="[^"]*"/g,'');
+  const strip=h=>h.replace(/\sid="[^"]*"/g,'').replace(/ chg\b/g,'').replace(/<button class="rrs"[^>]*>[^<]*<\/button>/g,'');
   const tabs=strip($('rTabs').innerHTML);
   const opts=[...$('rGrid').querySelectorAll(':scope>.opt')].map(o=>{const b=o.querySelector('button[data-o]'),k=b?b.dataset.o:'';const lab=o.querySelector('label').textContent;
     if(GR_OPTS[k])return `<div class="${o.className}" data-c="${o.dataset.c}" data-go="${k}"><label>${esc(lab)}</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`;
@@ -4610,7 +4703,7 @@ function reqShow(){let el=$('reqPop');const r=(NET.rqs||[])[0];if(!r){if(el)el.c
 // ---- Quick play: the same rules box (only the rules quick play lets you change). A request goes to a vote: it passes unless more than half say no ----
 const QG_OPTS=['mode','wins','vis','hp','spd','aim','bnc','pu','mys'];
 const QG={E:{},rt:'m',built:false,cur:null,d:null};
-function qgBuild(el){const strip=h=>h.replace(/\sid="[^"]*"/g,'');
+function qgBuild(el){const strip=h=>h.replace(/\sid="[^"]*"/g,'').replace(/ chg\b/g,'').replace(/<button class="rrs"[^>]*>[^<]*<\/button>/g,'');
   const opts=[...$('rGrid').querySelectorAll(':scope>.opt')].map(o=>{const b=o.querySelector('button[data-o]'),k=b?b.dataset.o:'';if(!QG_OPTS.includes(k))return '';
     return `<div class="opt" data-c="${o.dataset.c}" data-go="${k}"><label>${esc(o.querySelector('label').textContent)}</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`}).join('')+
     `<div class="opt" data-c="m" data-go="ai"><label>AI level</label><button data-gd="-1" aria-label="Previous">‹</button><span></span><button data-gd="1" aria-label="Next">›</button></div>`;
@@ -4648,7 +4741,7 @@ function guestInputTick(){
   const me=tanks.find(t=>t.slot===NET.mySlot);
   if(NET.gpad==null||!pads()[NET.gpad]){const k=pads().findIndex(g=>g);NET.gpad=k>=0?k:null}
   const I=readInput({ctrl:GUEST_CTL[NET.ctlIdx],pad:NET.gpad,x:me?me.x:W/2,y:me?me.y:H/2});
-  if(I.fire&&!NET.lastFire){NET.fc++;const now=performance.now(),k=puOf(me);if(me&&me.alive&&NET.prev&&NET.prev.st==='p'&&!gunOff(me,I.aim!=null?I.aim:NET.myAim)&&now-(NET.shotT||0)>TUNE.cooldown*1000*(vk(me).reload||1)*(k==='rapid'?.5:1)){NET.shotT=now;{const gp=store.get('gPf','');if(gp)pfAdd(gp,{shots:1})}fxShot(me,k==='big'||k==='boom'||k==='triple'||k==='rapid'?k:'n')}}NET.lastFire=I.fire;
+  if(I.fire&&!NET.lastFire){NET.fc++;const now=performance.now(),k=puOf(me);if(me&&me.alive&&NET.prev&&NET.prev.st==='p'&&!gunOff(me,I.aim!=null?I.aim:NET.myAim)&&now-(NET.shotT||0)>TUNE.cooldown*1000*(vk(me).reload||1)*(k==='rapid'?.5:1)*((rldN(NET.prev&&NET.prev.vm===1?'boats':'tanks')[NET.hostRl|0]||{v:1}).v)){NET.shotT=now;{const gp=store.get('gPf','');if(gp)pfAdd(gp,{shots:1})}fxShot(me,k==='big'||k==='boom'||k==='triple'||k==='rapid'?k:'n')}}NET.lastFire=I.fire;
   NET.in=I;NET.myAim=I.aim!=null?I.aim:(I.lock?NET.myAim:null);
 }
 function guestSend(now){
@@ -4825,7 +4918,7 @@ function step(dt){
     if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;popShells();hud()}}
     else if(state==='roundEnd'||state==='matchEnd'){stTimer-=dt;if(stTimer<=0){if(state==='matchEnd')showOver();else showRoundStats()}}
   }else if(state==='resuming'){const n=Math.ceil(RES.t);if(n!==RES.n&&n>0){RES.n=n;announce('cd',n)}RES.t-=dt;if(RES.t<=0){state=RES.to;announce('go',0,0)}
-  }else if(state==='rwait'){updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0&&(RR.auto-=dt)<=0)continueRound()}
+  }else if(state==='rwait'){updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0){RR.auto-=dt;$('rcont').style.setProperty('--p',(1-Math.max(0,RR.auto)/(RR.autoT||1)).toFixed(3));if(RR.auto<=0)continueRound()}}
   else if(state==='slowmo'){tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);stTimer-=dt/timeScale;if(stTimer<=0){timeScale=1;endRound()}}
   else if(state==='menu'||state==='over')updateParts(dt);
   engineSound();
@@ -4909,7 +5002,7 @@ function engineSound(){if(AU.ac&&AU.eng){const sp=tanks.reduce((a,t)=>a+(t.alive
   if(AU.wat){AU.wat.gain.setTargetAtTime(B?Math.min(.07,n*.025):0,T,.25);AU.watF.frequency.setTargetAtTime(500+Math.min(700,n*220),T,.3)}}}
 const INGAME=['play','countdown','roundEnd','slowmo','matchEnd','net','resuming'];
 function overlays(){
-  const ing=INGAME.includes(state);$('bPause').classList.toggle('hide',!(ing||state==='net')||touchLayout);
+  const ing=INGAME.includes(state);document.body.classList.toggle('ingame',ing);$('bPause').classList.toggle('hide',!(ing||state==='net')||touchLayout);
   if(wantTouchLayout()!==touchLayout)resize();
   const port=isTouchDev&&ing&&innerHeight>innerWidth;
   $('rotate').classList.toggle('hide',!port);

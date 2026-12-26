@@ -12,7 +12,7 @@ function fire(t){
   const P=puOf(t);
   if(shells.filter(s=>s.owner===t).length>=maxSh(t))return false;
   const kind=P==='big'||P==='boom'||P==='triple'||P==='rapid'?P:'n';
-  t.cd=TUNE.cooldown*(vk(t).reload||1)*(kind==='rapid'?.5:kind==='boom'?1.5:1);if(t.st)t.st.shots++;if(t.pf)pfAdd(t.pf,{shots:1});
+  t.cd=TUNE.cooldown*(vk(t).reload||1)*((rldN(t.vk==='boat'?'boats':'tanks')[cfg&&cfg.rld|0]||{v:1}).v)*(kind==='rapid'?.5:kind==='boom'?1.5:1);t.cdM=t.cd;if(t.st)t.st.shots++;if(t.pf)pfAdd(t.pf,{shots:1});
   if(t.pu&&t.pu.n!=null){t.pu.n--;if(t.pu.n<=0)t.pu=null}
   const ca=Math.cos(t.tur),sa=Math.sin(t.tur);
   const rk=kind==='big'?1.6:kind==='boom'?1.4:kind==='rapid'?(vk(t).wake?.35:.6):1;/* rapid fire kicks less, boats (which glide) much less */t.vx-=ca*TUNE.recoil*rk;t.vy-=sa*TUNE.recoil*rk;

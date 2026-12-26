@@ -56,7 +56,7 @@
       <div class="pads" id="pads"></div>
       <details class="rulesBox" id="rulesBox"><summary><b id="rTitle">Game rules</b><span id="rulesSum"></span></summary>
       <div class="rmix" id="rMix"><span>Rules</span><button data-rs="same">Same for all</button><button data-rs="sep">Per vehicle</button><i class="rsep"></i><button data-vm="tanks">Tanks</button><button data-vm="boats">Boats</button></div>
-      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t" id="rTabT">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button></div>
+      <div class="rtabs" id="rTabs"><button data-rt="m">Match</button><button data-rt="t" id="rTabT">Tanks &amp; shots</button><button data-rt="p">Power ups</button><button data-rt="a">Arena</button><button class="rrs" id="rReset" title="Put this tab back to default">↺ Reset tab</button></div>
       <div class="rgrid" id="rGrid">
         <div class="opt" data-c="m"><label>Mode</label><button data-o="mode" data-d="-1">‹</button><span id="o-mode"></span><button data-o="mode" data-d="1">›</button></div>
         <div class="opt" data-c="m" id="ffOpt"><label>Friendly fire</label><button data-o="ff" data-d="-1">‹</button><span id="o-ff"></span><button data-o="ff" data-d="1">›</button></div>
@@ -64,6 +64,7 @@
         <div class="opt" data-c="t"><label>Health</label><button data-o="hp" data-d="-1">‹</button><span id="o-hp"></span><button data-o="hp" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Speed</label><button data-o="spd" data-d="-1">‹</button><span id="o-spd"></span><button data-o="spd" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Aiming</label><button data-o="aim" data-d="-1">‹</button><span id="o-aim"></span><button data-o="aim" data-d="1">›</button></div>
+        <div class="opt" data-c="t"><label>Reload</label><button data-o="rld" data-d="-1">‹</button><span id="o-rld"></span><button data-o="rld" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Ricochets</label><button data-o="bnc" data-d="-1">‹</button><span id="o-bnc"></span><button data-o="bnc" data-d="1">›</button></div>
         <div class="opt" data-c="t"><label>Self-hits</label><button data-o="self" data-d="-1">‹</button><span id="o-self"></span><button data-o="self" data-d="1">›</button></div>
         <div class="opt bo" data-c="t"><label>Ramming</label><button data-o="ram" data-d="-1">‹</button><span id="o-ram"></span><button data-o="ram" data-d="1">›</button></div>
@@ -148,7 +149,7 @@
     <div class="box center" style="max-width:620px">
       <h1 id="rrT" style="font-size:clamp(32px,6vw,54px)"></h1>
       <table class="rtab" id="rrTab"></table>
-      <div class="row" id="rrBtns"><button class="go" id="rcont" style="margin:0"><span class="gp" data-k="s"></span>Continue</button><button class="ghost" id="rquit">Quit game</button></div>
+      <div class="row" id="rrBtns"><button class="go" id="rcont" style="margin:0"><span class="gp" data-k="s"></span>Continue<i class="aring" aria-hidden="true"></i></button><button class="ghost" id="rquit">Quit game</button></div>
       <div class="hide" id="rrQp"><p class="wait" id="rrQs"></p><div class="row" style="margin:6px 0 0"><button class="go" id="rrReady" style="margin:0">Ready</button><button class="ghost" id="rrQLeave">Leave</button></div></div>
       <div class="hide" id="rrWait"><p class="wait">Waiting for host…</p><button class="ghost" id="rrLeave">Leave game</button></div>
       <p class="sub" id="rrNote" style="margin:8px 0 0;font-size:13px"></p>

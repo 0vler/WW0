@@ -407,3 +407,44 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
 @keyframes cfFall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){#champ *,.wincard,.wincard *{animation:none!important}}
 @media (max-height:520px){#ovT{font-size:30px!important;margin:0 0 4px}#rrT{font-size:30px!important;margin:0 0 4px}#over .stand{margin:8px auto;gap:5px}#over .stand>div{padding:5px 10px}#over .box,#rres .box{padding:10px 14px}}
+/* rules changed from default get a small yellow dot; tabs with changes too */
+.opt.chg>label::after,.rtabs button.chg::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd24a;margin-left:6px;vertical-align:2px;box-shadow:0 0 6px rgba(255,210,74,.7)}
+.puPick.chg{box-shadow:inset 0 0 0 1px rgba(255,210,74,.5);border-radius:10px}
+.rtabs .rrs{margin-left:auto;background:transparent;border:1px dashed var(--line);color:var(--dim)}.rtabs .rrs:disabled{opacity:.35;cursor:default}.rtabs .rrs:not(:disabled){color:var(--ink);border-style:solid}
+/* Continue fills a ring when it will go on by itself */
+#rcont{position:relative}#rcont .aring{display:none}
+#rcont.auto .aring{display:block;position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;background:conic-gradient(#1a1a10 calc(var(--p,0)*360deg),rgba(0,0,0,.25) 0);border:3px solid var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+/* top-left buttons step back while you play */
+#tools{transition:opacity .35s}body.ingame #tools{opacity:.3}body.ingame #tools:hover,body.ingame #tools:focus-within,body.padmode.ingame #tools{opacity:1}
+/* round number, small at the top */
+#rndTag{position:absolute;top:calc(var(--vy,0px) + 8px * var(--k,1));left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;font-weight:700;font-size:calc(13px * var(--k,1));color:var(--ink);background:rgba(10,12,8,.6);padding:3px 12px;border-radius:999px;letter-spacing:.03em}
+#rndTag i{font-style:normal;color:var(--dim)}#rndTag.hide,body:not(.hudb) #rndTag,body.editing #rndTag{display:none}
+body.hudb #hint{top:calc(var(--vy,0px) + 40px * var(--k,1))}
+#hud .chip.rnd{color:var(--ink);font-size:calc(12px * var(--k,1))}
+/* match point: the leader's chip glows gold */
+#hud .chip.mp{box-shadow:0 0 0 2px #ffd24a,0 0 16px rgba(255,210,74,.55);animation:mpGlow 1.4s ease-in-out infinite}
+#hud .chip.mp::after{content:"MATCH POINT";font-size:10px;font-weight:800;letter-spacing:.08em;color:#1a1a10;background:#ffd24a;border-radius:4px;padding:1px 5px;margin-left:2px}
+#hud.many .chip.mp::after,body.tl #hud .chip.mp::after{content:"MP"}
+@keyframes mpGlow{50%{box-shadow:0 0 0 2px #ffd24a,0 0 26px rgba(255,210,74,.85)}}
+/* controller pointer: what it's on grows a little and glows */
+button,summary,select{transition:transform .12s,box-shadow .12s}
+.padhover{outline:3px solid #ffb020!important;outline-offset:2px;transform:scale(1.05);box-shadow:0 0 14px rgba(255,176,32,.55)!important}
+/* on a rule, the arrows turn into d-pad glyphs */
+body.padmode .opt.padopt>button{font-size:0!important;position:relative}
+body.padmode .opt.padopt>button::before{font-size:11px;font-weight:800;color:#1a1a10;background:#efe9d6;border-radius:4px;padding:2px 6px;display:inline-block;line-height:1.3;white-space:nowrap;box-shadow:0 2px 0 #8a866f}
+body.padmode .opt.padopt>button:first-of-type::before{content:"◀"}body.padmode .opt.padopt>button:last-of-type::before{content:"▶"}
+body.padmode .opt.padopt{box-shadow:inset 0 0 0 2px rgba(255,176,32,.6);border-radius:10px}
+/* phones and tablets: no text smaller than 13 px */
+@media (pointer:coarse){
+  #tools button,.vmodes button small,.slot .cname i,.slot .tog,.recbox small,#recTags small,kbd,#lvMgr p.sub,#gallery p.sub,#galIdB,#editor button,.edlab,#edMsg,.rtab th,.stand small,#rrNote,#overNote,.rdy,.ver,.rtab td small{font-size:13px!important}
+  #hud .chip,#hud .chip span,#hud .chip small,#hud.many .chip,body.tl #hud.many .chip,body.tl .chip{font-size:13px!important}
+}
+/* phones and tablets: small buttons get an invisible bigger touch area (up to 8 px each side), they look the same */
+@media (pointer:coarse){
+  button{position:relative}
+  button:not(#bob0):not(.chg)::after{content:"";position:absolute;top:max(-8px,min(0px,calc(50% - 22px)));bottom:max(-8px,min(0px,calc(50% - 22px)));left:max(-8px,min(0px,calc(50% - 22px)));right:max(-8px,min(0px,calc(50% - 22px)))}
+}
+/* version log: older versions folded, tap to open */
+details.vl>summary.vh{cursor:pointer;list-style:none}details.vl>summary.vh::-webkit-details-marker{display:none}
+details.vl>summary.vh::before{content:"▸";color:var(--dim);margin-right:6px;transition:transform .15s;display:inline-block}details.vl[open]>summary.vh::before{transform:rotate(90deg)}
+details.vl:not([open]){padding-bottom:4px}
