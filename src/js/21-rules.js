@@ -43,7 +43,7 @@ const PRESET_ART={
   'Teams':['Red against blue',`${pTank(16,14,'#e5484d')}${pTank(16,34,'#e5484d')}${pTank(80,14,'#3b82f6',180)}${pTank(80,34,'#3b82f6',180)}`]};
 function presetCard(name,attrs,cls,extra=''){const A=PRESET_ART[name]||['',''];return `<button ${attrs} class="pcard ${cls||''}"><svg viewBox="0 0 96 48" aria-hidden="true"><rect width="96" height="48" rx="6" fill="#1a1f14"/>${A[1]}</svg><b>${esc(name)}</b><small>${esc(A[0])}</small>${extra}</button>`}
 function renderPresets(){const cur=JSON.stringify(rulesNow()),mine=store.get('myRules',null);const same=v=>Object.keys(v).every(k=>k==='puOff'||rulesNow()[k]===v[k]);
-  const html='<span class="plab">Quick set</span><div class="pcards">'+PRESETS.map((p,i)=>presetCard(p.n,`data-ps="${i}"`,same(p.v)?'on':'')).join('')+'</div>'
+  const html='<span>Quick set:</span>'+PRESETS.map((p,i)=>`<button data-ps="${i}" class="${same(p.v)?'on':''}">${p.n}</button>`).join('')
   const el=$('presets');if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;const k=b.dataset.ps;
   if(k==='save'){store.set('myRules',rulesNow());showNotice('Saved these rules as ★ Mine.',-1);renderPresets();return}

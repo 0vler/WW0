@@ -23,10 +23,13 @@ const TS={L:null,R:null,F:null,ftap:0,aimed:false,seen:false};
 const isTouchDev=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 if(isTouchDev)document.body.classList.add('touch');
 /* touch settings: control size, floating drive stick, tap the arena to aim */
-const TSZ_K=[.8,1,1.22],TSZ_N=['Small','Medium','Large'];let TSZ=clamp(store.get('tsize',1)|0,0,2),TFLOAT=!!store.get('tfloat',false),TTAP=!!store.get('ttap',false);
+const TSZ_K=[.8,1,1.22],TSZ_N=['Small','Medium','Large'];let TSZ=clamp(store.get('tsize',1)|0,0,2),TFLOAT=clamp(store.get('tfloat2',store.get('tfloat',false)?1:0)|0,0,3),TTAP=!!store.get('ttap',false);
 function touchGeo(){return applyTPos(touchGeoBase())}
 /* with the floating stick the drive control sits where your finger first touched */
-function floatG(G){const s=TS.L;if(!s||s.bx==null)return G;const o=Object.assign({},G);if(G.D)o.D=Object.assign({},G.D,{x:s.bx,y:s.by});o.L={x:s.bx,y:s.by};return o}
+const TFL_N=['Off','Drive','Aim','Both'];
+function floatG(G){const s=TS.L,a=TS.R;const fl=s&&s.bx!=null,fa=a&&a.bx!=null&&G.A;if(!fl&&!fa)return G;const o=Object.assign({},G);if(fl){if(G.D)o.D=Object.assign({},G.D,{x:s.bx,y:s.by});o.L={x:s.bx,y:s.by}}if(fa)o.A={x:a.bx,y:a.by};return o}
+/* where a touch on the left side drives: on the stick (or anywhere low on the left when it floats); with Tap to aim, other touches aim */
+function driveZone(G,x,y){if(TFLOAT&1)return x<innerWidth*.45&&y>innerHeight*.3;const c=G.D||G.L,r=(G.D?G.D.r:G.R)*1.7;return Math.hypot(x-c.x,y-c.y)<r}
 function touchGeoBase(){const g=touchGeo0();if(!aimOn()){g.F={x:g.A.x,y:g.A.y,r:g.R*.8};g.A=null;
   // arrow pad: a bigger round pad than the drive stick
   const r=g.R*1.1+8;g.D={x:Math.max(g.L.x,r+8),y:Math.min(g.L.y,innerHeight-r-6),r}}return g}
@@ -41,17 +44,19 @@ function touchGeo0(){
     return {R,L:{x:m,y:by},A:{x:innerWidth-m,y:by},F:{x:innerWidth-m*2-fr-4,y:by+R*.25,r:fr}}}
   const side=view.side||clamp(innerWidth*.14,96,180),R=clamp(Math.min(innerHeight*.17,side*.56),50,72)*K,by=innerHeight-R-14,cx=Math.max(R+14,side*.5+R*.2);
   const fr=R*.6;return {R,L:{x:cx,y:by},A:{x:innerWidth-cx,y:by},F:{x:innerWidth-Math.max(fr+12,side*.5),y:by-R-20-fr,r:fr}}}
-function tStart(e){const G=touchGeo(),x=e.clientX,y=e.clientY,o={id:e.pointerId,x,y,t0:performance.now(),far:0,x0:x,y0:y};TS.seen=true;if(TFLOAT){o.bx=x;o.by=y}if(TTAP&&aimOn())o.tap=true;
+function tStart(e){const G=touchGeo(),x=e.clientX,y=e.clientY,o={id:e.pointerId,x,y,t0:performance.now(),far:0,x0:x,y0:y};TS.seen=true;const tapM=TTAP&&aimOn();
   if(TS.edit){const n=tNearest(G,x,y,2.5);if(n)TS.drag={id:e.pointerId,k:n.k,dx:n.c.x-x,dy:n.c.y-y};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
   if(TPOS[tKey()]){// moved controls: grab whichever one is nearest
     const n=tNearest(G,x,y,1e9);const k=n.k==='D'?'L':n.k;
-    if(k==='L'){if(TS.L)return;TS.L=o}else if(k==='F'){if(TS.F)return;o.bx=x;o.by=y;TS.F=o;TS.ftap++}else{if(TS.R)return;TS.R=o;TS.aimed=true}
+    if(k==='L'){if(TS.L)return;if(TFLOAT&1){o.bx=x;o.by=y}TS.L=o}else if(k==='F'){if(TS.F)return;o.bx=x;o.by=y;TS.F=o;TS.ftap++}else{if(TS.R)return;if(tapM)o.tap=true;else if(TFLOAT&2){o.bx=x;o.by=y}TS.R=o;TS.aimed=true}
     try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
-  if(x<innerWidth/2){if(TS.L)return;TS.L=o}
+  const onF=Math.hypot(x-G.F.x,y-G.F.y)<G.F.r*1.4;
+  if(x<innerWidth/2&&!onF&&(!tapM||driveZone(G,x,y))){if(TS.L)return;if(TFLOAT&1){o.bx=x;o.by=y}TS.L=o}
+  else if(tapM&&!onF&&!(view.mode==='side'&&y<G.F.y+G.F.r*.6&&x>innerWidth-view.side&&Math.hypot(x-G.F.x,y-G.F.y)<G.F.r*2.2)){if(TS.R)return;o.tap=true;TS.R=o;TS.aimed=true}
   else if(!G.A||Math.hypot(x-G.F.x,y-G.F.y)<G.F.r*1.4||(view.mode==='side'&&y<G.F.y+G.F.r*.6&&x>innerWidth-view.side)||(view.mode==='bottom'&&y>innerHeight-view.band&&x<G.F.x+G.F.r*1.2)){if(TS.F)return;o.bx=x;o.by=y;TS.F=o;TS.ftap++}
-  else{if(TS.R)return;TS.R=o;TS.aimed=true}
+  else{if(TS.R)return;if(TFLOAT&2&&G.A){o.bx=x;o.by=y}TS.R=o;TS.aimed=true}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}}
-function tMove(e){if(TS.edit){const d=TS.drag;if(d&&d.id===e.pointerId){const p=TPOS[tKey()]||(TPOS[tKey()]={});const G=touchGeoBase();if(!p.F)for(const [k,c] of tControls(G))p[k]=[c.x/innerWidth,c.y/innerHeight];p[d.k]=[(e.clientX+d.dx)/innerWidth,(e.clientY+d.dy)/innerHeight]}return}const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY;if(k==='R'&&G.A){const v=stick(s,G.A,G.R);s.far=Math.max(s.far,v.m)}}}}
+function tMove(e){if(TS.edit){const d=TS.drag;if(d&&d.id===e.pointerId){const p=TPOS[tKey()]||(TPOS[tKey()]={});const G=touchGeoBase();if(!p.F)for(const [k,c] of tControls(G))p[k]=[c.x/innerWidth,c.y/innerHeight];p[d.k]=[(e.clientX+d.dx)/innerWidth,(e.clientY+d.dy)/innerHeight]}return}const G=floatG(touchGeo());for(const k of ['L','R','F']){const s=TS[k];if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY;if(k==='R'&&G.A){const v=stick(s,G.A,G.R);s.far=Math.max(s.far,v.m)}}}}
 function tEnd(e){if(TS.edit){if(TS.drag&&TS.drag.id===e.pointerId){TS.drag=null;store.set('touchPos',TPOS)}return}const G=touchGeo();for(const k of ['L','R','F']){const s=TS[k];if(!s||s.id!==e.pointerId)continue;
   if(k==='R'&&s.tap){if(performance.now()-s.t0<300&&Math.hypot(s.x-s.x0,s.y-s.y0)<28)TS.tf={x:s.x,y:s.y,t:performance.now()}}// tap to aim: a quick tap turns and fires at that spot
   else if(k==='R'&&performance.now()-s.t0<250&&s.far<.35)TS.ftap++;// a quick tap on the aim stick fires too
