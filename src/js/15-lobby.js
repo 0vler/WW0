@@ -66,7 +66,7 @@ function slotHTML(s,i){
   const C=COLORS[i],on=s.c!=='Off',bot=isBotC(s.c),online=s.c==='Online';
   let h=`<div class="slot ${on?'':'off'}${swapSel===i?' swapping':''}" style="--pc:${C.c}"><div class="top">${on?`<button class="cname${swapSel===i?' hot':''}" data-s="${i}" data-a="swap" title="${swapSel===i?'Cancel swap':'Swap colors with another tank'}"><span class="sw"></span><b>${C.n}</b><i>⇄</i></button>`:`<span class="sw"></span><b>${C.n}</b>`}`;
   if(on){h+=`<span class="acts">`;
-    if(!online)h+=`<button class="tog" data-s="${i}" data-a="${bot?'p':'b'}" title="${bot?'Switch to a player':'Switch to AI'}" aria-label="${bot?'AI, switch to player':'Player, switch to AI'}">${bot?'🤖 AI':'👤 Player'}</button>`;
+    if(!online)h+=`<button class="tog" data-s="${i}" data-a="${bot?'p':'b'}" title="${bot?'Switch to a player':'Switch to AI'}" aria-label="${bot?'AI, switch to player':'Player, switch to AI'}">${bot?'<i class="te">🤖</i> AI':'<i class="te">👤</i> Player'}</button>`;
     h+=`<button class="x" data-s="${i}" data-a="x" aria-label="Turn off ${C.n}" title="${online?'Remove this friend':'Turn off this tank'}">✕</button></span>`}
   h+='</div>';
   if(swapSel===i)h+=`<div class="note">Pick a color:</div><div class="cpal">${COLORS.map((K,j)=>j===i?'':`<button data-s="${j}" data-a="swap" style="--cc:${K.c}"><i></i>${K.n}${slotCfg[j]&&slotCfg[j].c!=='Off'?`<small>${slotCfg[j].c==='Online'?'ask':isBotC(slotCfg[j].c)?'AI':'swap'}</small>`:''}</button>`).join('')}</div>`;

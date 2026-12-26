@@ -719,3 +719,7 @@ body.rpon:not(.rphide):not(.rpfinal) #rpTag{display:none}
 body.tl #hud .chip.deadrow{display:flex;flex-wrap:wrap;gap:3px 6px;padding:4px 7px;background:rgba(10,12,8,.6);border-color:rgba(255,255,255,.08);box-shadow:none}
 .deadrow .dk{display:inline-flex;align-items:center;gap:1px}.deadrow .dk svg{width:13px;height:13px}.deadrow .dk b{font-size:11px;color:var(--dim);font-weight:700}
 body.tl #hud .chip{position:relative}body.tl #hud.many .chip.mp::after{position:static;margin-left:4px}
+
+/* narrow player cards: drop the little icon in the Player/AI button so the color name has room */
+.slot{container-type:inline-size}.slot .tog .te{font-style:normal}
+@container (max-width:250px){.slot .tog .te{display:none}.slot .tog{padding:0 7px}}

@@ -160,13 +160,13 @@ function showPadCursor(scr){const on=!!scr&&inMode==='pad';const c=$('padCur'),h
 function setRange(r,x){const b=r.getBoundingClientRect();const v=+r.min+(clamp((x-b.left)/b.width,0,1))*(+r.max-+r.min);const st=+r.step||1;r.value=Math.round(v/st)*st;r.dispatchEvent(new Event('input',{bubbles:true}))}
 const padEv=(t='mouse')=>({clientX:PC.x,clientY:PC.y,button:0,pointerType:t,pointerId:-7,isPrimary:true,preventDefault(){}});
 function padOnMap(){if(state!=='edit')return false;const el=document.elementFromPoint(PC.x,PC.y);return el===cv}
-function padClick(){const el=PC.hover;const c=$('padCur');c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);if(!el){if(padOnMap()){PC.paint=true;edDown(padEv())}return}
+function padClick(){if(CHPV){dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));return}const el=PC.hover;const c=$('padCur');c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);if(!el){if(padOnMap()){PC.paint=true;edDown(padEv())}return}
   if(el.tagName==='INPUT'&&el.type==='range'){PC.drag=el;setRange(el,PC.x);return}
   if(el.tagName==='INPUT'||el.tagName==='SELECT'){el.focus();if(el.tagName==='SELECT')el.click();return}
   el.click()}
 function uiPress(scr){const cur=document.activeElement;if(!uiItems(scr).includes(cur)){uiStart(scr);if(scr.id==='rres'||scr.id==='over'){const f=document.activeElement;if(f&&f.classList.contains('go'))f.click()}return}
   if(cur.tagName==='INPUT'&&cur.type!=='range'){cur.focus();return}cur.click()}
-function uiBack(scr){if(typeof galFullClose==="function"&&galFullClose())return true;const id=scr.id;
+function uiBack(scr){if(CHPV){dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));return true}if(typeof galFullClose==="function"&&galFullClose())return true;const id=scr.id;
   if(id==='reqPop'){const b=scr.querySelector('[data-rq="n"]');if(b)b.click()}else if(id==='codeAsk'){const b=scr.querySelector('[data-a="n"]');if(b)b.click()}
   else if(id==='bobT')bobClose();else if(id==='qp')$('qpLeaveB').click();else if(id==='editor')$('edBack').click();
   else if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();

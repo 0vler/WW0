@@ -731,6 +731,10 @@ body.rpon:not(.rphide):not(.rpfinal) #rpTag{display:none}
 body.tl #hud .chip.deadrow{display:flex;flex-wrap:wrap;gap:3px 6px;padding:4px 7px;background:rgba(10,12,8,.6);border-color:rgba(255,255,255,.08);box-shadow:none}
 .deadrow .dk{display:inline-flex;align-items:center;gap:1px}.deadrow .dk svg{width:13px;height:13px}.deadrow .dk b{font-size:11px;color:var(--dim);font-weight:700}
 body.tl #hud .chip{position:relative}body.tl #hud.many .chip.mp::after{position:static;margin-left:4px}
+
+/* narrow player cards: drop the little icon in the Player/AI button so the color name has room */
+.slot{container-type:inline-size}.slot .tog .te{font-style:normal}
+@container (max-width:250px){.slot .tog .te{display:none}.slot .tog{padding:0 7px}}
 </style>
 </head>
 <body>
@@ -2280,13 +2284,13 @@ function showPadCursor(scr){const on=!!scr&&inMode==='pad';const c=$('padCur'),h
 function setRange(r,x){const b=r.getBoundingClientRect();const v=+r.min+(clamp((x-b.left)/b.width,0,1))*(+r.max-+r.min);const st=+r.step||1;r.value=Math.round(v/st)*st;r.dispatchEvent(new Event('input',{bubbles:true}))}
 const padEv=(t='mouse')=>({clientX:PC.x,clientY:PC.y,button:0,pointerType:t,pointerId:-7,isPrimary:true,preventDefault(){}});
 function padOnMap(){if(state!=='edit')return false;const el=document.elementFromPoint(PC.x,PC.y);return el===cv}
-function padClick(){const el=PC.hover;const c=$('padCur');c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);if(!el){if(padOnMap()){PC.paint=true;edDown(padEv())}return}
+function padClick(){if(CHPV){dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));return}const el=PC.hover;const c=$('padCur');c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);if(!el){if(padOnMap()){PC.paint=true;edDown(padEv())}return}
   if(el.tagName==='INPUT'&&el.type==='range'){PC.drag=el;setRange(el,PC.x);return}
   if(el.tagName==='INPUT'||el.tagName==='SELECT'){el.focus();if(el.tagName==='SELECT')el.click();return}
   el.click()}
 function uiPress(scr){const cur=document.activeElement;if(!uiItems(scr).includes(cur)){uiStart(scr);if(scr.id==='rres'||scr.id==='over'){const f=document.activeElement;if(f&&f.classList.contains('go'))f.click()}return}
   if(cur.tagName==='INPUT'&&cur.type!=='range'){cur.focus();return}cur.click()}
-function uiBack(scr){if(typeof galFullClose==="function"&&galFullClose())return true;const id=scr.id;
+function uiBack(scr){if(CHPV){dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));return true}if(typeof galFullClose==="function"&&galFullClose())return true;const id=scr.id;
   if(id==='reqPop'){const b=scr.querySelector('[data-rq="n"]');if(b)b.click()}else if(id==='codeAsk'){const b=scr.querySelector('[data-a="n"]');if(b)b.click()}
   else if(id==='bobT')bobClose();else if(id==='qp')$('qpLeaveB').click();else if(id==='editor')$('edBack').click();
   else if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
@@ -3292,11 +3296,12 @@ function showChamp(k,vi){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.s
   if(v==='L')setTimeout(()=>{if(['matchEnd','e','net'].includes(state))addShake(.35)},400);
   return v}
 /* Settings > Champion screens: play all 8 one after another (tap for the next one) */
-function champPreview(){const set=$('settings');set.classList.add('hide');let i=0;const S=slotCfg.findIndex(c=>c&&c.c!=='Off'),sl=S<0?0:S;
+let CHPV=false;
+function champPreview(){CHPV=true;const set=$('settings');set.classList.add('hide');let i=0;const S=slotCfg.findIndex(c=>c&&c.c!=='Off'),sl=S<0?0:S;
   const next=()=>{i++;if(i>CHV.length){done();return}hideChamp();SFX.champ(showChamp([2,sl,0],i));const el=$('champ');const t=document.createElement('div');t.className='chpv';t.textContent=`${i} of ${CHV.length} · tap for the next one`;el.appendChild(t)};
-  const tap=e=>{e.preventDefault();e.stopPropagation();next()},key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();next()}};
+  const tap=e=>{e.preventDefault();e.stopPropagation();next()},key=e=>{e.preventDefault();e.stopPropagation();if(e.key==='Escape')done();else if(e.key==='Enter'||e.key===' ')next()};/* every other key is swallowed too, so P can't unpause the game behind the preview */
   const eat=e=>{e.preventDefault();e.stopPropagation()};
-  const done=()=>{removeEventListener('pointerdown',tap,true);removeEventListener('keydown',key,true);setTimeout(()=>removeEventListener('click',eat,true),350);hideChamp();set.classList.remove('hide')};
+  const done=()=>{CHPV=false;removeEventListener('pointerdown',tap,true);removeEventListener('keydown',key,true);setTimeout(()=>removeEventListener('click',eat,true),350);hideChamp();set.classList.remove('hide')};
   setTimeout(()=>{addEventListener('pointerdown',tap,true);addEventListener('keydown',key,true);addEventListener('click',eat,true)},50);next()}
 function hideChamp(){const el=$('champ');if(el){el.className='hide';el.innerHTML=''}}
 // after each round: a stats table, then the host (or anyone on this device) presses Continue
@@ -3433,7 +3438,7 @@ function pause(on){
 // a screen opened from the pause menu (Settings, How to play, moving touch controls) is closed first: back to the pause menu, never straight into the game
 function subScreenBack(){if(!$('tlay').classList.contains('hide')){$('tlDone').click();return true}
   if(!$('settings').classList.contains('hide')){closeSettings();return true}if(!$('howto').classList.contains('hide')){$('hDone').click();return true}return false}
-function togglePause(){
+function togglePause(){if(CHPV)return;
   if(state!=='menu'&&state!=='edit'&&subScreenBack())return;
   if(NET.qp&&NET.mode==='host'){$('qpEsc').classList.toggle('hide');return}
   if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');$('gPause').classList.toggle('hide',!!NET.qp);renderGuestPlayers();$('gRules2').innerHTML=rulesHTML(NET.lastLb);const g=NET.prev,mineP=g&&g.st==='z'&&typeof g.pk==='string'&&myKeys().includes(g.pk);$('gPause').textContent=mineP?'Resume game':g&&g.st==='z'?'Paused':NET.pz?'Pause game':'Ask host to pause';$('gPause').dataset.r=mineP?'1':'';$('gPing').textContent=NET.rtt?`Connection to the host: ${Math.round(NET.rtt)} ms`:''}return}
@@ -3522,7 +3527,7 @@ function slotHTML(s,i){
   const C=COLORS[i],on=s.c!=='Off',bot=isBotC(s.c),online=s.c==='Online';
   let h=`<div class="slot ${on?'':'off'}${swapSel===i?' swapping':''}" style="--pc:${C.c}"><div class="top">${on?`<button class="cname${swapSel===i?' hot':''}" data-s="${i}" data-a="swap" title="${swapSel===i?'Cancel swap':'Swap colors with another tank'}"><span class="sw"></span><b>${C.n}</b><i>⇄</i></button>`:`<span class="sw"></span><b>${C.n}</b>`}`;
   if(on){h+=`<span class="acts">`;
-    if(!online)h+=`<button class="tog" data-s="${i}" data-a="${bot?'p':'b'}" title="${bot?'Switch to a player':'Switch to AI'}" aria-label="${bot?'AI, switch to player':'Player, switch to AI'}">${bot?'🤖 AI':'👤 Player'}</button>`;
+    if(!online)h+=`<button class="tog" data-s="${i}" data-a="${bot?'p':'b'}" title="${bot?'Switch to a player':'Switch to AI'}" aria-label="${bot?'AI, switch to player':'Player, switch to AI'}">${bot?'<i class="te">🤖</i> AI':'<i class="te">👤</i> Player'}</button>`;
     h+=`<button class="x" data-s="${i}" data-a="x" aria-label="Turn off ${C.n}" title="${online?'Remove this friend':'Turn off this tank'}">✕</button></span>`}
   h+='</div>';
   if(swapSel===i)h+=`<div class="note">Pick a color:</div><div class="cpal">${COLORS.map((K,j)=>j===i?'':`<button data-s="${j}" data-a="swap" style="--cc:${K.c}"><i></i>${K.n}${slotCfg[j]&&slotCfg[j].c!=='Off'?`<small>${slotCfg[j].c==='Online'?'ask':isBotC(slotCfg[j].c)?'AI':'swap'}</small>`:''}</button>`).join('')}</div>`;
@@ -4307,6 +4312,7 @@ $('sChamp').addEventListener('click',()=>champPreview());
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.88','Dec 26','Bug pass',['Deep check of v0.75 to v0.87: 160 AI matches (tanks, boats, random), random clicking on every screen, online drops, lag and rejoins to the champion screen. Only the bugs below turned up','Champion preview (Settings): keys no longer reach the game behind it, so pressing P can\'t unpause a match and pop Settings up over live play','Controller B backs out of the champion preview and A shows the next one','Narrow player cards: the Player/AI button drops its little icon so the color name isn\'t cut to "Or…"']],
 ['0.87','Dec 26','Text fits everywhere',['Checked every screen on 8 phone, tablet and computer sizes for text that spills out or overlaps, and fixed what turned up','Round results and match over: the big round banner, kill feed and side score list no longer show through or over the results','Hide results now sits in the results\' own button row instead of covering the boxes (Show results still floats in the corner)','Long names get cut with … in the score list instead of spilling out','Best-stat pills like "15 m" stay on one line','Long words wrap inside their box instead of running out of it','The music/SFX/full screen buttons are more solid, so text scrolling under them doesn\'t show through','Tablets held upright with many players: the score list sits top-left in two columns instead of running off the bottom','Lobby: the ⇄ next to a long color name no longer gets squeezed']],
 ['0.86','Dec 26','Small fixes',['Phones: the corner brackets on the color lock and ricochet champion screens sit further out, around the whole title','Settings: Champion screens > Preview all 8 plays every champion animation (tap for the next one)','Replays: the label at the top fades away after a couple of seconds','Round results: the countdown ring on Continue is easy to see now (it empties as time runs out)','Champion screens: their sounds are louder and the music steps back for a few seconds so you can hear them']],
 ['0.85','Dec 26','New champion screens',['Winning a match now plays one of 8 champion animations, picked at random (never the same one twice in a row): light sweep, rising embers, light bars, spotlights, ricochet shots, drive-by, color lock and slam','Online, everyone sees the same champion animation','Each champion animation has its own sounds','No more confetti, spinning rays or fireworks on the champion screen','The crown on the champion screen is a little smaller, so it doesn\'t crowd the name']],
