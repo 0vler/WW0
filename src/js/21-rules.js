@@ -63,14 +63,14 @@ const optKey=o=>o==='map'?'mapIdx':o==='pz'?'pzIdx':GR_OPTS[o]?GR_OPTS[o][0]:nul
 function puChanged(){const a=puOff.slice().sort().join(),b=PUOFF_DEF.slice().sort().join();return a!==b}
 function rulesDots(){const g=$('rGrid');if(!g)return;const D=RDEF(),tabs={};
   g.querySelectorAll('.opt').forEach(el=>{const b=el.querySelector('button[data-o]'),k=b&&optKey(b.dataset.o);const ch=!!k&&eval(k)!==D[k]&&getComputedStyle(el).display!=='none'||false;
-    el.classList.toggle('chg',!!k&&eval(k)!==D[k]);if(k&&eval(k)!==D[k]&&!(el.classList.contains('bo')&&VMODE!=='boats'&&!vmRandom()))tabs[el.dataset.c]=1});
+    const chg=!!k&&(k==='mapIdx'?(mapIdx>=0||!!arenaPl()):eval(k)!==D[k]);el.classList.toggle('chg',chg);if(chg&&!(el.classList.contains('bo')&&VMODE!=='boats'&&!vmRandom()))tabs[el.dataset.c]=1});
   const pp=$('puPick');if(pp){pp.classList.toggle('chg',puChanged());if(puChanged())tabs.p=1}
   $('rTabs').querySelectorAll('button[data-rt]').forEach(b=>b.classList.toggle('chg',!!tabs[b.dataset.rt]));
   const rb=$('rReset');if(rb){const t=g.dataset.show||'m';rb.disabled=!tabs[t]}
   {let n=g.querySelectorAll('.opt.chg').length-[...g.querySelectorAll('.opt.chg.bo')].filter(()=>VMODE!=='boats'&&!vmRandom()).length+(puChanged()?1:0);let c=$('rChg');if(!c){c=document.createElement('span');c.id='rChg';$('rTitle').after(c)}c.textContent=n?n+' changed':'';c.classList.toggle('hide',!n)}}
 $('rReset').addEventListener('click',()=>{const t=$('rGrid').dataset.show||'m',D=RDEF(),v={};
   $('rGrid').querySelectorAll(`.opt[data-c="${t}"] button[data-o]`).forEach(b=>{const k=optKey(b.dataset.o);if(k)v[k]=D[k]});
-  if(t==='p')v.puOff=PUOFF_DEF.slice();if('mapIdx' in v){mapIdx=-1;delete v.mapIdx}if('pzIdx' in v){pzIdx=0;delete v.pzIdx}rulesSet(v)});
+  if(t==='p')v.puOff=PUOFF_DEF.slice();if('mapIdx' in v){mapIdx=-1;store.set('apl','');delete v.mapIdx}if('pzIdx' in v){pzIdx=0;delete v.pzIdx}rulesSet(v)});
 /* ---- tap a rule's value to see every choice as chips ---- */
 function chipClose(){const el=$('chipPop');if(el)el.remove();document.querySelectorAll('.opt.chipping').forEach(o=>o.classList.remove('chipping'))}
 function chipOpen(opt){const b=opt.querySelector('button[data-o]');if(!b||opt.classList.contains('locked'))return;const o=b.dataset.o;if(o==='map'||!OPTS[o])return;
@@ -81,7 +81,7 @@ function chipOpen(opt){const b=opt.querySelector('button[data-o]');if(!b||opt.cl
   el.innerHTML=Array.from({length:n},(_,i)=>`<button data-ci="${i}" class="${i===cur?'on':''}${i===D[k]?' def':''}">${esc(lab(i))}</button>`).join('');
   opt.classList.add('chipping');opt.appendChild(el);
   el.addEventListener('click',e=>{e.stopPropagation();const c=e.target.closest('[data-ci]');if(!c)return;s(+c.dataset.ci);SFX.blip(1.3);chipClose();saveLobby();renderLobby();hostSend(performance.now(),true)})}
-$('rGrid').addEventListener('click',e=>{const sp=e.target.closest('.opt>span');if(sp&&!e.target.closest('#chipPop')){chipOpen(sp.parentElement);e.stopPropagation()}});
+$('rGrid').addEventListener('click',e=>{const am=e.target.closest('.aopt>span,.aopt>canvas');if(am&&!am.parentElement.classList.contains('locked')){openArena();e.stopPropagation();return}const sp=e.target.closest('.opt>span');if(sp&&!e.target.closest('#chipPop')){chipOpen(sp.parentElement);e.stopPropagation()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#chipPop')&&!e.target.closest('.opt>span'))chipClose()},true);
 
 /* ---- rules that can't change right now show a lock and why, instead of hiding ---- */

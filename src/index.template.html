@@ -70,7 +70,7 @@
         <div class="opt bo" data-c="t"><label>Ramming</label><button data-o="ram" data-d="-1">‹</button><span id="o-ram"></span><button data-o="ram" data-d="1">›</button></div>
         <div class="opt bo" data-c="t"><label>Waves</label><button data-o="wave" data-d="-1">‹</button><span id="o-wave"></span><button data-o="wave" data-d="1">›</button></div>
         <div class="opt bo" data-c="t"><label>Gun speed</label><button data-o="gun" data-d="-1">‹</button><span id="o-gun"></span><button data-o="gun" data-d="1">›</button></div>
-        <div class="opt" data-c="a"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
+        <div class="opt aopt" data-c="a"><label>Arena</label><canvas class="amini" id="o-mapMini" width="320" height="180" aria-hidden="true"></canvas><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Power ups</label><button data-o="pu" data-d="-1">‹</button><span id="o-pu"></span><button data-o="pu" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Mystery power ups</label><button data-o="mys" data-d="-1">‹</button><span id="o-mys"></span><button data-o="mys" data-d="1">›</button></div>
@@ -83,7 +83,7 @@
       </div>
       <div class="presets" id="presets"></div></details>
       <div class="row playRow">
-        <div class="tools"><button class="ghost" id="edOpen" title="Make your own arenas">🛠 Editor</button><button class="ghost" id="lmOpen" title="All levels on this device: play, edit, shuffle, share">📁 Levels</button><button class="ghost" id="galOpen" title="Browse and download levels other people made">🌐 Gallery</button><button class="ghost" id="pfOpen" title="Player profiles: names, colors, controls and stats">👤 Profiles</button><button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">⚙ Settings</button><button class="ghost" id="howOpen" title="How to play">❓ Help</button><button class="ver" id="verTag" title="Version log"></button></div>
+        <div class="tools"><button class="ghost" id="edOpen" title="Make your own arenas">🛠 Editor</button><button class="ghost" id="lmOpen" title="All maps on this device and your playlists">🗺 Maps</button><button class="ghost" id="galOpen" title="Browse and download levels other people made">🌐 Gallery</button><button class="ghost" id="pfOpen" title="Player profiles: names, colors, controls and stats">👤 Profiles</button><button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">⚙ Settings</button><button class="ghost" id="howOpen" title="How to play">❓ Help</button><button class="ver" id="verTag" title="Version log"></button></div>
         <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
         <button class="go" id="start">Play</button>
       </div>
@@ -194,10 +194,18 @@
   </section>
   <section id="lvMgr" class="screen hide" style="z-index:70">
     <div class="box" style="max-width:1060px">
-      <div class="galhead"><h1 style="font-size:44px;margin:0">Levels</h1><input id="lmQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="lmF" aria-label="Which levels"><option value="">All levels</option><option value="b">Built-in</option><option value="u">Made or downloaded</option></select><button class="ghost" id="lmNew">+ New level</button><button class="go" id="lmBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Maps</h1><input id="lmQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="lmF" aria-label="Which levels"><option value="">All levels</option><option value="b">Built-in</option><option value="u">Made or downloaded</option></select><button class="ghost" id="lmNew">+ New level</button><button class="go" id="lmBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="rtabs lmtabs" id="lmTabs"><button data-lt="all" class="on">All maps</button><button data-lt="pl">Playlists</button></div>
       <p class="sub" id="lmMsg" style="margin:6px 0"></p>
       <div class="galgrid" id="lmGrid"></div>
-      <p class="sub" style="font-size:12px;margin-top:8px">"In shuffle" levels can come up when the arena is Random. Levels with fewer spawns than your party are skipped automatically.</p>
+      <div id="plView" class="hide"></div>
+      <p class="sub" id="lmFoot" style="font-size:12px;margin-top:8px">Maps "In Random" can come up when the arena is Random. Maps with fewer spawns than your party are skipped automatically.</p>
+    </div>
+  </section>
+  <section id="arPick" class="screen hide" style="z-index:72">
+    <div class="box" style="max-width:1060px">
+      <div class="galhead"><h1 style="font-size:40px;margin:0">Pick the arena</h1><button class="ghost" id="apManage">🗺 Manage maps</button><button class="go" id="apBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div id="apBody"></div>
     </div>
   </section>
   <section id="galUp" class="screen hide" style="z-index:75">

@@ -475,3 +475,32 @@ details.vl:not([open]){padding-bottom:4px}
 .qpcards{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 @media (pointer:coarse){.pcard small{font-size:13px}}
 .setgrid .sgh{margin:12px 0 2px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid var(--line);padding-bottom:4px}.setgrid .sgh:first-child{margin-top:0}
+/* arena rule: a little picture of the map; tap to pick */
+.aopt .amini{grid-column:1/-1;width:100%;height:auto;aspect-ratio:16/9;max-height:84px;object-fit:cover;border-radius:6px;background:#2d3326;cursor:pointer;display:block}
+.aopt .amini.rnd{background:repeating-linear-gradient(45deg,#2d3326 0 10px,#262c1f 10px 20px)}
+.aopt>span{cursor:pointer;text-decoration:underline dotted rgba(239,233,214,.35);text-underline-offset:4px}
+.aopt.locked .amini{cursor:default;opacity:.5}
+/* arena picker */
+.aph{margin:14px 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.apgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.apc{cursor:pointer;transition:border-color .12s,transform .12s}.apc:hover{border-color:#5b6648;transform:translateY(-1px)}
+.apc.sel{border:2px solid var(--acc);box-shadow:0 0 0 3px rgba(255,176,32,.15)}
+.apc .warn{color:#ff8a7a;font-style:normal}
+.apnew{align-items:center;justify-content:center;border-style:dashed;text-align:center}.apnew .plus{font-size:34px;color:var(--acc);line-height:1}
+/* Maps screen: playlists */
+.lmtabs{padding:8px 0 0}
+.plcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;background:rgba(255,255,255,.02)}.plcard.sel{border-color:var(--acc)}
+.plh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.plh b{font-size:17px}.plh small{color:var(--dim);margin-right:auto}
+.plh button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:13px;font-weight:700}
+.plh button.done{color:#9fe08a}.plh button.del{color:#ff8a7a}
+.plh .pln{flex:0 1 220px;min-width:120px;height:34px;font-size:16px;font-weight:700}
+.plstrip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 4px}
+.plm canvas,.aopt .amini{position:static}
+.plm{flex:0 0 150px;display:flex;flex-direction:column;gap:3px;font-size:13px}.plm canvas{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;background:#2d3326;display:block}
+.plm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.plm .plb{display:flex;gap:4px}.plm .plb button{flex:1;height:28px;border:1px solid var(--line);border-radius:6px;background:#2a3121;font-size:13px;padding:0}.plm .plb button:disabled{opacity:.3}
+.plm.add{cursor:pointer;opacity:.85}.plm.add:hover{opacity:1}.plm.add canvas{outline:1px dashed #5b6648}
+.pladd{border-top:1px dashed var(--line);margin-top:6px}
+.plnew{margin-top:4px}
+.plpop{left:0;right:auto;top:auto;bottom:calc(100% + 4px);min-width:200px}
+#gRules .amini,#qpRules .amini,.grules .amini{display:none}

@@ -487,6 +487,35 @@ details.vl:not([open]){padding-bottom:4px}
 .qpcards{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 @media (pointer:coarse){.pcard small{font-size:13px}}
 .setgrid .sgh{margin:12px 0 2px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid var(--line);padding-bottom:4px}.setgrid .sgh:first-child{margin-top:0}
+/* arena rule: a little picture of the map; tap to pick */
+.aopt .amini{grid-column:1/-1;width:100%;height:auto;aspect-ratio:16/9;max-height:84px;object-fit:cover;border-radius:6px;background:#2d3326;cursor:pointer;display:block}
+.aopt .amini.rnd{background:repeating-linear-gradient(45deg,#2d3326 0 10px,#262c1f 10px 20px)}
+.aopt>span{cursor:pointer;text-decoration:underline dotted rgba(239,233,214,.35);text-underline-offset:4px}
+.aopt.locked .amini{cursor:default;opacity:.5}
+/* arena picker */
+.aph{margin:14px 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.apgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.apc{cursor:pointer;transition:border-color .12s,transform .12s}.apc:hover{border-color:#5b6648;transform:translateY(-1px)}
+.apc.sel{border:2px solid var(--acc);box-shadow:0 0 0 3px rgba(255,176,32,.15)}
+.apc .warn{color:#ff8a7a;font-style:normal}
+.apnew{align-items:center;justify-content:center;border-style:dashed;text-align:center}.apnew .plus{font-size:34px;color:var(--acc);line-height:1}
+/* Maps screen: playlists */
+.lmtabs{padding:8px 0 0}
+.plcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;background:rgba(255,255,255,.02)}.plcard.sel{border-color:var(--acc)}
+.plh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.plh b{font-size:17px}.plh small{color:var(--dim);margin-right:auto}
+.plh button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:13px;font-weight:700}
+.plh button.done{color:#9fe08a}.plh button.del{color:#ff8a7a}
+.plh .pln{flex:0 1 220px;min-width:120px;height:34px;font-size:16px;font-weight:700}
+.plstrip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 4px}
+.plm canvas,.aopt .amini{position:static}
+.plm{flex:0 0 150px;display:flex;flex-direction:column;gap:3px;font-size:13px}.plm canvas{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;background:#2d3326;display:block}
+.plm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.plm .plb{display:flex;gap:4px}.plm .plb button{flex:1;height:28px;border:1px solid var(--line);border-radius:6px;background:#2a3121;font-size:13px;padding:0}.plm .plb button:disabled{opacity:.3}
+.plm.add{cursor:pointer;opacity:.85}.plm.add:hover{opacity:1}.plm.add canvas{outline:1px dashed #5b6648}
+.pladd{border-top:1px dashed var(--line);margin-top:6px}
+.plnew{margin-top:4px}
+.plpop{left:0;right:auto;top:auto;bottom:calc(100% + 4px);min-width:200px}
+#gRules .amini,#qpRules .amini,.grules .amini{display:none}
 </style>
 </head>
 <body>
@@ -546,7 +575,7 @@ details.vl:not([open]){padding-bottom:4px}
         <div class="opt bo" data-c="t"><label>Ramming</label><button data-o="ram" data-d="-1">‹</button><span id="o-ram"></span><button data-o="ram" data-d="1">›</button></div>
         <div class="opt bo" data-c="t"><label>Waves</label><button data-o="wave" data-d="-1">‹</button><span id="o-wave"></span><button data-o="wave" data-d="1">›</button></div>
         <div class="opt bo" data-c="t"><label>Gun speed</label><button data-o="gun" data-d="-1">‹</button><span id="o-gun"></span><button data-o="gun" data-d="1">›</button></div>
-        <div class="opt" data-c="a"><label>Arena</label><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
+        <div class="opt aopt" data-c="a"><label>Arena</label><canvas class="amini" id="o-mapMini" width="320" height="180" aria-hidden="true"></canvas><button data-o="map" data-d="-1">‹</button><span id="o-map"></span><button data-o="map" data-d="1">›</button></div>
         <div class="opt" data-c="a"><label>Random arena</label><button data-o="big" data-d="-1">‹</button><span id="o-big"></span><button data-o="big" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Power ups</label><button data-o="pu" data-d="-1">‹</button><span id="o-pu"></span><button data-o="pu" data-d="1">›</button></div>
         <div class="opt" data-c="p"><label>Mystery power ups</label><button data-o="mys" data-d="-1">‹</button><span id="o-mys"></span><button data-o="mys" data-d="1">›</button></div>
@@ -559,7 +588,7 @@ details.vl:not([open]){padding-bottom:4px}
       </div>
       <div class="presets" id="presets"></div></details>
       <div class="row playRow">
-        <div class="tools"><button class="ghost" id="edOpen" title="Make your own arenas">🛠 Editor</button><button class="ghost" id="lmOpen" title="All levels on this device: play, edit, shuffle, share">📁 Levels</button><button class="ghost" id="galOpen" title="Browse and download levels other people made">🌐 Gallery</button><button class="ghost" id="pfOpen" title="Player profiles: names, colors, controls and stats">👤 Profiles</button><button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">⚙ Settings</button><button class="ghost" id="howOpen" title="How to play">❓ Help</button><button class="ver" id="verTag" title="Version log"></button></div>
+        <div class="tools"><button class="ghost" id="edOpen" title="Make your own arenas">🛠 Editor</button><button class="ghost" id="lmOpen" title="All maps on this device and your playlists">🗺 Maps</button><button class="ghost" id="galOpen" title="Browse and download levels other people made">🌐 Gallery</button><button class="ghost" id="pfOpen" title="Player profiles: names, colors, controls and stats">👤 Profiles</button><button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">⚙ Settings</button><button class="ghost" id="howOpen" title="How to play">❓ Help</button><button class="ver" id="verTag" title="Version log"></button></div>
         <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
         <button class="go" id="start">Play</button>
       </div>
@@ -670,10 +699,18 @@ details.vl:not([open]){padding-bottom:4px}
   </section>
   <section id="lvMgr" class="screen hide" style="z-index:70">
     <div class="box" style="max-width:1060px">
-      <div class="galhead"><h1 style="font-size:44px;margin:0">Levels</h1><input id="lmQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="lmF" aria-label="Which levels"><option value="">All levels</option><option value="b">Built-in</option><option value="u">Made or downloaded</option></select><button class="ghost" id="lmNew">+ New level</button><button class="go" id="lmBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="galhead"><h1 style="font-size:44px;margin:0">Maps</h1><input id="lmQ" placeholder="Search names" autocomplete="off" spellcheck="false" aria-label="Search levels"><select id="lmF" aria-label="Which levels"><option value="">All levels</option><option value="b">Built-in</option><option value="u">Made or downloaded</option></select><button class="ghost" id="lmNew">+ New level</button><button class="go" id="lmBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div class="rtabs lmtabs" id="lmTabs"><button data-lt="all" class="on">All maps</button><button data-lt="pl">Playlists</button></div>
       <p class="sub" id="lmMsg" style="margin:6px 0"></p>
       <div class="galgrid" id="lmGrid"></div>
-      <p class="sub" style="font-size:12px;margin-top:8px">"In shuffle" levels can come up when the arena is Random. Levels with fewer spawns than your party are skipped automatically.</p>
+      <div id="plView" class="hide"></div>
+      <p class="sub" id="lmFoot" style="font-size:12px;margin-top:8px">Maps "In Random" can come up when the arena is Random. Maps with fewer spawns than your party are skipped automatically.</p>
+    </div>
+  </section>
+  <section id="arPick" class="screen hide" style="z-index:72">
+    <div class="box" style="max-width:1060px">
+      <div class="galhead"><h1 style="font-size:40px;margin:0">Pick the arena</h1><button class="ghost" id="apManage">🗺 Manage maps</button><button class="go" id="apBack" style="margin:0"><span class="gp" data-k="e"></span>Back</button></div>
+      <div id="apBody"></div>
     </div>
   </section>
   <section id="galUp" class="screen hide" style="z-index:75">
@@ -1957,7 +1994,7 @@ addEventListener('keydown',()=>setInMode('kbm'),true);
 addEventListener('pointerdown',e=>setInMode(e.pointerType==='touch'?'touch':'kbm'),true);
 {let mx=0,my=0;addEventListener('mousemove',e=>{if(Math.abs(e.clientX-mx)+Math.abs(e.clientY-my)>6&&inMode==='pad')setInMode('kbm');mx=e.clientX;my=e.clientY},true)}
 // the screen a gamepad is pointing at (null while you're driving)
-const UI_ORDER=['reqPop','codeAsk','chatBox','bobT','settings','howto','galUp','gallery','lvMgr','pfMgr','qp','tlay','pause','rres','over','gleave','guest','menu','editor'];
+const UI_ORDER=['reqPop','codeAsk','chatBox','bobT','settings','howto','galUp','gallery','arPick','lvMgr','pfMgr','qp','tlay','pause','rres','over','gleave','guest','menu','editor'];
 function uiScreen(){for(const id of UI_ORDER){const el=$(id);if(el&&!el.classList.contains('hide')&&(id!=='menu'||state==='menu')&&(id!=='editor'||state==='edit'))return el}return null}
 function uiItems(scr){return [...scr.querySelectorAll('button,input,select,summary,[data-nav]')].filter(el=>{if(el.disabled)return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;const d=el.closest('details');if(d&&!d.open&&el.tagName!=='SUMMARY')return false;return getComputedStyle(el).visibility!=='hidden'})}
 function uiFocus(el){if(!el)return;try{el.focus({preventScroll:true})}catch(_){}el.scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -2005,7 +2042,7 @@ function uiBack(scr){const id=scr.id;
   if(id==='reqPop'){const b=scr.querySelector('[data-rq="n"]');if(b)b.click()}else if(id==='codeAsk'){const b=scr.querySelector('[data-a="n"]');if(b)b.click()}
   else if(id==='bobT')bobClose();else if(id==='qp')$('qpLeaveB').click();else if(id==='editor')$('edBack').click();
   else if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
-  else if(id==='galUp')$('guCancel').click();else if(id==='gallery')$('galBack').click();else if(id==='lvMgr')$('lmBack').click();else if(id==='pfMgr')$('pfBack').click();
+  else if(id==='galUp')$('guCancel').click();else if(id==='gallery')$('galBack').click();else if(id==='lvMgr')$('lmBack').click();else if(id==='arPick')closeArena();else if(id==='pfMgr')$('pfBack').click();
   else if(id==='pause')pause(false);else if(id==='over')toMenu();else if(id==='gleave')$('gleave').classList.add('hide');else return false;return true}
 const NAVR={};
 function padNav(){const out=[],now=performance.now();pads().forEach((gp,i)=>{if(!gp)return;const B=k=>gp.buttons[k]&&gp.buttons[k].pressed,ax=gp.axes[0]||0,ay=gp.axes[1]||0;
@@ -2973,7 +3010,7 @@ function mixRules(r){const I=(k,A)=>{const v=r&&k in r?r[k]|0:eval(k);return A[v
 function startMatch(keep){
   pfMatchStart();
   if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
-  cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v>=1,dark:VISM[visIdx].v===2,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v,ram:RAMS[ramIdx].v,wave:WAVES[waveIdx].v,rld:rldIdx,gun:GUNS[gunIdx].v};
+  cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,pl:(()=>{const id=arenaPl();if(!id||NET.qp||ED.testing||vmRandom())return null;const p=plGet(id);return {k:p.k.slice(),sh:p.sh,i:0}})(),hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v>=1,dark:VISM[visIdx].v===2,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v,ram:RAMS[ramIdx].v,wave:WAVES[waveIdx].v,rld:rldIdx,gun:GUNS[gunIdx].v};
   if(vmRandom()&&!cfg.qp&&!ED.testing){store.set('rules_'+VMODE,rulesNow());cfg.map=-1;cfg.mix=VMIX.slice();cfg.vmR={};for(const m of cfg.mix)cfg.vmR[m]=mixRules(m===VMODE||VMIXR==='same'?rulesNow():store.get('rules_'+m,null)||rulesNow())}
   TUNE.bounces=cfg.bounces;
   {let b=0;cfg.slots.forEach(s=>{if(s.c==='Bot: Bob'&&(b++||!bobOn()))s.c='Bot: Brutal'})}// only one Bob
@@ -2991,7 +3028,8 @@ function startRound(){hideChamp();
   // random arena: big arenas only when more than 4 tanks play
   const mine=AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===(cfg.vm||'tanks')),fits=mine.filter(i=>spawnsOf(AM[i])>=nOn&&!(cfg.qp&&AM[i].user)),inPool=fits.filter(i=>!lvOut(AM[i])&&(cfg.teams||!isTeamLv(levelRows(AM[i]))));
   let pool=inPool.filter(i=>nOn>4||cfg.bigAny||!isBigLv(AM[i]));if(!pool.length)pool=inPool.length?inPool:fits.length?fits:mine;
-  const mi=cfg.map<0||cfg.map>=AM.length||mapMode(AM[cfg.map])!==(cfg.vm||'tanks')?(pool.length?pick(pool):0):cfg.map;
+  const plMi=cfg.pl?plNext(nOn):-1;
+  const mi=plMi>=0?plMi:cfg.map<0||cfg.map>=AM.length||mapMode(AM[cfg.map])!==(cfg.vm||'tanks')?(pool.length?pick(pool):0):cfg.map;
   buildMap(mi);
   buildStatic(false);
   tanks=[];shells=[];parts=[];pickups=[];puT=cfg.pu?PU_RATE[cfg.pu].first:0;$('feed').innerHTML='';
@@ -3177,11 +3215,12 @@ const spawnsOf=m=>spN(levelRows(m).join(''));
 function renderLobby(){
   if(vmRandom())mapIdx=-1;/* Random vehicles: each round uses that mode's random arena */
   if(mapIdx>=allMaps().length||(mapIdx>=0&&mapMode(allMaps()[mapIdx])!==VMODE))mapIdx=-1;
+  if(mapIdx>=0&&store.get('apl',''))store.set('apl','');/* picking one map ends the playlist */
   const ae=document.activeElement,focusName=ae&&ae.classList&&ae.classList.contains('nm')?+ae.dataset.s:-1;
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('o-rld').textContent=rldN(VMODE)[rldIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.remove('hide');rulesLocks();$('o-map').textContent=vmRandom()?'Random (per vehicle)':mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
+  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('o-rld').textContent=rldN(VMODE)[rldIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.remove('hide');rulesLocks();$('o-map').textContent=arenaLabel();arenaMini();$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
   const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mapMode(m)===VMODE)):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();renderPresets();try{rulesDots()}catch(_){}renderAsks();renderPfBar();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
@@ -3230,7 +3269,7 @@ $('slots').addEventListener('change',e=>{const el=e.target;if(!el.classList.cont
   if(!v){s.pf=null;saveLobby();renderLobby();return}pfLoad(i,v)});
 const OPTS={ram:[()=>ramIdx,v=>ramIdx=v,RAMS.length],wave:[()=>waveIdx,v=>waveIdx=v,WAVES.length],gun:[()=>gunIdx,v=>gunIdx=v,GUNS.length],rld:[()=>rldIdx,v=>rldIdx=v,3],mys:[()=>mysIdx,v=>mysIdx=v,2],pu:[()=>puIdx,v=>puIdx=v,PU_RATES.length],blast:[()=>blastIdx,v=>blastIdx=v,BLASTS.length],chain:[()=>chainIdx,v=>chainIdx=v,CHAINS.length],pum:[()=>pumIdx,v=>pumIdx=v,PUMODES.length],vis:[()=>visIdx,v=>visIdx=v,VISM.length],big:[()=>bigIdx,v=>bigIdx=v,BIGRND.length],pz:[()=>pzIdx,v=>pzIdx=v,2],mode:[()=>modeIdx,v=>modeIdx=v,MODES.length],bnc:[()=>bncIdx,v=>bncIdx=v,BOUNCES.length],self:[()=>selfIdx,v=>selfIdx=v,2],ff:[()=>ffIdx,v=>ffIdx=v,2],aim:[()=>aimIdx,v=>aimIdx=v,AIMS.length],wins:[()=>winIdx,v=>winIdx=v,WINS.length],hp:[()=>hpIdx,v=>hpIdx=v,HPS.length],spd:[()=>spdIdx,v=>spdIdx=v,SPEEDS.length]};
 document.querySelectorAll('.opt button[data-o]').forEach(b=>b.addEventListener('click',()=>{initAudio();SFX.blip(1.2);const d=+b.dataset.d,o=b.dataset.o;
-  if(o==='map'){const AM=allMaps(),L=[-1,...AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===VMODE)];const k=L.indexOf(mapIdx);mapIdx=L[((k<0?0:k)+d+L.length)%L.length]}else{const [g,s,n]=OPTS[o];s((g()+d+n)%n)}
+  if(o==='map'){arenaCycle(d);return}else{const [g,s,n]=OPTS[o];s((g()+d+n)%n)}
   saveLobby();renderLobby()}));
 // ---- colors: swap two slots; ask the owner first when a real player has the color ----
 function swapSlots(j,i){const A=slotCfg[j],B=slotCfg[i];slotCfg[j]=B;slotCfg[i]=A;if(MODES[modeIdx].v&&B.c!=='Off'){const ta=A.team;A.team=B.team;B.team=ta}
@@ -3890,14 +3929,14 @@ const optKey=o=>o==='map'?'mapIdx':o==='pz'?'pzIdx':GR_OPTS[o]?GR_OPTS[o][0]:nul
 function puChanged(){const a=puOff.slice().sort().join(),b=PUOFF_DEF.slice().sort().join();return a!==b}
 function rulesDots(){const g=$('rGrid');if(!g)return;const D=RDEF(),tabs={};
   g.querySelectorAll('.opt').forEach(el=>{const b=el.querySelector('button[data-o]'),k=b&&optKey(b.dataset.o);const ch=!!k&&eval(k)!==D[k]&&getComputedStyle(el).display!=='none'||false;
-    el.classList.toggle('chg',!!k&&eval(k)!==D[k]);if(k&&eval(k)!==D[k]&&!(el.classList.contains('bo')&&VMODE!=='boats'&&!vmRandom()))tabs[el.dataset.c]=1});
+    const chg=!!k&&(k==='mapIdx'?(mapIdx>=0||!!arenaPl()):eval(k)!==D[k]);el.classList.toggle('chg',chg);if(chg&&!(el.classList.contains('bo')&&VMODE!=='boats'&&!vmRandom()))tabs[el.dataset.c]=1});
   const pp=$('puPick');if(pp){pp.classList.toggle('chg',puChanged());if(puChanged())tabs.p=1}
   $('rTabs').querySelectorAll('button[data-rt]').forEach(b=>b.classList.toggle('chg',!!tabs[b.dataset.rt]));
   const rb=$('rReset');if(rb){const t=g.dataset.show||'m';rb.disabled=!tabs[t]}
   {let n=g.querySelectorAll('.opt.chg').length-[...g.querySelectorAll('.opt.chg.bo')].filter(()=>VMODE!=='boats'&&!vmRandom()).length+(puChanged()?1:0);let c=$('rChg');if(!c){c=document.createElement('span');c.id='rChg';$('rTitle').after(c)}c.textContent=n?n+' changed':'';c.classList.toggle('hide',!n)}}
 $('rReset').addEventListener('click',()=>{const t=$('rGrid').dataset.show||'m',D=RDEF(),v={};
   $('rGrid').querySelectorAll(`.opt[data-c="${t}"] button[data-o]`).forEach(b=>{const k=optKey(b.dataset.o);if(k)v[k]=D[k]});
-  if(t==='p')v.puOff=PUOFF_DEF.slice();if('mapIdx' in v){mapIdx=-1;delete v.mapIdx}if('pzIdx' in v){pzIdx=0;delete v.pzIdx}rulesSet(v)});
+  if(t==='p')v.puOff=PUOFF_DEF.slice();if('mapIdx' in v){mapIdx=-1;store.set('apl','');delete v.mapIdx}if('pzIdx' in v){pzIdx=0;delete v.pzIdx}rulesSet(v)});
 /* ---- tap a rule's value to see every choice as chips ---- */
 function chipClose(){const el=$('chipPop');if(el)el.remove();document.querySelectorAll('.opt.chipping').forEach(o=>o.classList.remove('chipping'))}
 function chipOpen(opt){const b=opt.querySelector('button[data-o]');if(!b||opt.classList.contains('locked'))return;const o=b.dataset.o;if(o==='map'||!OPTS[o])return;
@@ -3908,7 +3947,7 @@ function chipOpen(opt){const b=opt.querySelector('button[data-o]');if(!b||opt.cl
   el.innerHTML=Array.from({length:n},(_,i)=>`<button data-ci="${i}" class="${i===cur?'on':''}${i===D[k]?' def':''}">${esc(lab(i))}</button>`).join('');
   opt.classList.add('chipping');opt.appendChild(el);
   el.addEventListener('click',e=>{e.stopPropagation();const c=e.target.closest('[data-ci]');if(!c)return;s(+c.dataset.ci);SFX.blip(1.3);chipClose();saveLobby();renderLobby();hostSend(performance.now(),true)})}
-$('rGrid').addEventListener('click',e=>{const sp=e.target.closest('.opt>span');if(sp&&!e.target.closest('#chipPop')){chipOpen(sp.parentElement);e.stopPropagation()}});
+$('rGrid').addEventListener('click',e=>{const am=e.target.closest('.aopt>span,.aopt>canvas');if(am&&!am.parentElement.classList.contains('locked')){openArena();e.stopPropagation();return}const sp=e.target.closest('.opt>span');if(sp&&!e.target.closest('#chipPop')){chipOpen(sp.parentElement);e.stopPropagation()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#chipPop')&&!e.target.closest('.opt>span'))chipClose()},true);
 
 /* ---- rules that can't change right now show a lock and why, instead of hiding ---- */
@@ -3927,6 +3966,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.78','Dec 25','Maps and playlists',['Levels is now Maps, with two tabs: All maps and Playlists','Playlists: make as many as you like, add maps, put them in order, play them in order or shuffled','Random is a built-in playlist: every map except the ones you take out with In Random','Add a map to a playlist right from its card with ＋ Playlist','The Arena rule shows a picture of the map; tap it to pick Random, a playlist or one map','The arena picker shows every map as a picture, and warns when one has too few spawns','The ‹ › arrows on Arena now go through Random, your playlists, then each map','Friends who join see the playlist name as the arena']],
 ['0.77','Dec 25','Rules box',['Tap a rule\'s value to see every choice as chips and pick one','The rules box starts folded each time you open the game','The rules title shows how many rules you changed','Rules that can\'t change right now show a lock and why, instead of hiding','Quick set presets are picture cards with a short description','Quick play votes use the same picture cards, with a bar that fills as people vote','Settings are grouped: Sound, Screen, Controls, Other']],
 ['0.76','Dec 25','Quick wins',['New Reload rule: tanks keep today\'s speed, with 2 slightly slower choices','Boats reload a bit slower by default; their old speed is now Fast','A yellow dot marks every rule that isn\'t the default, and the tabs that have one','Reset tab button puts just that tab back to default','Continue fills a ring when the next round starts by itself','Top-left buttons fade while you play and come back when you touch them','Round number and first-to shown small at the top','A bouncing You arrow over your tank at the start of every round','A thin reload bar right under your health after each shot, it fades once you can shoot','Match point: the leader glows gold with a Match point tag','Controller: buttons grow and glow under the pointer','Controller: the pointer gently pulls onto the nearest button','Controller: LB and RB switch rules tabs','Controller: on a rule, the arrows turn into d-pad glyphs and the d-pad changes it','Phones: no text smaller than 13 px','Phones: small buttons are easier to tap, they look the same','Version log: older versions are folded, tap one to open it']],
 ['0.75','Dec 25','Winner cards and a real champion moment',['After every round, a card beside the stats shows who won, with the crown, in their color','Team wins show the team name and color; draws say so','After the match, the card shows the champion with spinning rays','Winning the match now fills the screen: crown drop, big name, scores, confetti','Fireworks go off over the winner in the arena','A little more time to enjoy the win before the final screen','Smaller titles on the end screens so they fit phones','Controller: A now clicks whatever the pointer is on, on every screen','Controller: A on the final screen means Rematch; A on the pause screen resumes','Controller: B goes back from more places (Quick play, editor, pop-ups)','Controller: the pointer works in the level editor; hold A over the map to paint','Controller: the pointer shows on rule-change and game-code pop-ups']],
@@ -4254,17 +4294,18 @@ function lmRender(){const q=$('lmQ').value.trim().toLowerCase(),f=$('lmF').value
   const L=lmList().filter(o=>(!q||o.m.n.toLowerCase().includes(q))&&(!f||(f==='b')!==o.user));
   $('lmGrid').innerHTML=L.map(o=>{const n=spN(o.rows.join('')),inS=!off.includes(lvKey(o.m)),sel=mapIdx===o.i;
     return `<div class="gcard${sel?' sel':''}" data-i="${o.i}"><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(o.m.n)}">${esc(o.m.n)}</b></div><small>${mapMode(o.m)==='boats'?'⛵ Boats · ':''}${o.user?'':'Built-in · '}${o.rows.length>18?'Big':'Normal'} · ${n} spawns${isTeamLv(o.rows)?' · Teams':''}</small>
-    <div class="gb"><button data-l="play">${sel?'✓ Selected':'▶ Play'}</button><button data-l="shuf" class="${inS?'done':''}" title="Can come up when the arena is Random">${inS?'In shuffle ✓':'Not in shuffle'}</button><button data-l="edit">Edit</button><button data-l="dup">Duplicate</button><button data-l="link">Copy link</button>${o.user?`<button data-l="up">Upload</button><button data-l="del" class="del">Delete</button>`:''}</div></div>`}).join('');
+    <div class="gb"><button data-l="play">${sel?'✓ Selected':'▶ Play'}</button><button data-l="shuf" class="${inS?'done':''}" title="Can come up when the arena is Random">${inS?'In Random ✓':'Not in Random'}</button><button data-l="pl" title="Add to a playlist">＋ Playlist</button><button data-l="edit">Edit</button><button data-l="dup">Duplicate</button><button data-l="link">Copy link</button>${o.user?`<button data-l="up">Upload</button><button data-l="del" class="del">Delete</button>`:''}</div></div>`}).join('');
   $('lmGrid').querySelectorAll('.gcard').forEach(el=>{const o=L.find(x=>x.i===+el.dataset.i);if(o)drawMini(el.querySelector('canvas'),o.rows)});
   if(!$('lmMsg').dataset.keep)$('lmMsg').textContent=`${L.length} level${L.length===1?'':'s'}.`;$('lmMsg').dataset.keep=''}
 function lmSay(t){$('lmMsg').textContent=t;$('lmMsg').dataset.keep='1'}
-function openLevels(){initAudio();$('menu').classList.add('hide');$('lvMgr').classList.remove('hide');lmRender()}
+function openLevels(){initAudio();$('menu').classList.add('hide');$('lvMgr').classList.remove('hide');lmTab(LM_TAB)}
 function closeLevels(){$('lvMgr').classList.add('hide');$('menu').classList.remove('hide');renderLobby()}
 $('lmOpen').addEventListener('click',openLevels);$('lmBack').addEventListener('click',closeLevels);
 $('lmQ').addEventListener('input',lmRender);$('lmF').addEventListener('change',lmRender);
 $('lmNew').addEventListener('click',()=>{$('lvMgr').classList.add('hide');openEditor(false);setDims(32,18);edLoadLevel({rows:blankRows()},'')});
 $('lmGrid').addEventListener('click',async e=>{const b=e.target.closest('button[data-l]');if(!b)return;const i=+b.closest('.gcard').dataset.i,m=allMaps()[i];if(!m)return;const a=b.dataset.l,rows=levelRows(m);
   if(a==='play'){if(mapMode(m)!==VMODE)setVMode(mapMode(m));mapIdx=i;saveLobby();closeLevels();$('rulesBox').open=true;rulesTab('a');showNotice(`Arena set to "${m.n}". Press Play!`,-1);hostSend(performance.now(),true)}
+  else if(a==='pl'){plPop(b,i);return}
   else if(a==='shuf'){let off=store.get('lvOff',[])||[];const k=lvKey(m);off=off.includes(k)?off.filter(x=>x!==k):[...off,k];store.set('lvOff',off);lmRender()}
   else if(a==='edit'){$('lvMgr').classList.add('hide');openEditor(false);edLoadLevel(m,m.user?m.n:lmUnique(m.n+' edit'));edMsg(m.user?`Editing "${m.n}". Save keeps your changes.`:`Editing a copy of "${m.n}". Save it to keep it.`,'good')}
   else if(a==='dup'){const ls=userLevels(),n=lmUnique(m.n+' copy');ls.push(mapMode(m)==='boats'?{n,rows,vm:'boats'}:{n,rows});store.set('levels',ls);lmSay(`Made "${n}".`);lmRender()}
@@ -4332,6 +4373,94 @@ $('online').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='qp')qpFind();else if(a==='host')hostGame();else if(a==='join')joinGame($('jcode').value);else if(a==='rejoin')joinGame(b.dataset.c);else if(a==='stop')leaveGame();
   else if(a==='link'){const link=gameLink();try{navigator.clipboard.writeText(link).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}catch(_){b.textContent='Copy failed'}}});
 $('online').addEventListener('keydown',e=>{if(e.target.id==='jcode'&&e.key==='Enter')joinGame(e.target.value)});
+// ---- playlists: lists of maps that take turns (in order or shuffled). Random is the built-in one: every map except the ones you took out ----
+function plList(){const L=store.get('playlists',[]);return Array.isArray(L)?L.filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.k)):[]}
+function plSave(L){store.set('playlists',L)}
+function plGet(id){return plList().find(p=>p.id===id)||null}
+function arenaPl(){const id=store.get('apl','');return id&&plGet(id)?id:''}
+function setArena(kind,v){/* kind: 'r' random, 'p' playlist id, 'm' map index */
+  if(kind==='p'){store.set('apl',v);mapIdx=-1}else{store.set('apl','');mapIdx=kind==='m'?v:-1}saveLobby();renderLobby();hostSend(performance.now(),true)}
+function mapByKey(k){return allMaps().findIndex(m=>lvKey(m)===k)}
+function plMaps(p,vm){const AM=allMaps();return p.k.map(mapByKey).filter(i=>i>=0&&(!vm||mapMode(AM[i])===vm))}
+function plName(n){n=String(n||'').replace(/[^\w .'!?&-]/g,'').slice(0,24).trim();return n||'Playlist'}
+function plNew(n,keys=[]){const L=plList(),id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);let nm=plName(n),k=2;while(L.some(p=>p.n===nm))nm=plName(n).slice(0,20)+' '+k++;L.push({id,n:nm,k:keys.slice(),sh:0});plSave(L);return id}
+function plEdit(id,fn){const L=plList(),p=L.find(x=>x.id===id);if(!p)return;fn(p);plSave(L)}
+/* the next map of a playlist for this round (only maps of this vehicle with enough spawns, unless none fit) */
+function plNext(nOn){const P=cfg.pl;if(!P)return -1;const AM=allMaps(),vm=cfg.vm||'tanks';
+  let L=P.k.map(mapByKey).filter(i=>i>=0&&mapMode(AM[i])===vm);const fit=L.filter(i=>spawnsOf(AM[i])>=nOn);if(fit.length)L=fit;if(!L.length)return -1;
+  if(P.sh){P.bag=(P.bag||[]).filter(i=>L.includes(i));if(!P.bag.length){P.bag=L.slice();for(let i=P.bag.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[P.bag[i],P.bag[j]]=[P.bag[j],P.bag[i]]}if(P.bag.length>1&&P.bag[0]===P.last)P.bag.push(P.bag.shift())}
+    P.last=P.bag.shift();return P.last}
+  const i=L[(P.i|0)%L.length];P.i=(P.i|0)+1;return i}
+/* what the Arena rule shows */
+function arenaLabel(){const id=arenaPl();if(vmRandom())return 'Random (per vehicle)';if(id){const p=plGet(id);return '🔁 '+p.n}return mapIdx<0?'🎲 Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'')}
+function arenaMini(){const cv=$('o-mapMini');if(!cv)return;const id=arenaPl(),AM=allMaps();let i=mapIdx;if(id){const L=plMaps(plGet(id),VMODE);i=L.length?L[0]:-1}
+  const key=(id||'')+'|'+i+'|'+VMODE+'|'+(i>=0?levelRows(AM[i]).join('').length:0);if(cv.dataset.k===key)return;cv.dataset.k=key;
+  if(i>=0&&AM[i]){drawMini(cv,levelRows(AM[i]));cv.classList.remove('rnd')}else{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);cv.classList.add('rnd')}
+  cv.classList.toggle('pl',!!id)}
+/* the cycle the ‹ › arrows go through: Random, playlists, then single maps of this vehicle */
+function arenaCycle(d){const AM=allMaps(),L=[['r',-1],...plList().map(p=>['p',p.id]),...AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===VMODE).map(i=>['m',i])];
+  const id=arenaPl(),cur=L.findIndex(([k,v])=>id?k==='p'&&v===id:mapIdx<0?k==='r':k==='m'&&v===mapIdx);const n=L[((cur<0?0:cur)+d+L.length)%L.length];setArena(n[0],n[1])}
+
+// ---- the arena picker (tap the Arena rule) ----
+function openArena(){if(vmRandom())return;initAudio();$('arPick').classList.remove('hide');apRender()}
+function closeArena(){$('arPick').classList.add('hide')}
+function apRender(){const AM=allMaps(),id=arenaPl(),nOn=slotCfg.filter(s=>s.c!=='Off').length;
+  const rndN=AM.filter(m=>mapMode(m)===VMODE&&!lvOut(m)).length;
+  const card=(attr,sel,title,sub,cls='')=>`<div class="gcard apc ${cls}${sel?' sel':''}" ${attr}><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(title)}">${esc(title)}</b></div><small>${sub}</small></div>`;
+  let h=`<h3 class="aph">Random and playlists</h3><div class="galgrid apgrid">`;
+  h+=card('data-ap="r"',!id&&mapIdx<0,'🎲 Random',`${rndN} map${rndN===1?'':'s'} · any that fit`,'rndc');
+  for(const p of plList()){const L=plMaps(p,VMODE);h+=card(`data-ap="p" data-id="${p.id}"`,id===p.id,'🔁 '+p.n,`${L.length} ${VMODES[VMODE].n.toLowerCase().slice(0,-1)} map${L.length===1?'':'s'}${p.k.length>L.length?` (+${p.k.length-L.length} other)`:''} · ${p.sh?'shuffled':'in order'}`)}
+  h+=`<div class="gcard apc apnew" data-ap="new"><div class="plus">＋</div><b>New playlist</b><small>Pick maps in Manage maps</small></div></div>`;
+  h+=`<h3 class="aph">One map every round</h3><div class="galgrid apgrid">`;
+  AM.forEach((m,i)=>{if(mapMode(m)!==VMODE)return;const n=spawnsOf(m);h+=card(`data-ap="m" data-i="${i}"`,!id&&mapIdx===i,m.n,`${m.user?'Yours':'Built-in'} · ${isBigLv(m)?'Big':'Normal'} · ${n} spawns${n<nOn?' <i class="warn">(too few)</i>':''}`)});
+  h+='</div>';$('apBody').innerHTML=h;
+  $('apBody').querySelectorAll('.apc').forEach(el=>{const cv=el.querySelector('canvas');if(!cv)return;const k=el.dataset.ap;let i=-1;
+    if(k==='m')i=+el.dataset.i;else if(k==='p'){const L=plMaps(plGet(el.dataset.id),VMODE);i=L.length?L[0]:-1}else if(k==='r'){const L=AM.map((m,j)=>j).filter(j=>mapMode(AM[j])===VMODE&&!lvOut(AM[j]));i=L.length?L[(Date.now()/4000|0)%L.length]:-1}
+    if(i>=0)drawMini(cv,levelRows(AM[i]))})}
+$('apBody').addEventListener('click',e=>{const c=e.target.closest('.apc');if(!c)return;SFX.blip(1.3);const k=c.dataset.ap;
+  if(k==='new'){closeArena();openLevels();lmTab('pl');plCreateUI();return}
+  if(k==='r')setArena('r');else if(k==='p')setArena('p',c.dataset.id);else if(k==='m')setArena('m',+c.dataset.i);closeArena()});
+$('apBack').addEventListener('click',closeArena);
+$('apManage').addEventListener('click',()=>{closeArena();openLevels()});
+
+// ---- Maps screen: All maps / Playlists tabs ----
+let LM_TAB='all',PL_ADD='';
+function lmTab(t){LM_TAB=t;$('lmTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.lt===t));
+  $('lmGrid').classList.toggle('hide',t!=='all');$('plView').classList.toggle('hide',t!=='pl');$('lmQ').classList.toggle('hide',t!=='all');$('lmF').classList.toggle('hide',t!=='all');
+  $('lmFoot').textContent=t==='all'?'Maps "In Random" can come up when the arena is Random. Maps with fewer spawns than your party are skipped automatically.':'A playlist plays its maps one per round, in order or shuffled. Pick one in Game rules > Arena, or press Use here.';
+  if(t==='all')lmRender();else plRender()}
+$('lmTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-lt]');if(b){SFX.blip(1.2);lmTab(b.dataset.lt)}});
+function plCreateUI(){const id=plNew('Playlist '+(plList().length+1));PL_ADD=id;plRender();lmSay('Made a new playlist. Tap maps below to add them.')}
+function plRender(){const AM=allMaps(),id=arenaPl();const L=plList();const rnd=AM.map((m,i)=>i).filter(i=>!lvOut(AM[i]));
+  const thumb=(i,pid,j,n)=>{const m=AM[i];return `<div class="plm" data-i="${i}"><canvas width="320" height="180"></canvas><span title="${esc(m.n)}">${mapMode(m)==='boats'?'⛵ ':''}${esc(m.n)}</span>${pid?`<div class="plb"><button data-pa="l" data-p="${pid}" data-j="${j}" ${j===0?'disabled':''} title="Move earlier">◀</button><button data-pa="x" data-p="${pid}" data-j="${j}" title="Take it out">✕</button><button data-pa="r" data-p="${pid}" data-j="${j}" ${j===n-1?'disabled':''} title="Move later">▶</button></div>`:''}</div>`};
+  let h=`<div class="plcard${!id&&mapIdx<0?' sel':''}"><div class="plh"><b>🎲 Random</b><small>Built in · ${rnd.length} maps · any that fit your party</small><button data-pa="use" data-p="" class="${!id&&mapIdx<0?'done':''}">${!id&&mapIdx<0?'✓ In use':'Use'}</button></div><p class="sub" style="margin:4px 0 0">Every map except the ones you took out. Take a map out with "In Random" in All maps.</p></div>`;
+  for(const p of L){const keys=p.k.filter(k=>mapByKey(k)>=0),idx=keys.map(mapByKey),sel=id===p.id,adding=PL_ADD===p.id;
+    h+=`<div class="plcard${sel?' sel':''}" data-p="${p.id}"><div class="plh"><input class="pln" data-p="${p.id}" value="${esc(p.n)}" maxlength="24" aria-label="Playlist name"><small>${idx.length} map${idx.length===1?'':'s'}</small>
+      <button data-pa="sh" data-p="${p.id}" class="${p.sh?'done':''}">${p.sh?'🔀 Shuffled':'➡ In order'}</button><button data-pa="add" data-p="${p.id}" class="${adding?'done':''}">${adding?'✓ Done adding':'＋ Add maps'}</button><button data-pa="use" data-p="${p.id}" class="${sel?'done':''}">${sel?'✓ In use':'Use'}</button><button data-pa="del" data-p="${p.id}" class="del">Delete</button></div>
+      <div class="plstrip">${idx.length?idx.map((i,j)=>thumb(i,p.id,j,idx.length)).join(''):'<p class="sub" style="margin:6px">No maps yet. Press ＋ Add maps.</p>'}</div>
+      ${adding?`<div class="pladd"><p class="sub" style="margin:4px 0">Tap a map to add it:</p><div class="plstrip">${AM.map((m,i)=>i).filter(i=>!keys.includes(lvKey(AM[i]))).map(i=>`<div class="plm add" data-pa="put" data-p="${p.id}" data-i="${i}"><canvas width="320" height="180"></canvas><span>${mapMode(AM[i])==='boats'?'⛵ ':''}${esc(AM[i].n)}</span></div>`).join('')||'<p class="sub">Every map is in it already.</p>'}</div></div>`:''}</div>`}
+  h+=`<button class="ghost plnew" data-pa="new">＋ New playlist</button>`;
+  $('plView').innerHTML=h;$('plView').querySelectorAll('.plm').forEach(el=>{const i=+el.dataset.i;if(AM[i])drawMini(el.querySelector('canvas'),levelRows(AM[i]))});
+  if(!$('lmMsg').dataset.keep)$('lmMsg').textContent=`${L.length} playlist${L.length===1?'':'s'} (plus Random).`;$('lmMsg').dataset.keep=''}
+$('plView').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b||b.disabled)return;SFX.blip(1.2);const a=b.dataset.pa,pid=b.dataset.p,j=+b.dataset.j;
+  if(a==='new'){plCreateUI();return}
+  if(a==='use'){if(pid)setArena('p',pid);else setArena('r');lmSay(pid?`Arena set to the playlist "${plGet(pid).n}".`:'Arena set to Random.');plRender();return}
+  if(a==='sh')plEdit(pid,p=>{p.sh=p.sh?0:1});
+  else if(a==='add'){PL_ADD=PL_ADD===pid?'':pid}
+  else if(a==='put'){const k=lvKey(allMaps()[+b.dataset.i]);plEdit(pid,p=>{if(!p.k.includes(k))p.k.push(k)})}
+  else if(a==='l'||a==='r'||a==='x'){plEdit(pid,p=>{const K=p.k.filter(k=>mapByKey(k)>=0);if(a==='x')K.splice(j,1);else{const t=a==='l'?j-1:j+1;if(t>=0&&t<K.length)[K[j],K[t]]=[K[t],K[j]]}p.k=K})}
+  else if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Delete for good?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Delete'}},3500);return}
+    plSave(plList().filter(p=>p.id!==pid));if(store.get('apl','')===pid)store.set('apl','');lmSay('Deleted the playlist.')}
+  plRender()});
+$('plView').addEventListener('input',e=>{const el=e.target;if(!el.classList.contains('pln'))return;plEdit(el.dataset.p,p=>{p.n=plName(el.value)})});
+/* All maps tab: add a map to a playlist from its card */
+function plPop(btn,i){document.querySelectorAll('.plpop').forEach(x=>x.remove());const k=lvKey(allMaps()[i]);const L=plList();
+  const el=document.createElement('div');el.className='plpop chippop';el.innerHTML=L.map(p=>`<button data-pp="${p.id}" class="${p.k.includes(k)?'on':''}">${p.k.includes(k)?'✓ ':''}${esc(p.n)}</button>`).join('')+`<button data-pp="+">＋ New playlist</button>`;
+  btn.parentElement.style.position='relative';btn.parentElement.appendChild(el);
+  el.addEventListener('click',e=>{e.stopPropagation();const c=e.target.closest('[data-pp]');if(!c)return;SFX.blip(1.3);
+    if(c.dataset.pp==='+'){const id=plNew('Playlist '+(L.length+1),[k]);lmSay(`Made "${plGet(id).n}" with ${allMaps()[i].n} in it.`)}
+    else plEdit(c.dataset.pp,p=>{p.k=p.k.includes(k)?p.k.filter(x=>x!==k):[...p.k,k]});el.remove();lmRender()})}
+document.addEventListener('click',e=>{if(!e.target.closest('.plpop')&&!e.target.closest('[data-l="pl"]'))document.querySelectorAll('.plpop').forEach(x=>x.remove())},true);
 // ---- player-to-player rooms, for the website copy (no claude.ai): same calls as the room capability ----
 let peerLib=null;
 function loadPeerJS(){if(window.Peer)return Promise.resolve();if(peerLib)return peerLib;
@@ -4546,7 +4675,7 @@ function applyBlocks(bk){if(!map||!Array.isArray(bk))return;const want=new Map()
   if(ch){syncBlocks();drawBlocks()}}
 function hostSend(now,force){
   if(NET.mode!=='host'||!NET.room||(!force&&now-NET.sendT<33))return;NET.sendT=now;
-  const lb={ri:rulesNow(),rqa:NET.rqa&&NET.rqa.length?NET.rqa:undefined,nc:NET.nc,pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,rl:rldIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
+  const lb={ri:rulesNow(),rqa:NET.rqa&&NET.rqa.length?NET.rqa:undefined,nc:NET.nc,pg:tanks.filter(t=>t.ctrl==='Online').map(t=>{const inf=NET.info.get(t.peer)||{},sa=NET.seenAt&&NET.seenAt.get(t.peer);return [t.slot,inf.rt|0,sa?Math.min(99,Math.round((Date.now()-sa)/100)):0]}),qp:NET.qp&&NET.mode==='host'?qpData():undefined,mg:NET.qp&&NET.p2p?qpMigInfo():undefined,mv:NET.qp&&QP.mv?QP.mv:undefined,my:mysIdx,ask:(NET.asks||[]).filter(a=>a.tk!=='local').map(a=>[a.id,a.from,a.to,a.tk,a.who]),lvs:NET.lvs.map(e=>[e.id,e.from,e.n,e.p]),pu:puIdx,puo:puOff.slice(),br:blastIdx,cr:chainIdx,pm:pumIdx,vi:visIdx,ba:bigIdx,vm:VMODE==='boats'?1:0,mx:vmRandom()?VMIX.map(m=>m==='boats'?1:0):undefined,rm:ramIdx,wv:waveIdx,gn:gunIdx,rl:rldIdx,tms:MODES[modeIdx].v?1:0,bnc:BOUNCES[bncIdx],self:selfIdx,ff:ffIdx,aim:AIMS[aimIdx].v?1:0,kp:[...NET.kicked].slice(-20).map(k=>{const e=NET.kickP&&NET.kickP.get(k);return [k,e?e[0]:'',e?e[1]:[]]}),nt:NET.nt,ch:NET.chLog,pz:PZS[pzIdx].v,pe:Object.fromEntries([...(NET.presentNow||[])].map(k=>[k,(NET.info.get(k)||{}).pt||0])),sl:slotCfg.map(s=>s.c==='Online'?['Online',s.peer,s.name,s.team,s.ctl||'']:[s.c,s.style,isBotC(s.c)?'':s.name,s.team]),w:WINS[winIdx],hp:HPS[hpIdx].n,sp:SPEEDS[spdIdx].n,m:arenaPl()?'Playlist: '+plGet(arenaPl()).n:mapIdx<0||!allMaps()[mapIdx]?'Random':allMaps()[mapIdx].n};
   let g=null;
   if(state!=='menu'&&cfg)g={vm:cfg.vm==='boats'?1:undefined,st:STC[state]||'p',r:round,m:map.idx,hp:cfg.hp,w:cfg.wins,sc:scores.slice(),
     sx:NET.sx&&NET.sx.length?NET.sx:undefined,aw:tanks.filter(t=>t.away).map(t=>t.slot),tk:tanks.map(t=>[t.slot,Math.round(t.x),Math.round(t.y),Math.round(wrapA(t.ang)*100),Math.round(wrapA(t.tur)*100),t.hp,t.alive?1:0,Math.round(t.vx),Math.round(t.vy),tagOf(t),descOf(t),t.ctrl==='Online'?t.peer:'',t.team,t.pu?PU_KEYS.indexOf(t.pu.k)+1:0,t.pu?(t.pu.n!=null?-t.pu.n:Math.round(clamp(t.pu.t/t.pu.T,0,1)*100)):0,t.dz>0?Math.ceil(t.dz*10):0,...(t.vk&&t.vk!=='tank'?[t.vk]:[])]),
