@@ -91,11 +91,12 @@ function showChamp(k,vi){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.s
   if(v==='L')setTimeout(()=>{if(['matchEnd','e','net'].includes(state))addShake(.35)},400);
   return v}
 /* Settings > Champion screens: play all 8 one after another (tap for the next one) */
-function champPreview(){const set=$('settings');set.classList.add('hide');let i=0;const S=slotCfg.findIndex(c=>c&&c.c!=='Off'),sl=S<0?0:S;
+let CHPV=false;
+function champPreview(){CHPV=true;const set=$('settings');set.classList.add('hide');let i=0;const S=slotCfg.findIndex(c=>c&&c.c!=='Off'),sl=S<0?0:S;
   const next=()=>{i++;if(i>CHV.length){done();return}hideChamp();SFX.champ(showChamp([2,sl,0],i));const el=$('champ');const t=document.createElement('div');t.className='chpv';t.textContent=`${i} of ${CHV.length} · tap for the next one`;el.appendChild(t)};
-  const tap=e=>{e.preventDefault();e.stopPropagation();next()},key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();next()}};
+  const tap=e=>{e.preventDefault();e.stopPropagation();next()},key=e=>{e.preventDefault();e.stopPropagation();if(e.key==='Escape')done();else if(e.key==='Enter'||e.key===' ')next()};/* every other key is swallowed too, so P can't unpause the game behind the preview */
   const eat=e=>{e.preventDefault();e.stopPropagation()};
-  const done=()=>{removeEventListener('pointerdown',tap,true);removeEventListener('keydown',key,true);setTimeout(()=>removeEventListener('click',eat,true),350);hideChamp();set.classList.remove('hide')};
+  const done=()=>{CHPV=false;removeEventListener('pointerdown',tap,true);removeEventListener('keydown',key,true);setTimeout(()=>removeEventListener('click',eat,true),350);hideChamp();set.classList.remove('hide')};
   setTimeout(()=>{addEventListener('pointerdown',tap,true);addEventListener('keydown',key,true);addEventListener('click',eat,true)},50);next()}
 function hideChamp(){const el=$('champ');if(el){el.className='hide';el.innerHTML=''}}
 // after each round: a stats table, then the host (or anyone on this device) presses Continue
@@ -232,7 +233,7 @@ function pause(on){
 // a screen opened from the pause menu (Settings, How to play, moving touch controls) is closed first: back to the pause menu, never straight into the game
 function subScreenBack(){if(!$('tlay').classList.contains('hide')){$('tlDone').click();return true}
   if(!$('settings').classList.contains('hide')){closeSettings();return true}if(!$('howto').classList.contains('hide')){$('hDone').click();return true}return false}
-function togglePause(){
+function togglePause(){if(CHPV)return;
   if(state!=='menu'&&state!=='edit'&&subScreenBack())return;
   if(NET.qp&&NET.mode==='host'){$('qpEsc').classList.toggle('hide');return}
   if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');$('gPause').classList.toggle('hide',!!NET.qp);renderGuestPlayers();$('gRules2').innerHTML=rulesHTML(NET.lastLb);const g=NET.prev,mineP=g&&g.st==='z'&&typeof g.pk==='string'&&myKeys().includes(g.pk);$('gPause').textContent=mineP?'Resume game':g&&g.st==='z'?'Paused':NET.pz?'Pause game':'Ask host to pause';$('gPause').dataset.r=mineP?'1':'';$('gPing').textContent=NET.rtt?`Connection to the host: ${Math.round(NET.rtt)} ms`:''}return}
