@@ -171,4 +171,6 @@ function edToolbar(){const cur=ED.tool;
   else if(ED.open==='spawn')h=['Any team','Red team','Blue team'].map((n,i)=>`<button data-sp="${i}" class="${cur==='S'&&(ED.spc|0)===i?'on':''}"><span class="swt" style="background:${i?TEAM_C[i-1].c:'#ffb020'};border-radius:50%"></span>${n}</button>`).join('')+`<small>Red and blue spawns make a team level</small>`;
   D.innerHTML=h;D.classList.toggle('hide',!h);
   if(h){const b=document.querySelector(`#edTools [data-g="${ED.open}"]`);if(b){const r=b.getBoundingClientRect();D.style.left=Math.max(6,Math.min(innerWidth-D.offsetWidth-6,r.left))+'px';D.style.top=(r.bottom+4)+'px'}}
-  $('edCur').innerHTML=`${edSw(cur,ED.rot,true)}<span><small>Painting with</small><b>${esc(edToolName())}</b></span>`}
+  $('edCur').innerHTML=`${edSw(cur,ED.rot,true)}<span><small>Painting with</small><b>${esc(edToolName())}</b></span>`;$('edRot').classList.toggle('hide',!(cur==='t'||cur==='q'))}
+/* Turn: on the right edge, only while painting a piece that can turn (R does the same) */
+$('edRot').addEventListener('click',()=>{ED.rot=(ED.rot+1)%4;edFill()});

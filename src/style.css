@@ -723,3 +723,12 @@ body.tl #hud .chip{position:relative}body.tl #hud.many .chip.mp::after{position:
 /* narrow player cards: drop the little icon in the Player/AI button so the color name has room */
 .slot{container-type:inline-size}.slot .tog .te{font-style:normal}
 @container (max-width:250px){.slot .tog .te{display:none}.slot .tog{padding:0 7px}}
+
+/* editor: Turn button on the right edge, only while painting a half or slanted piece */
+#edRot{position:fixed;right:calc(env(safe-area-inset-right,0px) + 10px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 12px;border-radius:14px;background:rgba(12,14,10,.86);border:1px solid rgba(255,255,255,.14);color:var(--ink);font-weight:700;font-size:13px}
+#edRot.hide,body:not(.editing) #edRot{display:none}
+#edRot kbd{font-size:10px;opacity:.7}
+@media (pointer:coarse){#edRot kbd{display:none}}
+#edRot:active{transform:translateY(calc(-50% + 2px))}
+#edRot svg{width:26px!important;height:26px!important;display:block}
+#editor #edRot{height:auto;min-height:0;padding:10px 12px;background:rgba(12,14,10,.86)}#edRot svg{flex-shrink:0}
