@@ -84,3 +84,10 @@ $('online').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='qp')qpFind();else if(a==='host')hostGame();else if(a==='join')joinGame($('jcode').value);else if(a==='rejoin')joinGame(b.dataset.c);else if(a==='stop')leaveGame();
   else if(a==='link'){const link=gameLink();try{navigator.clipboard.writeText(link).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}catch(_){b.textContent='Copy failed'}}});
 $('online').addEventListener('keydown',e=>{if(e.target.id==='jcode'&&e.key==='Enter')joinGame(e.target.value)});
+
+/* gallery: tap a preview to see the level full screen */
+$('galGrid').addEventListener('click',e=>{const c=e.target.closest('.gpv canvas');if(!c)return;const id=c.closest('.gcard').dataset.id,l=GAL.list.find(x=>x.id===id);if(!l)return;galFull(l)});
+function galFull(l){let el=$('galFull');if(!el){el=document.createElement('div');el.id='galFull';el.setAttribute('role','dialog');el.addEventListener('click',galFullClose);document.body.appendChild(el)}
+  el.innerHTML=`<canvas width="1600" height="900"></canvas><b>${esc(l.n||'Level')}</b><small>${l.by?'by '+esc(l.by)+' · ':''}tap anywhere to close</small>`;el.classList.remove('hide');drawMini(el.querySelector('canvas'),l.rows);SFX.blip&&SFX.blip(1.3)}
+function galFullClose(){const el=$('galFull');if(el&&!el.classList.contains('hide')){el.classList.add('hide');return true}return false}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&galFullClose())e.stopImmediatePropagation()},true);

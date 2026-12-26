@@ -134,7 +134,12 @@ body.editing #tools,body.editing #hud,body.editing #hint{display:none}
 .nmrow{display:flex;gap:4px;align-items:center}.nmrow .nm{flex:1;min-width:0}.lockb{height:30px;min-width:30px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:#2a3121;font-size:14px;margin-left:4px;vertical-align:middle}.lockb.on{border-color:var(--acc);background:#3d3420}.nm:disabled{opacity:.7}
 .galhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.galhead h1{margin-right:auto!important}
 .galhead input,.galhead select,.setgrid input:not([type=range]){height:40px;border-radius:8px;border:1px solid var(--line);background:#14170f;color:var(--ink);padding:0 10px;font:600 14px "Chakra Petch",sans-serif}
-.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+@media (max-width:700px){.galgrid{grid-template-columns:1fr 1fr;gap:8px}.gcard{padding:6px}}
+.gpv canvas{cursor:zoom-in}
+#galFull{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:rgba(6,8,5,.92);cursor:zoom-out}
+#galFull canvas{position:static;width:min(96vw,calc((100vh - 90px) * 16 / 9));height:auto;aspect-ratio:16/9;border-radius:10px}
+#galFull b{font-size:20px}#galFull small{color:var(--dim)}
 .gcard{border:1px solid var(--line);border-radius:12px;padding:8px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:6px}
 .gcard canvas,#galUpPrev{position:static;height:auto;display:block;width:100%;aspect-ratio:16/9;border-radius:6px;background:#2d3326}
 .gcard .gt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.gcard .gt b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcard small{color:var(--dim)}
@@ -562,6 +567,19 @@ body.tl #rpTag{top:52px}body.tl #rpHide{top:auto;bottom:10px}
 .jrd{color:var(--dim)}.jrd.on{color:#6fdc5a;font-weight:700}.jask{color:var(--acc,#ffb020);font-weight:700}
 @media (max-width:520px){.jcards{grid-template-columns:1fr 1fr}.jc{padding:6px 8px;gap:6px}.jc svg{width:28px}}
 body.istouch #settings label.tmove{display:flex;justify-content:space-between}
+/* editor: grouped icon tools, drop-downs, current tool badge */
+#edTools .edg{display:inline-flex;align-items:center;gap:2px}#edTools .edg.open{border-color:var(--acc,#ffb020)}
+.eddrop{position:fixed;z-index:60;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:min(360px,94vw);padding:8px;border-radius:12px;background:rgba(18,21,14,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.eddrop b{flex-basis:100%;font-size:13px;color:var(--dim);margin-top:2px}.eddrop small{flex-basis:100%;font-size:13px;color:var(--dim)}
+.eddrop button.on,#edTools .edg.on{border-color:var(--acc,#ffb020);background:rgba(255,176,32,.16)}
+.edrot{display:flex;gap:4px}.edrot button{width:40px;padding:0!important;justify-content:center}.edrot .swt{margin:0!important;width:18px!important;height:18px!important}
+#edCur{position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:20;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:14px;background:rgba(12,14,10,.82);border:1px solid rgba(255,255,255,.12);pointer-events:none}
+#edCur span{display:grid}#edCur small{color:var(--dim);font-size:13px}#edCur b{font-size:16px}
+#editor #edCur .swt.big,#edCur .swt.big{width:38px;height:38px;border-radius:7px;margin:0}
+body:not(.editing) #edCur{display:none}
+@media (max-height:520px){#edCur{padding:5px 10px 5px 6px}#edCur .swt.big{width:26px!important;height:26px!important}#edCur b{font-size:13px}#edCur small{display:none}}
+@media (max-width:700px){#edTools .edgn{display:none}}
+#edMods.hide+.edsep{display:none}
 </style>
 </head>
 <body>
@@ -674,10 +692,10 @@ body.istouch #settings label.tmove{display:flex;justify-content:space-between}
         <button id="edTest" class="hot">▶ Test play</button>
       </div>
       <div class="edrow edpaint">
-        <span class="edlab">Paint</span><div class="edgrp" id="edTools"></div>
+        <span class="edlab">Paint</span><div class="edgrp" id="edTools"></div><div class="eddrop hide" id="edDrop"></div><div id="edCur" aria-live="polite"></div>
       </div>
       <div class="edrow edpaint">
-        <div class="edgrp" id="edMods"></div>
+        <div class="edgrp hide" id="edMods"></div>
         <span class="edsep"></span>
         <button id="edMir" title="Paint on both halves at once">Mirror: Both</button><button id="edUndo" title="Ctrl+Z">Undo</button><button id="edRedo" title="Ctrl+Y">Redo</button><button id="edClear">Clear</button><button id="edSize" title="Normal arenas suit up to 4 tanks, big ones up to 8">Size: Normal</button><button id="edVm" title="Which vehicles this level is for">For: Tanks</button>
         <span class="edsep"></span>
@@ -2097,7 +2115,7 @@ function padClick(){const el=PC.hover;const c=$('padCur');c.classList.add('press
   el.click()}
 function uiPress(scr){const cur=document.activeElement;if(!uiItems(scr).includes(cur)){uiStart(scr);if(scr.id==='rres'||scr.id==='over'){const f=document.activeElement;if(f&&f.classList.contains('go'))f.click()}return}
   if(cur.tagName==='INPUT'&&cur.type!=='range'){cur.focus();return}cur.click()}
-function uiBack(scr){const id=scr.id;
+function uiBack(scr){if(typeof galFullClose==="function"&&galFullClose())return true;const id=scr.id;
   if(id==='reqPop'){const b=scr.querySelector('[data-rq="n"]');if(b)b.click()}else if(id==='codeAsk'){const b=scr.querySelector('[data-a="n"]');if(b)b.click()}
   else if(id==='bobT')bobClose();else if(id==='qp')$('qpLeaveB').click();else if(id==='editor')$('edBack').click();
   else if(id==='chatBox')chatOpen(false);else if(id==='settings')closeSettings();else if(id==='howto')$('hDone').click();else if(id==='tlay')$('tlDone').click();
@@ -2896,12 +2914,7 @@ function edTips(){const J=ED.rows.join(''),n=spN(J),big=GW>32,t=[];
 function edCheck(){const p=edProblem();if(p){edMsg(p,'bad');return}const t=edTips();if(t)edMsg('Tip: '+t,'tip');else edMsg('Click or drag to paint, right-click to delete. Ready to test play.')}
 function edFill(){const sel=$('edLoad');const ul=userLevels();
   sel.innerHTML='<option value="">Load a level…</option><option value="new">New empty level</option>'+MAPS.map((m,i)=>`<option value="b${i}">${esc(m.n)} (built-in)</option>`).join('')+ul.map((l,i)=>`<option value="u${i}">★ ${esc(l.n)}</option>`).join('');
-  $('edTools').innerHTML=ED_TOOLS.map(([k,n,c],i)=>`<button data-t="${k}" class="${ED.tool===k?'on':''}" title="${n} (${i+1})${k==='t'||k==='q'?'. Click one again to turn it':''}"><span class="swt" style="background:${c};${k==='t'||k==='q'?'clip-path:'+SWT_CLIP[k][ED.rot&3]:''}"></span>${n}</button>`).join('')
-    .replace('</button><button data-t="x"','</button><button data-m="rot" title="Turn the half or slant (R)" class="'+(ED.tool==='t'||ED.tool==='q'?'':'dim')+'">↻ Turn</button><button data-t="x"');
-  $('edMods').innerHTML=''
-    +`<button data-m="spc" class="${ED.spc?'on':''}" title="Paint spawns for a team: a level with red and blue spawns is a team level (C)"><span class="swt" style="background:${ED.spc?TEAM_C[ED.spc-1].c:'#ffb020'};border-radius:50%"></span>Spawn team: ${['Any','Red','Blue'][ED.spc|0]}</button>`
-    +`<button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)"><span class="swt" style="background:#e8b02a"></span>Hole under: ${ED.under?'On':'Off'}</button>`
-    +`<button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)"><span class="swt" style="background:#d8322a"></span>Explosive: ${ED_EXP[ED.exp]}</button>`;
+  edToolbar();
   $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big':'Size: Normal';$('edVm').textContent='For: '+(ED.vm==='boats'?'Boats':'Tanks');$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
 function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];ED.redo=[];edFill();edRebuild()}
 function openEditor(keep){
@@ -2945,7 +2958,7 @@ $('edOpen').addEventListener('click',()=>openEditor(false));
 $('edBack').addEventListener('click',closeEditor);
 $('edMore').addEventListener('click',e=>{e.stopPropagation();$('edMenu').classList.toggle('hide')});
 document.addEventListener('click',e=>{const m=$('edMenu');if(!m.classList.contains('hide')&&!(e.target.closest&&e.target.closest('#edMore'))&&!(e.target.id==='edDel'&&ED.delArm))m.classList.add('hide')});
-const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;if(ED.tool!=='t'&&ED.tool!=='q')ED.tool='t';edFill();return}if(b.dataset.m==='spc'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()};$('edTools').addEventListener('click',edToolClick);$('edMods').addEventListener('click',edToolClick);
+const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){ED.open=ED.open===b.dataset.g?null:b.dataset.g;edFill();return}if(b.dataset.r!=null)ED.rot=+b.dataset.r;if(b.dataset.sp!=null){ED.spc=+b.dataset.sp;ED.tool='S';ED.open=null;edFill();return}if(b.dataset.t)ED.open=null;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;if(ED.tool!=='t'&&ED.tool!=='q')ED.tool='t';edFill();return}if(b.dataset.m==='spc'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()};$('edTools').addEventListener('click',edToolClick);$('edDrop').addEventListener('click',edToolClick);document.addEventListener('pointerdown',e=>{if(ED.open&&!(e.target.closest&&e.target.closest('#edDrop,#edTools'))){ED.open=null;edFill()}});$('edMods').addEventListener('click',edToolClick);
 cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('auxclick',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('mousedown',e=>{if(state==='edit'&&e.button===1)e.preventDefault()});
 $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
 $('edUndo').addEventListener('click',edUndo);$('edRedo').addEventListener('click',edRedo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
@@ -2994,6 +3007,27 @@ $('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(
   if(!ok){const ta=document.createElement('textarea');ta.value=link;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
   edMsg(ok?'Link copied! Anyone who opens it gets this level in their editor, ready to save and play.':'Could not copy the link here. Try Copy code instead.',ok?'good':'bad')});
 
+
+/* the paint tools: one row of icons, each kind opens a small drop-down; the picked tool shows big in the corner */
+const ED_GROUPS=[{g:'wall',n:'Walls',has:'#tq'},{g:'block',n:'Crates & cork',has:'xc'},{g:'o',n:'Hole',has:'o'},{g:'spawn',n:'Spawns',has:'S'},{g:'.',n:'Erase',has:'.'}];
+function edSw(k,rot,big){const T=ED_TOOLS.find(x=>x[0]===k)||ED_TOOLS[0];const cl=k==='t'||k==='q'?'clip-path:'+SWT_CLIP[k][rot&3]+';':'';
+  const sp=k==='S'?`background:${ED.spc?TEAM_C[ED.spc-1].c:'#ffb020'};border-radius:50%;`:`background:${T[2]};`;
+  const ex=(k==='x'||k==='c')&&ED.exp?`box-shadow:inset 0 0 0 2px #d8322a;`:'';const hu=(k==='x'||k==='c')&&ED.under?`outline:2px solid #e8b02a;outline-offset:1px;`:'';
+  return `<span class="swt${big?' big':''}" style="${sp}${cl}${ex}${hu}"></span>`}
+function edToolName(){const k=ED.tool,T=ED_TOOLS.find(x=>x[0]===k);let n=T?T[1]:k;const dir=['top','right','bottom','left'];
+  if(k==='t')n='Half wall ('+dir[ED.rot&3]+')';if(k==='q')n='Slant wall';if(k==='S')n=['Spawn','Red spawn','Blue spawn'][ED.spc|0];
+  if(k==='x'||k==='c'){if(ED.exp)n='Explosive '+n.toLowerCase()+(ED.exp===2?' (1 hit)':'');if(ED.under)n+=' + hole under'}return n}
+function edToolbar(){const cur=ED.tool;
+  $('edTools').innerHTML=ED_GROUPS.map(G=>{const on=G.has.includes(cur);const k=on?cur:G.has[0];const multi=G.has.length>1||G.g==='spawn';
+    return multi?`<button data-g="${G.g}" class="edg${on?' on':''}${ED.open===G.g?' open':''}" title="${G.n}" aria-haspopup="true" aria-expanded="${ED.open===G.g}">${edSw(k,ED.rot)}<span class="edgn">${G.n}</span> ▾</button>`
+      :`<button data-t="${k}" class="edg${on?' on':''}" title="${G.n} (${ED_TOOLS.findIndex(x=>x[0]===k)+1})">${edSw(k,ED.rot)}<span class="edgn">${G.n}</span></button>`}).join('');
+  const D=$('edDrop');let h='';
+  if(ED.open==='wall')h=`<button data-t="#" class="${cur==='#'?'on':''}">${edSw('#')}Wall</button><b>Half</b><span class="edrot">${[0,1,2,3].map(r=>`<button data-t="t" data-r="${r}" class="${cur==='t'&&(ED.rot&3)===r?'on':''}" title="Half wall">${edSw('t',r)}</button>`).join('')}</span><b>Slant</b><span class="edrot">${[0,1,2,3].map(r=>`<button data-t="q" data-r="${r}" class="${cur==='q'&&(ED.rot&3)===r?'on':''}" title="Slant wall">${edSw('q',r)}</button>`).join('')}</span><small>R turns the piece</small>`;
+  else if(ED.open==='block')h=`<button data-t="x" class="${cur==='x'?'on':''}">${edSw('x')}Crate</button><button data-t="c" class="${cur==='c'?'on':''}">${edSw('c')}Cork</button><b>Extras</b><button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)">Hole under: ${ED.under?'On':'Off'}</button><button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)">Explosive: ${ED_EXP[ED.exp]}</button>`;
+  else if(ED.open==='spawn')h=['Any team','Red team','Blue team'].map((n,i)=>`<button data-sp="${i}" class="${cur==='S'&&(ED.spc|0)===i?'on':''}"><span class="swt" style="background:${i?TEAM_C[i-1].c:'#ffb020'};border-radius:50%"></span>${n}</button>`).join('')+`<small>Red and blue spawns make a team level</small>`;
+  D.innerHTML=h;D.classList.toggle('hide',!h);
+  if(h){const b=document.querySelector(`#edTools [data-g="${ED.open}"]`);if(b){const r=b.getBoundingClientRect();D.style.left=Math.max(6,Math.min(innerWidth-D.offsetWidth-6,r.left))+'px';D.style.top=(r.bottom+4)+'px'}}
+  $('edCur').innerHTML=`${edSw(cur,ED.rot,true)}<span><small>Painting with</small><b>${esc(edToolName())}</b></span>`}
 // ================= flow =================
 function hud(){
   $('hud').classList.toggle('many',tanks.length>4);
@@ -4062,6 +4096,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.82','Dec 25','Editor and gallery',['Editor: paint tools are one row of icons: Walls, Crates & cork, Hole, Spawns, Erase','Editor: Walls, Crates & cork and Spawns open a small menu (half and slant pieces in all 4 directions, hole under, explosive, team spawns) that closes when you pick','Editor: the tool you are painting with shows big in the bottom corner','Gallery: bigger previews, 2 per row on phones','Gallery: tap a preview to see the level full screen']],
 ['0.81','Dec 25','Touch',['Settings: Touch control size (Small, Medium, Large)','Settings: Floating drive stick: the stick appears wherever your left thumb touches','Settings: Tap to aim: tap the arena to turn and fire there, hold to aim without firing; the fire button still works']],
 ['0.80','Dec 25','Online',['Hosting shows the game code big, with a QR code to scan with a phone camera and a Copy link button','Pause shows the game code bigger too','Join screen: players are cards with their tank, who drives it, team, ready and connection','Connection is shown as signal bars in the lobby, the join screen and the pause list','Host gets a "Not everyone\'s ready yet" note with Start anyway when friends haven\'t pressed Ready','A friend whose connection drops turns into a grey tank with a Reconnecting label until they\'re back','Chat in a match pops up as a bubble above the writer\'s tank (in Dark and Blind only when you can see that tank); menu chat stays in the corner']],
 ['0.79','Dec 25','Kill replays',['Every round is recorded; each kill becomes a short replay','Round screen: the round\'s best kills (up to 3) replay behind the stats, best first, with a ★ Play of the round line','Round screen: the best number in each stat column gets a yellow outline','Round screen: dots under the title show each player\'s wins so far','Match end: the final kill plays in slow motion before the champion screen','Match over: every kill of the match loops behind the results','Hide results button (or H, or Y on a controller) to watch the replays','Award cards flip in at match end: Sharpshooter, Survivor, Ricochet king, Longest shot, Most deaths','Menu shows your last 5 matches and who won']],
@@ -4381,7 +4416,7 @@ function galRender(){const q=$('galQ').value.trim().toLowerCase(),sz=+$('galSize
   $('galMine').classList.toggle('on',GAL.mine);$('galMine').textContent=GAL.mine?'Mine ✓':'Mine';
   $('galMsg').textContent=adm&&GAL.rev&&!L.length?'Nothing to review right now.':GAL.list.length?`${L.length} level${L.length===1?'':'s'}${GAL.next?' so far':''}.`:'No levels yet. Make one in the Level editor and upload it from its Share menu.';
   const have=new Set(userLevels().map(l=>l.rows.join()));
-  $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard${l.lk>0?' liked':''}${l.hd?' hid':''}" data-id="${l.id}">${adm&&why(l).length?`<div class="why">${why(l).map(esc).join(' · ')}</div>`:''}<div class="gpv"><canvas width="320" height="180"></canvas>${l.lk>0?`<span class="lkb">♥ ${l.lk}</span>`:''}</div><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b>${adm||(me&&l.uid===me)?'':`<button data-g="rep" class="rep" title="Report this level to the gallery admins">${new Set(store.get('galRep',[])).has(l.id)?'Reported':'🚩'}</button>`}</div><small>${l.vm==='boats'?'⛵ Boats · ':''}${l.w>32?'Big':'Normal'} · ${spN(l.rows.join(''))} spawns${isTeamLv(l.rows)?' · Teams':''} · ${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
+  $('galGrid').innerHTML=L.slice(0,120).map(l=>`<div class="gcard${l.lk>0?' liked':''}${l.hd?' hid':''}" data-id="${l.id}">${adm&&why(l).length?`<div class="why">${why(l).map(esc).join(' · ')}</div>`:''}<div class="gpv"><canvas width="480" height="270" title="Tap to see it big"></canvas>${l.lk>0?`<span class="lkb">♥ ${l.lk}</span>`:''}</div><div class="gt"><b title="${esc(l.n)}">${esc(l.n)}</b>${adm||(me&&l.uid===me)?'':`<button data-g="rep" class="rep" title="Report this level to the gallery admins">${new Set(store.get('galRep',[])).has(l.id)?'Reported':'🚩'}</button>`}</div><small>${l.vm==='boats'?'⛵ Boats · ':''}${l.w>32?'Big':'Normal'} · ${spN(l.rows.join(''))} spawns${isTeamLv(l.rows)?' · Teams':''} · ${l.by?'by '+esc(l.by):'anonymous'} · ${new Date(l.t).toLocaleDateString()}</small>
     <div class="gb">${(me&&l.uid===me)||mineIds.has(l.id)?`<button class="like own" disabled title="Your level: others can like it">♥ ${l.lk}</button>`:`<button data-g="like" class="like${liked.has(l.id)?' on':''}" title="${liked.has(l.id)?'Unlike':'Like'}">${liked.has(l.id)?'♥':'♡'} ${l.lk}</button>`}<button data-g="play">▶ Play</button><button data-g="save" class="${have.has(l.rows.join())?'done':''}">${have.has(l.rows.join())?'Saved ✓':'Save'}</button><button data-g="edit">Edit</button>${adm?`<button data-g="hide" class="hidb">${l.hd?'Unhide':'Hide'}</button>${l.rp?`<button data-g="unrep" class="hidb" title="Remove all reports on this level">Clear 🚩${l.rp}</button>`:''}`:''}${(me&&l.uid===me)||adm?`<button data-g="del" class="del">Delete</button>`:''}</div>${adm?`<small class="gid">ID ${esc(l.id)}</small>`:''}</div>`).join('');
   $('galGrid').querySelectorAll('.gcard').forEach(el=>{const l=GAL.list.find(x=>x.id===el.dataset.id);if(l)drawMini(el.querySelector('canvas'),l.rows)});
   $('galMore').classList.toggle('hide',!GAL.next)}
@@ -4473,6 +4508,13 @@ $('online').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(a==='qp')qpFind();else if(a==='host')hostGame();else if(a==='join')joinGame($('jcode').value);else if(a==='rejoin')joinGame(b.dataset.c);else if(a==='stop')leaveGame();
   else if(a==='link'){const link=gameLink();try{navigator.clipboard.writeText(link).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}catch(_){b.textContent='Copy failed'}}});
 $('online').addEventListener('keydown',e=>{if(e.target.id==='jcode'&&e.key==='Enter')joinGame(e.target.value)});
+
+/* gallery: tap a preview to see the level full screen */
+$('galGrid').addEventListener('click',e=>{const c=e.target.closest('.gpv canvas');if(!c)return;const id=c.closest('.gcard').dataset.id,l=GAL.list.find(x=>x.id===id);if(!l)return;galFull(l)});
+function galFull(l){let el=$('galFull');if(!el){el=document.createElement('div');el.id='galFull';el.setAttribute('role','dialog');el.addEventListener('click',galFullClose);document.body.appendChild(el)}
+  el.innerHTML=`<canvas width="1600" height="900"></canvas><b>${esc(l.n||'Level')}</b><small>${l.by?'by '+esc(l.by)+' · ':''}tap anywhere to close</small>`;el.classList.remove('hide');drawMini(el.querySelector('canvas'),l.rows);SFX.blip&&SFX.blip(1.3)}
+function galFullClose(){const el=$('galFull');if(el&&!el.classList.contains('hide')){el.classList.add('hide');return true}return false}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&galFullClose())e.stopImmediatePropagation()},true);
 // ---- playlists: lists of maps that take turns (in order or shuffled). Random is the built-in one: every map except the ones you took out ----
 function plList(){const L=store.get('playlists',[]);return Array.isArray(L)?L.filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.k)):[]}
 function plSave(L){store.set('playlists',L)}
@@ -5469,7 +5511,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','click','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(document.hidden)return;if(!AU.ac&&ev!=='pointerdown'){initAudio();return}if(AU.ac&&AU.ac.state!=='running')AU.ac.resume().catch(()=>{})},{passive:true,capture:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={RP,BUB,SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={RP,BUB,hook:()=>({GAL,galRender,MAPS,levelRows}),SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>

@@ -58,12 +58,7 @@ function edTips(){const J=ED.rows.join(''),n=spN(J),big=GW>32,t=[];
 function edCheck(){const p=edProblem();if(p){edMsg(p,'bad');return}const t=edTips();if(t)edMsg('Tip: '+t,'tip');else edMsg('Click or drag to paint, right-click to delete. Ready to test play.')}
 function edFill(){const sel=$('edLoad');const ul=userLevels();
   sel.innerHTML='<option value="">Load a level…</option><option value="new">New empty level</option>'+MAPS.map((m,i)=>`<option value="b${i}">${esc(m.n)} (built-in)</option>`).join('')+ul.map((l,i)=>`<option value="u${i}">★ ${esc(l.n)}</option>`).join('');
-  $('edTools').innerHTML=ED_TOOLS.map(([k,n,c],i)=>`<button data-t="${k}" class="${ED.tool===k?'on':''}" title="${n} (${i+1})${k==='t'||k==='q'?'. Click one again to turn it':''}"><span class="swt" style="background:${c};${k==='t'||k==='q'?'clip-path:'+SWT_CLIP[k][ED.rot&3]:''}"></span>${n}</button>`).join('')
-    .replace('</button><button data-t="x"','</button><button data-m="rot" title="Turn the half or slant (R)" class="'+(ED.tool==='t'||ED.tool==='q'?'':'dim')+'">↻ Turn</button><button data-t="x"');
-  $('edMods').innerHTML=''
-    +`<button data-m="spc" class="${ED.spc?'on':''}" title="Paint spawns for a team: a level with red and blue spawns is a team level (C)"><span class="swt" style="background:${ED.spc?TEAM_C[ED.spc-1].c:'#ffb020'};border-radius:50%"></span>Spawn team: ${['Any','Red','Blue'][ED.spc|0]}</button>`
-    +`<button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)"><span class="swt" style="background:#e8b02a"></span>Hole under: ${ED.under?'On':'Off'}</button>`
-    +`<button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)"><span class="swt" style="background:#d8322a"></span>Explosive: ${ED_EXP[ED.exp]}</button>`;
+  edToolbar();
   $('edMir').textContent='Mirror: '+MIRRORS[ED.mirror];$('edSize').textContent=GW>32?'Size: Big':'Size: Normal';$('edVm').textContent='For: '+(ED.vm==='boats'?'Boats':'Tanks');$('edName').value=ED.name;$('edDel').textContent='Delete level';ED.delArm=0;$('edDel').style.opacity=ul.some(l=>l.n===ED.name)?1:.5}
 function edLoadLevel(l,name){ED.vm=mapMode(l);{const r=levelRows(l);setDims(r[0].length,r.length);resize()}ED.rows=levelRows(l).map((r,y)=>[...r].map((ch,x)=>(x===0||y===0||x===GW-1||y===GH-1)?'#':ch).join(''));ED.name=name;ED.hist=[];ED.redo=[];edFill();edRebuild()}
 function openEditor(keep){
@@ -107,7 +102,7 @@ $('edOpen').addEventListener('click',()=>openEditor(false));
 $('edBack').addEventListener('click',closeEditor);
 $('edMore').addEventListener('click',e=>{e.stopPropagation();$('edMenu').classList.toggle('hide')});
 document.addEventListener('click',e=>{const m=$('edMenu');if(!m.classList.contains('hide')&&!(e.target.closest&&e.target.closest('#edMore'))&&!(e.target.id==='edDel'&&ED.delArm))m.classList.add('hide')});
-const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;if(ED.tool!=='t'&&ED.tool!=='q')ED.tool='t';edFill();return}if(b.dataset.m==='spc'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()};$('edTools').addEventListener('click',edToolClick);$('edMods').addEventListener('click',edToolClick);
+const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){ED.open=ED.open===b.dataset.g?null:b.dataset.g;edFill();return}if(b.dataset.r!=null)ED.rot=+b.dataset.r;if(b.dataset.sp!=null){ED.spc=+b.dataset.sp;ED.tool='S';ED.open=null;edFill();return}if(b.dataset.t)ED.open=null;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;if(ED.tool!=='t'&&ED.tool!=='q')ED.tool='t';edFill();return}if(b.dataset.m==='spc'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()};$('edTools').addEventListener('click',edToolClick);$('edDrop').addEventListener('click',edToolClick);document.addEventListener('pointerdown',e=>{if(ED.open&&!(e.target.closest&&e.target.closest('#edDrop,#edTools'))){ED.open=null;edFill()}});$('edMods').addEventListener('click',edToolClick);
 cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('auxclick',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('mousedown',e=>{if(state==='edit'&&e.button===1)e.preventDefault()});
 $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
 $('edUndo').addEventListener('click',edUndo);$('edRedo').addEventListener('click',edRedo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
@@ -156,3 +151,24 @@ $('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(
   if(!ok){const ta=document.createElement('textarea');ta.value=link;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
   edMsg(ok?'Link copied! Anyone who opens it gets this level in their editor, ready to save and play.':'Could not copy the link here. Try Copy code instead.',ok?'good':'bad')});
 
+
+/* the paint tools: one row of icons, each kind opens a small drop-down; the picked tool shows big in the corner */
+const ED_GROUPS=[{g:'wall',n:'Walls',has:'#tq'},{g:'block',n:'Crates & cork',has:'xc'},{g:'o',n:'Hole',has:'o'},{g:'spawn',n:'Spawns',has:'S'},{g:'.',n:'Erase',has:'.'}];
+function edSw(k,rot,big){const T=ED_TOOLS.find(x=>x[0]===k)||ED_TOOLS[0];const cl=k==='t'||k==='q'?'clip-path:'+SWT_CLIP[k][rot&3]+';':'';
+  const sp=k==='S'?`background:${ED.spc?TEAM_C[ED.spc-1].c:'#ffb020'};border-radius:50%;`:`background:${T[2]};`;
+  const ex=(k==='x'||k==='c')&&ED.exp?`box-shadow:inset 0 0 0 2px #d8322a;`:'';const hu=(k==='x'||k==='c')&&ED.under?`outline:2px solid #e8b02a;outline-offset:1px;`:'';
+  return `<span class="swt${big?' big':''}" style="${sp}${cl}${ex}${hu}"></span>`}
+function edToolName(){const k=ED.tool,T=ED_TOOLS.find(x=>x[0]===k);let n=T?T[1]:k;const dir=['top','right','bottom','left'];
+  if(k==='t')n='Half wall ('+dir[ED.rot&3]+')';if(k==='q')n='Slant wall';if(k==='S')n=['Spawn','Red spawn','Blue spawn'][ED.spc|0];
+  if(k==='x'||k==='c'){if(ED.exp)n='Explosive '+n.toLowerCase()+(ED.exp===2?' (1 hit)':'');if(ED.under)n+=' + hole under'}return n}
+function edToolbar(){const cur=ED.tool;
+  $('edTools').innerHTML=ED_GROUPS.map(G=>{const on=G.has.includes(cur);const k=on?cur:G.has[0];const multi=G.has.length>1||G.g==='spawn';
+    return multi?`<button data-g="${G.g}" class="edg${on?' on':''}${ED.open===G.g?' open':''}" title="${G.n}" aria-haspopup="true" aria-expanded="${ED.open===G.g}">${edSw(k,ED.rot)}<span class="edgn">${G.n}</span> ▾</button>`
+      :`<button data-t="${k}" class="edg${on?' on':''}" title="${G.n} (${ED_TOOLS.findIndex(x=>x[0]===k)+1})">${edSw(k,ED.rot)}<span class="edgn">${G.n}</span></button>`}).join('');
+  const D=$('edDrop');let h='';
+  if(ED.open==='wall')h=`<button data-t="#" class="${cur==='#'?'on':''}">${edSw('#')}Wall</button><b>Half</b><span class="edrot">${[0,1,2,3].map(r=>`<button data-t="t" data-r="${r}" class="${cur==='t'&&(ED.rot&3)===r?'on':''}" title="Half wall">${edSw('t',r)}</button>`).join('')}</span><b>Slant</b><span class="edrot">${[0,1,2,3].map(r=>`<button data-t="q" data-r="${r}" class="${cur==='q'&&(ED.rot&3)===r?'on':''}" title="Slant wall">${edSw('q',r)}</button>`).join('')}</span><small>R turns the piece</small>`;
+  else if(ED.open==='block')h=`<button data-t="x" class="${cur==='x'?'on':''}">${edSw('x')}Crate</button><button data-t="c" class="${cur==='c'?'on':''}">${edSw('c')}Cork</button><b>Extras</b><button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)">Hole under: ${ED.under?'On':'Off'}</button><button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)">Explosive: ${ED_EXP[ED.exp]}</button>`;
+  else if(ED.open==='spawn')h=['Any team','Red team','Blue team'].map((n,i)=>`<button data-sp="${i}" class="${cur==='S'&&(ED.spc|0)===i?'on':''}"><span class="swt" style="background:${i?TEAM_C[i-1].c:'#ffb020'};border-radius:50%"></span>${n}</button>`).join('')+`<small>Red and blue spawns make a team level</small>`;
+  D.innerHTML=h;D.classList.toggle('hide',!h);
+  if(h){const b=document.querySelector(`#edTools [data-g="${ED.open}"]`);if(b){const r=b.getBoundingClientRect();D.style.left=Math.max(6,Math.min(innerWidth-D.offsetWidth-6,r.left))+'px';D.style.top=(r.bottom+4)+'px'}}
+  $('edCur').innerHTML=`${edSw(cur,ED.rot,true)}<span><small>Painting with</small><b>${esc(edToolName())}</b></span>`}
