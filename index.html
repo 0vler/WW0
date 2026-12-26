@@ -244,7 +244,7 @@ body.tl #hud{translate:var(--sl,0px) 0;width:calc(var(--side) - 12px - var(--sl,
 .olist{display:grid;gap:3px;margin-top:6px;font-size:14px}
 #tools{position:absolute;left:10px;top:8px;display:flex;gap:6px;pointer-events:auto;z-index:65}
 body.touch #tools{left:60px}
-#tools button{width:calc(40px * var(--k,1));height:calc(40px * var(--k,1));border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(10,12,8,.6);font-size:calc(13px * var(--k,1));font-weight:700}
+#tools button{width:calc(40px * var(--k,1));height:calc(40px * var(--k,1));border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(10,12,8,.85);font-size:calc(13px * var(--k,1));font-weight:700}
 #tools button.muted{opacity:.4;text-decoration:line-through}#tools button.on{color:var(--acc)}
 .center{text-align:center}
 .center .row{justify-content:center}
@@ -612,6 +612,19 @@ body.rphide #rres,body.rphide #over{opacity:0;pointer-events:none;transition:opa
 body:not(.rpon) #rpTag{display:none}
 #rpHide{position:fixed;right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:31;font-size:14px;padding:7px 12px}
 body:not(.rpon) #rpHide{display:none}
+#rpHide.inrow{position:static;font-size:15px;padding:10px 14px}
+/* safety net: a word that can't fit breaks instead of spilling out of its box */
+body,button,label,td,th,h1,h2,h3,p,.chip{overflow-wrap:break-word}
+#tools button,#tPause{overflow-wrap:normal;white-space:nowrap;padding:0}
+.slot .cname i{flex-shrink:0}.slot .cname b{min-width:0}
+/* the in-game round banner and kill feed step aside while results are up */
+body:has(#rres:not(.hide)) #banner,body:has(#over:not(.hide)) #banner,body:has(#rres:not(.hide)) #feed,body:has(#over:not(.hide)) #feed,body.tl:has(#rres:not(.hide)) #hud,body.tl:has(#over:not(.hide)) #hud{visibility:hidden}
+/* phones held upright with many players: the score list goes to the top-left in two columns instead of running off the bottom */
+body.tlb #hud.many{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;left:8px;transform:none;translate:none;display:grid;grid-template-columns:repeat(2,max-content);max-width:calc(100% - 150px);gap:4px}
+body.tlb #hud.many .chip{padding:3px 8px;min-width:0}
+/* long names never push out of chips */
+#hud .chip{min-width:0;max-width:100%}#hud .chip>span:not(.dsk):not(.dk){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.tlb #hud.many .chip>span:not(.dsk):not(.dk){max-width:12ch}
+.rtab .bp{white-space:nowrap}
 body.tl #rpTag{top:52px}body.tl #rpHide{top:auto;bottom:10px}
 #rrT .rrpips{font-family:"Chakra Petch",system-ui,sans-serif;text-shadow:none;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:14px;font-weight:700;margin:6px 0 0;letter-spacing:0}
 .rrpips>span{display:inline-flex;align-items:center;gap:3px}.rrpips i{width:9px;height:9px;border-radius:50%;border:2px solid currentColor;opacity:.75;margin-left:2px}
@@ -4294,6 +4307,7 @@ $('sChamp').addEventListener('click',()=>champPreview());
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.87','Dec 26','Text fits everywhere',['Checked every screen on 8 phone, tablet and computer sizes for text that spills out or overlaps, and fixed what turned up','Round results and match over: the big round banner, kill feed and side score list no longer show through or over the results','Hide results now sits in the results\' own button row instead of covering the boxes (Show results still floats in the corner)','Long names get cut with … in the score list instead of spilling out','Best-stat pills like "15 m" stay on one line','Long words wrap inside their box instead of running out of it','The music/SFX/full screen buttons are more solid, so text scrolling under them doesn\'t show through','Tablets held upright with many players: the score list sits top-left in two columns instead of running off the bottom','Lobby: the ⇄ next to a long color name no longer gets squeezed']],
 ['0.86','Dec 26','Small fixes',['Phones: the corner brackets on the color lock and ricochet champion screens sit further out, around the whole title','Settings: Champion screens > Preview all 8 plays every champion animation (tap for the next one)','Replays: the label at the top fades away after a couple of seconds','Round results: the countdown ring on Continue is easy to see now (it empties as time runs out)','Champion screens: their sounds are louder and the music steps back for a few seconds so you can hear them']],
 ['0.85','Dec 26','New champion screens',['Winning a match now plays one of 8 champion animations, picked at random (never the same one twice in a row): light sweep, rising embers, light bars, spotlights, ricochet shots, drive-by, color lock and slam','Online, everyone sees the same champion animation','Each champion animation has its own sounds','No more confetti, spinning rays or fireworks on the champion screen','The crown on the champion screen is a little smaller, so it doesn\'t crowd the name']],
 ['0.84','Dec 26','Fixes from Oliver\'s review',['Phones: the Play button sticks to the bottom of the screen again','Phones: the player list on the side is slimmer: one row per player with the dots under the name, a small MP badge, dead players dimmed','Phones with more than 4 players: dead players fold into one row of small skulls in their colors (with their score), and the "left" counter is gone there','Replays: the camera stays still for each clip, framed to fit the whole shot','Replays: the final kill only slows down right before the hit, with a quick smooth ease in and out','Replays: shots, bounces and explosions have sound, but only while you watch (Hide results); behind the results they are silent','Replays: the "Play of the round" line at the top is gone (shown only while watching)','Match end: Enter, Space, a tap or A skips the final kill and the champion screen','Round screen: the best stat in each column is a yellow pill; the match dots use the normal font','Less confetti and fewer fireworks on the champion screen','Awards are only given when earned (Sharpshooter 45%+ hits over 8+ shots, Ricochet king 2+ ricochet kills that are at least half your kills, Survivor, Long shot 60 m+); "Most deaths" is gone','Menu: the Last matches strip is gone','Play online: the Quick play bolt sits in the corner, bigger text, no emoji on Host','Touch: Tap to aim works anywhere except on the drive stick; Floating sticks can be Off, Drive, Aim or Both','Chat in a match shows above the tank and in the corner','How to play: the pictures are gone except a detailed controls picture for keyboard, controller and touch','Quick set buttons are back to plain buttons','Version log: the newest version in full, every older one in one block that opens all at once']],
@@ -5594,7 +5608,10 @@ function rpTag(){let el=$('rpTag');if(!el){el=document.createElement('div');el.i
   el.innerHTML=RP.kind==='final'?`<b>▶</b> Final kill<i>${document.body.classList.contains('padmode')?'A':document.body.classList.contains('touch')?'Tap':'Enter'} to skip</i>`:`<b>▶</b> ${lead}<span>${rpLine(c)}</span>`;el.classList.remove('hide');el.classList.toggle('fade',RP.kind!=='final');el.style.animation='none';void el.offsetWidth;el.style.animation='';
   let hb=$('rpHide');if(!hb){hb=document.createElement('button');hb.id='rpHide';hb.className='ghost';hb.addEventListener('click',()=>rpToggleHide());document.body.appendChild(hb)}
   hb.classList.toggle('hide',RP.kind==='final');rpHideLabel()}
-function rpHideLabel(){const hb=$('rpHide');if(hb)hb.innerHTML=document.body.classList.contains('rphide')?'<span class="gp" data-k="n"></span>Show results':'<span class="gp" data-k="n"></span>Hide results'}
+function rpHideLabel(){const hb=$('rpHide');if(!hb)return;const hide=document.body.classList.contains('rphide');hb.innerHTML=hide?'<span class="gp" data-k="n"></span>Show results':'<span class="gp" data-k="n"></span>Hide results';rpHidePlace();setTimeout(rpHidePlace,60)}
+/* "Hide results" sits in the results' own button row (so it never covers the boxes); "Show results" floats in the corner */
+function rpHidePlace(){const hb=$('rpHide');if(!hb)return;const row=!document.body.classList.contains('rphide')&&[$('rrBtns'),$('overBtns')].find(r=>r&&r.offsetParent);
+  if(row){if(hb.parentElement!==row)row.appendChild(hb);hb.classList.add('inrow')}else{if(hb.parentElement!==document.body)document.body.appendChild(hb);hb.classList.remove('inrow')}}
 function rpToggleHide(){if(!RP.on||RP.kind==='final')return;document.body.classList.toggle('rphide');RP.fx=document.body.classList.contains('rphide');SFX.blip&&SFX.blip(1.2);rpHideLabel()}
 /* skipping the final kill (and the champion screen after it): Enter, Space, a tap, a click or A */
 let rpSkipReq=false;function rpSkipAsk(){let p=false;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g&&g.buttons[0]&&g.buttons[0].pressed)p=true}catch(_){}if(p&&!RP.padHeld){RP.padHeld=true;rpSkipReq=true}else if(!p)RP.padHeld=false;const r=rpSkipReq;rpSkipReq=false;return r}

@@ -63,7 +63,10 @@ function rpTag(){let el=$('rpTag');if(!el){el=document.createElement('div');el.i
   el.innerHTML=RP.kind==='final'?`<b>▶</b> Final kill<i>${document.body.classList.contains('padmode')?'A':document.body.classList.contains('touch')?'Tap':'Enter'} to skip</i>`:`<b>▶</b> ${lead}<span>${rpLine(c)}</span>`;el.classList.remove('hide');el.classList.toggle('fade',RP.kind!=='final');el.style.animation='none';void el.offsetWidth;el.style.animation='';
   let hb=$('rpHide');if(!hb){hb=document.createElement('button');hb.id='rpHide';hb.className='ghost';hb.addEventListener('click',()=>rpToggleHide());document.body.appendChild(hb)}
   hb.classList.toggle('hide',RP.kind==='final');rpHideLabel()}
-function rpHideLabel(){const hb=$('rpHide');if(hb)hb.innerHTML=document.body.classList.contains('rphide')?'<span class="gp" data-k="n"></span>Show results':'<span class="gp" data-k="n"></span>Hide results'}
+function rpHideLabel(){const hb=$('rpHide');if(!hb)return;const hide=document.body.classList.contains('rphide');hb.innerHTML=hide?'<span class="gp" data-k="n"></span>Show results':'<span class="gp" data-k="n"></span>Hide results';rpHidePlace();setTimeout(rpHidePlace,60)}
+/* "Hide results" sits in the results' own button row (so it never covers the boxes); "Show results" floats in the corner */
+function rpHidePlace(){const hb=$('rpHide');if(!hb)return;const row=!document.body.classList.contains('rphide')&&[$('rrBtns'),$('overBtns')].find(r=>r&&r.offsetParent);
+  if(row){if(hb.parentElement!==row)row.appendChild(hb);hb.classList.add('inrow')}else{if(hb.parentElement!==document.body)document.body.appendChild(hb);hb.classList.remove('inrow')}}
 function rpToggleHide(){if(!RP.on||RP.kind==='final')return;document.body.classList.toggle('rphide');RP.fx=document.body.classList.contains('rphide');SFX.blip&&SFX.blip(1.2);rpHideLabel()}
 /* skipping the final kill (and the champion screen after it): Enter, Space, a tap, a click or A */
 let rpSkipReq=false;function rpSkipAsk(){let p=false;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g&&g.buttons[0]&&g.buttons[0].pressed)p=true}catch(_){}if(p&&!RP.padHeld){RP.padHeld=true;rpSkipReq=true}else if(!p)RP.padHeld=false;const r=rpSkipReq;rpSkipReq=false;return r}
