@@ -253,7 +253,7 @@ function guestWatch(){
   const C=NET.code.slice(4).toUpperCase();
   // still nothing after a while: go to the waiting screen and keep trying there
   if((now-NET.lostAt>15000||NET.hostGone)&&state!=='gwait'){guestToWait();$('gSlots').innerHTML=''}
-  if(state==='gwait')$('gStatus').innerHTML=NET.hostGone?`The host left the game. Waiting here in case they come back (code <b>${C}</b>)…`:`Lost the connection to the host. Reconnecting… (code <b>${C}</b>)`;
+  if(state==='gwait')$('gStatus').innerHTML=NET.hostGone?`The host left the game. Waiting here in case they come back (code <b>${C}</b>)…`:`<i class="spin"></i>Lost the connection to the host. Reconnecting… (code <b>${C}</b>)`;
   if(NET.p2p&&NET.room.renew&&now-NET.lostAt>3000&&now-NET.renewAt>(NET.tries<3?6000:10000)){NET.renewAt=now;NET.tries++;NET.room.renew()}
   if(now-NET.lostAt>(NET.hostGone?HOSTGONE_GIVEUP:GUEST_GIVEUP)&&(!NET.p2p||NET.tries>=3)){leaveGame(NET.hostGone?'The host left the game.':'Lost the connection to the host.')}
 }

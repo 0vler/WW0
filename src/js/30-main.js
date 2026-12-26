@@ -111,6 +111,8 @@ $('codeTag').addEventListener('click',()=>copyLink($('codeTag')));
 const QUICK=['GG','Nice shot!','Wait!','Ready?','Oops','Rematch?','😂','👍'];
 const cleanChat=v=>String(v||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
 function localUsesKey(c){const L=[];if(NET.mode==='guest')L.push(keysOf(GUEST_CTL[NET.ctlIdx]));else tanks.forEach(t=>{if(t.human&&t.ctrl!=='Online')L.push(keysOf(t.ctrl,t.keys))});return L.some(k=>k&&Object.values(k).includes(c))}
+/* every button gives a soft click (one sound even when its own handler plays one too) */
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&AU.ac&&SFX.blip)SFX.blip(1.25)},true);
 function showChat(name,slot,text){if(slot>=0&&cfg&&(INGAME.includes(state)||state==='net'||state==='paused')&&!$('rres').offsetParent&&tanks.some(t=>t.slot===slot&&t.alive)&&!RP.on){BUB[slot]={s:String(text),t:performance.now()};SFX.blip&&SFX.blip(1.6);return}const box=$('chatLog');const el=document.createElement('div');const b=document.createElement('b');b.textContent=name;b.style.color=COLORS[slot]?COLORS[slot].c:'var(--acc,#ffb020)';el.appendChild(b);el.appendChild(document.createTextNode(text));box.appendChild(el);
   setTimeout(()=>el.classList.add('old'),9000);setTimeout(()=>el.remove(),9700);while(box.children.length>6)box.firstChild.remove();SFX.blip&&SFX.blip(1.6)}
 function myChatName(){if(NET.mode==='guest')return myName()||(COLORS[NET.mySlot]?COLORS[NET.mySlot].n:'Friend');const t=tanks.find(t=>t.human&&t.ctrl!=='Online');const i=slotCfg.findIndex(s=>s.c!=='Off'&&s.c!=='Online'&&!isBotC(s.c));return (t&&NAMES[t.slot])||(i>=0&&slotCfg[i].name)||'Host'}
