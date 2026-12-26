@@ -16,8 +16,13 @@ function tryStart(){
   for(const o of on){const c=o.s.c;const k=keysOf(c,o.s.keys);if(!k)continue;
     for(const code of Object.values(k)){if(used.has(code)&&used.get(code)!==o.i)return err(`${COLORS[o.i].n} and ${COLORS[used.get(code)].n} use the same key (${keyName(code)}). Pick different controls or set custom keys.`);used.set(code,o.i)}}
   const wp=on.find(o=>o.s.c==='Gamepad'&&(o.s.pad==null||!pads()[o.s.pad]));if(wp)return err(`Press A on the controller for ${COLORS[wp.i].n}.`);
+  /* online: ask the host before starting while some friends are not ready yet */
+  if(NET.mode==='host'&&!NET.qp&&!readyAnyway){const nr=on.filter(o=>o.s.c==='Online'&&!(NET.info.get(o.s.peer)||{}).rd).map(o=>o.s.name||COLORS[o.i].n);
+    if(nr.length){err('');$('err').innerHTML=`Not everyone's ready yet: ${nr.map(esc).join(', ')}. <button class="ghost" id="playAny" style="height:30px;padding:0 10px;margin-left:6px">Start anyway</button>`;
+      $('playAny').onclick=()=>{readyAnyway=true;try{tryStart()}finally{readyAnyway=false}};return}}
   $('err').textContent='';startMatch();
 }
+let readyAnyway=false;
 $('start').addEventListener('click',tryStart);
 // rule presets: one tap sets a group of rules; "Mine" is whatever you saved
 const RKEYS=['mysIdx','modeIdx','ffIdx','winIdx','hpIdx','spdIdx','aimIdx','bncIdx','selfIdx','puIdx','pumIdx','blastIdx','chainIdx','visIdx','bigIdx','ramIdx','waveIdx','gunIdx','rldIdx'];

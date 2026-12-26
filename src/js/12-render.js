@@ -1,6 +1,14 @@
 // ================= render =================
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function drawTank(g,t){if(t.away&&t.alive){const a=g.globalAlpha;g.globalAlpha=a*.42;vk(t).draw(g,t);g.globalAlpha=a}else vk(t).draw(g,t)}
+function drawTank(g,t){if(t.away&&t.alive){const a=g.globalAlpha,f=g.filter;g.globalAlpha=a*.42;g.filter='grayscale(1)';vk(t).draw(g,t);g.globalAlpha=a;g.filter=f||'none'}else vk(t).draw(g,t)}
+/* a friend whose connection dropped: grey tank with a Reconnecting label until they are back */
+function drawRecon(g,t){if(!t.away||!t.alive)return;const n=(performance.now()/400|0)%4;g.save();g.font='700 18px "Chakra Petch",sans-serif';g.textAlign='center';const s='Reconnecting'+'.'.repeat(n);const w=g.measureText('Reconnecting...').width+14;g.fillStyle='rgba(0,0,0,.6)';rr(g,t.x-w/2,t.y+30,w,26,8);g.fill();g.fillStyle='#ffcf6a';g.textAlign='left';g.fillText(s,t.x-w/2+7,t.y+49);g.restore()}
+/* chat bubble above the tank of whoever wrote it */
+const BUB={};
+function drawBubble(g,t){const b=BUB[t.slot];if(!b||!t.alive)return;const age=(performance.now()-b.t)/1000;if(age>5){delete BUB[t.slot];return}
+  const a=clamp(Math.min(age/.15,(5-age)/.5),0,1);g.save();g.globalAlpha=a;g.font='600 20px "Chakra Petch",sans-serif';g.textAlign='center';const txt=b.s.length>34?b.s.slice(0,33)+'…':b.s;const w=Math.min(420,g.measureText(txt).width+24),x=clamp(t.x,w/2+4,W-w/2-4),y=t.y-80-(1-a)*6;
+  g.fillStyle='rgba(250,250,240,.95)';rr(g,x-w/2,y-19,w,33,11);g.fill();g.beginPath();g.moveTo(t.x-8,y+13);g.lineTo(t.x+8,y+13);g.lineTo(t.x,y+22);g.closePath();g.fill();
+  g.fillStyle=t.col.c;rr(g,x-w/2+6,y-11,4,17,2);g.fill();g.fillStyle='#1a1c16';g.fillText(txt,x+3,y+4);g.restore()}
 function drawTankBody(g,t){
   if(t.bob&&t.alive)return drawBob(g,t);
   const C=t.col;
@@ -234,7 +242,7 @@ function render(){
   drawLasers(ctx);
   const BS=blindState();if(BS){drawBlind(ctx,BS);if(BS.full)drawBooms(ctx)}const bv=BS&&BS.full?BS.v:null;
   if(state==='edit')drawEdOverlay(ctx);
-  if(cfg){tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawTags(ctx,t)});tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawBadge(ctx,t)});tanks.forEach(t=>{drawReload(ctx,t);drawYou(ctx,t)})}
+  if(cfg){tanks.forEach(t=>{if(!bv||blindSees(bv,t)){drawTags(ctx,t);drawRecon(ctx,t);drawBubble(ctx,t)}});tanks.forEach(t=>{if(!bv||blindSees(bv,t))drawBadge(ctx,t)});tanks.forEach(t=>{drawReload(ctx,t);drawYou(ctx,t)})}
   for(const p of parts){if(p.k!=='text')continue;if(bv&&!blindSeesPt(bv,p.x,p.y+30,20))continue;const a=1-p.age/p.life;ctx.globalAlpha=a;ctx.font='700 20px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(p.s,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.s,p.x,p.y)}
   ctx.globalAlpha=1;
   const mt=!aimOn()?null:NET.mode==='guest'?(isKeysOnly(GUEST_CTL[NET.ctlIdx])?tanks.find(t=>t.slot===NET.mySlot&&t.alive):null):tanks.find(t=>isKeysOnly(t.ctrl)&&t.alive);
