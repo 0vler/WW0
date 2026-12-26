@@ -145,7 +145,7 @@ function kill(t,by,s){
   const cr=s&&s.ram?2:!!(s&&s.crate),m=s&&!cr?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0,b=s?s.b:0;// 10 px = 1 m (a tank is about 4.5 m long)
   if(by&&by!==t&&by.st){by.st.kills++;by.st.best=Math.max(by.st.best,m);if(b>0)by.st.rico++;if(by.pf)pfAdd(by.pf,{kills:1,best:m})}
   if(t.pf)pfAdd(t.pf,{deaths:1});
-  feed(by,t,m,b,0,cr);NET.kf.push([++NET.kfSeq,by?by.slot:-1,t.slot,m,b,0,cr===2?2:cr?1:0]);if(NET.kf.length>6)NET.kf.shift();hud();
+  rpKill(t,by,m,b,cr===2?2:cr?1:0);feed(by,t,m,b,0,cr);NET.kf.push([++NET.kfSeq,by?by.slot:-1,t.slot,m,b,0,cr===2?2:cr?1:0]);if(NET.kf.length>6)NET.kf.shift();hud();
 }
 function fxKill(t){
   SFX.boom(t.x);addShake(.9);hitStop=.13;punch=.06;punchX=t.x;punchY=t.y;screenFlash=.35;

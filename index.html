@@ -516,6 +516,30 @@ details.vl:not([open]){padding-bottom:4px}
 .plnew{margin-top:4px}
 .plpop{left:0;right:auto;top:auto;bottom:calc(100% + 4px);min-width:200px}
 #gRules .amini,#qpRules .amini,.grules .amini{display:none}
+/* replays */
+body.rpon #rres,body.rpon #over{background:radial-gradient(ellipse at center,rgba(10,12,8,.18),rgba(10,12,8,.62))}
+body.rpon #rres .box,body.rpon #over .box{background:rgba(22,26,18,.84)}
+body.rpon #feed,body.rpon #hud,body.rpon #rndTag{opacity:0;transition:opacity .3s}
+body.rphide #rres,body.rphide #over{opacity:0;pointer-events:none;transition:opacity .25s}
+#rpTag{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);translate:-50% 0;z-index:30;pointer-events:none;display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;justify-content:center;max-width:min(92vw,720px);padding:6px 14px;border-radius:12px;background:rgba(12,14,10,.78);border:1px solid rgba(255,210,90,.45);color:#ffd25a;font-weight:800;font-size:15px;letter-spacing:.02em;text-shadow:0 1px 2px #000}
+#rpTag b{color:#ff5a4a;animation:pulse 1.2s ease-in-out infinite}#rpTag i{font-style:normal;color:var(--dim);font-weight:600;font-size:13px}
+#rpTag span{color:var(--ink);font-weight:600}
+body:not(.rpon) #rpTag{display:none}
+#rpHide{position:fixed;right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:31;font-size:14px;padding:7px 12px}
+body:not(.rpon) #rpHide{display:none}
+body.tl #rpTag{top:52px}body.tl #rpHide{top:auto;bottom:10px}
+#rrT .rrpips{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:14px;font-weight:700;margin:6px 0 0;letter-spacing:0}
+.rrpips>span{display:inline-flex;align-items:center;gap:3px}.rrpips i{width:9px;height:9px;border-radius:50%;border:2px solid currentColor;opacity:.75;margin-left:2px}
+.rrpips i.f{background:currentColor;opacity:1}.rrpips .ft{color:var(--dim);font-weight:600;font-size:13px}
+.rtab td.best{outline:2px solid #ffd25a;outline-offset:-3px;border-radius:7px;color:#ffe9a0}
+.awards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 4px;perspective:600px}
+.aw{width:132px;animation:awIn .6s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:var(--d)}
+.awi{display:grid;justify-items:center;gap:1px;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid var(--ac);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 35%,transparent)}
+.awi b{font-size:22px;line-height:1}.awi span{font-size:13px;color:#ffd25a;font-weight:800}.awi em{font-style:normal;font-weight:800;font-size:15px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awi small{font-size:13px;color:var(--dim)}
+@keyframes awIn{0%{transform:rotateY(90deg) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.mhist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px auto 0;font-size:13px}
+.mhist .mhl{color:var(--dim);font-weight:700}.mh{display:inline-flex;gap:5px;align-items:center;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06)}.mh small{color:var(--dim)}.mh .crown{font-size:13px}
+@media (max-height:520px){.aw{width:auto}.awi{display:flex;gap:5px;align-items:center;padding:3px 9px;border-radius:999px;border-width:1.5px}.awi b{font-size:14px}.awi span,.awi em{font-size:13px}.awi small{display:none}.awards{margin:4px 0 2px;gap:5px}}
 </style>
 </head>
 <body>
@@ -589,6 +613,7 @@ details.vl:not([open]){padding-bottom:4px}
       <div class="presets" id="presets"></div></details>
       <div class="row playRow">
         <div class="tools"><button class="ghost" id="edOpen" title="Make your own arenas">🛠 Editor</button><button class="ghost" id="lmOpen" title="All maps on this device and your playlists">🗺 Maps</button><button class="ghost" id="galOpen" title="Browse and download levels other people made">🌐 Gallery</button><button class="ghost" id="pfOpen" title="Player profiles: names, colors, controls and stats">👤 Profiles</button><button class="ghost" id="setOpen" title="Volume, touch controls, screen shake">⚙ Settings</button><button class="ghost" id="howOpen" title="How to play">❓ Help</button><button class="ver" id="verTag" title="Version log"></button></div>
+        <div class="mhist hide" id="mHist"></div>
         <button class="ghost" id="reset" title="Put every setting back to normal">Reset</button>
         <button class="go" id="start">Play</button>
       </div>
@@ -771,7 +796,7 @@ details.vl:not([open]){padding-bottom:4px}
     <div class="winwrap"><div class="wincard" id="ovWin"></div>
     <div class="box center" style="max-width:540px">
       <h1 id="ovT" style="font-size:clamp(34px,6vw,60px)"></h1>
-      <div class="stand" id="stand"></div>
+      <div class="stand" id="stand"></div><div class="awards" id="ovAw"></div>
       <table class="rtab" id="mstats"></table>
       <div class="row" id="overBtns"><button class="go" id="again" style="margin:0"><span class="gp" data-k="st"></span>Rematch</button><button class="ghost" id="toMenu"><span class="gp" data-k="e"></span>Menu</button></div>
       <p class="sub" id="overNote" style="margin:12px 0 0;font-size:14px">Gamepad: <kbd>A</kbd> rematch, <kbd>B</kbd> menu</p>
@@ -1171,7 +1196,7 @@ function drawBooms(g){for(const p of parts){if(!p.boom)continue;const a=1-p.age/
     else if(p.k==='light'){g.globalAlpha=a*a;g.drawImage(SPR.light,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
     else if(p.k==='ring'){g.globalAlpha=a*.7;g.strokeStyle='#ffe3b0';g.lineWidth=7*a+1;g.beginPath();g.arc(p.x,p.y,lerp(p.r,p.R,1-a*a),0,7);g.stroke()}}
   g.globalCompositeOperation='source-over';g.globalAlpha=1}
-function blindState(){if(!cfg||!cfg.blind||!(INGAME.includes(state)||state==='paused'))return null;
+function blindState(){if(RP.on||!cfg||!cfg.blind||!(INGAME.includes(state)||state==='paused'))return null;
   const mine=NET.mode==='guest'?tanks.filter(t=>t.slot===NET.mySlot):tanks.filter(t=>t.human&&t.ctrl!=='Online');const me=mine.find(t=>t.alive);
   if(me)return {v:me,eyes:[me],full:true};return {v:null,eyes:tanks.filter(t=>t.alive),full:false}}
 function blindViewer(){const b=blindState();return b&&b.full?b.v:null}
@@ -1225,7 +1250,7 @@ function drawFindMe(g){if(NET.mode==='guest'||state!=='countdown')return;const L
   g.restore()}
 function introTank(){if(NET.mode==='guest'){if(state!=='net'||!NET.introT||performance.now()-NET.introT>550)return null;const me=tanks.find(t=>t.slot===NET.mySlot);return me&&me.alive?me:null}
   if(state!=='countdown'||stTimer<CD_LEN-.55)return null;const mine=tanks.filter(t=>t.human&&t.ctrl!=='Online');return mine.length===1&&mine[0].alive?mine[0]:null}
-function camTarget(){const live=tanks.filter(t=>t.alive);
+function camTarget(){if(RP.on&&RP.cam)return RP.cam;const live=tanks.filter(t=>t.alive);
   {const it=introTank();if(it){const z=2.4,hw=W/2/z,hh=H/2/z;return {z,x:clamp(it.x,hw,W-hw),y:clamp(it.y,hh,H-hh),intro:1}}}
   {const bv=cam.on&&blindViewer();if(bv){const z=W>1600?1.32:1.14,hw=W/2/z,hh=H/2/z;return {z,x:clamp(bv.x,hw,W-hw),y:clamp(bv.y,hh,H-hh)}}}
   if(!cam.on||state==='edit'||state==='menu'||live.length<1||!['play','countdown','slowmo','roundEnd','matchEnd','paused','net'].includes(state))return {z:1,x:W/2,y:H/2};
@@ -1714,7 +1739,7 @@ function kill(t,by,s){
   const cr=s&&s.ram?2:!!(s&&s.crate),m=s&&!cr?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0,b=s?s.b:0;// 10 px = 1 m (a tank is about 4.5 m long)
   if(by&&by!==t&&by.st){by.st.kills++;by.st.best=Math.max(by.st.best,m);if(b>0)by.st.rico++;if(by.pf)pfAdd(by.pf,{kills:1,best:m})}
   if(t.pf)pfAdd(t.pf,{deaths:1});
-  feed(by,t,m,b,0,cr);NET.kf.push([++NET.kfSeq,by?by.slot:-1,t.slot,m,b,0,cr===2?2:cr?1:0]);if(NET.kf.length>6)NET.kf.shift();hud();
+  rpKill(t,by,m,b,cr===2?2:cr?1:0);feed(by,t,m,b,0,cr);NET.kf.push([++NET.kfSeq,by?by.slot:-1,t.slot,m,b,0,cr===2?2:cr?1:0]);if(NET.kf.length>6)NET.kf.shift();hud();
 }
 function fxKill(t){
   SFX.boom(t.x);addShake(.9);hitStop=.13;punch=.06;punchX=t.x;punchY=t.y;screenFlash=.35;
@@ -2989,26 +3014,28 @@ const pct=(h,n)=>n?Math.round(h/n*100)+'%':'–';
 function rRows(){return tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)||b.st.kills-a.st.kills).map(t=>[t.slot,t.st.kills,t.st.shots,t.st.hits,t.st.best,t.st.rico,t.alive?1:0,scores[t.slot]|0,t.st.taken|0])}
 function mRows(){return tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)).map(t=>{const m=MST[t.slot]||{};return [t.slot,m.kills|0,m.shots|0,m.hits|0,m.best|0,m.rico|0,1,scores[t.slot]|0,m.taken|0,m.deaths|0]})}
 function statTable(rows,match){const R=Array.isArray(rows)?rows.filter(r=>Array.isArray(r)&&COLORS[r[0]]):[];
+  /* the best of each column gets a yellow outline */const acc=r=>(r[2]|0)>=2?Math.round((r[3]|0)/(r[2]|0)*1000):0;const best={1:Math.max(0,...R.map(r=>r[1]|0)),2:Math.max(0,...R.map(acc)),4:Math.max(0,...R.map(r=>r[4]|0)),5:Math.max(0,...R.map(r=>r[5]|0))};
   return `<tr><th>${match?'Match stats':'Player'}</th><th>Wins</th><th>Kills</th><th>Accuracy</th><th>Longest kill</th><th>Ricochet kills</th></tr>`+R.map(r=>{const C=COLORS[r[0]];
-    return `<tr class="${r[6]?'':'dead'}"><td style="color:${C.c}">${esc(pname(r[0]))}${!match&&r[6]?' <small>survived</small>':''}</td><td>${r[7]|0}</td><td>${r[1]|0}</td><td>${pct(r[3]|0,r[2]|0)} <small>${r[3]|0}/${r[2]|0}</small></td><td>${r[4]?(r[4]|0)+' m':'–'}</td><td>${r[5]|0}</td></tr>`}).join('')}
+    const B=(i,v)=>v>0&&v===best[i]?' class="best"':'';
+    return `<tr class="${r[6]?'':'dead'}"><td style="color:${C.c}">${esc(pname(r[0]))}${!match&&r[6]?' <small>survived</small>':''}</td><td>${r[7]|0}</td><td${B(1,r[1]|0)}>${r[1]|0}</td><td${B(2,acc(r))}>${pct(r[3]|0,r[2]|0)} <small>${r[3]|0}/${r[2]|0}</small></td><td${B(4,r[4]|0)}>${r[4]?(r[4]|0)+' m':'–'}</td><td${B(5,r[5]|0)}>${r[5]|0}</td></tr>`}).join('')}
 const rHead=k=>Array.isArray(k)&&k[2]?`Round ${k[2]|0}`:'Round over';
-function showRoundStats(){state='rwait';$('rrT').innerHTML=rHead(RR.k);winCard($('rrWin'),RR.k);$('rrTab').innerHTML=statTable(rRows());
+function showRoundStats(){state='rwait';$('rrT').innerHTML=rHead(RR.k)+rrPips(rRows(),cfg.wins);winCard($('rrWin'),RR.k);$('rrTab').innerHTML=statTable(rRows());
   const anyHuman=tanks.some(t=>t.human);RR.auto=NET.qp?15:anyHuman?0:6;RR.autoT=RR.auto;$('rcont').classList.toggle('auto',RR.auto>0);$('rcont').style.setProperty('--p',0);QPV.rrd=0;
   $('rrBtns').classList.toggle('hide',!!NET.qp);$('rrWait').classList.add('hide');$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp)rrQpTick();
   $('rrNote').innerHTML=NET.qp?'':anyHuman?(NET.mode==='host'?'Everyone waits for you. ':'')+'<span class="hint-kb"><kbd>Enter</kbd> continues</span>':'Only AI tanks: next round starts by itself.';
-  $('rres').classList.remove('hide');hostSend(performance.now(),true)}
+  $('rres').classList.remove('hide');hostSend(performance.now(),true);rpRoundScreen()}
 // quick play: nobody is in charge. Everyone presses Ready, or the next round starts when the timer runs out
 function rrQpReady(){const H=qpHumans();let n=0;for(const h of H){if(h.key==='host'?QPV.rrd===round:((NET.info.get(h.key)||{}).rr|0)===round)n++}return [n,H.length]}
 function rrQpTick(){if(!NET.qp||NET.mode!=='host'||state!=='rwait')return;const [n,tot]=rrQpReady();RR.q=[Math.ceil(Math.max(0,RR.auto)),n,tot];rrQpShow(RR.q,QPV.rrd===round);if(tot&&n>=tot)continueRound()}
 function rrQpShow(q,me){if(!Array.isArray(q))return;$('rrQs').textContent=`Next round in ${q[0]|0} s · ${q[1]|0}/${q[2]|0} ready`;$('rrReady').textContent=me?'Ready ✓':'Ready';$('rrReady').classList.toggle('go',!me);$('rrReady').classList.toggle('ghost',!!me)}
 function continueRound(){if(state!=='rwait')return;$('rres').classList.add('hide');SFX.blip(1.2);startRound()}
-function guestRoundStats(g){$('rrT').innerHTML=rHead(g.rt);winCard($('rrWin'),g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.toggle('hide',!!NET.qp);$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp){NET.rrRound=Array.isArray(g.rt)?g.rt[2]|0:0;NET.lastRq=g.rq;rrQpShow(g.rq,NET.rrReady===NET.rrRound&&NET.rrRound>0)}$('rrNote').textContent='';$('rres').classList.remove('hide')}
+function guestRoundStats(g){$('rrT').innerHTML=rHead(g.rt)+rrPips(g.rs,g.w||cfg.wins);winCard($('rrWin'),g.rt);$('rrTab').innerHTML=statTable(g.rs);$('rrBtns').classList.add('hide');$('rrWait').classList.toggle('hide',!!NET.qp);$('rrQp').classList.toggle('hide',!NET.qp);if(NET.qp){NET.rrRound=Array.isArray(g.rt)?g.rt[2]|0:0;NET.lastRq=g.rq;rrQpShow(g.rq,NET.rrReady===NET.rrRound&&NET.rrRound>0)}$('rrNote').textContent='';$('rres').classList.remove('hide')}
 const CD_LEN=3.4;// round title, then 3, 2, 1, Go
 // one mode's saved rules -> the match settings that can differ per mode (Match tab, aiming and vision stay shared)
 function mixRules(r){const I=(k,A)=>{const v=r&&k in r?r[k]|0:eval(k);return A[v]!==undefined?A[v]:A[eval(k)]};
   return {hp:I('hpIdx',HPS).v,spd:I('spdIdx',SPEEDS).v,bounces:I('bncIdx',BOUNCES),self:I('selfIdx',ONOFF).v,pu:I('puIdx',PU_RATES).v,puOff:r&&Array.isArray(r.puOff)?r.puOff.filter(k=>PU[k]):puOff.slice(),blastR:I('blastIdx',BLASTS).v,chainR:I('chainIdx',CHAINS).v,puRnd:I('pumIdx',PUMODES).v===1,bigAny:I('bigIdx',BIGRND).v,ram:I('ramIdx',RAMS).v,wave:I('waveIdx',WAVES).v,gun:I('gunIdx',GUNS).v,rld:clamp(r&&'rldIdx' in r?r.rldIdx|0:rldIdx,0,2)}}
 function startMatch(keep){
-  pfMatchStart();
+  rpStop();rpMatchStart();pfMatchStart();
   if(REC.on&&NET.mode==='host'&&slotCfg.some(s=>s.c==='Online'))notice('The host is recording how everyone plays, to make the bots more human.');
   cfg={qp:!!NET.qp,vm:NET.qp?'tanks':ED.testing&&ED.vm?ED.vm:VMODE,slots:slotCfg.map(s=>({...s})),wins:WINS[winIdx],map:mapIdx,pl:(()=>{const id=arenaPl();if(!id||NET.qp||ED.testing||vmRandom())return null;const p=plGet(id);return {k:p.k.slice(),sh:p.sh,i:0}})(),hp:HPS[hpIdx].v,aim:AIMS[aimIdx].v,teams:MODES[modeIdx].v,bounces:BOUNCES[bncIdx],self:ONOFF[selfIdx].v,ff:ONOFF[ffIdx].v,pu:PU_RATES[puIdx].v,puOff:puOff.slice(),blastR:BLASTS[blastIdx].v,chainR:CHAINS[chainIdx].v,blind:VISM[visIdx].v>=1,dark:VISM[visIdx].v===2,puRnd:PUMODES[pumIdx].v===1,mys:mysIdx===1,bigAny:BIGRND[bigIdx].v,ram:RAMS[ramIdx].v,wave:WAVES[waveIdx].v,rld:rldIdx,gun:GUNS[gunIdx].v};
   if(vmRandom()&&!cfg.qp&&!ED.testing){store.set('rules_'+VMODE,rulesNow());cfg.map=-1;cfg.mix=VMIX.slice();cfg.vmR={};for(const m of cfg.mix)cfg.vmR[m]=mixRules(m===VMODE||VMIXR==='same'?rulesNow():store.get('rules_'+m,null)||rulesNow())}
@@ -3021,7 +3048,7 @@ function startMatch(keep){
   ['menu','over','pause','rres'].forEach(id=>$(id).classList.add('hide'));
   startRound();
 }
-function startRound(){hideChamp();
+function startRound(){hideChamp();rpRoundStart();
   round++;
   if(cfg.mix){const was=cfg.vm;cfg.vm=pick(cfg.mix);const R=cfg.vmR[cfg.vm];if(R){Object.assign(cfg,R,{puOff:R.puOff.slice()});TUNE.bounces=cfg.bounces;TUNE.speed=cfg.spd}if(round>1&&was!==cfg.vm)vflash(cfg.vm)}
   const AM=allMaps(),nOn=cfg.slots.filter(s=>s.c!=='Off').length;
@@ -3057,7 +3084,7 @@ function startRound(){hideChamp();
 function popShells(){if(map&&map.fuse)map.fuse.fill(0);// lit explosives go out too
   if(!shells.length)return;for(const s of shells)sparkBurst(s.x,s.y,9,'#ffd27a',260);try{SFX.pop(shells[0].x)}catch(_){}shells.length=0}
 function roundOver(){const al=tanks.filter(t=>t.alive);if(!cfg||!cfg.teams)return al.length<=1;return new Set(al.map(t=>t.team)).size<=1}
-function endRound(){store.set('learn',LEARN);recLast();
+function endRound(){store.set('learn',LEARN);recLast();rpCut();
   const alive=tanks.filter(t=>t.alive);
   for(const t of tanks){const m=MST[t.slot]||(MST[t.slot]={shots:0,hits:0,kills:0,best:0,rico:0,taken:0,deaths:0});m.taken+=t.st.taken|0;m.deaths+=t.alive?0:1;m.shots+=t.st.shots;m.hits+=t.st.hits;m.kills+=t.st.kills;m.rico+=t.st.rico;m.best=Math.max(m.best,t.st.best)}
   RR.k=cfg.teams&&alive.length?[1,alive[0].team,round]:alive.length===1?[2,alive[0].slot,round]:[0,0,round];
@@ -3065,16 +3092,16 @@ function endRound(){store.set('learn',LEARN);recLast();
   for(const t of tanks)if(t.pf&&t.human&&t.ctrl!=='Online')pfAdd(t.pf,{rounds:1,rwins:rWon(t)?1:0});
   state='roundEnd';stTimer=2.6;if(MUS.mode==='tense')setMusicMode('game');
   if(cfg.teams&&alive.length){const tm=alive[0].team;const mem=tanks.filter(t=>t.team===tm);mem.forEach(t=>{scores[t.slot]++;chipFx(t.slot,'bump')});hud();
-    if(mem.some(t=>scores[t.slot]>=cfg.wins)){announce('tmwin',tm,0);stTimer=4.6;state='matchEnd';pfMatchEnd(t=>t.team===tm)}else announce('twin',tm,round)}
+    if(mem.some(t=>scores[t.slot]>=cfg.wins)){pfMatchEnd(t=>t.team===tm);state='matchEnd';stTimer=99;rpFinal(()=>{announce('tmwin',tm,0);stTimer=4.6})}else announce('twin',tm,round)}
   else if(alive.length===1){const w=alive[0];scores[w.slot]++;hud();chipFx(w.slot,'bump');
-    if(scores[w.slot]>=cfg.wins){announce('mwin',w.slot,0);stTimer=4.6;state='matchEnd';pfMatchEnd(t=>t===w)}
+    if(scores[w.slot]>=cfg.wins){pfMatchEnd(t=>t===w);state='matchEnd';stTimer=99;rpFinal(()=>{announce('mwin',w.slot,0);stTimer=4.6})}
     else announce('rwin',w.slot,round);
   }else announce('draw',0,0);
 }
 function pfMatchEnd(won){for(const t of tanks)if(t.pf&&t.human&&t.ctrl!=='Online')pfAdd(t.pf,{matches:1,wins:won(t)?1:0})}
 function descOf(t){return t.desc||(t.bot?t.bot.level+' '+t.label:t.ctrl==='Online'?'Online'+(t.gctl?' · '+t.gctl:''):t.ctrl)}
 function showOver(guest){
-  if(!guest)state='over';SFX.over();hideChamp();
+  rpStop();if(!guest)state='over';SFX.over();hideChamp();
   setMusicMode('menu');$('hint').classList.add('hide');
   if(!tanks.length)return;
   const w=tanks.reduce((a,t)=>(scores[t.slot]|0)>(scores[a.slot]|0)?t:a,tanks[0]);
@@ -3083,7 +3110,9 @@ function showOver(guest){
   $('mstats').innerHTML=guest?(Array.isArray(guest.ms)?statTable(guest.ms,true):''):statTable(mRows(),true);
   $('overBtns').classList.toggle('hide',!!guest);
   $('overNote').innerHTML=guest?'Waiting for the host to start a rematch…':'';
-  $('over').classList.remove('hide');
+  $('ovAw').innerHTML=awardsHTML(guest?guest.ms:mRows());
+  mhAdd(cfg&&cfg.teams&&w.team>=0&&TEAM_C[w.team]?{n:TEAM_C[w.team].n+' team',c:TEAM_C[w.team].c}:{n:pname(w.slot),c:w.col.c},tanks.length,cfg&&cfg.vm);
+  $('over').classList.remove('hide');if(!guest)rpMatchLoop()
 }
 let state0='play',pAsk=-1;const RES={to:'play',t:0,n:0};
 function renderPausePlayers(){const el=$('pList');if(!el)return;if(!tanks.length){el.innerHTML='';return}
@@ -3120,8 +3149,25 @@ function togglePause(){
   if(NET.qp&&NET.mode==='host'){$('qpEsc').classList.toggle('hide');return}
   if(NET.mode==='guest'){if(state==='net'){$('gleave').classList.toggle('hide');$('gPause').classList.toggle('hide',!!NET.qp);renderGuestPlayers();$('gRules2').innerHTML=rulesHTML(NET.lastLb);const g=NET.prev,mineP=g&&g.st==='z'&&typeof g.pk==='string'&&myKeys().includes(g.pk);$('gPause').textContent=mineP?'Resume game':g&&g.st==='z'?'Paused':NET.pz?'Pause game':'Ask host to pause';$('gPause').dataset.r=mineP?'1':'';$('gPing').textContent=NET.rtt?`Connection to the host: ${Math.round(NET.rtt)} ms`:''}return}
   if(state==='paused')pause(false);else if(state==='resuming'){state=RES.to;pause(true)}else if(['play','countdown','roundEnd','slowmo','matchEnd','rwait'].includes(state))pause(true)}
-function toMenu(){state='menu';hideChamp();rosterShow('');NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];pickups=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}if(TS.edit&&!TS.fromSet)touchMoveMode(false);{const back=$('qp').classList.contains('hide')?'menu':'qp';if(!$('settings').classList.contains('hide')){setFrom=back;$(back).classList.add('hide')}if(!$('howto').classList.contains('hide')){howFrom=back;$(back).classList.add('hide')}}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
+function toMenu(){rpStop();state='menu';hideChamp();rosterShow('');NAMES.fill('');setMusicMode('menu');tanks=[];shells=[];parts=[];pickups=[];$('hud').innerHTML='';$('feed').innerHTML='';$('banner').classList.add('off');$('hint').classList.add('hide');['pause','over','guest','gleave','rres'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');if(NET.qp&&NET.mode==='host'){$('menu').classList.add('hide');$('qp').classList.remove('hide')}if(TS.edit&&!TS.fromSet)touchMoveMode(false);{const back=$('qp').classList.contains('hide')?'menu':'qp';if(!$('settings').classList.contains('hide')){setFrom=back;$(back).classList.add('hide')}if(!$('howto').classList.contains('hide')){howFrom=back;$(back).classList.add('hide')}}assignGuests();renderLobby();if(ED.testing){ED.testing=false;openEditor(true)}}
 
+
+/* the match so far: dots per player under the round title */
+function rrPips(rows,wins){if(!Array.isArray(rows)||!wins||wins<2)return '';
+  return `<div class="rrpips">${rows.filter(r=>Array.isArray(r)&&COLORS[r[0]]).map(r=>`<span style="color:${COLORS[r[0]].c}">${esc(pname(r[0]))}${Array.from({length:wins},(_,i)=>`<i class="${i<(r[7]|0)?'f':''}"></i>`).join('')}</span>`).join('')}<span class="ft">first to ${wins}</span></div>`}
+/* end of match awards, as cards that flip in */
+function awardsHTML(rows){if(!Array.isArray(rows))return '';const R=rows.filter(r=>Array.isArray(r)&&COLORS[r[0]]);if(R.length<2)return '';
+  const top=(f,min=1)=>{let b=null,bv=-1;for(const r of R){const v=f(r);if(v>=min&&v>bv){bv=v;b=r}}return b&&R.filter(r=>f(r)===bv).length===1?[b,bv]:null};
+  const low=(f)=>{let b=null,bv=1e9;for(const r of R){const v=f(r);if(v<bv){bv=v;b=r}}return b&&R.filter(r=>f(r)===bv).length===1?[b,bv]:null};
+  const A=[];const sh=top(r=>(r[2]|0)>=4?Math.round((r[3]|0)/(r[2]|0)*100):-1,0);if(sh)A.push(['🎯','Sharpshooter',sh[0],sh[1]+'% hits']);
+  const sv=low(r=>r[9]|0);if(sv)A.push(['🛡️','Survivor',sv[0],(sv[1]|0)+' death'+(sv[1]===1?'':'s')]);
+  const rk=top(r=>r[5]|0);if(rk)A.push(['↯','Ricochet king',rk[0],rk[1]+' ricochet kill'+(rk[1]>1?'s':'')]);
+  const lk=top(r=>r[4]|0);if(lk)A.push(['📏','Longest shot',lk[0],lk[1]+' m']);
+  const md=top(r=>r[9]|0);if(md)A.push(['💀','Most deaths',md[0],md[1]+' death'+(md[1]>1?'s':'')]);
+  return A.slice(0,4).map(([ic,t,r,v],i)=>`<div class="aw" style="--d:${(.5+i*.22).toFixed(2)}s;--ac:${COLORS[r[0]].c}"><div class="awi"><b>${ic}</b><span>${t}</span><em style="color:${COLORS[r[0]].c}">${esc(pname(r[0]))}</em><small>${esc(v)}</small></div></div>`).join('')}
+/* last 5 matches, shown on the menu */
+function mhAdd(w,n,vm){const L=(store.get('mhist',[])||[]).filter(x=>x&&x.n);L.unshift({n:String(w.n).slice(0,24),c:w.c,p:n|0,vm:vm==='boats'?'b':'t',t:Date.now()});store.set('mhist',L.slice(0,5))}
+function mhRender(){const el=$('mHist');if(!el)return;const L=(store.get('mhist',[])||[]).filter(x=>x&&x.n);const h=L.length?`<span class="mhl">Last matches</span>`+L.map(x=>`<span class="mh" title="${new Date(x.t).toLocaleString()}">${crown(x.c)}<b style="color:${x.c}">${esc(x.n)}</b><small>${x.vm==='b'?'⛵':''}${x.p} players</small></span>`).join(''):'';if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}el.classList.toggle('hide',!L.length)}
 // ================= lobby =================
 // Each of the 4 slots is locked to its color. A slot is Off, a Player (with a control) or an AI (level + style).
 function normSlot(s){s=s&&typeof s==='object'?s:{c:String(s||'Off')};let c=s.c;
@@ -3222,7 +3268,7 @@ function renderLobby(){
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
   $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('o-rld').textContent=rldN(VMODE)[rldIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.remove('hide');rulesLocks();$('o-map').textContent=arenaLabel();arenaMini();$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
   const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mapMode(m)===VMODE)):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
-  renderPads();renderPresets();try{rulesDots()}catch(_){}renderAsks();renderPfBar();$('err').textContent='';
+  renderPads();renderPresets();mhRender();try{rulesDots()}catch(_){}renderAsks();renderPfBar();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
 }
 function fillPuList(){const el=$('puList');if(el&&!el.childElementCount)el.innerHTML=PU_KEYS.map(k=>`<div><img src="${puImg(k)}" alt=""><span><b>${esc(PU[k].n)}:</b> ${esc(PU[k].d)}</span></div>`).join('')}
@@ -3966,6 +4012,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.79','Dec 25','Kill replays',['Every round is recorded; each kill becomes a short replay','Round screen: the round\'s best kills (up to 3) replay behind the stats, best first, with a ★ Play of the round line','Round screen: the best number in each stat column gets a yellow outline','Round screen: dots under the title show each player\'s wins so far','Match end: the final kill plays in slow motion before the champion screen','Match over: every kill of the match loops behind the results','Hide results button (or H, or Y on a controller) to watch the replays','Award cards flip in at match end: Sharpshooter, Survivor, Ricochet king, Longest shot, Most deaths','Menu shows your last 5 matches and who won']],
 ['0.78','Dec 25','Maps and playlists',['Levels is now Maps, with two tabs: All maps and Playlists','Playlists: make as many as you like, add maps, put them in order, play them in order or shuffled','Random is a built-in playlist: every map except the ones you take out with In Random','Add a map to a playlist right from its card with ＋ Playlist','The Arena rule shows a picture of the map; tap it to pick Random, a playlist or one map','The arena picker shows every map as a picture, and warns when one has too few spawns','The ‹ › arrows on Arena now go through Random, your playlists, then each map','Friends who join see the playlist name as the arena']],
 ['0.77','Dec 25','Rules box',['Tap a rule\'s value to see every choice as chips and pick one','The rules box starts folded each time you open the game','The rules title shows how many rules you changed','Rules that can\'t change right now show a lock and why, instead of hiding','Quick set presets are picture cards with a short description','Quick play votes use the same picture cards, with a bar that fills as people vote','Settings are grouped: Sound, Screen, Controls, Other']],
 ['0.76','Dec 25','Quick wins',['New Reload rule: tanks keep today\'s speed, with 2 slightly slower choices','Boats reload a bit slower by default; their old speed is now Fast','A yellow dot marks every rule that isn\'t the default, and the tabs that have one','Reset tab button puts just that tab back to default','Continue fills a ring when the next round starts by itself','Top-left buttons fade while you play and come back when you touch them','Round number and first-to shown small at the top','A bouncing You arrow over your tank at the start of every round','A thin reload bar right under your health after each shot, it fades once you can shoot','Match point: the leader glows gold with a Match point tag','Controller: buttons grow and glow under the pointer','Controller: the pointer gently pulls onto the nearest button','Controller: LB and RB switch rules tabs','Controller: on a rule, the arrows turn into d-pad glyphs and the d-pad changes it','Phones: no text smaller than 13 px','Phones: small buttons are easier to tap, they look the same','Version log: older versions are folded, tap one to open it']],
@@ -4131,6 +4178,7 @@ function handlePads(){
         if(bs.length>1){const i=Math.max(0,bs.findIndex(b=>b.classList.contains('on')));bs[(i+(e.btn===5?1:-1)+bs.length)%bs.length].click();continue}if(e.btn===4)continue}
       /* d-pad left / right changes the rule under the pointer */
       if((e.btn===14||e.btn===15)&&PC.opt){const bs=[...PC.opt.querySelectorAll('button')].filter(b=>!b.disabled);if(bs.length){(e.btn===14?bs[0]:bs[bs.length-1]).click()}continue}
+      if(e.btn===3&&RP.on&&(scr.id==='rres'||scr.id==='over')){rpToggleHide();continue}
       if(e.btn===5||e.btn===7){PC.pp=e.pad;padClick();continue}
       /* A clicks what the pointer is on; on the menu a new controller's A still joins it */
       if(e.btn===0&&(PC.hover||padOnMap())&&!(scr.id==='menu'&&!slotCfg.some(s=>s.c==='Gamepad'&&s.pad===e.pad))){PC.pp=e.pad;padClick();continue}
@@ -5097,20 +5145,90 @@ function drawSticks(col,tank){
   g.font=`700 ${Math.round(clamp(R*.24,10,13))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.fillStyle='rgba(239,233,214,.7)';if(innerHeight>480)g.fillText(aimOn()?'FIRE · DRAG TO AIM':'FIRE',F0.x,F0.y-F0.r*(down?1.5:1)-10);
 }
 
+// ---- kill replays: every round is recorded (30 times a second); each kill becomes a short clip.
+// Round screen: the round's best kills (max 3) loop behind the stats. Match end: the final kill in slow motion,
+// then every kill of the match loops behind the results. Hide results to watch. ----
+const RP={t:0,acc:0,frames:[],grids:[],kills:[],lastBver:-1,match:[],on:false,list:[],ci:0,ct:0,clip:null,real:null,cam:null,ghost:null,gsh:new Map(),gi:0,once:null,kind:'',lastFx:-1};
+const RP_HZ=30,RP_PRE=2.6,RP_POST=1;
+function rpRoundStart(){rpStop();RP.t=0;RP.acc=0;RP.frames=[];RP.grids=[];RP.kills=[];RP.lastBver=-1}
+function rpMatchStart(){RP.match=[]}
+function rpRec(dt){if(!map||!cfg||RP.on)return;RP.t+=dt;RP.acc+=dt;if(RP.acc<1/RP_HZ)return;RP.acc%=1/RP_HZ;
+  if(map.bver!==RP.lastBver){RP.lastBver=map.bver;RP.grids.push({t:RP.t,g:map.grid.slice(),h:map.bhp.slice()})}
+  RP.frames.push({t:RP.t,tk:tanks.map(t=>[t.slot,t.x,t.y,t.ang,t.tur,t.alive?1:0,t.hp,t.sinkT||0]),sh:shells.map(s=>[s.id,s.x,s.y,s.vx,s.vy,s.owner.slot,s.k,s.r||5])});
+  if(RP.frames.length>RP_HZ*150)RP.frames.shift()}
+function rpKill(t,by,m,b,cr){if(!cfg||RP.on)return;RP.kills.push({t:RP.t,v:t.slot,k:by&&by!==t?by.slot:-1,m:m|0,b:b|0,cr:cr|0,hum:!!(by&&by.human)})}
+/* how exciting a kill is: ricochets and distance count most */
+const rpScore=k=>(k.k<0?-20:0)+(k.b>0?18+k.b*12:0)+k.m*.8+(k.hum?4:0);
+/* at the end of a round, cut a clip around each kill */
+function rpCut(){const F=RP.frames;if(!F.length||!RP.kills.length)return;const last=RP.kills[RP.kills.length-1];
+  for(const k of RP.kills){const a=k.t-RP_PRE,b=k.t+RP_POST;const fr=F.filter(f=>f.t>=a&&f.t<=b);if(fr.length<4)continue;
+    let g0=null;const gs=[];for(const g of RP.grids){if(g.t<=fr[0].t)g0=g;else if(g.t<=b)gs.push(g)}
+    RP.match.push({round,mi:map.idx,vm:cfg.vm||'tanks',g0,gs,fr,k,fin:k===last,score:rpScore(k)+(k===last?6:0),proto:tanks.map(t=>({...t}))})}
+  if(RP.match.length>40)RP.match.splice(0,RP.match.length-40)}
+/* one line about a kill: "Oliver → Turtle, 1 bounce, 41 m" */
+function rpLine(c){const k=c.k,nm=s=>{const C=COLORS[s];return `<span style="color:${C?C.c:'#fff'}">${esc(pname(s))}</span>`};
+  if(k.k<0)return `${nm(k.v)} ${k.cr===2?'sank in a crash':k.cr?'went up with a crate':'took their own shot'}`;
+  return `${nm(k.k)} → ${nm(k.v)}${k.b?`, ${k.b} bounce${k.b>1?'s':''}`:''}${k.m&&!k.cr?`, ${k.m} m`:''}`}
+/* play a list of clips. kind: 'round' (loop), 'final' (once, slow motion at the kill), 'match' (loop) */
+function rpPlay(list,kind,then){if(!list.length){if(then)then();return}
+  if(!RP.on){RP.real={tanks,shells};RP.vm0=cfg&&cfg.vm}RP.on=true;RP.kind=kind;RP.list=list;RP.ci=-1;RP.once=then||null;document.body.classList.add('rpon');rpNext()}
+function rpNext(){RP.ci++;if(RP.ci>=RP.list.length){if(RP.kind!=='final'){RP.ci=0}else{const f=RP.once;RP.once=null;rpStop();if(f)f();return}}
+  const c=RP.clip=RP.list[RP.ci];RP.ct=Math.max(c.fr[0].t,RP.kind==='final'?c.k.t-1.8:0);RP.gi=0;RP.lastFx=-1;RP.gsh=new Map();
+  if(cfg)cfg.vm=c.vm;if(!map||map.idx!==c.mi){buildMap(c.mi);buildStatic(false)}
+  if(c.g0){map.grid.set(c.g0.g);map.bhp.set(c.g0.h);map.bver++;syncBlocks();drawBlocks()}
+  RP.ghost=c.proto.map(t=>Object.assign({},t,{spawnT:99,cdM:0,away:false,flash:0,aimWant:null,fireT:0,wreckSmoke:0,hurtV:0,pu:null,shieldT:0,dz:0,trail:null}));
+  shells=[];tanks=RP.ghost;parts.length=0;rpApply(c.fr.find(f=>f.t>=RP.ct)||c.fr[0]);rpTag();cam.snap=false}
+function rpStop(){if(!RP.on)return;RP.on=false;RP.clip=null;RP.cam=null;if(RP.real){tanks=RP.real.tanks;shells=RP.real.shells;RP.real=null;if(cfg&&RP.vm0)cfg.vm=RP.vm0}parts.length=0;document.body.classList.remove('rpon','rphide');const el=$('rpTag');if(el)el.classList.add('hide');const hb=$('rpHide');if(hb)hb.classList.add('hide')}
+function rpApply(f){const c=RP.clip;for(const r of f.tk){const t=RP.ghost.find(x=>x.slot===r[0]);if(!t)continue;t.x=r[1];t.y=r[2];t.ang=r[3];t.tur=r[4];const was=t.alive;t.alive=!!r[5];t.hp=r[6];t.sinkT=r[7];if(was&&!t.alive&&f.t>RP.lastFx){rpBoom(t)}}
+  const seen=new Set();shells=f.sh.map(r=>{seen.add(r[0]);let s=RP.gsh.get(r[0]);const ow=RP.ghost.find(x=>x.slot===r[5])||RP.ghost[0];
+    if(!s){s={id:r[0],x:r[1],y:r[2],vx:r[3],vy:r[4],owner:ow,b:0,age:1,trail:[],k:r[6],r:r[7]};RP.gsh.set(r[0],s)}
+    s.trail.push({x:s.x,y:s.y});if(s.trail.length>7)s.trail.shift();s.x=r[1];s.y=r[2];s.vx=r[3];s.vy=r[4];return s});
+  for(const [id,s] of RP.gsh)if(!seen.has(id)){sparkBurst(s.x,s.y,8,'#ffd27a',240);RP.gsh.delete(id)}
+  while(RP.gi<c.gs.length&&c.gs[RP.gi].t<=f.t){const g=c.gs[RP.gi++];map.grid.set(g.g);map.bhp.set(g.h);map.bver++;syncBlocks();drawBlocks()}
+  RP.lastFx=f.t;
+  /* camera: frame the shooter, the target and the shot */
+  const k=c.k,P=[];const kt=RP.ghost.find(t=>t.slot===k.k),vt=RP.ghost.find(t=>t.slot===k.v);if(kt)P.push(kt);if(vt)P.push(vt);for(const s of shells)if(!kt||s.owner===kt)P.push(s);
+  if(P.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
+    const pad=190,z=clamp(Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2)),1,1.7),hw=W/2/z,hh=H/2/z;RP.cam={z,x:clamp((x0+x1)/2,hw,W-hw),y:clamp((y0+y1)/2,hh,H-hh)}}}
+function rpBoom(t){SFX.boom&&rpQuiet(()=>SFX.boom(t.x));parts.push({k:'flash',x:t.x,y:t.y,life:.22,age:0,r:160},{k:'light',x:t.x,y:t.y,life:.8,age:0,r:280},{k:'ring',x:t.x,y:t.y,life:.5,age:0,r:20,R:160});
+  for(let i=0;i<20;i++){const a=rnd(0,6.28),s=rnd(30,170);parts.push({k:'fire',x:t.x+rnd(-10,10),y:t.y+rnd(-10,10),vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.35,.9),age:0,r:rnd(14,30)})}
+  for(let i=0;i<14;i++){const a=rnd(0,6.28),s=rnd(20,90);parts.push({k:'smoke',x:t.x,y:t.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(1,2),age:0,r:rnd(14,24),g:rnd(20,40),dark:true})}
+  sparkBurst(t.x,t.y,28,'#ffe0a0',520)}
+/* replay sounds are quieter, and the round screen loop stays almost silent */
+function rpQuiet(fn){if(!AU.ac||!AU.sfx){fn();return}const g=AU.sfx.gain,v=g.value;g.value=v*(RP.kind==='final'?.8:.25);try{fn()}finally{setTimeout(()=>{g.value=v},40)}}
+function rpTick(dt){const c=RP.clip;if(!c)return;let sp=1;
+  if(RP.kind==='final'){const d=RP.ct-c.k.t;sp=d>-.7&&d<.5?.28:d>-1.2&&d<1?.6:1}
+  RP.ct+=dt*sp;const F=c.fr;let f=null;for(let i=F.length-1;i>=0;i--)if(F[i].t<=RP.ct){f=F[i];break}
+  if(f&&f!==RP.lastF){RP.lastF=f;rpApply(f)}updateParts(dt*sp);
+  if(RP.ct>=F[F.length-1].t+(RP.kind==='final'?.6:.35))rpNext()}
+function rpTag(){let el=$('rpTag');if(!el){el=document.createElement('div');el.id='rpTag';document.body.appendChild(el)}
+  const c=RP.clip,n=RP.list.length,i=RP.ci+1;const lead=RP.kind==='final'?'Final kill':RP.kind==='round'?(RP.ci===0?'★ Play of the round':`Replay ${i} of ${n}`):(c.fin?`Round ${c.round}: winning kill`:`Round ${c.round} replay`)+` <i>${i}/${n}</i>`;
+  el.innerHTML=`<b>▶</b> ${lead}<span>${rpLine(c)}</span>`;el.classList.remove('hide');
+  let hb=$('rpHide');if(!hb){hb=document.createElement('button');hb.id='rpHide';hb.className='ghost';hb.addEventListener('click',()=>rpToggleHide());document.body.appendChild(hb)}
+  hb.classList.toggle('hide',RP.kind==='final');rpHideLabel()}
+function rpHideLabel(){const hb=$('rpHide');if(hb)hb.innerHTML=document.body.classList.contains('rphide')?'<span class="gp" data-k="n"></span>Show results':'<span class="gp" data-k="n"></span>Hide results'}
+function rpToggleHide(){if(!RP.on||RP.kind==='final')return;document.body.classList.toggle('rphide');SFX.blip&&SFX.blip(1.2);rpHideLabel()}
+/* the three moments */
+function rpRoundScreen(){const L=RP.match.filter(c=>c.round===round).sort((a,b)=>b.score-a.score).slice(0,3);rpPlay(L,'round')}
+function rpFinal(then){const c=RP.match.filter(x=>x.round===round&&x.fin).pop();if(!c){then();return}rpPlay([c],'final',then)}
+function rpMatchLoop(){const L=RP.match.slice().sort((a,b)=>a.round-b.round||a.k.t-b.k.t);rpPlay(L,'match')}
+addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&RP.on&&!e.target.closest('input,textarea'))rpToggleHide()});
 // ================= main loop =================
 let last=performance.now(),acc=0;
 var SIMT=0;// game clock (stops while paused)
 function step(dt){
   DT=dt;SIMT+=dt;
   if(state==='countdown'){const was=stTimer;stTimer-=dt;for(const n of [3,2,1])if(was>n*.8&&stTimer<=n*.8)announce('cd',n,0);if(stTimer<=0){state='play';announce('go',0,0)}}
-  if(state==='play'){learnT-=dt;if(learnT<=0){learnT=.25;learnSample()}recSample(dt)}
-  if(state==='play'||state==='countdown'||state==='roundEnd'||state==='matchEnd'){
+  if(state==='play'){learnT-=dt;if(learnT<=0){learnT=.25;learnSample()}recSample(dt);rpRec(dt)}
+  if(state==='matchEnd'&&RP.on){rpTick(dt)}
+  else if(state==='play'||state==='countdown'||state==='roundEnd'||state==='matchEnd'){
     tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);if(state==='play'){updatePickups(dt);musicCheck()}
     if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;popShells();hud()}}
     else if(state==='roundEnd'||state==='matchEnd'){stTimer-=dt;if(stTimer<=0){if(state==='matchEnd')showOver();else showRoundStats()}}
   }else if(state==='resuming'){const n=Math.ceil(RES.t);if(n!==RES.n&&n>0){RES.n=n;announce('cd',n)}RES.t-=dt;if(RES.t<=0){state=RES.to;announce('go',0,0)}
-  }else if(state==='rwait'){updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0){RR.auto-=dt;$('rcont').style.setProperty('--p',(1-Math.max(0,RR.auto)/(RR.autoT||1)).toFixed(3));if(RR.auto<=0)continueRound()}}
-  else if(state==='slowmo'){tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);stTimer-=dt/timeScale;if(stTimer<=0){timeScale=1;endRound()}}
+  }else if(state==='rwait'){if(RP.on)rpTick(dt);else updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0){RR.auto-=dt;$('rcont').style.setProperty('--p',(1-Math.max(0,RR.auto)/(RR.autoT||1)).toFixed(3));if(RR.auto<=0)continueRound()}}
+  else if(state==='slowmo'){rpRec(dt);tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);stTimer-=dt/timeScale;if(stTimer<=0){timeScale=1;endRound()}}
+  else if(state==='over'&&RP.on)rpTick(dt);
   else if(state==='menu'||state==='over')updateParts(dt);
   engineSound();
 }
@@ -5252,7 +5370,7 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','click','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(document.hidden)return;if(!AU.ac&&ev!=='pointerdown'){initAudio();return}if(AU.ac&&AU.ac.state!=='running')AU.ac.resume().catch(()=>{})},{passive:true,capture:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={RP,SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
 }
 </script>
 </body>

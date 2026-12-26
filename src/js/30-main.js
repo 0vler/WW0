@@ -4,14 +4,16 @@ var SIMT=0;// game clock (stops while paused)
 function step(dt){
   DT=dt;SIMT+=dt;
   if(state==='countdown'){const was=stTimer;stTimer-=dt;for(const n of [3,2,1])if(was>n*.8&&stTimer<=n*.8)announce('cd',n,0);if(stTimer<=0){state='play';announce('go',0,0)}}
-  if(state==='play'){learnT-=dt;if(learnT<=0){learnT=.25;learnSample()}recSample(dt)}
-  if(state==='play'||state==='countdown'||state==='roundEnd'||state==='matchEnd'){
+  if(state==='play'){learnT-=dt;if(learnT<=0){learnT=.25;learnSample()}recSample(dt);rpRec(dt)}
+  if(state==='matchEnd'&&RP.on){rpTick(dt)}
+  else if(state==='play'||state==='countdown'||state==='roundEnd'||state==='matchEnd'){
     tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);if(state==='play'){updatePickups(dt);musicCheck()}
     if(state==='play'){if(roundOver()){timeScale=.3;state='slowmo';stTimer=.8;popShells();hud()}}
     else if(state==='roundEnd'||state==='matchEnd'){stTimer-=dt;if(stTimer<=0){if(state==='matchEnd')showOver();else showRoundStats()}}
   }else if(state==='resuming'){const n=Math.ceil(RES.t);if(n!==RES.n&&n>0){RES.n=n;announce('cd',n)}RES.t-=dt;if(RES.t<=0){state=RES.to;announce('go',0,0)}
-  }else if(state==='rwait'){updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0){RR.auto-=dt;$('rcont').style.setProperty('--p',(1-Math.max(0,RR.auto)/(RR.autoT||1)).toFixed(3));if(RR.auto<=0)continueRound()}}
-  else if(state==='slowmo'){tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);stTimer-=dt/timeScale;if(stTimer<=0){timeScale=1;endRound()}}
+  }else if(state==='rwait'){if(RP.on)rpTick(dt);else updateParts(dt);if(NET.qp)rrQpTick();if(RR.auto>0){RR.auto-=dt;$('rcont').style.setProperty('--p',(1-Math.max(0,RR.auto)/(RR.autoT||1)).toFixed(3));if(RR.auto<=0)continueRound()}}
+  else if(state==='slowmo'){rpRec(dt);tanks.forEach(t=>updateTank(t,dt));updateShells(dt);updateParts(dt);stTimer-=dt/timeScale;if(stTimer<=0){timeScale=1;endRound()}}
+  else if(state==='over'&&RP.on)rpTick(dt);
   else if(state==='menu'||state==='over')updateParts(dt);
   engineSound();
 }
@@ -153,4 +155,4 @@ addEventListener('pageshow',()=>{if(AU.ac)AU.ac.resume().catch(()=>{})});
 ['touchend','click','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(document.hidden)return;if(!AU.ac&&ev!=='pointerdown'){initAudio();return}if(AU.ac&&AU.ac.state!=='running')AU.ac.resume().catch(()=>{})},{passive:true,capture:true}));
 buildMap(0);resize();renderLobby();renderOnline();renderGuestCtl();netInit();
 requestAnimationFrame(frame);
-window.__ww0={SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
+window.__ww0={RP,SFX,AU,MUS,get gmode(){return G_MODE},BOB,BOB_STYLE,SKILL,damage:(t,s,b,n)=>damage(t,s,b,n),geo:()=>touchGeo(),TS,get round(){return round},get state(){return state},get tanks(){return tanks},get shells(){return shells},get map(){return map},get net(){return NET},MAPS,buildMap,hitBlock,los,get view(){return view},bfsField,pathTo,dangerFor,cellOf,get pickups(){return pickups},grab,get MUS(){return MUS},get cfg(){return cfg},set cfg(v){cfg=v},ED,step,continueRound,get scores(){return scores},get RR(){return RR},get MST(){return MST},get slotCfg(){return slotCfg},set slotCfg(v){slotCfg=v},get mapIdx(){return mapIdx},set mapIdx(v){mapIdx=v},get puOff(){return puOff},set puOff(v){puOff=v},get dims(){return {GW,GH,CELL}},get parts(){return parts},QP,qpLinks,qpMigInfo,get gen(){return NET.gen},SKILL,STYLES,TUNE,BLIND,blindState,get cam(){return cam},navEdge,staticFree,updateFuses,shapeBounce,shapeHit};
