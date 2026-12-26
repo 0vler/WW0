@@ -57,8 +57,8 @@ function champRico(W,H,m){const R=Math.random,out=[],cols=['','g','','g',''],E=W
     while(len<E*2.2&&b<7){const tx=vx>0?(W-x)/vx:vx<0?-x/vx:1e9,ty=vy>0?(H-y)/vy:vy<0?-y/vy:1e9,t=Math.max(0,Math.min(tx,ty));x+=vx*t;y+=vy*t;len+=t;pts.push([x,y]);if(tx<ty)vx=-vx;else vy=-vy;b++}
     x+=vx*240;y+=vy*240;len+=240;pts.push([x,y]);// the last leg runs well off screen, so no ends are left at the edges
     out.push(`<path class="t ${cols[n]}" style="--len:${Math.round(len)}px;--du:${(1.1+R()*.4).toFixed(2)}s;--de:${(n*.09).toFixed(2)}s" d="M${pts.map(p=>p.map(v=>Math.round(v)).join(' ')).join('L')}"/>`)}
-  const L=Math.round(m.u*9),D=Math.round(m.u*30),p=m.u*3;
-  [[m.x0-p,m.y0-p,1,.82],[m.x1+p,m.y1+p,-1,.95]].forEach(([cx,cy,d,de])=>{const sx=cx-d*D,sy=cy+d*(L+D),p1=[cx,cy+d*L].map(Math.round),p3=[cx+d*L,cy].map(Math.round),dl=D*Math.SQRT2,len=dl+2*L,du=.42,v=len/du;cx=Math.round(cx);cy=Math.round(cy);
+  const L=Math.round(Math.max(m.u*9,30)),D=Math.round(Math.max(m.u*30,110));
+  [[m.x0-m.px,m.y0-m.py,1,.82],[m.x1+m.px,m.y1+m.py,-1,.95]].forEach(([cx,cy,d,de])=>{const sx=cx-d*D,sy=cy+d*(L+D),p1=[cx,cy+d*L].map(Math.round),p3=[cx+d*L,cy].map(Math.round),dl=D*Math.SQRT2,len=dl+2*L,du=.42,v=len/du;cx=Math.round(cx);cy=Math.round(cy);
     out.push(`<path class="cb" style="--bl:${2*L}px;--bd:${(2*L/v).toFixed(3)}s;--bde:${(de+dl/v).toFixed(3)}s" d="M${p1}L${cx},${cy}L${p3}"/><path class="cs" style="--len:${Math.round(len)+90}px;--du:${du}s;--de:${de}s" d="M${Math.round(sx)},${Math.round(sy)}L${p1}L${cx},${cy}L${p3}"/>`)});
   return `<svg class="tr" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}
 function champFx(v,W,H,m){const R=Math.random,u=m.u,px=n=>n.toFixed(1)+'px';
@@ -84,12 +84,19 @@ function showChamp(k,vi){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.s
   $('banner').classList.add('off');
   /* measure where the name and the title block sit (layout only, so the slam animations don't change it) */
   const W=el.clientWidth||innerWidth,H=el.clientHeight||innerHeight,q=c=>el.querySelector(c),n=q('.chn'),kk=q('.chk'),ww=q('.chw'),cr=q('.chc');
-  const bw=Math.max(n.offsetWidth-24,kk.offsetWidth*.8,cr.offsetWidth),y0=kk.offsetTop,y1=ww.offsetTop+ww.offsetHeight,u=Math.min(H,W*.6)/100;
-  const m={u,y0,y1,x0:(W-bw)/2,x1:(W+bw)/2},th=Math.min(H*.78,W*.62),pad=u*4,st=el.style;
-  [['--u',u],['--W',W],['--H',H],['--ny',n.offsetTop+n.offsetHeight/2],['--nh',n.offsetHeight],['--y0',y0],['--y1',y1],['--th',th],['--lw',W*1.4],['--bx',m.x0-pad],['--by',y0-pad],['--bw',bw+pad*2],['--bh',y1-y0+pad*2]].forEach(([a,b])=>st.setProperty(a,b.toFixed(1)+'px'));
+  const bw=Math.max(n.offsetWidth-24,kk.offsetWidth,ww.offsetWidth,cr.offsetWidth),y0=kk.offsetTop,y1=ww.offsetTop+ww.offsetHeight,u=Math.min(H,W*.6)/100;
+  const m={u,y0,y1,x0:(W-bw)/2,x1:(W+bw)/2,px:Math.max(u*9,26),py:Math.max(u*4,14)},th=Math.min(H*.78,W*.62),st=el.style;
+  [['--u',u],['--W',W],['--H',H],['--ny',n.offsetTop+n.offsetHeight/2],['--nh',n.offsetHeight],['--y0',y0],['--y1',y1],['--th',th],['--lw',W*1.4],['--bx',m.x0-m.px],['--by',y0-m.py],['--bw',bw+m.px*2],['--bh',y1-y0+m.py*2]].forEach(([a,b])=>st.setProperty(a,b.toFixed(1)+'px'));
   q('.cfx').innerHTML=champFx(v,W,H,m);
   if(v==='L')setTimeout(()=>{if(['matchEnd','e','net'].includes(state))addShake(.35)},400);
   return v}
+/* Settings > Champion screens: play all 8 one after another (tap for the next one) */
+function champPreview(){const set=$('settings');set.classList.add('hide');let i=0;const S=slotCfg.findIndex(c=>c&&c.c!=='Off'),sl=S<0?0:S;
+  const next=()=>{i++;if(i>CHV.length){done();return}hideChamp();SFX.champ(showChamp([2,sl,0],i));const el=$('champ');const t=document.createElement('div');t.className='chpv';t.textContent=`${i} of ${CHV.length} · tap for the next one`;el.appendChild(t)};
+  const tap=e=>{e.preventDefault();e.stopPropagation();next()},key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();next()}};
+  const eat=e=>{e.preventDefault();e.stopPropagation()};
+  const done=()=>{removeEventListener('pointerdown',tap,true);removeEventListener('keydown',key,true);setTimeout(()=>removeEventListener('click',eat,true),350);hideChamp();set.classList.remove('hide')};
+  setTimeout(()=>{addEventListener('pointerdown',tap,true);addEventListener('keydown',key,true);addEventListener('click',eat,true)},50);next()}
 function hideChamp(){const el=$('champ');if(el){el.className='hide';el.innerHTML=''}}
 // after each round: a stats table, then the host (or anyone on this device) presses Continue
 const pct=(h,n)=>n?Math.round(h/n*100)+'%':'–';
