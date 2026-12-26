@@ -407,22 +407,102 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
 #champ{position:absolute;inset:0;z-index:62;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
   background:radial-gradient(ellipse at center,color-mix(in srgb,var(--wc) 18%,rgba(0,0,0,.25)) 0%,rgba(0,0,0,.78) 75%);animation:chIn .35s ease-out both}
 #champ.hide{display:none}
-#champ .chr{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--wc) 28%,transparent) 0 6deg,transparent 6deg 18deg);animation:rays 18s linear infinite,chFade .8s ease-out both;opacity:.55}
 #champ .chk{position:relative;font:700 clamp(14px,2.2vw,22px) "Chakra Petch",sans-serif;letter-spacing:.5em;color:#ffd24a;text-shadow:0 0 18px rgba(255,200,60,.6);animation:chUp .5s .55s both}
 #champ .chc{position:relative;color:var(--wc);filter:drop-shadow(0 0 14px var(--wc)) drop-shadow(0 0 40px var(--wc));animation:chDrop .9s .1s cubic-bezier(.3,1.5,.5,1) both,crownGlow 1.6s 1.1s ease-in-out infinite}
-#champ .chc svg{width:clamp(120px,22vmin,230px);height:auto;display:block}
+#champ .chc svg{width:clamp(96px,18vmin,200px);height:auto;display:block;margin-bottom:.6vmin}
 #champ .chn{position:relative;font:400 clamp(48px,11vmin,130px)/1 "Saira Stencil One",sans-serif;color:var(--wc);text-shadow:0 6px 0 rgba(0,0,0,.5),0 0 40px color-mix(in srgb,var(--wc) 60%,transparent);animation:chSlam .45s .7s cubic-bezier(.2,1.8,.4,1) both;text-align:center;padding:0 12px}
 #champ .chw{position:relative;font:400 clamp(26px,5vmin,54px)/1.1 "Saira Stencil One",sans-serif;color:var(--ink);letter-spacing:.06em;animation:chUp .45s 1.05s both}
 #champ .chs{position:relative;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;animation:chUp .45s 1.35s both}
 #champ .chs span{padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.45);font-weight:700;font-size:clamp(13px,1.8vmin,17px)}
-#champ .cf{position:absolute;top:-4vh;width:9px;height:15px;border-radius:2px;animation:cfFall linear both}
 @keyframes chIn{from{opacity:0}to{opacity:1}}
-@keyframes chFade{from{opacity:0;transform:scale(.6)}to{opacity:.55}}
 @keyframes chDrop{0%{transform:translateY(-70vh) rotate(-30deg) scale(.6);opacity:0}60%{opacity:1}75%{transform:translateY(6px) rotate(4deg) scale(1.08)}100%{transform:none}}
 @keyframes chSlam{0%{transform:scale(2.6);opacity:0;letter-spacing:.3em}100%{transform:none;opacity:1}}
 @keyframes chUp{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
-@keyframes cfFall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
-@media (prefers-reduced-motion:reduce){#champ *,.wincard,.wincard *{animation:none!important}}
+/* champion animations (one per match): the effects layer sits behind the title; px vars come from showChamp */
+#champ>:not(.cfx){z-index:2}
+#champ .cfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#champ .cfx>*,#champ .cfx .lane>*,#champ .cfx .br>*{position:absolute;display:block}
+#champ .chn{filter:none}
+/* A: light sweep */
+#champ.cvA .chn::after{content:attr(data-t);position:absolute;inset:0;padding:inherit;color:transparent;text-shadow:none;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%) no-repeat;background-size:250% 100%;-webkit-background-clip:text;background-clip:text;animation:chSheen 2.4s 1.3s ease-in-out infinite}
+@keyframes chSheen{0%{background-position:150% 0}55%,100%{background-position:-60% 0}}
+#champ.cvA .ln{left:50%;width:min(92%,900px);height:2px;margin-left:max(-46%,-450px);background:linear-gradient(90deg,transparent,#ffd24a,transparent);transform:scaleX(0);animation:chLine 1s .6s cubic-bezier(.2,.8,.2,1) both}
+#champ.cvA .l1{top:calc(var(--y0) - 14px)}#champ.cvA .l2{top:calc(var(--y1) + 12px);animation-delay:.7s}
+@keyframes chLine{to{transform:none}}
+/* C: embers in the winner's color over a warm fire glow */
+#champ.cvC .glow{left:0;right:0;bottom:0;height:45%;background:linear-gradient(0deg,rgba(255,140,40,.24),transparent)}
+#champ.cvC .em{bottom:-10px;width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--wc) var(--m),#fff);box-shadow:0 0 9px 2px color-mix(in srgb,var(--wc) 75%,transparent);animation:chRise linear infinite;opacity:0}
+@keyframes chRise{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--H) * -1.15))}}
+/* D: light bars drifting right */
+#champ.cvD .bar{top:-20%;height:140%;width:12%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--wc) var(--a,22%),transparent),transparent);transform:skewX(-20deg);animation:chBarIn .7s cubic-bezier(.2,.8,.2,1) both,chDrift 9s linear .7s infinite;opacity:0}
+#champ.cvD .b2,#champ.cvD .b4{--a:30%;background:linear-gradient(90deg,transparent,color-mix(in srgb,color-mix(in srgb,var(--wc) 45%,#fff) var(--a),transparent),transparent);width:5%}
+#champ.cvD .b1{left:2%;animation-delay:.05s,.75s}#champ.cvD .b2{left:24%;animation-delay:.12s,.82s}#champ.cvD .b3{left:50%;animation-delay:.18s,.88s}#champ.cvD .b4{left:74%;animation-delay:.24s,.94s}#champ.cvD .b5{left:-24%;animation-delay:.3s,1s;--a:16%}
+@keyframes chBarIn{from{transform:skewX(-20deg) translateX(-500%);opacity:0}to{transform:skewX(-20deg) translateX(0);opacity:1}}
+@keyframes chDrift{from{transform:skewX(-20deg) translateX(0);opacity:1}to{transform:skewX(-20deg) translateX(400%);opacity:1}}
+#champ.cvD .band{left:0;right:0;top:var(--ny);height:calc(var(--nh) * 1.7);translate:0 -50%;background:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 20%,rgba(0,0,0,.5) 80%,transparent);border-top:1px solid color-mix(in srgb,var(--wc) 50%,transparent);border-bottom:1px solid color-mix(in srgb,var(--wc) 50%,transparent);transform:scaleX(0);animation:chBand .5s .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes chBand{to{transform:scaleX(1)}}
+/* E: spotlights */
+#champ.cvE .black{inset:0;background:#000;opacity:0;animation:chBlk 1.6s both}
+@keyframes chBlk{0%{opacity:0}15%{opacity:.85}100%{opacity:.55}}
+#champ.cvE .spot{top:-14%;width:60%;height:140%;background:linear-gradient(180deg,rgba(255,252,235,.55),rgba(255,248,220,.12) 70%,transparent);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:50% 0;opacity:0;mix-blend-mode:screen}
+#champ.cvE .s1{left:-18%;animation:chSwL 1.5s .35s cubic-bezier(.3,.9,.3,1) both,chFlick .35s .35s steps(2) 1}#champ.cvE .s2{right:-18%;animation:chSwR 1.5s .45s cubic-bezier(.3,.9,.3,1) both,chFlick .35s .45s steps(2) 1}
+#champ.cvE .s3{left:20%;width:60%;animation:chSwC 1s 1.1s cubic-bezier(.3,.9,.3,1) both;background:linear-gradient(180deg,color-mix(in srgb,var(--wc) 60%,#fff),color-mix(in srgb,var(--wc) 20%,transparent) 70%,transparent)}
+@keyframes chSwL{0%{opacity:0;transform:rotate(50deg)}20%{opacity:1}100%{opacity:1;transform:rotate(-22deg)}}
+@keyframes chSwR{0%{opacity:0;transform:rotate(-50deg)}20%{opacity:1}100%{opacity:1;transform:rotate(22deg)}}
+@keyframes chSwC{0%{opacity:0;transform:scaleX(.2)}100%{opacity:.75;transform:none}}
+@keyframes chFlick{0%{filter:brightness(0)}50%{filter:brightness(2)}}
+#champ.cvE .floor{left:50%;top:calc(var(--ny) + var(--nh) * .1);width:70%;height:calc(var(--nh) * 1.4);translate:-50% 0;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--wc) 55%,transparent),transparent 70%);opacity:0;animation:chUp .5s 1.2s both}
+#champ.cvE .dust{width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;animation:chDust 4s ease-in-out infinite}
+@keyframes chDust{0%,100%{opacity:0;transform:translateY(0)}50%{opacity:.7;transform:translateY(-16px)}}
+#champ.cvE .chc{animation-delay:1s,2s}#champ.cvE .chn{animation-delay:1.15s}#champ.cvE .chk{animation-delay:1.3s}#champ.cvE .chw{animation-delay:1.5s}#champ.cvE .chs{animation-delay:1.7s}
+/* F: ricochet shots, then two shots bend into corner brackets */
+#champ.cvF svg.tr{inset:0;width:100%;height:100%}
+#champ.cvF .t{fill:none;stroke:var(--wc);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px var(--wc));stroke-dasharray:110 9000;stroke-dashoffset:110;animation:chTrace var(--du) cubic-bezier(.35,.1,.65,1) var(--de) both}
+#champ.cvF .t.g{stroke:#fff3c0;filter:drop-shadow(0 0 7px #ffd24a)}
+@keyframes chTrace{from{stroke-dashoffset:110}to{stroke-dashoffset:calc(-1 * var(--len) - 40px)}}
+#champ.cvF .cb{fill:none;stroke:var(--wc);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px var(--wc));stroke-dasharray:var(--bl) var(--bl);stroke-dashoffset:var(--bl);animation:chCb var(--bd) linear var(--bde) forwards}
+@keyframes chCb{to{stroke-dashoffset:0}}
+#champ.cvF .cs{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--wc));stroke-dasharray:70 9000;stroke-dashoffset:70;animation:chTrace var(--du) linear var(--de) both}
+#champ.cvF .chc{animation-delay:.95s,1.95s}#champ.cvF .chn{animation-delay:1.1s}#champ.cvF .chk{animation-delay:1.25s}#champ.cvF .chw{animation-delay:1.4s}#champ.cvF .chs{animation-delay:1.6s}
+/* H: drive-by (moved with transforms only, so it stays smooth) */
+#champ.cvH .lane{left:-20%;width:140%;top:var(--ny);height:0;rotate:-8deg}
+#champ.cvH .tk{left:0;top:0;height:var(--th);width:calc(var(--th) * 1.5);translate:0 -50%;transform:translateX(-100%);animation:chDrive 1.15s cubic-bezier(.45,.05,.55,1) both;will-change:transform}
+@keyframes chDrive{from{transform:translateX(-100%)}to{transform:translateX(var(--lw))}}
+#champ.cvH .trk{left:0;width:100%;height:calc(var(--th) * .15);translate:0 -50%;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.6) 0 calc(var(--th) * .02),rgba(0,0,0,.25) calc(var(--th) * .02) calc(var(--th) * .038));clip-path:inset(0 100% 0 0);animation:chTrk 1.15s cubic-bezier(.45,.05,.55,1) both,chTrkF 1.6s 1.15s ease-out both}
+#champ.cvH .trk.a{top:calc(var(--th) * -.34)}#champ.cvH .trk.b{top:calc(var(--th) * .34)}
+@keyframes chTrk{to{clip-path:inset(0 0 0 0)}}
+@keyframes chTrkF{to{opacity:0}}
+#champ.cvH .hl{left:50%;width:min(92%,900px);margin-left:max(-46%,-450px);height:5px;border-radius:3px;background:var(--wc);box-shadow:0 0 10px color-mix(in srgb,var(--wc) 60%,transparent);transform:scaleX(0);animation:chLine .55s .8s cubic-bezier(.2,.8,.2,1) both}
+#champ.cvH .h1{top:calc(var(--y0) - 16px)}#champ.cvH .h2{top:calc(var(--y1) + 12px)}
+#champ.cvH .chn{animation-delay:.7s}#champ.cvH .chc{animation-delay:.75s,1.75s}#champ.cvH .chk{animation-delay:.85s}#champ.cvH .chw{animation-delay:.95s}#champ.cvH .chs{animation-delay:1.15s}
+/* K: color lock */
+#champ.cvK .br,#champ.cvK .wash{left:var(--bx);top:var(--by);width:var(--bw);height:var(--bh)}
+#champ.cvK .br i{width:calc(var(--u) * 6);height:calc(var(--u) * 6);min-width:24px;min-height:24px;border:4px solid var(--wc);filter:drop-shadow(0 0 6px var(--wc));animation:chFly .5s .35s cubic-bezier(.2,1.3,.4,1) both}
+#champ.cvK .br i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;--fx:calc(var(--W) * -.6);--fy:calc(var(--H) * -.5)}#champ.cvK .br i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;--fx:calc(var(--W) * .6);--fy:calc(var(--H) * -.5)}
+#champ.cvK .br i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;--fx:calc(var(--W) * -.6);--fy:calc(var(--H) * .5)}#champ.cvK .br i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;--fx:calc(var(--W) * .6);--fy:calc(var(--H) * .5)}
+@keyframes chFly{from{transform:translate(var(--fx),var(--fy));opacity:0}to{transform:none;opacity:1}}
+#champ.cvK .wash{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--wc) 28%,transparent),transparent 70%);opacity:0;animation:chUp .5s .7s both}
+#champ.cvK .chn{color:transparent;background:linear-gradient(90deg,var(--wc) 50%,rgba(255,255,255,.25) 50%) no-repeat;background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 16px color-mix(in srgb,var(--wc) 45%,transparent));padding-top:.08em;padding-bottom:.2em;margin:-.08em 0 -.2em;animation:chFlood .7s .55s ease-out both}
+@keyframes chFlood{0%{opacity:1;background-position:100% 0}100%{opacity:1;background-position:0 0}}
+/* L: slam */
+#champ.cvL{animation:chIn .35s ease-out both,chShk .32s .4s both}
+@keyframes chShk{0%,100%{transform:none}15%{transform:translate(0,9px)}35%{transform:translate(-6px,-5px)}55%{transform:translate(5px,3px)}75%{transform:translate(-2px,-1px)}}
+#champ.cvL .chn{animation:chSlamL .2s .2s cubic-bezier(.7,0,1,.6) both,chSquash .22s .4s ease-out}
+@keyframes chSlamL{0%{opacity:0;transform:translateY(calc(var(--u) * -34)) scale(1.9)}25%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes chSquash{0%{transform:scale(1.1,.86)}100%{transform:none}}
+#champ.cvL .chc{animation-delay:.55s,1.55s}#champ.cvL .chk{animation-delay:.6s}#champ.cvL .chw{animation-delay:.7s}#champ.cvL .chs{animation-delay:.9s}
+#champ.cvL .sl{left:50%;top:calc(var(--ny) - var(--nh) * .3 - var(--u) * 34);width:2px;height:calc(var(--u) * 26);border-radius:2px;background:linear-gradient(transparent,color-mix(in srgb,var(--wc) 45%,rgba(255,255,255,.6)));opacity:0;animation:chSl .24s .18s ease-in both}
+@keyframes chSl{0%{opacity:0;transform:translateY(calc(var(--u) * -12))}50%{opacity:.55}100%{opacity:0;transform:translateY(calc(var(--u) * 22))}}
+#champ.cvL .pf,#champ.cvL .hz{left:50%;top:calc(var(--ny) + var(--nh) * .32);width:var(--s);height:calc(var(--s) * .8);margin:calc(var(--s) / -2);border-radius:50%;background:radial-gradient(circle at 45% 40%,color-mix(in srgb,var(--wc) 18%,#9a9888),color-mix(in srgb,var(--wc) 8%,#55564c) 55%,transparent 72%);filter:blur(3px);opacity:0;animation:chPf var(--t) .4s cubic-bezier(.05,.85,.25,1) forwards}
+@keyframes chPf{0%{opacity:0;transform:translate(0,0) scale(.35)}6%{opacity:.8}50%{opacity:.55}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.7)}}
+#champ.cvL .hz{margin:calc(var(--s) * -.4) 0 0;height:calc(var(--s) * .55);filter:blur(7px);animation:chHzIn 1.4s 1.1s ease-out forwards,chHz var(--t) 1.1s ease-in-out infinite alternate}
+@keyframes chHzIn{from{opacity:0}to{opacity:.32}}
+@keyframes chHz{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--dx),-6px) scale(1.2)}}
+#champ.cvL .ch{left:50%;top:calc(var(--ny) + var(--nh) * .3);width:var(--w);height:var(--w);border-radius:1px;background:color-mix(in srgb,var(--wc) 30%,#e8e4d0);opacity:0;animation:chChx var(--t) var(--dl) cubic-bezier(.1,.8,.3,1) forwards,chChy var(--t) var(--dl) linear forwards,chChO var(--to) var(--dl) forwards}
+@keyframes chChx{0%{translate:0 0}100%{translate:var(--x) 0}}
+@keyframes chChO{0%{opacity:1}45%{opacity:1}100%{opacity:0}}
+@keyframes chChy{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.5,1)}40%{transform:translateY(var(--y));animation-timing-function:cubic-bezier(.5,0,.9,.5)}100%{transform:translateY(calc(var(--y) * -.2))}}
+@media (prefers-reduced-motion:reduce){#champ *,#champ,.wincard,.wincard *{animation:none!important}#champ .cfx{display:none}#champ.cvK .chn{background-position:0 0}}
 @media (max-height:520px){#ovT{font-size:30px!important;margin:0 0 4px}#rrT{font-size:30px!important;margin:0 0 4px}#over .stand{margin:8px auto;gap:5px}#over .stand>div{padding:5px 10px}#over .box,#rres .box{padding:10px 14px}}
 /* rules changed from default get a small yellow dot; tabs with changes too */
 .opt.chg>label::after,.rtabs button.chg::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd24a;margin-left:6px;vertical-align:2px;box-shadow:0 0 6px rgba(255,210,74,.7)}
@@ -1150,6 +1230,16 @@ const SFX={
   go(){if(!AU.ac)return;const t=AU.ac.currentTime;if(!samp('gobig',t,AU.sfx,1.05,.9))samp('drum',t,AU.sfx,1,.8);tone(t,'triangle',659,659,.35,.12,AU.sfx);tone(t,'triangle',988,988,.4,.08,AU.sfx)},
   spawn(x,i){if(!AU.ac)return;const t=AU.ac.currentTime+i*.09,o=out(x,.4);samp('spawnw',t,o,rnd(.95,1.1),.45);samp('lock',t+.42,o,rnd(.9,1.05),.6);noise(t+.42,.1,'lowpass',900,200,.25,o)},
   roundWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('drumbig',t,AU.sfx,1,.45);samp('winS',t+.04,AU.sfx,1,.6);SFX.crown(.08)},
+  champ(v){if(!AU.ac)return;if(!v)return SFX.matchWin();const t=AU.ac.currentTime,R=Math.random,S=(n,d,r=1,g=.5)=>samp(n,t+d,AU.sfx,r,g),sh=(d,f0,f1,du,g)=>tone(t+d,'sine',f0,f1,du,g,AU.sfx);
+    S('winL',.05,1,.55);SFX.crown({E:1,F:.95,H:.75,L:.55}[v]??.1,1);
+    if(v==='A'){S('drumbig',0,.85,.4);S('whoosh',.6,1.25,.22);S('slam',.7,1,.5);[2637,3136,3520].forEach((f,i)=>sh(1.35+i*.08,f,f,.55,.025))}
+    else if(v==='C'){S('drumbig',0,.85,.4);S('rumble',0,.65,.22);S('slam',.7,1,.5);for(let i=0;i<14;i++)S('wood',.25+R()*2.4,2.2+R(),.04+R()*.06)}
+    else if(v==='D'){S('drumbig',0,.85,.4);[0,1,2].forEach(i=>S('whoosh',.05+i*.1,1+i*.25,.28-i*.04));S('lock',.5,.9,.5);S('slam',.7,1,.45)}
+    else if(v==='E'){S('latch',.35,.7,.9);S('metal',.36,.6,.3);S('latch',.45,.65,.9);S('metal',.46,.55,.3);S('deep',.4,.8,.35);S('clack',1.1,.6,.8);S('drumbig',1.15,.85,.45);S('slam',1.15,1,.5)}
+    else if(v==='F'){S('whoosh',0,1.8,.2);for(let i=0;i<8;i++)S(['tink1','tink2','tink3'][i%3],.15+i*.12+R()*.05,1.15+R()*.45,.22);S('lock',1.02,1.1,.6);S('lock',1.15,1.2,.6);S('drumbig',1.1,.85,.4);S('slam',1.1,1,.45)}
+    else if(v==='H'){S('rumble',0,.9,.6);S('ratchet',.12,.6,.35);S('woodslide',.2,.6,.3);S('whoosh',.45,.7,.45);S('drumbig',.7,.85,.45);S('slam',.7,1,.4);S('lock',.8,.9,.4)}
+    else if(v==='K'){S('whoosh',.3,1.6,.25);for(let i=0;i<4;i++)S('clack',.78+i*.025,1.05+i*.05,.45);S('lock',.8,1,.5);S('drumbig',.55,.85,.4);sh(.6,1200,2400,.6,.03)}
+    else if(v==='L'){S('whoosh',.12,1.7,.35);S('slambig',.4,1,.8);S('impact',.4,.8,.6);S('boom',.4,.7,.45);S('drumbig',.4,.75,.5);S('rumble',.45,.8,.4);for(let i=0;i<6;i++)S('wood',.42+R()*.3,2.4,.08)}},
   matchWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slam',t,AU.sfx,1,.6);samp('drumbig',t,AU.sfx,.85,.4);samp('winL',t+.05,AU.sfx,1,.62);SFX.crown(.08,1);samp('popper',t+.55,AU.sfx,1,.5);samp('fireworks',t+.8,AU.sfx,1,.38);samp('clap',t+1,AU.sfx,1,.32)},
   // the crown dropping onto the winner: a quick swish in, a metal clink as it lands, then a sparkle
   crown(d=0,big){if(!AU.ac)return;const t=AU.ac.currentTime+d;samp('whoosh',t,AU.sfx,1.5,.16);const L=t+.42;
@@ -3126,10 +3216,10 @@ function showAnnounce(k,a,b){
   else if(k==='cd'){banner(`<span class="cdn">${a|0}</span>`,760);rosterShow(cfg&&cfg.blind?blindRoster():'');SFX.tick(a|0)}
   else if(k==='go'){banner('<span class="cdn cdgo">Go!</span>',650);rosterShow('');SFX.go()}
   else if(k==='rwin'){banner(`${crown(colOf(a|0),'pop')}${cspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
-  else if(k==='mwin'){showChamp([2,a|0,0]);SFX.matchWin()}
+  else if(k==='mwin'){SFX.champ(showChamp([2,a|0,0],b))}
   else if(k==='draw'){banner('Draw',2000);SFX.draw()}
   else if(k==='twin'){banner(`${TEAM_C[a|0]?crown(TEAM_C[a|0].c,'pop'):''}${tspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
-  else if(k==='tmwin'){showChamp([1,a|0,0]);SFX.matchWin()}
+  else if(k==='tmwin'){SFX.champ(showChamp([1,a|0,0],b))}
 }
 let styleLock={},MST={};const RR={k:[0,0,0],auto:0};
 const rTitle=k=>Array.isArray(k)?(k[0]===1?`${tspan(k[1]|0)} takes round ${k[2]|0}`:k[0]===2?`${cspan(k[1]|0)} takes round ${k[2]|0}`:`Round ${k[2]|0}: draw`):'Round over';
@@ -3140,17 +3230,50 @@ function winCard(el,k,champ){const w=winInfo(k);if(!el)return;el.className='winc
   if(!w){el.style.removeProperty('--wc');el.innerHTML=`<div class="wcn">Draw</div><div class="wcs">Nobody scores</div>`;return}
   el.style.setProperty('--wc',w.c);el.innerHTML=`<span class="wcc">${CROWN_SVG}</span><div><div class="wcn">${esc(w.n)}</div><div class="wcs">${champ?'Wins the match':'Takes round '+(k[2]|0)}</div></div>`;
   el.style.animation='none';void el.offsetWidth;el.style.animation=''}
-/* the match is won: the whole screen celebrates (much bigger than a round win) */
-function showChamp(k){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.style.setProperty('--wc',w.c);
+/* the match is won: the whole screen celebrates with one of 8 animations, picked at random (the host picks, so everyone online sees the same one) */
+const CHV=['A','C','D','E','F','H','K','L'];let chvLast=-1;
+function champPick(){let i;do{i=Math.random()*CHV.length|0}while(i===chvLast&&CHV.length>1);chvLast=i;return i+1}
+const CHAMP_TANK='<svg class="tk" viewBox="0 0 120 86"><rect x="6" y="10" width="112" height="76" rx="10" fill="rgba(0,0,0,.35)"/><rect x="4" y="2" width="112" height="18" rx="8" fill="#2b2f26"/><rect x="4" y="60" width="112" height="18" rx="8" fill="#2b2f26"/><g fill="rgba(255,255,255,.09)"><rect x="8" y="4" width="5" height="14" rx="1"/><rect x="8" y="62" width="5" height="14" rx="1"/><rect x="18" y="4" width="5" height="14" rx="1"/><rect x="18" y="62" width="5" height="14" rx="1"/><rect x="28" y="4" width="5" height="14" rx="1"/><rect x="28" y="62" width="5" height="14" rx="1"/><rect x="38" y="4" width="5" height="14" rx="1"/><rect x="38" y="62" width="5" height="14" rx="1"/><rect x="48" y="4" width="5" height="14" rx="1"/><rect x="48" y="62" width="5" height="14" rx="1"/><rect x="58" y="4" width="5" height="14" rx="1"/><rect x="58" y="62" width="5" height="14" rx="1"/><rect x="68" y="4" width="5" height="14" rx="1"/><rect x="68" y="62" width="5" height="14" rx="1"/><rect x="78" y="4" width="5" height="14" rx="1"/><rect x="78" y="62" width="5" height="14" rx="1"/><rect x="88" y="4" width="5" height="14" rx="1"/><rect x="88" y="62" width="5" height="14" rx="1"/><rect x="98" y="4" width="5" height="14" rx="1"/><rect x="98" y="62" width="5" height="14" rx="1"/><rect x="108" y="4" width="5" height="14" rx="1"/><rect x="108" y="62" width="5" height="14" rx="1"/></g><rect x="12" y="14" width="96" height="52" rx="8" fill="var(--wc)"/><rect x="12" y="14" width="96" height="52" rx="8" fill="url(#chTkG)"/><circle cx="58" cy="40" r="18" fill="var(--wc)" stroke="rgba(0,0,0,.35)" stroke-width="3"/><rect x="70" y="35" width="48" height="10" rx="3" fill="var(--wc)" stroke="rgba(0,0,0,.35)" stroke-width="3"/><defs><linearGradient id="chTkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs></svg>';
+function champRico(W,H,m){const R=Math.random,out=[],cols=['','g','','g',''],E=W+H;
+  for(let n=0;n<5;n++){let x=n%2?W+60:-60,y=H*.12+R()*H*.76,a=(n%2?Math.PI:0)+(R()*.9-.45)+(R()<.5?.35:-.35),vx=Math.cos(a),vy=Math.sin(a),pts=[[x,y]],len=0,b=0;
+    x+=vx*60;y+=vy*60;len+=60;pts.push([x,y]);
+    while(len<E*2.2&&b<7){const tx=vx>0?(W-x)/vx:vx<0?-x/vx:1e9,ty=vy>0?(H-y)/vy:vy<0?-y/vy:1e9,t=Math.max(0,Math.min(tx,ty));x+=vx*t;y+=vy*t;len+=t;pts.push([x,y]);if(tx<ty)vx=-vx;else vy=-vy;b++}
+    x+=vx*240;y+=vy*240;len+=240;pts.push([x,y]);// the last leg runs well off screen, so no ends are left at the edges
+    out.push(`<path class="t ${cols[n]}" style="--len:${Math.round(len)}px;--du:${(1.1+R()*.4).toFixed(2)}s;--de:${(n*.09).toFixed(2)}s" d="M${pts.map(p=>p.map(v=>Math.round(v)).join(' ')).join('L')}"/>`)}
+  const L=Math.round(m.u*9),D=Math.round(m.u*30),p=m.u*3;
+  [[m.x0-p,m.y0-p,1,.82],[m.x1+p,m.y1+p,-1,.95]].forEach(([cx,cy,d,de])=>{const sx=cx-d*D,sy=cy+d*(L+D),p1=[cx,cy+d*L].map(Math.round),p3=[cx+d*L,cy].map(Math.round),dl=D*Math.SQRT2,len=dl+2*L,du=.42,v=len/du;cx=Math.round(cx);cy=Math.round(cy);
+    out.push(`<path class="cb" style="--bl:${2*L}px;--bd:${(2*L/v).toFixed(3)}s;--bde:${(de+dl/v).toFixed(3)}s" d="M${p1}L${cx},${cy}L${p3}"/><path class="cs" style="--len:${Math.round(len)+90}px;--du:${du}s;--de:${de}s" d="M${Math.round(sx)},${Math.round(sy)}L${p1}L${cx},${cy}L${p3}"/>`)});
+  return `<svg class="tr" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}
+function champFx(v,W,H,m){const R=Math.random,u=m.u,px=n=>n.toFixed(1)+'px';
+  if(v==='A')return `<i class="ln l1"></i><i class="ln l2"></i>`;
+  if(v==='C')return `<div class="glow"></div>`+Array.from({length:40},()=>`<i class="em" style="--m:${[100,100,70,45][R()*4|0]}%;left:${(R()*100).toFixed(1)}%;--dx:${Math.round(R()*100-50)}px;animation-duration:${(3+R()*3).toFixed(2)}s;animation-delay:${(R()*4).toFixed(2)}s"></i>`).join('');
+  if(v==='D')return [5,1,2,3,4].map(i=>`<i class="bar b${i}"></i>`).join('')+`<div class="band"></div>`;
+  if(v==='E')return `<div class="black"></div><div class="spot s1"></div><div class="spot s2"></div><div class="spot s3"></div><div class="floor"></div>`+Array.from({length:18},()=>`<i class="dust" style="left:${(30+R()*40).toFixed(1)}%;top:${(20+R()*50).toFixed(1)}%;animation-delay:${(1.2+R()*3).toFixed(2)}s"></i>`).join('');
+  if(v==='F')return champRico(W,H,m);
+  if(v==='H')return `<div class="lane"><i class="trk a"></i><i class="trk b"></i>${CHAMP_TANK}</div><i class="hl h1"></i><i class="hl h2"></i>`;
+  if(v==='K')return `<div class="wash"></div><div class="br"><i></i><i></i><i></i><i></i></div>`;
+  if(v==='L'){const J=[.3,.8,.1,.6,.95,.45,.2,.7,.05,.55,.85,.35,.15];
+    return [-34,-20,-7,7,20,34].map((x,i)=>`<i class="sl" style="margin-left:${px(x*u)};animation-delay:${(.18+(i%3)*.02).toFixed(2)}s"></i>`).join('')
+    +Array.from({length:26},(_,i)=>{const q=J[i%13],sd=i%2?1:-1,r=Math.floor(i/2)/12,f=.2+r*.8,s=(14+q*12+(1-r)*6)*u;return `<i class="pf" style="--s:${px(s)};--x:${px(sd*(f*80+q*6)*u)};--y:${px(-(q*q)*22*u-(1-f)*6*u)};--t:${(1.3+r*.9+q*.4).toFixed(2)}s"></i>`}).join('')
+    +Array.from({length:9},(_,i)=>{const q=J[(i*5)%13],sd=i%2?1:-1,s=(12+q*10)*u;return `<i class="hz" style="--s:${px(s)};margin-left:${px(sd*(8+i*7)*u-s/2)};--dx:${px(sd*(6+q*10)*u)};--t:${(4+q*3).toFixed(1)}s"></i>`}).join('')
+    +Array.from({length:28},()=>{const sd=R()<.5?1:-1;return `<i class="ch" style="--w:${(2+R()*3.5).toFixed(1)}px;margin-left:${px(sd*(3+R()*24)*u)};--x:${px(sd*(18+R()*55)*u)};--y:${px(-(2+R()*16)*u)};--t:${(.55+R()*.35).toFixed(2)}s;--to:${(1+R()*1.4).toFixed(2)}s;margin-top:${px((R()*3-1.5)*u)};--dl:${(.4+R()*.06).toFixed(2)}s"></i>`}).join('')}
+  return ''}
+function showChamp(k,vi){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.style.setProperty('--wc',w.c);
+  const v=CHV[(vi|0)-1]||CHV[champPick()-1];
   const rows=tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0));
   const sc=cfg&&cfg.teams?'':rows.map(t=>`<span style="color:${t.col.c}">${esc(pname(t.slot))} ${scores[t.slot]|0}</span>`).join('');
-  let cf='';for(let i=0;i<18;i++){const c=i%3===0?'#ffd24a':i%3===1?w.c:'#fff';cf+=`<i class="cf" style="left:${(Math.random()*100).toFixed(1)}%;background:${c};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(.5+Math.random()*1.4).toFixed(2)}s;--dx:${Math.round(Math.random()*160-80)}px;--rot:${Math.round(Math.random()*1440-720)}deg"></i>`}
-  el.innerHTML=`<div class="chr"></div><div class="chk">CHAMPION</div><span class="chc">${CROWN_SVG}</span><div class="chn">${esc(w.n)}</div><div class="chw">wins the match</div>${sc?`<div class="chs">${sc}</div>`:''}${cf}`;
-  el.classList.remove('hide');$('banner').classList.add('off');
-  /* fireworks over the winner in the arena */
-  const win=k[0]===2?tanks.filter(t=>t.slot===(k[1]|0)):tanks.filter(t=>t.team===(k[1]|0));
-  for(let i=0;i<3;i++)setTimeout(()=>{if(!['matchEnd','e'].includes(state)&&state!=='net')return;for(const t of win){const x=t.x+rnd(-120,120),y=t.y+rnd(-90,90);sparkBurst(x,y,34,i%2?'#ffd24a':w.c,520);parts.push({k:'ring',x,y,r:8,R:90,life:.45,age:0})}},500+i*380)}
-function hideChamp(){const el=$('champ');if(el){el.classList.add('hide');el.innerHTML=''}}
+  el.className='cv'+v;
+  el.innerHTML=`<div class="cfx"></div><div class="chk">CHAMPION</div><span class="chc">${CROWN_SVG}</span><div class="chn" data-t="${esc(w.n)}">${esc(w.n)}</div><div class="chw">wins the match</div>${sc?`<div class="chs">${sc}</div>`:''}`;
+  $('banner').classList.add('off');
+  /* measure where the name and the title block sit (layout only, so the slam animations don't change it) */
+  const W=el.clientWidth||innerWidth,H=el.clientHeight||innerHeight,q=c=>el.querySelector(c),n=q('.chn'),kk=q('.chk'),ww=q('.chw'),cr=q('.chc');
+  const bw=Math.max(n.offsetWidth-24,kk.offsetWidth*.8,cr.offsetWidth),y0=kk.offsetTop,y1=ww.offsetTop+ww.offsetHeight,u=Math.min(H,W*.6)/100;
+  const m={u,y0,y1,x0:(W-bw)/2,x1:(W+bw)/2},th=Math.min(H*.78,W*.62),pad=u*4,st=el.style;
+  [['--u',u],['--W',W],['--H',H],['--ny',n.offsetTop+n.offsetHeight/2],['--nh',n.offsetHeight],['--y0',y0],['--y1',y1],['--th',th],['--lw',W*1.4],['--bx',m.x0-pad],['--by',y0-pad],['--bw',bw+pad*2],['--bh',y1-y0+pad*2]].forEach(([a,b])=>st.setProperty(a,b.toFixed(1)+'px'));
+  q('.cfx').innerHTML=champFx(v,W,H,m);
+  if(v==='L')setTimeout(()=>{if(['matchEnd','e','net'].includes(state))addShake(.35)},400);
+  return v}
+function hideChamp(){const el=$('champ');if(el){el.className='hide';el.innerHTML=''}}
 // after each round: a stats table, then the host (or anyone on this device) presses Continue
 const pct=(h,n)=>n?Math.round(h/n*100)+'%':'–';
 function rRows(){return tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)||b.st.kills-a.st.kills).map(t=>[t.slot,t.st.kills,t.st.shots,t.st.hits,t.st.best,t.st.rico,t.alive?1:0,scores[t.slot]|0,t.st.taken|0])}
@@ -3234,9 +3357,9 @@ function endRound(){store.set('learn',LEARN);recLast();rpCut();
   for(const t of tanks)if(t.pf&&t.human&&t.ctrl!=='Online')pfAdd(t.pf,{rounds:1,rwins:rWon(t)?1:0});
   state='roundEnd';stTimer=2.6;if(MUS.mode==='tense')setMusicMode('game');
   if(cfg.teams&&alive.length){const tm=alive[0].team;const mem=tanks.filter(t=>t.team===tm);mem.forEach(t=>{scores[t.slot]++;chipFx(t.slot,'bump')});hud();
-    if(mem.some(t=>scores[t.slot]>=cfg.wins)){pfMatchEnd(t=>t.team===tm);state='matchEnd';stTimer=99;rpFinal(()=>{announce('tmwin',tm,0);stTimer=4.6})}else announce('twin',tm,round)}
+    if(mem.some(t=>scores[t.slot]>=cfg.wins)){pfMatchEnd(t=>t.team===tm);state='matchEnd';stTimer=99;rpFinal(()=>{announce('tmwin',tm,champPick());stTimer=4.6})}else announce('twin',tm,round)}
   else if(alive.length===1){const w=alive[0];scores[w.slot]++;hud();chipFx(w.slot,'bump');
-    if(scores[w.slot]>=cfg.wins){pfMatchEnd(t=>t===w);state='matchEnd';stTimer=99;rpFinal(()=>{announce('mwin',w.slot,0);stTimer=4.6})}
+    if(scores[w.slot]>=cfg.wins){pfMatchEnd(t=>t===w);state='matchEnd';stTimer=99;rpFinal(()=>{announce('mwin',w.slot,champPick());stTimer=4.6})}
     else announce('rwin',w.slot,round);
   }else announce('draw',0,0);
 }
@@ -4158,6 +4281,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.85','Dec 26','New champion screens',['Winning a match now plays one of 8 champion animations, picked at random (never the same one twice in a row): light sweep, rising embers, light bars, spotlights, ricochet shots, drive-by, color lock and slam','Online, everyone sees the same champion animation','Each champion animation has its own sounds','No more confetti, spinning rays or fireworks on the champion screen','The crown on the champion screen is a little smaller, so it doesn\'t crowd the name']],
 ['0.84','Dec 26','Fixes from Oliver\'s review',['Phones: the Play button sticks to the bottom of the screen again','Phones: the player list on the side is slimmer: one row per player with the dots under the name, a small MP badge, dead players dimmed','Phones with more than 4 players: dead players fold into one row of small skulls in their colors (with their score), and the "left" counter is gone there','Replays: the camera stays still for each clip, framed to fit the whole shot','Replays: the final kill only slows down right before the hit, with a quick smooth ease in and out','Replays: shots, bounces and explosions have sound, but only while you watch (Hide results); behind the results they are silent','Replays: the "Play of the round" line at the top is gone (shown only while watching)','Match end: Enter, Space, a tap or A skips the final kill and the champion screen','Round screen: the best stat in each column is a yellow pill; the match dots use the normal font','Less confetti and fewer fireworks on the champion screen','Awards are only given when earned (Sharpshooter 45%+ hits over 8+ shots, Ricochet king 2+ ricochet kills that are at least half your kills, Survivor, Long shot 60 m+); "Most deaths" is gone','Menu: the Last matches strip is gone','Play online: the Quick play bolt sits in the corner, bigger text, no emoji on Host','Touch: Tap to aim works anywhere except on the drive stick; Floating sticks can be Off, Drive, Aim or Both','Chat in a match shows above the tank and in the corner','How to play: the pictures are gone except a detailed controls picture for keyboard, controller and touch','Quick set buttons are back to plain buttons','Version log: the newest version in full, every older one in one block that opens all at once']],
 ['0.83','Dec 25','Look and feel',['Back sits in the same spot on every panel: top left (Maps, Gallery, Profiles, Arena picker, Settings, How to play)','Buttons press down when clicked, and every button gives a soft click sound','Red is only for buttons you can\'t undo: Quit, Leave, Remove, Kick, Delete, Stop hosting','Keyboard shortcuts show on the main buttons (Play, Continue, Rematch: Enter; Resume: P); Enter now starts a match from the menu and starts a rematch','Spinners while connecting, joining and loading the gallery','Panels are a little see-through, the boat tint shows on every panel, and screens fade in','How to play is now 5 short pages with pictures (Goal, Shells, Power ups, Controls, Online)','Play online: big Quick play, Host a game and Join a game tiles']],
 ['0.82','Dec 25','Editor and gallery',['Editor: paint tools are one row of icons: Walls, Crates & cork, Hole, Spawns, Erase','Editor: Walls, Crates & cork and Spawns open a small menu (half and slant pieces in all 4 directions, hole under, explosive, team spawns) that closes when you pick','Editor: the tool you are painting with shows big in the bottom corner','Gallery: bigger previews, 2 per row on phones','Gallery: tap a preview to see the level full screen']],
