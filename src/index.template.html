@@ -236,14 +236,18 @@
     <div class="box center" style="max-width:480px">
       <h1 style="font-size:48px">Settings</h1>
       <div class="setgrid">
+        <h3 class="sgh">Sound</h3>
         <label>Music volume <input type="range" id="sMus" min="0" max="100" step="5"></label>
         <label>Sound effects volume <input type="range" id="sSfx" min="0" max="100" step="5"></label>
+        <h3 class="sgh">Screen</h3>
         <label>Screen shake <button class="ghost" id="sShake"></button></label>
         <label>Camera zoom <button class="ghost" id="sCam"></button></label>
         <label>Reduce flashes <button class="ghost" id="sFlash"></button></label>
         <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
+        <h3 class="sgh">Controls</h3>
         <label>Touch aim pointer <button class="ghost" id="sPtr"></button></label>
         <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
+        <h3 class="sgh">Other</h3>
         <label>Updates <span id="sUpInfo" style="margin-left:auto;color:var(--dim);font-size:13px"></span><button class="ghost" id="sUp">Check now</button></label>
       </div>
       <div class="recbox"><b>Play recorder</b> <span id="recInfo"></span><div class="row" style="margin:6px 0 0"><button class="ghost" id="recOn"></button><button class="ghost" id="recDl">Download recording</button><button class="ghost" id="recClr">Clear</button></div><small>Records how everyone in your games plays (movement, aim, what they can see, shots, dodges, results), bots too, including friends who join online, tagged by the name shown in the game so each person gets their own profile. Friends get a notice, and ⏺ REC shows on screen. Send the file to Claude to tune the bots.</small><div id="recTags"></div><div id="recMsg"></div></div>

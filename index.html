@@ -448,7 +448,7 @@ body.padmode .opt.padopt>button:first-of-type::before{content:"◀"}body.padmode
 body.padmode .opt.padopt{box-shadow:inset 0 0 0 2px rgba(255,176,32,.6);border-radius:10px}
 /* phones and tablets: no text smaller than 13 px */
 @media (pointer:coarse){
-  #tools button,.vmodes button small,.slot .cname i,.slot .tog,.recbox small,#recTags small,kbd,#lvMgr p.sub,#gallery p.sub,#galIdB,#editor button,.edlab,#edMsg,.rtab th,.stand small,#rrNote,#overNote,.rdy,.ver,.rtab td small{font-size:13px!important}
+  #tools button,.vmodes button small,.slot .cname i,.slot .tog,.recbox small,#recTags small,kbd,#lvMgr p.sub,#gallery p.sub,#galIdB,#editor button,.edlab,#edMsg,.rtab th,.stand small,#rrNote,#overNote,.rdy,.ver,.rtab td small,#rChg,#rGrid .opt .why{font-size:13px!important}
   #hud .chip,#hud .chip span,#hud .chip small,#hud.many .chip,body.tl #hud.many .chip,body.tl .chip{font-size:13px!important}
 }
 /* phones and tablets: small buttons get an invisible bigger touch area (up to 8 px each side), they look the same */
@@ -460,6 +460,33 @@ body.padmode .opt.padopt{box-shadow:inset 0 0 0 2px rgba(255,176,32,.6);border-r
 details.vl>summary.vh{cursor:pointer;list-style:none}details.vl>summary.vh::-webkit-details-marker{display:none}
 details.vl>summary.vh::before{content:"▸";color:var(--dim);margin-right:6px;transition:transform .15s;display:inline-block}details.vl[open]>summary.vh::before{transform:rotate(90deg)}
 details.vl:not([open]){padding-bottom:4px}
+/* rule values are buttons too: tap for every choice */
+#rGrid .opt:not(:has(button[data-o="map"]))>span{cursor:pointer;border-radius:8px;padding:6px 2px;transition:background .12s}
+#rGrid .opt>span:hover{background:rgba(255,255,255,.06)}
+#rGrid .opt:not(:has(button[data-o="map"]))>span{text-decoration:underline dotted rgba(239,233,214,.35);text-underline-offset:4px}
+.opt{position:relative}.opt.chipping{z-index:30;border-color:var(--acc)}
+.chippop{position:absolute;left:-1px;right:-1px;top:calc(100% + 4px);z-index:31;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#232a1b;border:1px solid var(--acc);border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.55);min-width:180px;animation:chipIn .14s ease-out}
+.chippop button{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#2f3726;font-weight:700;font-size:14px;color:var(--ink)}
+.chippop button.on{background:var(--acc);color:#1a1a10;border-color:var(--acc)}
+.chippop button.def{border-style:dashed}
+@keyframes chipIn{from{opacity:0;transform:translateY(-4px)}}
+#rChg{display:inline-block;margin:0 8px;padding:1px 8px;border-radius:999px;background:rgba(255,210,74,.15);color:#ffd24a;font-size:12px;font-weight:800;vertical-align:1px}#rChg.hide{display:none}
+/* locked rules */
+#rGrid .opt.locked{opacity:.6}#rGrid .opt.locked>span{cursor:default;text-decoration:none!important}#rGrid .opt.locked button:disabled{opacity:.3}
+#rGrid .opt .why{grid-column:1/-1;text-align:center;font-size:12px;color:var(--dim);margin-top:-2px}
+/* presets as picture cards */
+.presets{display:block}.presets .plab{display:block;font-size:13px;color:var(--dim);margin:2px 0 6px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px}
+.presets .pcard,.pcard{height:auto;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px 6px 8px;border:1px solid var(--line);border-radius:12px;background:#222919;text-align:left;font-size:13px;color:var(--ink);position:relative;overflow:hidden}
+.pcard svg{width:100%;height:auto;display:block;border-radius:6px}
+.pcard b{font-size:14px;padding:0 2px}.pcard small{font-size:12px;color:var(--dim);font-weight:500;line-height:1.25;padding:0 2px}
+.presets .pcard.on,.pcard.on{border:2px solid var(--acc);background:#2b2a17;box-shadow:0 0 0 3px rgba(255,176,32,.15)}
+.pcard:hover{border-color:#5b6648}
+.pcard .vbar{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--v,0)*100%);background:var(--acc);transition:width .4s}
+.pcard em{position:absolute;right:8px;top:8px;font-style:normal;font-weight:800;font-size:13px;background:var(--acc);color:#1a1a10;border-radius:999px;padding:0 7px}
+.qpcards{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+@media (pointer:coarse){.pcard small{font-size:13px}}
+.setgrid .sgh{margin:12px 0 2px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid var(--line);padding-bottom:4px}.setgrid .sgh:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -685,14 +712,18 @@ details.vl:not([open]){padding-bottom:4px}
     <div class="box center" style="max-width:480px">
       <h1 style="font-size:48px">Settings</h1>
       <div class="setgrid">
+        <h3 class="sgh">Sound</h3>
         <label>Music volume <input type="range" id="sMus" min="0" max="100" step="5"></label>
         <label>Sound effects volume <input type="range" id="sSfx" min="0" max="100" step="5"></label>
+        <h3 class="sgh">Screen</h3>
         <label>Screen shake <button class="ghost" id="sShake"></button></label>
         <label>Camera zoom <button class="ghost" id="sCam"></button></label>
         <label>Reduce flashes <button class="ghost" id="sFlash"></button></label>
         <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
+        <h3 class="sgh">Controls</h3>
         <label>Touch aim pointer <button class="ghost" id="sPtr"></button></label>
         <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
+        <h3 class="sgh">Other</h3>
         <label>Updates <span id="sUpInfo" style="margin-left:auto;color:var(--dim);font-size:13px"></span><button class="ghost" id="sUp">Check now</button></label>
       </div>
       <div class="recbox"><b>Play recorder</b> <span id="recInfo"></span><div class="row" style="margin:6px 0 0"><button class="ghost" id="recOn"></button><button class="ghost" id="recDl">Download recording</button><button class="ghost" id="recClr">Clear</button></div><small>Records how everyone in your games plays (movement, aim, what they can see, shots, dodges, results), bots too, including friends who join online, tagged by the name shown in the game so each person gets their own profile. Friends get a notice, and ⏺ REC shows on screen. Send the file to Claude to tune the bots.</small><div id="recTags"></div><div id="recMsg"></div></div>
@@ -3150,7 +3181,7 @@ function renderLobby(){
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('o-rld').textContent=rldN(VMODE)[rldIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.toggle('hide',!MODES[modeIdx].v);$('o-map').textContent=vmRandom()?'Random (per vehicle)':mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
+  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('o-rld').textContent=rldN(VMODE)[rldIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.remove('hide');rulesLocks();$('o-map').textContent=vmRandom()?'Random (per vehicle)':mapIdx<0?'Random':allMaps()[mapIdx].n+(isBigLv(allMaps()[mapIdx])?' (big)':'');$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
   const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mapMode(m)===VMODE)):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();renderPresets();try{rulesDots()}catch(_){}renderAsks();renderPfBar();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
@@ -3761,7 +3792,7 @@ function qpRender(d){if(!d)return;const mk=NET.mode==='host'?['host']:myKeys();c
   const asks=NET.mode==='host'?(NET.asks||[]).filter(a=>a.tk==='local').map(a=>[a.id,a.from,a.to,a.who]):(NET.lastLb&&Array.isArray(NET.lastLb.ask)?NET.lastLb.ask.filter(a=>Array.isArray(a)&&mk.includes(a[3])&&COLORS[a[1]]&&COLORS[a[2]]&&!(NET.cyDone||new Set()).has(a[0])).map(a=>[a[0]|0,a[1],a[2],a[4]]):[]);
   setHTML('qpAsks',asks.map(a=>`<div class="qpreq" style="--cc:${COLORS[a[1]].c}"><span><span style="color:${COLORS[a[1]].c}">${esc(cleanName(a[3])||COLORS[a[1]].n)}</span> wants your color, <span style="color:${COLORS[a[2]].c}">${COLORS[a[2]].n}</span></span><button class="go" data-qask="${a[0]}" data-y="1" style="margin:0">Give it (take ${COLORS[a[1]].n})</button><button class="ghost" data-qask="${a[0]}" data-y="0">Keep</button></div>`).join(''));
   $('qpAsks').classList.toggle('hide',!asks.length);
-  setHTML('qpVote',`<h3>Vote: game style</h3><div class="qpbtns">${QP_PRE.map((p,i)=>`<button data-qv="${i}" class="${QPV.p===i?'on':''}">${esc(p)}<b>${d.pv[i]||''}</b></button>`).join('')}</div>`);
+  setHTML('qpVote',`<h3>Vote: game style</h3><div class="pcards qpcards">${(()=>{const tot=d.pv.reduce((a,b)=>a+(b|0),0)||1;return QP_PRE.map((p,i)=>presetCard(p,`data-qv="${i}"`,QPV.p===i?'on':'',`<i class="vbar" style="--v:${((d.pv[i]|0)/tot).toFixed(3)}"></i>${d.pv[i]?`<em>${d.pv[i]}</em>`:''}`)).join('')})()}</div>`);
   setHTML('qpAi',d.need?`<h3>Fill empty spots with AI (up to 4 tanks)?</h3><div class="qpbtns"><button data-qa="1" class="${QPV.a===1?'on':''}">Yes<b>${d.av[0]||''}</b></button><button data-qa="0" class="${QPV.a===0?'on':''}">No<b>${d.av[1]||''}</b></button></div>`:'');
   // the rules, as a plain list: tap one to see its choices
   const lead=qpLead(d.pv),cur=Object.assign({},QP_DEF,qpPreset(lead[0]),d.ok||{});const ask=new Map(d.req.map(r=>[r[8],r]));
@@ -3823,15 +3854,26 @@ const PRESETS=[{n:'Classic',v:{modeIdx:0,winIdx:1,hpIdx:2,spdIdx:1,aimIdx:0,bncI
   {n:'Hide and seek',v:{modeIdx:0,winIdx:1,hpIdx:1,spdIdx:0,aimIdx:0,bncIdx:1,selfIdx:0,puIdx:1,pumIdx:0,blastIdx:0,chainIdx:0,visIdx:1}}];
 function rulesNow(){const o={};for(const k of RKEYS)o[k]=eval(k);o.puOff=puOff.slice();return o}
 function rulesSet(v){for(const k of RKEYS)if(k in v){const x=v[k]|0;eval(k+'='+x)}if(Array.isArray(v.puOff))puOff=v.puOff.filter(k=>PU[k]);saveLobby();renderLobby();hostSend(performance.now(),true)}
+/* preset picture cards: a tiny scene for each style of game */
+const pTank=(x,y,c,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-8" y="-6" width="16" height="12" rx="2.5" fill="${c}"/><rect x="-9" y="-7" width="18" height="3" rx="1.5" fill="rgba(0,0,0,.35)"/><rect x="-9" y="4" width="18" height="3" rx="1.5" fill="rgba(0,0,0,.35)"/><rect x="0" y="-1.6" width="12" height="3.2" rx="1.2" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".6"/><circle r="4.2" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/></g>`;
+const pShell=(x,y,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-4" y="-1.6" width="8" height="3.2" rx="1.6" fill="#ffd27a"/></g>`;
+const PRESET_ART={
+  'Classic':['Normal rules, a fair fight',`${pTank(18,24,'#ff7a2e')}${pShell(46,24)}${pTank(78,24,'#3ab8ff',180)}`],
+  'Chaos':['Fast, bouncy, lots of power ups',`<path d="M10 40 L30 8 L52 38 L72 6 L90 30" fill="none" stroke="#ffd27a" stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="62" cy="26" r="9" fill="#ff7a2e" opacity=".8"/><circle cx="62" cy="26" r="5" fill="#ffd24a"/>${pTank(16,30,'#ff5fb0',-40)}${pTank(84,14,'#7fe04a',150)}`],
+  'One shot':['One hit and you\'re out',`${pTank(22,24,'#ff7a2e')}${pShell(50,24)}<text x="76" y="31" font-size="20" font-weight="800" fill="#ffd24a" text-anchor="middle" font-family="Chakra Petch,sans-serif">1</text>`],
+  'Hide and seek':['Dark: you only see what you face',`<rect width="96" height="48" fill="#0b0d08"/><path d="M20 24 L92 6 L92 42 Z" fill="rgba(255,240,200,.16)"/>${pTank(20,24,'#ff7a2e')}<circle cx="78" cy="30" r="3" fill="#3ab8ff" opacity=".5"/>`],
+  'Teams':['Red against blue',`${pTank(16,14,'#e5484d')}${pTank(16,34,'#e5484d')}${pTank(80,14,'#3b82f6',180)}${pTank(80,34,'#3b82f6',180)}`]};
+function presetCard(name,attrs,cls,extra=''){const A=PRESET_ART[name]||['',''];return `<button ${attrs} class="pcard ${cls||''}"><svg viewBox="0 0 96 48" aria-hidden="true"><rect width="96" height="48" rx="6" fill="#1a1f14"/>${A[1]}</svg><b>${esc(name)}</b><small>${esc(A[0])}</small>${extra}</button>`}
 function renderPresets(){const cur=JSON.stringify(rulesNow()),mine=store.get('myRules',null);const same=v=>Object.keys(v).every(k=>k==='puOff'||rulesNow()[k]===v[k]);
-  const html='<span>Quick set:</span>'+PRESETS.map((p,i)=>`<button data-ps="${i}" class="${same(p.v)?'on':''}">${p.n}</button>`).join('')
+  const html='<span class="plab">Quick set</span><div class="pcards">'+PRESETS.map((p,i)=>presetCard(p.n,`data-ps="${i}"`,same(p.v)?'on':'')).join('')+'</div>'
   const el=$('presets');if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;const k=b.dataset.ps;
   if(k==='save'){store.set('myRules',rulesNow());showNotice('Saved these rules as ★ Mine.',-1);renderPresets();return}
   rulesSet(k==='m'?store.get('myRules',{}):PRESETS[+k].v)});
 function rulesTab(k){if(!'mtap'.includes(k)||k.length!==1)k='m';$('rGrid').dataset.show=k;$('rTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rt===k));localStorage.setItem('ww0.rtab',k);try{rulesDots()}catch(_){}}
 rulesTab(localStorage.getItem('ww0.rtab')||'m');$('rTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-rt]');if(b)rulesTab(b.dataset.rt)});
-{const rb=$('rulesBox');if(localStorage.getItem('ww0.rulesOpen')==='1')rb.open=true;rb.addEventListener('toggle',()=>{localStorage.setItem('ww0.rulesOpen',rb.open?'1':'0');SFX.blip&&SFX.blip(.5)})}
+/* starts folded to the summary each time the game opens; stays how you left it until then */
+{const rb=$('rulesBox');if(sessionStorage.getItem('ww0.rulesOpen')==='1')rb.open=true;rb.addEventListener('toggle',()=>{sessionStorage.setItem('ww0.rulesOpen',rb.open?'1':'0');SFX.blip&&SFX.blip(.5)})}
 $('reset').addEventListener('click',()=>{// settings back to default; players too, except friends who are connected online
   pzIdx=0;aimIdx=0;modeIdx=0;bncIdx=1;selfIdx=0;ffIdx=0;winIdx=1;mapIdx=-1;hpIdx=2;spdIdx=1;puIdx=2;blastIdx=0;chainIdx=0;pumIdx=0;visIdx=0;bigIdx=0;mysIdx=0;ramIdx=1;waveIdx=1;gunIdx=1;rldIdx=RLD_DEF[VMODE]|0;puOff=['dizzy'];binding=null;
   const def=[isTouchDev?'Touch':'WASD','Bot: Normal','Bot: Normal','Off','Off','Off','Off','Off'];
@@ -3851,10 +3893,29 @@ function rulesDots(){const g=$('rGrid');if(!g)return;const D=RDEF(),tabs={};
     el.classList.toggle('chg',!!k&&eval(k)!==D[k]);if(k&&eval(k)!==D[k]&&!(el.classList.contains('bo')&&VMODE!=='boats'&&!vmRandom()))tabs[el.dataset.c]=1});
   const pp=$('puPick');if(pp){pp.classList.toggle('chg',puChanged());if(puChanged())tabs.p=1}
   $('rTabs').querySelectorAll('button[data-rt]').forEach(b=>b.classList.toggle('chg',!!tabs[b.dataset.rt]));
-  const rb=$('rReset');if(rb){const t=g.dataset.show||'m';rb.disabled=!tabs[t]}}
+  const rb=$('rReset');if(rb){const t=g.dataset.show||'m';rb.disabled=!tabs[t]}
+  {let n=g.querySelectorAll('.opt.chg').length-[...g.querySelectorAll('.opt.chg.bo')].filter(()=>VMODE!=='boats'&&!vmRandom()).length+(puChanged()?1:0);let c=$('rChg');if(!c){c=document.createElement('span');c.id='rChg';$('rTitle').after(c)}c.textContent=n?n+' changed':'';c.classList.toggle('hide',!n)}}
 $('rReset').addEventListener('click',()=>{const t=$('rGrid').dataset.show||'m',D=RDEF(),v={};
   $('rGrid').querySelectorAll(`.opt[data-c="${t}"] button[data-o]`).forEach(b=>{const k=optKey(b.dataset.o);if(k)v[k]=D[k]});
   if(t==='p')v.puOff=PUOFF_DEF.slice();if('mapIdx' in v){mapIdx=-1;delete v.mapIdx}if('pzIdx' in v){pzIdx=0;delete v.pzIdx}rulesSet(v)});
+/* ---- tap a rule's value to see every choice as chips ---- */
+function chipClose(){const el=$('chipPop');if(el)el.remove();document.querySelectorAll('.opt.chipping').forEach(o=>o.classList.remove('chipping'))}
+function chipOpen(opt){const b=opt.querySelector('button[data-o]');if(!b||opt.classList.contains('locked'))return;const o=b.dataset.o;if(o==='map'||!OPTS[o])return;
+  const was=opt.classList.contains('chipping');chipClose();if(was)return;
+  const [g,s,n]=OPTS[o],k=optKey(o),cur=g(),D=RDEF();
+  const lab=i=>o==='pz'?PZS[i].n:o==='rld'?rldN(VMODE)[i].n:grLabel(k,i,VMODE);
+  const el=document.createElement('div');el.id='chipPop';el.className='chippop';
+  el.innerHTML=Array.from({length:n},(_,i)=>`<button data-ci="${i}" class="${i===cur?'on':''}${i===D[k]?' def':''}">${esc(lab(i))}</button>`).join('');
+  opt.classList.add('chipping');opt.appendChild(el);
+  el.addEventListener('click',e=>{e.stopPropagation();const c=e.target.closest('[data-ci]');if(!c)return;s(+c.dataset.ci);SFX.blip(1.3);chipClose();saveLobby();renderLobby();hostSend(performance.now(),true)})}
+$('rGrid').addEventListener('click',e=>{const sp=e.target.closest('.opt>span');if(sp&&!e.target.closest('#chipPop')){chipOpen(sp.parentElement);e.stopPropagation()}});
+document.addEventListener('click',e=>{if(!e.target.closest('#chipPop')&&!e.target.closest('.opt>span'))chipClose()},true);
+
+/* ---- rules that can't change right now show a lock and why, instead of hiding ---- */
+function rulesLocks(){const L={ff:!MODES[modeIdx].v&&'Teams only',map:vmRandom()&&'Random vehicles pick the arena',big:(mapIdx>=0&&!vmRandom())&&'Only with a Random arena'};
+  for(const [o,why] of Object.entries(L)){const b=document.querySelector(`#rGrid .opt button[data-o="${o}"]`);if(!b)continue;const opt=b.parentElement;
+    opt.classList.toggle('locked',!!why);opt.querySelectorAll('button').forEach(x=>x.disabled=!!why);let w=opt.querySelector('.why');
+    if(why){if(!w){w=document.createElement('small');w.className='why';opt.appendChild(w)}w.textContent='🔒 '+why}else if(w)w.remove()}}
 // settings: reachable from the menu, the pause menu and a friend's menu
 let setFrom=null;
 function openSettings(){recUI();const from=['menu','pause','gleave','guest'].find(id=>!$(id).classList.contains('hide'));setFrom=from||null;if(from)$(from).classList.add('hide');
@@ -3866,6 +3927,7 @@ $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.77','Dec 25','Rules box',['Tap a rule\'s value to see every choice as chips and pick one','The rules box starts folded each time you open the game','The rules title shows how many rules you changed','Rules that can\'t change right now show a lock and why, instead of hiding','Quick set presets are picture cards with a short description','Quick play votes use the same picture cards, with a bar that fills as people vote','Settings are grouped: Sound, Screen, Controls, Other']],
 ['0.76','Dec 25','Quick wins',['New Reload rule: tanks keep today\'s speed, with 2 slightly slower choices','Boats reload a bit slower by default; their old speed is now Fast','A yellow dot marks every rule that isn\'t the default, and the tabs that have one','Reset tab button puts just that tab back to default','Continue fills a ring when the next round starts by itself','Top-left buttons fade while you play and come back when you touch them','Round number and first-to shown small at the top','A bouncing You arrow over your tank at the start of every round','A thin reload bar right under your health after each shot, it fades once you can shoot','Match point: the leader glows gold with a Match point tag','Controller: buttons grow and glow under the pointer','Controller: the pointer gently pulls onto the nearest button','Controller: LB and RB switch rules tabs','Controller: on a rule, the arrows turn into d-pad glyphs and the d-pad changes it','Phones: no text smaller than 13 px','Phones: small buttons are easier to tap, they look the same','Version log: older versions are folded, tap one to open it']],
 ['0.75','Dec 25','Winner cards and a real champion moment',['After every round, a card beside the stats shows who won, with the crown, in their color','Team wins show the team name and color; draws say so','After the match, the card shows the champion with spinning rays','Winning the match now fills the screen: crown drop, big name, scores, confetti','Fireworks go off over the winner in the arena','A little more time to enjoy the win before the final screen','Smaller titles on the end screens so they fit phones','Controller: A now clicks whatever the pointer is on, on every screen','Controller: A on the final screen means Rematch; A on the pause screen resumes','Controller: B goes back from more places (Quick play, editor, pop-ups)','Controller: the pointer works in the level editor; hold A over the map to paint','Controller: the pointer shows on rule-change and game-code pop-ups']],
 ['0.74','Dec 22','AI that plays like people in the dark',['AI in Dark and Blind was tuned against a recording of 5 people playing','AI no longer secretly knows roughly where you are: it goes after shots and explosions it hears, and where it last saw you','AI keeps firing where you went for a moment after losing sight of you','AI looks around while driving instead of only straight ahead','Play recorder lasts about twice as long (about 80 minutes with 5 players)']],
