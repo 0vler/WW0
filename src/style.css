@@ -498,7 +498,7 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
 .rtabs .rrs{margin-left:auto;background:transparent;border:1px dashed var(--line);color:var(--dim)}.rtabs .rrs:disabled{opacity:.35;cursor:default}.rtabs .rrs:not(:disabled){color:var(--ink);border-style:solid}
 /* Continue fills a ring when it will go on by itself */
 #rcont{position:relative}#rcont .aring{display:none}
-#rcont.auto .aring{display:block;position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;background:conic-gradient(#1a1a10 calc(var(--p,0)*360deg),rgba(0,0,0,.25) 0);border:3px solid var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#rcont.auto .aring{display:block;position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;background:conic-gradient(#fff4d0 0 calc((1 - var(--p,0))*360deg),rgba(0,0,0,.6) 0);border:3px solid #1a1a10;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 /* top-left buttons step back while you play */
 #tools{transition:opacity .35s}body.ingame #tools{opacity:.3}body.ingame #tools:hover,body.ingame #tools:focus-within,body.padmode.ingame #tools{opacity:1}
 /* round number, small at the top */
@@ -691,6 +691,8 @@ body.tl #hud .chip.dead{background:rgba(10,12,8,.6);border-color:rgba(255,90,74,
 body.tl #hud .chip.rnd{padding:3px 8px;font-size:12px!important}
 body.rpon:not(.rphide):not(.rpfinal) #rpTag{display:none}
 #rpTag i{margin-left:8px}
+#rpTag.fade{animation:rpTagOut 3.2s ease-in forwards}@keyframes rpTagOut{0%,70%{opacity:1}100%{opacity:0}}
+#champ .chpv{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);translate:-50% 0;z-index:3;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.55);color:var(--dim);font-weight:700;font-size:13px;white-space:nowrap}
 
 .otile{position:relative}.otile span{font-size:20px}.otile small{font-size:14px}
 .otile .obolt{position:absolute;left:10px;top:8px;font-size:26px}

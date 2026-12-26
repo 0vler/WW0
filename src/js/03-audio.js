@@ -67,16 +67,18 @@ const SFX={
   go(){if(!AU.ac)return;const t=AU.ac.currentTime;if(!samp('gobig',t,AU.sfx,1.05,.9))samp('drum',t,AU.sfx,1,.8);tone(t,'triangle',659,659,.35,.12,AU.sfx);tone(t,'triangle',988,988,.4,.08,AU.sfx)},
   spawn(x,i){if(!AU.ac)return;const t=AU.ac.currentTime+i*.09,o=out(x,.4);samp('spawnw',t,o,rnd(.95,1.1),.45);samp('lock',t+.42,o,rnd(.9,1.05),.6);noise(t+.42,.1,'lowpass',900,200,.25,o)},
   roundWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('drumbig',t,AU.sfx,1,.45);samp('winS',t+.04,AU.sfx,1,.6);SFX.crown(.08)},
-  champ(v){if(!AU.ac)return;if(!v)return SFX.matchWin();const t=AU.ac.currentTime,R=Math.random,S=(n,d,r=1,g=.5)=>samp(n,t+d,AU.sfx,r,g),sh=(d,f0,f1,du,g)=>tone(t+d,'sine',f0,f1,du,g,AU.sfx);
-    S('winL',.05,1,.55);SFX.crown({E:1,F:.95,H:.75,L:.55}[v]??.1,1);
-    if(v==='A'){S('drumbig',0,.85,.4);S('whoosh',.6,1.25,.22);S('slam',.7,1,.5);[2637,3136,3520].forEach((f,i)=>sh(1.35+i*.08,f,f,.55,.025))}
-    else if(v==='C'){S('drumbig',0,.85,.4);S('rumble',0,.65,.22);S('slam',.7,1,.5);for(let i=0;i<14;i++)S('wood',.25+R()*2.4,2.2+R(),.04+R()*.06)}
-    else if(v==='D'){S('drumbig',0,.85,.4);[0,1,2].forEach(i=>S('whoosh',.05+i*.1,1+i*.25,.28-i*.04));S('lock',.5,.9,.5);S('slam',.7,1,.45)}
-    else if(v==='E'){S('latch',.35,.7,.9);S('metal',.36,.6,.3);S('latch',.45,.65,.9);S('metal',.46,.55,.3);S('deep',.4,.8,.35);S('clack',1.1,.6,.8);S('drumbig',1.15,.85,.45);S('slam',1.15,1,.5)}
-    else if(v==='F'){S('whoosh',0,1.8,.2);for(let i=0;i<8;i++)S(['tink1','tink2','tink3'][i%3],.15+i*.12+R()*.05,1.15+R()*.45,.22);S('lock',1.02,1.1,.6);S('lock',1.15,1.2,.6);S('drumbig',1.1,.85,.4);S('slam',1.1,1,.45)}
-    else if(v==='H'){S('rumble',0,.9,.6);S('ratchet',.12,.6,.35);S('woodslide',.2,.6,.3);S('whoosh',.45,.7,.45);S('drumbig',.7,.85,.45);S('slam',.7,1,.4);S('lock',.8,.9,.4)}
-    else if(v==='K'){S('whoosh',.3,1.6,.25);for(let i=0;i<4;i++)S('clack',.78+i*.025,1.05+i*.05,.45);S('lock',.8,1,.5);S('drumbig',.55,.85,.4);sh(.6,1200,2400,.6,.03)}
-    else if(v==='L'){S('whoosh',.12,1.7,.35);S('slambig',.4,1,.8);S('impact',.4,.8,.6);S('boom',.4,.7,.45);S('drumbig',.4,.75,.5);S('rumble',.45,.8,.4);for(let i=0;i<6;i++)S('wood',.42+R()*.3,2.4,.08)}},
+  champ(v){if(!AU.ac)return;if(!v)return SFX.matchWin();const t=AU.ac.currentTime,R=Math.random,S=(n,d,r=1,g=.5)=>samp(n,t+d,AU.sfx,r,Math.min(1.6,g*1.8)),sh=(d,f0,f1,du,g)=>tone(t+d,'sine',f0,f1,du,g*1.8,AU.sfx);
+    /* the music steps back for a few seconds so the champion sounds come through */
+    const mg=AU.mus.gain,mv=(AU.musOn&&!BOB.on)?VOL.mus:0;mg.cancelScheduledValues(t);mg.setValueAtTime(mg.value,t);mg.linearRampToValueAtTime(mv*.3,t+.12);mg.setValueAtTime(mv*.3,t+2.6);mg.linearRampToValueAtTime(mv,t+3.6);
+    samp('winL',t+.05,AU.sfx,1,.38);SFX.crown({E:1,F:.95,H:.75,L:.55}[v]??.1,1);
+    if(v==='A'){S('drumbig',0,.85,.4);S('whoosh',.6,1.25,.25);S('whoosh',.7,1.1,.2);S('slam',.7,1,.5);S('sting',.75,1,.3);[1.35,3.75].forEach(d=>{S('whoosh',d-.1,1.9,.1);[2637,3136,3520,4186].forEach((f,i)=>sh(d+i*.07,f,f,.55,.025))})}
+    else if(v==='C'){S('drumbig',0,.85,.4);S('rumble',0,.6,.3);S('rumble',1.6,.55,.22);S('slam',.7,1,.5);S('sting',.75,.9,.25);for(let i=0;i<26;i++)S(i%3?'wood':'tick',.2+R()*3.8,2+R()*1.2,.04+R()*.07)}
+    else if(v==='D'){S('drumbig',0,.85,.4);for(let i=0;i<5;i++)S('whoosh',.05+i*.07,.95+i*.15,.26-i*.03);S('lock',.5,.9,.55);S('woodslide',.45,1.6,.2);S('slam',.7,1,.45);S('stinglong',.75,1,.25)}
+    else if(v==='E'){S('shutter',.3,.7,.5);S('latch',.35,.7,.9);S('metal',.36,.6,.3);S('shutter',.4,.65,.45);S('latch',.45,.65,.9);S('metal',.46,.55,.3);S('deep',.4,.8,.4);tone(t+.38,'sawtooth',55,55,1.6,.02*1.8,AU.sfx,.2);S('clack',1.1,.6,.8);S('latch',1.1,.55,.7);S('drumbig',1.15,.85,.45);S('slam',1.15,1,.5);S('stinglong',1.2,1,.25)}
+    else if(v==='F'){for(let i=0;i<5;i++)S('whoosh',i*.09,1.7+R()*.3,.18);for(let i=0;i<12;i++)S(['tink1','tink2','tink3'][i%3],.12+i*.08+R()*.05,1.1+R()*.5,.2);S('whoosh',.82,2,.2);S('whoosh',.95,2,.2);S('lock',1.02,1.1,.6);S('clack',1.02,1.3,.35);S('lock',1.15,1.2,.6);S('clack',1.15,1.4,.35);S('drumbig',1.1,.85,.4);S('slam',1.1,1,.45)}
+    else if(v==='H'){S('rumble',0,.9,.6);S('rumble',.3,.75,.5);S('ratchet',.1,.6,.35);S('ratchet',.4,.55,.35);S('ratchet',.7,.5,.25);S('woodslide',.2,.6,.3);S('thud',.35,.7,.4);S('whoosh',.45,.7,.5);S('drumbig',.7,.85,.45);S('slam',.7,1,.4);S('lock',.8,.9,.45);S('sting',.85,1,.25)}
+    else if(v==='K'){for(let i=0;i<4;i++)S('whoosh',.3+i*.03,1.5+i*.1,.18);for(let i=0;i<4;i++)S('clack',.78+i*.025,1.05+i*.05,.45);S('lock',.8,1,.55);S('latch',.82,1.2,.4);S('drumbig',.55,.85,.4);sh(.6,1200,2400,.6,.03);S('stinglong',.85,1.05,.25)}
+    else if(v==='L'){S('whoosh',.1,1.7,.4);S('whoosh',.16,1.3,.3);S('slambig',.4,1,.85);S('impact',.4,.8,.65);S('boom',.4,.7,.5);S('crash',.41,.8,.35);S('drumbig',.4,.75,.5);S('thud',.4,.6,.5);S('rumble',.45,.8,.45);S('rumble',1.1,.6,.3);for(let i=0;i<12;i++)S(i%2?'wood':'tick',.42+R()*.6,2.2+R()*.6,.06+R()*.05)}},
   matchWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slam',t,AU.sfx,1,.6);samp('drumbig',t,AU.sfx,.85,.4);samp('winL',t+.05,AU.sfx,1,.62);SFX.crown(.08,1);samp('popper',t+.55,AU.sfx,1,.5);samp('fireworks',t+.8,AU.sfx,1,.38);samp('clap',t+1,AU.sfx,1,.32)},
   // the crown dropping onto the winner: a quick swish in, a metal clink as it lands, then a sparkle
   crown(d=0,big){if(!AU.ac)return;const t=AU.ac.currentTime+d;samp('whoosh',t,AU.sfx,1.5,.16);const L=t+.42;

@@ -60,7 +60,7 @@ function rpTick(dt){const c=RP.clip;if(!c)return;let sp=1;
   if(RP.ct>=F[F.length-1].t+(RP.kind==='final'?.6:.35))rpNext()}
 function rpTag(){let el=$('rpTag');if(!el){el=document.createElement('div');el.id='rpTag';document.body.appendChild(el)}
   const c=RP.clip,n=RP.list.length,i=RP.ci+1;const lead=RP.kind==='final'?'Final kill':RP.kind==='round'?(RP.ci===0?'★ Play of the round':`Replay ${i} of ${n}`):(c.fin?`Round ${c.round}: winning kill`:`Round ${c.round} replay`)+` <i>${i}/${n}</i>`;
-  el.innerHTML=RP.kind==='final'?`<b>▶</b> Final kill<i>${document.body.classList.contains('padmode')?'A':document.body.classList.contains('touch')?'Tap':'Enter'} to skip</i>`:`<b>▶</b> ${lead}<span>${rpLine(c)}</span>`;el.classList.remove('hide');
+  el.innerHTML=RP.kind==='final'?`<b>▶</b> Final kill<i>${document.body.classList.contains('padmode')?'A':document.body.classList.contains('touch')?'Tap':'Enter'} to skip</i>`:`<b>▶</b> ${lead}<span>${rpLine(c)}</span>`;el.classList.remove('hide');el.classList.toggle('fade',RP.kind!=='final');el.style.animation='none';void el.offsetWidth;el.style.animation='';
   let hb=$('rpHide');if(!hb){hb=document.createElement('button');hb.id='rpHide';hb.className='ghost';hb.addEventListener('click',()=>rpToggleHide());document.body.appendChild(hb)}
   hb.classList.toggle('hide',RP.kind==='final');rpHideLabel()}
 function rpHideLabel(){const hb=$('rpHide');if(hb)hb.innerHTML=document.body.classList.contains('rphide')?'<span class="gp" data-k="n"></span>Show results':'<span class="gp" data-k="n"></span>Hide results'}

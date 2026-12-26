@@ -510,7 +510,7 @@ body.hudb #hud{top:auto;bottom:calc(var(--vy,0px) + 8px * var(--k,1))}body.hudb 
 .rtabs .rrs{margin-left:auto;background:transparent;border:1px dashed var(--line);color:var(--dim)}.rtabs .rrs:disabled{opacity:.35;cursor:default}.rtabs .rrs:not(:disabled){color:var(--ink);border-style:solid}
 /* Continue fills a ring when it will go on by itself */
 #rcont{position:relative}#rcont .aring{display:none}
-#rcont.auto .aring{display:block;position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;background:conic-gradient(#1a1a10 calc(var(--p,0)*360deg),rgba(0,0,0,.25) 0);border:3px solid var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#rcont.auto .aring{display:block;position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;background:conic-gradient(#fff4d0 0 calc((1 - var(--p,0))*360deg),rgba(0,0,0,.6) 0);border:3px solid #1a1a10;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 /* top-left buttons step back while you play */
 #tools{transition:opacity .35s}body.ingame #tools{opacity:.3}body.ingame #tools:hover,body.ingame #tools:focus-within,body.padmode.ingame #tools{opacity:1}
 /* round number, small at the top */
@@ -703,6 +703,8 @@ body.tl #hud .chip.dead{background:rgba(10,12,8,.6);border-color:rgba(255,90,74,
 body.tl #hud .chip.rnd{padding:3px 8px;font-size:12px!important}
 body.rpon:not(.rphide):not(.rpfinal) #rpTag{display:none}
 #rpTag i{margin-left:8px}
+#rpTag.fade{animation:rpTagOut 3.2s ease-in forwards}@keyframes rpTagOut{0%,70%{opacity:1}100%{opacity:0}}
+#champ .chpv{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);translate:-50% 0;z-index:3;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.55);color:var(--dim);font-weight:700;font-size:13px;white-space:nowrap}
 
 .otile{position:relative}.otile span{font-size:20px}.otile small{font-size:14px}
 .otile .obolt{position:absolute;left:10px;top:8px;font-size:26px}
@@ -959,6 +961,7 @@ body.tl #hud .chip{position:relative}body.tl #hud.many .chip.mp::after{position:
         <label>Camera zoom <button class="ghost" id="sCam"></button></label>
         <label>Reduce flashes <button class="ghost" id="sFlash"></button></label>
         <label>Symbols on tanks (colorblind help) <button class="ghost" id="sSym"></button></label>
+        <label>Champion screens <button class="ghost" id="sChamp">Preview all 8</button></label>
         <h3 class="sgh">Controls</h3>
         <label>Touch aim pointer <button class="ghost" id="sPtr"></button></label>
         <label class="tmove">Touch controls <button class="ghost" id="sTouch">Move them</button></label>
@@ -1230,16 +1233,18 @@ const SFX={
   go(){if(!AU.ac)return;const t=AU.ac.currentTime;if(!samp('gobig',t,AU.sfx,1.05,.9))samp('drum',t,AU.sfx,1,.8);tone(t,'triangle',659,659,.35,.12,AU.sfx);tone(t,'triangle',988,988,.4,.08,AU.sfx)},
   spawn(x,i){if(!AU.ac)return;const t=AU.ac.currentTime+i*.09,o=out(x,.4);samp('spawnw',t,o,rnd(.95,1.1),.45);samp('lock',t+.42,o,rnd(.9,1.05),.6);noise(t+.42,.1,'lowpass',900,200,.25,o)},
   roundWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('drumbig',t,AU.sfx,1,.45);samp('winS',t+.04,AU.sfx,1,.6);SFX.crown(.08)},
-  champ(v){if(!AU.ac)return;if(!v)return SFX.matchWin();const t=AU.ac.currentTime,R=Math.random,S=(n,d,r=1,g=.5)=>samp(n,t+d,AU.sfx,r,g),sh=(d,f0,f1,du,g)=>tone(t+d,'sine',f0,f1,du,g,AU.sfx);
-    S('winL',.05,1,.55);SFX.crown({E:1,F:.95,H:.75,L:.55}[v]??.1,1);
-    if(v==='A'){S('drumbig',0,.85,.4);S('whoosh',.6,1.25,.22);S('slam',.7,1,.5);[2637,3136,3520].forEach((f,i)=>sh(1.35+i*.08,f,f,.55,.025))}
-    else if(v==='C'){S('drumbig',0,.85,.4);S('rumble',0,.65,.22);S('slam',.7,1,.5);for(let i=0;i<14;i++)S('wood',.25+R()*2.4,2.2+R(),.04+R()*.06)}
-    else if(v==='D'){S('drumbig',0,.85,.4);[0,1,2].forEach(i=>S('whoosh',.05+i*.1,1+i*.25,.28-i*.04));S('lock',.5,.9,.5);S('slam',.7,1,.45)}
-    else if(v==='E'){S('latch',.35,.7,.9);S('metal',.36,.6,.3);S('latch',.45,.65,.9);S('metal',.46,.55,.3);S('deep',.4,.8,.35);S('clack',1.1,.6,.8);S('drumbig',1.15,.85,.45);S('slam',1.15,1,.5)}
-    else if(v==='F'){S('whoosh',0,1.8,.2);for(let i=0;i<8;i++)S(['tink1','tink2','tink3'][i%3],.15+i*.12+R()*.05,1.15+R()*.45,.22);S('lock',1.02,1.1,.6);S('lock',1.15,1.2,.6);S('drumbig',1.1,.85,.4);S('slam',1.1,1,.45)}
-    else if(v==='H'){S('rumble',0,.9,.6);S('ratchet',.12,.6,.35);S('woodslide',.2,.6,.3);S('whoosh',.45,.7,.45);S('drumbig',.7,.85,.45);S('slam',.7,1,.4);S('lock',.8,.9,.4)}
-    else if(v==='K'){S('whoosh',.3,1.6,.25);for(let i=0;i<4;i++)S('clack',.78+i*.025,1.05+i*.05,.45);S('lock',.8,1,.5);S('drumbig',.55,.85,.4);sh(.6,1200,2400,.6,.03)}
-    else if(v==='L'){S('whoosh',.12,1.7,.35);S('slambig',.4,1,.8);S('impact',.4,.8,.6);S('boom',.4,.7,.45);S('drumbig',.4,.75,.5);S('rumble',.45,.8,.4);for(let i=0;i<6;i++)S('wood',.42+R()*.3,2.4,.08)}},
+  champ(v){if(!AU.ac)return;if(!v)return SFX.matchWin();const t=AU.ac.currentTime,R=Math.random,S=(n,d,r=1,g=.5)=>samp(n,t+d,AU.sfx,r,Math.min(1.6,g*1.8)),sh=(d,f0,f1,du,g)=>tone(t+d,'sine',f0,f1,du,g*1.8,AU.sfx);
+    /* the music steps back for a few seconds so the champion sounds come through */
+    const mg=AU.mus.gain,mv=(AU.musOn&&!BOB.on)?VOL.mus:0;mg.cancelScheduledValues(t);mg.setValueAtTime(mg.value,t);mg.linearRampToValueAtTime(mv*.3,t+.12);mg.setValueAtTime(mv*.3,t+2.6);mg.linearRampToValueAtTime(mv,t+3.6);
+    samp('winL',t+.05,AU.sfx,1,.38);SFX.crown({E:1,F:.95,H:.75,L:.55}[v]??.1,1);
+    if(v==='A'){S('drumbig',0,.85,.4);S('whoosh',.6,1.25,.25);S('whoosh',.7,1.1,.2);S('slam',.7,1,.5);S('sting',.75,1,.3);[1.35,3.75].forEach(d=>{S('whoosh',d-.1,1.9,.1);[2637,3136,3520,4186].forEach((f,i)=>sh(d+i*.07,f,f,.55,.025))})}
+    else if(v==='C'){S('drumbig',0,.85,.4);S('rumble',0,.6,.3);S('rumble',1.6,.55,.22);S('slam',.7,1,.5);S('sting',.75,.9,.25);for(let i=0;i<26;i++)S(i%3?'wood':'tick',.2+R()*3.8,2+R()*1.2,.04+R()*.07)}
+    else if(v==='D'){S('drumbig',0,.85,.4);for(let i=0;i<5;i++)S('whoosh',.05+i*.07,.95+i*.15,.26-i*.03);S('lock',.5,.9,.55);S('woodslide',.45,1.6,.2);S('slam',.7,1,.45);S('stinglong',.75,1,.25)}
+    else if(v==='E'){S('shutter',.3,.7,.5);S('latch',.35,.7,.9);S('metal',.36,.6,.3);S('shutter',.4,.65,.45);S('latch',.45,.65,.9);S('metal',.46,.55,.3);S('deep',.4,.8,.4);tone(t+.38,'sawtooth',55,55,1.6,.02*1.8,AU.sfx,.2);S('clack',1.1,.6,.8);S('latch',1.1,.55,.7);S('drumbig',1.15,.85,.45);S('slam',1.15,1,.5);S('stinglong',1.2,1,.25)}
+    else if(v==='F'){for(let i=0;i<5;i++)S('whoosh',i*.09,1.7+R()*.3,.18);for(let i=0;i<12;i++)S(['tink1','tink2','tink3'][i%3],.12+i*.08+R()*.05,1.1+R()*.5,.2);S('whoosh',.82,2,.2);S('whoosh',.95,2,.2);S('lock',1.02,1.1,.6);S('clack',1.02,1.3,.35);S('lock',1.15,1.2,.6);S('clack',1.15,1.4,.35);S('drumbig',1.1,.85,.4);S('slam',1.1,1,.45)}
+    else if(v==='H'){S('rumble',0,.9,.6);S('rumble',.3,.75,.5);S('ratchet',.1,.6,.35);S('ratchet',.4,.55,.35);S('ratchet',.7,.5,.25);S('woodslide',.2,.6,.3);S('thud',.35,.7,.4);S('whoosh',.45,.7,.5);S('drumbig',.7,.85,.45);S('slam',.7,1,.4);S('lock',.8,.9,.45);S('sting',.85,1,.25)}
+    else if(v==='K'){for(let i=0;i<4;i++)S('whoosh',.3+i*.03,1.5+i*.1,.18);for(let i=0;i<4;i++)S('clack',.78+i*.025,1.05+i*.05,.45);S('lock',.8,1,.55);S('latch',.82,1.2,.4);S('drumbig',.55,.85,.4);sh(.6,1200,2400,.6,.03);S('stinglong',.85,1.05,.25)}
+    else if(v==='L'){S('whoosh',.1,1.7,.4);S('whoosh',.16,1.3,.3);S('slambig',.4,1,.85);S('impact',.4,.8,.65);S('boom',.4,.7,.5);S('crash',.41,.8,.35);S('drumbig',.4,.75,.5);S('thud',.4,.6,.5);S('rumble',.45,.8,.45);S('rumble',1.1,.6,.3);for(let i=0;i<12;i++)S(i%2?'wood':'tick',.42+R()*.6,2.2+R()*.6,.06+R()*.05)}},
   matchWin(){if(!AU.ac)return;const t=AU.ac.currentTime;samp('slam',t,AU.sfx,1,.6);samp('drumbig',t,AU.sfx,.85,.4);samp('winL',t+.05,AU.sfx,1,.62);SFX.crown(.08,1);samp('popper',t+.55,AU.sfx,1,.5);samp('fireworks',t+.8,AU.sfx,1,.38);samp('clap',t+1,AU.sfx,1,.32)},
   // the crown dropping onto the winner: a quick swish in, a metal clink as it lands, then a sparkle
   crown(d=0,big){if(!AU.ac)return;const t=AU.ac.currentTime+d;samp('whoosh',t,AU.sfx,1.5,.16);const L=t+.42;
@@ -3240,8 +3245,8 @@ function champRico(W,H,m){const R=Math.random,out=[],cols=['','g','','g',''],E=W
     while(len<E*2.2&&b<7){const tx=vx>0?(W-x)/vx:vx<0?-x/vx:1e9,ty=vy>0?(H-y)/vy:vy<0?-y/vy:1e9,t=Math.max(0,Math.min(tx,ty));x+=vx*t;y+=vy*t;len+=t;pts.push([x,y]);if(tx<ty)vx=-vx;else vy=-vy;b++}
     x+=vx*240;y+=vy*240;len+=240;pts.push([x,y]);// the last leg runs well off screen, so no ends are left at the edges
     out.push(`<path class="t ${cols[n]}" style="--len:${Math.round(len)}px;--du:${(1.1+R()*.4).toFixed(2)}s;--de:${(n*.09).toFixed(2)}s" d="M${pts.map(p=>p.map(v=>Math.round(v)).join(' ')).join('L')}"/>`)}
-  const L=Math.round(m.u*9),D=Math.round(m.u*30),p=m.u*3;
-  [[m.x0-p,m.y0-p,1,.82],[m.x1+p,m.y1+p,-1,.95]].forEach(([cx,cy,d,de])=>{const sx=cx-d*D,sy=cy+d*(L+D),p1=[cx,cy+d*L].map(Math.round),p3=[cx+d*L,cy].map(Math.round),dl=D*Math.SQRT2,len=dl+2*L,du=.42,v=len/du;cx=Math.round(cx);cy=Math.round(cy);
+  const L=Math.round(Math.max(m.u*9,30)),D=Math.round(Math.max(m.u*30,110));
+  [[m.x0-m.px,m.y0-m.py,1,.82],[m.x1+m.px,m.y1+m.py,-1,.95]].forEach(([cx,cy,d,de])=>{const sx=cx-d*D,sy=cy+d*(L+D),p1=[cx,cy+d*L].map(Math.round),p3=[cx+d*L,cy].map(Math.round),dl=D*Math.SQRT2,len=dl+2*L,du=.42,v=len/du;cx=Math.round(cx);cy=Math.round(cy);
     out.push(`<path class="cb" style="--bl:${2*L}px;--bd:${(2*L/v).toFixed(3)}s;--bde:${(de+dl/v).toFixed(3)}s" d="M${p1}L${cx},${cy}L${p3}"/><path class="cs" style="--len:${Math.round(len)+90}px;--du:${du}s;--de:${de}s" d="M${Math.round(sx)},${Math.round(sy)}L${p1}L${cx},${cy}L${p3}"/>`)});
   return `<svg class="tr" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}
 function champFx(v,W,H,m){const R=Math.random,u=m.u,px=n=>n.toFixed(1)+'px';
@@ -3267,12 +3272,19 @@ function showChamp(k,vi){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.s
   $('banner').classList.add('off');
   /* measure where the name and the title block sit (layout only, so the slam animations don't change it) */
   const W=el.clientWidth||innerWidth,H=el.clientHeight||innerHeight,q=c=>el.querySelector(c),n=q('.chn'),kk=q('.chk'),ww=q('.chw'),cr=q('.chc');
-  const bw=Math.max(n.offsetWidth-24,kk.offsetWidth*.8,cr.offsetWidth),y0=kk.offsetTop,y1=ww.offsetTop+ww.offsetHeight,u=Math.min(H,W*.6)/100;
-  const m={u,y0,y1,x0:(W-bw)/2,x1:(W+bw)/2},th=Math.min(H*.78,W*.62),pad=u*4,st=el.style;
-  [['--u',u],['--W',W],['--H',H],['--ny',n.offsetTop+n.offsetHeight/2],['--nh',n.offsetHeight],['--y0',y0],['--y1',y1],['--th',th],['--lw',W*1.4],['--bx',m.x0-pad],['--by',y0-pad],['--bw',bw+pad*2],['--bh',y1-y0+pad*2]].forEach(([a,b])=>st.setProperty(a,b.toFixed(1)+'px'));
+  const bw=Math.max(n.offsetWidth-24,kk.offsetWidth,ww.offsetWidth,cr.offsetWidth),y0=kk.offsetTop,y1=ww.offsetTop+ww.offsetHeight,u=Math.min(H,W*.6)/100;
+  const m={u,y0,y1,x0:(W-bw)/2,x1:(W+bw)/2,px:Math.max(u*9,26),py:Math.max(u*4,14)},th=Math.min(H*.78,W*.62),st=el.style;
+  [['--u',u],['--W',W],['--H',H],['--ny',n.offsetTop+n.offsetHeight/2],['--nh',n.offsetHeight],['--y0',y0],['--y1',y1],['--th',th],['--lw',W*1.4],['--bx',m.x0-m.px],['--by',y0-m.py],['--bw',bw+m.px*2],['--bh',y1-y0+m.py*2]].forEach(([a,b])=>st.setProperty(a,b.toFixed(1)+'px'));
   q('.cfx').innerHTML=champFx(v,W,H,m);
   if(v==='L')setTimeout(()=>{if(['matchEnd','e','net'].includes(state))addShake(.35)},400);
   return v}
+/* Settings > Champion screens: play all 8 one after another (tap for the next one) */
+function champPreview(){const set=$('settings');set.classList.add('hide');let i=0;const S=slotCfg.findIndex(c=>c&&c.c!=='Off'),sl=S<0?0:S;
+  const next=()=>{i++;if(i>CHV.length){done();return}hideChamp();SFX.champ(showChamp([2,sl,0],i));const el=$('champ');const t=document.createElement('div');t.className='chpv';t.textContent=`${i} of ${CHV.length} · tap for the next one`;el.appendChild(t)};
+  const tap=e=>{e.preventDefault();e.stopPropagation();next()},key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();next()}};
+  const eat=e=>{e.preventDefault();e.stopPropagation()};
+  const done=()=>{removeEventListener('pointerdown',tap,true);removeEventListener('keydown',key,true);setTimeout(()=>removeEventListener('click',eat,true),350);hideChamp();set.classList.remove('hide')};
+  setTimeout(()=>{addEventListener('pointerdown',tap,true);addEventListener('keydown',key,true);addEventListener('click',eat,true)},50);next()}
 function hideChamp(){const el=$('champ');if(el){el.className='hide';el.innerHTML=''}}
 // after each round: a stats table, then the host (or anyone on this device) presses Continue
 const pct=(h,n)=>n?Math.round(h/n*100)+'%':'–';
@@ -4278,9 +4290,11 @@ $('sTfl').addEventListener('click',()=>{TFLOAT=(TFLOAT+1)%4;store.set('tfloat2',
 $('sTtap').addEventListener('click',()=>{TTAP=!TTAP;store.set('ttap',TTAP);renderSettings()});
 $('sPtr').addEventListener('click',()=>{PTR_ON=!PTR_ON;localStorage.setItem('ww0.tptr',PTR_ON?'1':'0');renderSettings()});
 $('sSym').addEventListener('click',()=>{SYM_ON=!SYM_ON;localStorage.setItem('ww0.sym',SYM_ON?'1':'0');renderSettings();if(tanks.length)hud()});
+$('sChamp').addEventListener('click',()=>champPreview());
 let howFrom=null;
 // ---- version log: newest first. Add a line here with every update ----
 const VERSIONS=[
+['0.86','Dec 26','Small fixes',['Phones: the corner brackets on the color lock and ricochet champion screens sit further out, around the whole title','Settings: Champion screens > Preview all 8 plays every champion animation (tap for the next one)','Replays: the label at the top fades away after a couple of seconds','Round results: the countdown ring on Continue is easy to see now (it empties as time runs out)','Champion screens: their sounds are louder and the music steps back for a few seconds so you can hear them']],
 ['0.85','Dec 26','New champion screens',['Winning a match now plays one of 8 champion animations, picked at random (never the same one twice in a row): light sweep, rising embers, light bars, spotlights, ricochet shots, drive-by, color lock and slam','Online, everyone sees the same champion animation','Each champion animation has its own sounds','No more confetti, spinning rays or fireworks on the champion screen','The crown on the champion screen is a little smaller, so it doesn\'t crowd the name']],
 ['0.84','Dec 26','Fixes from Oliver\'s review',['Phones: the Play button sticks to the bottom of the screen again','Phones: the player list on the side is slimmer: one row per player with the dots under the name, a small MP badge, dead players dimmed','Phones with more than 4 players: dead players fold into one row of small skulls in their colors (with their score), and the "left" counter is gone there','Replays: the camera stays still for each clip, framed to fit the whole shot','Replays: the final kill only slows down right before the hit, with a quick smooth ease in and out','Replays: shots, bounces and explosions have sound, but only while you watch (Hide results); behind the results they are silent','Replays: the "Play of the round" line at the top is gone (shown only while watching)','Match end: Enter, Space, a tap or A skips the final kill and the champion screen','Round screen: the best stat in each column is a yellow pill; the match dots use the normal font','Less confetti and fewer fireworks on the champion screen','Awards are only given when earned (Sharpshooter 45%+ hits over 8+ shots, Ricochet king 2+ ricochet kills that are at least half your kills, Survivor, Long shot 60 m+); "Most deaths" is gone','Menu: the Last matches strip is gone','Play online: the Quick play bolt sits in the corner, bigger text, no emoji on Host','Touch: Tap to aim works anywhere except on the drive stick; Floating sticks can be Off, Drive, Aim or Both','Chat in a match shows above the tank and in the corner','How to play: the pictures are gone except a detailed controls picture for keyboard, controller and touch','Quick set buttons are back to plain buttons','Version log: the newest version in full, every older one in one block that opens all at once']],
 ['0.83','Dec 25','Look and feel',['Back sits in the same spot on every panel: top left (Maps, Gallery, Profiles, Arena picker, Settings, How to play)','Buttons press down when clicked, and every button gives a soft click sound','Red is only for buttons you can\'t undo: Quit, Leave, Remove, Kick, Delete, Stop hosting','Keyboard shortcuts show on the main buttons (Play, Continue, Rematch: Enter; Resume: P); Enter now starts a match from the menu and starts a rematch','Spinners while connecting, joining and loading the gallery','Panels are a little see-through, the boat tint shows on every panel, and screens fade in','How to play is now 5 short pages with pictures (Goal, Shells, Power ups, Controls, Online)','Play online: big Quick play, Host a game and Join a game tiles']],
@@ -5577,7 +5591,7 @@ function rpTick(dt){const c=RP.clip;if(!c)return;let sp=1;
   if(RP.ct>=F[F.length-1].t+(RP.kind==='final'?.6:.35))rpNext()}
 function rpTag(){let el=$('rpTag');if(!el){el=document.createElement('div');el.id='rpTag';document.body.appendChild(el)}
   const c=RP.clip,n=RP.list.length,i=RP.ci+1;const lead=RP.kind==='final'?'Final kill':RP.kind==='round'?(RP.ci===0?'★ Play of the round':`Replay ${i} of ${n}`):(c.fin?`Round ${c.round}: winning kill`:`Round ${c.round} replay`)+` <i>${i}/${n}</i>`;
-  el.innerHTML=RP.kind==='final'?`<b>▶</b> Final kill<i>${document.body.classList.contains('padmode')?'A':document.body.classList.contains('touch')?'Tap':'Enter'} to skip</i>`:`<b>▶</b> ${lead}<span>${rpLine(c)}</span>`;el.classList.remove('hide');
+  el.innerHTML=RP.kind==='final'?`<b>▶</b> Final kill<i>${document.body.classList.contains('padmode')?'A':document.body.classList.contains('touch')?'Tap':'Enter'} to skip</i>`:`<b>▶</b> ${lead}<span>${rpLine(c)}</span>`;el.classList.remove('hide');el.classList.toggle('fade',RP.kind!=='final');el.style.animation='none';void el.offsetWidth;el.style.animation='';
   let hb=$('rpHide');if(!hb){hb=document.createElement('button');hb.id='rpHide';hb.className='ghost';hb.addEventListener('click',()=>rpToggleHide());document.body.appendChild(hb)}
   hb.classList.toggle('hide',RP.kind==='final');rpHideLabel()}
 function rpHideLabel(){const hb=$('rpHide');if(hb)hb.innerHTML=document.body.classList.contains('rphide')?'<span class="gp" data-k="n"></span>Show results':'<span class="gp" data-k="n"></span>Hide results'}
