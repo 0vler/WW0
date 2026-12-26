@@ -71,13 +71,13 @@ $('guGo').addEventListener('click',async()=>{guCheck();if($('guGo').disabled)ret
   $('guGo').textContent='Upload';guCheck()});
 function renderOnline(){
   const el=$('online');let h='<b>Play online</b>';
-  if(NET.ok===null)h+='<span class="note">Connecting…</span>';
+  if(NET.ok===null)h+='<span class="note"><i class="spin"></i>Connecting…</span>';
   else if(!NET.ok)h+='<span class="note">Online play works when WW0 is open on claude.ai or on its website.</span>';
   else if(NET.mode==='host'){const n=NET.presentNow?NET.presentNow.size:0;const link=gameLink();
     h+=`<div class="hcode"><div class="hcl"><small>Game code</small><span class="code bigc">${esc(NET.code.slice(4).toUpperCase())}</span><span class="hcb"><button class="ghost" data-a="link">📋 Copy link</button><button class="ghost" data-a="stop">Stop hosting</button></span></div><div class="qrw" title="Scan with a phone camera to join">${qrSVG(link,104)}<small>Scan to join</small></div></div>
       ${friendList()}<span class="note">${n?`${n} friend${n>1?'s':''} connected.`:'Waiting for friends.'} They open WW0 and enter the code, or open <span style="user-select:text;-webkit-user-select:text;color:var(--ink)">${esc(link)}</span>.${NET.p2p?' Anyone with the link can join, no account needed.':' Share WW0 with them first (Share menu at the top of the page on claude.ai).'}</span>`}
   else{const lg=store.get('lastGame',null);if(lg&&/^ww0-[a-z0-9]{4}$/.test(lg.c)&&Date.now()-lg.t<900000)h+=`<button class="go" data-a="rejoin" data-c="${lg.c}" style="margin:0;padding:8px 14px">Rejoin ${esc(lg.c.slice(4).toUpperCase())}</button>`;
-    h+=`<button class="go" data-a="qp" style="margin:0;padding:8px 14px" title="Play online with anyone who is looking for a match">⚡ Quick play</button><button class="ghost" data-a="host">Host a game</button>`;h+=`<span>or join:</span><input id="jcode" maxlength="8" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Game code"><button class="ghost" data-a="join">Join</button>`}
+    h+=`<div class="otiles"><button class="otile" data-a="qp" title="Play online with anyone who is looking for a match"><b>⚡</b><span>Quick play</span><small>Play with anyone online</small></button><button class="otile" data-a="host"><b>🏠</b><span>Host a game</span><small>Friends join with a code</small></button><div class="otile ojoin"><b>🔑</b><span>Join a game</span><div class="ojr"><input id="jcode" maxlength="8" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Game code"><button class="ghost" data-a="join">Join</button></div></div></div>`}
   el.innerHTML=h;renderShare();
 }
 $('online').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;initAudio();SFX.blip(1.2);const a=b.dataset.a;

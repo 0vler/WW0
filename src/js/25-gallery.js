@@ -19,7 +19,7 @@ async function galAuth(){let a=store.get('galAuth',null);
 const galMyUid=()=>(store.get('galAuth',null)||{}).uid||'';
 function galDoc(d){const f=d.fields||{},S=k=>f[k]&&f[k].stringValue||'';const rows=lvUnpack(S('p'));if(!rows)return null;
   return {id:d.name.split('/').pop(),n:cleanLvName(S('n')),by:cleanName(S('by')),rows,vm:rows.vm,w:rows[0].length,uid:S('uid'),t:Date.parse(d.createTime)||0,lk:Math.max(0,+(f.lk&&f.lk.integerValue)||0),rp:Math.max(0,+(f.rp&&f.rp.integerValue)||0),hd:!!(f.hd&&f.hd.booleanValue)}}
-async function galLoad(more){if(GAL.busy)return;GAL.busy=true;$('galMsg').textContent='Loading…';
+async function galLoad(more){if(GAL.busy)return;GAL.busy=true;$('galMsg').innerHTML='<i class="spin"></i>Loading…';
   try{const u=GAL_DOCS()+'/levels?pageSize=100&key='+GAL.key+(more&&GAL.next?'&pageToken='+encodeURIComponent(GAL.next):'');const r=await fetch(u);const j=await r.json();
     if(!r.ok)throw new Error(j.error&&j.error.message||'load');const add=(j.documents||[]).map(galDoc).filter(Boolean);
     GAL.list=more?GAL.list.concat(add):add;galSort();GAL.next=j.nextPageToken||null;galRender()}

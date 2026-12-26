@@ -9,6 +9,8 @@ addEventListener('keydown',e=>{
   else if(GAMEKEYS.has(e.code)&&state!=='menu')e.preventDefault();
   keys.add(e.code);initAudio();
   if(e.code==='Escape'){if(!$('chatBox').classList.contains('hide')){chatOpen(false);return}if(state!=='menu'&&subScreenBack())return;{const sc=uiScreen();if(sc&&!['menu','pause','rres','over','guest','gleave','editor','reqPop','codeAsk','qp','bobT'].includes(sc.id)&&uiBack(sc))return}togglePause()}
+  if((e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat&&!(e.target.closest&&e.target.closest('input,textarea,select,button,summary'))){const sc=uiScreen();
+    if(state==='menu'&&sc&&sc.id==='menu'&&!NET.qp&&NET.mode!=='guest'){tryStart();return}if(state==='over'&&sc&&sc.id==='over'&&!$('overBtns').classList.contains('hide')){$('again').click();return}}
   if(state==='rwait'&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')&&NET.mode!=='guest'&&!NET.qp){continueRound();return}
   if(e.code==='KeyP'&&!localUsesKey('KeyP')&&state!=='menu'){togglePause();return}
   if(e.code==='KeyT'&&NET.mode&&!localUsesKey('KeyT')){e.preventDefault();chatOpen(true);return}
