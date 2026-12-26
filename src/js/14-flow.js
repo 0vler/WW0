@@ -33,10 +33,10 @@ function showAnnounce(k,a,b){
   else if(k==='cd'){banner(`<span class="cdn">${a|0}</span>`,760);rosterShow(cfg&&cfg.blind?blindRoster():'');SFX.tick(a|0)}
   else if(k==='go'){banner('<span class="cdn cdgo">Go!</span>',650);rosterShow('');SFX.go()}
   else if(k==='rwin'){banner(`${crown(colOf(a|0),'pop')}${cspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
-  else if(k==='mwin'){showChamp([2,a|0,0]);SFX.matchWin()}
+  else if(k==='mwin'){SFX.champ(showChamp([2,a|0,0],b))}
   else if(k==='draw'){banner('Draw',2000);SFX.draw()}
   else if(k==='twin'){banner(`${TEAM_C[a|0]?crown(TEAM_C[a|0].c,'pop'):''}${tspan(a|0)} takes round ${b|0}`,2200);SFX.roundWin()}
-  else if(k==='tmwin'){showChamp([1,a|0,0]);SFX.matchWin()}
+  else if(k==='tmwin'){SFX.champ(showChamp([1,a|0,0],b))}
 }
 let styleLock={},MST={};const RR={k:[0,0,0],auto:0};
 const rTitle=k=>Array.isArray(k)?(k[0]===1?`${tspan(k[1]|0)} takes round ${k[2]|0}`:k[0]===2?`${cspan(k[1]|0)} takes round ${k[2]|0}`:`Round ${k[2]|0}: draw`):'Round over';
@@ -47,17 +47,50 @@ function winCard(el,k,champ){const w=winInfo(k);if(!el)return;el.className='winc
   if(!w){el.style.removeProperty('--wc');el.innerHTML=`<div class="wcn">Draw</div><div class="wcs">Nobody scores</div>`;return}
   el.style.setProperty('--wc',w.c);el.innerHTML=`<span class="wcc">${CROWN_SVG}</span><div><div class="wcn">${esc(w.n)}</div><div class="wcs">${champ?'Wins the match':'Takes round '+(k[2]|0)}</div></div>`;
   el.style.animation='none';void el.offsetWidth;el.style.animation=''}
-/* the match is won: the whole screen celebrates (much bigger than a round win) */
-function showChamp(k){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.style.setProperty('--wc',w.c);
+/* the match is won: the whole screen celebrates with one of 8 animations, picked at random (the host picks, so everyone online sees the same one) */
+const CHV=['A','C','D','E','F','H','K','L'];let chvLast=-1;
+function champPick(){let i;do{i=Math.random()*CHV.length|0}while(i===chvLast&&CHV.length>1);chvLast=i;return i+1}
+const CHAMP_TANK='<svg class="tk" viewBox="0 0 120 86"><rect x="6" y="10" width="112" height="76" rx="10" fill="rgba(0,0,0,.35)"/><rect x="4" y="2" width="112" height="18" rx="8" fill="#2b2f26"/><rect x="4" y="60" width="112" height="18" rx="8" fill="#2b2f26"/><g fill="rgba(255,255,255,.09)"><rect x="8" y="4" width="5" height="14" rx="1"/><rect x="8" y="62" width="5" height="14" rx="1"/><rect x="18" y="4" width="5" height="14" rx="1"/><rect x="18" y="62" width="5" height="14" rx="1"/><rect x="28" y="4" width="5" height="14" rx="1"/><rect x="28" y="62" width="5" height="14" rx="1"/><rect x="38" y="4" width="5" height="14" rx="1"/><rect x="38" y="62" width="5" height="14" rx="1"/><rect x="48" y="4" width="5" height="14" rx="1"/><rect x="48" y="62" width="5" height="14" rx="1"/><rect x="58" y="4" width="5" height="14" rx="1"/><rect x="58" y="62" width="5" height="14" rx="1"/><rect x="68" y="4" width="5" height="14" rx="1"/><rect x="68" y="62" width="5" height="14" rx="1"/><rect x="78" y="4" width="5" height="14" rx="1"/><rect x="78" y="62" width="5" height="14" rx="1"/><rect x="88" y="4" width="5" height="14" rx="1"/><rect x="88" y="62" width="5" height="14" rx="1"/><rect x="98" y="4" width="5" height="14" rx="1"/><rect x="98" y="62" width="5" height="14" rx="1"/><rect x="108" y="4" width="5" height="14" rx="1"/><rect x="108" y="62" width="5" height="14" rx="1"/></g><rect x="12" y="14" width="96" height="52" rx="8" fill="var(--wc)"/><rect x="12" y="14" width="96" height="52" rx="8" fill="url(#chTkG)"/><circle cx="58" cy="40" r="18" fill="var(--wc)" stroke="rgba(0,0,0,.35)" stroke-width="3"/><rect x="70" y="35" width="48" height="10" rx="3" fill="var(--wc)" stroke="rgba(0,0,0,.35)" stroke-width="3"/><defs><linearGradient id="chTkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs></svg>';
+function champRico(W,H,m){const R=Math.random,out=[],cols=['','g','','g',''],E=W+H;
+  for(let n=0;n<5;n++){let x=n%2?W+60:-60,y=H*.12+R()*H*.76,a=(n%2?Math.PI:0)+(R()*.9-.45)+(R()<.5?.35:-.35),vx=Math.cos(a),vy=Math.sin(a),pts=[[x,y]],len=0,b=0;
+    x+=vx*60;y+=vy*60;len+=60;pts.push([x,y]);
+    while(len<E*2.2&&b<7){const tx=vx>0?(W-x)/vx:vx<0?-x/vx:1e9,ty=vy>0?(H-y)/vy:vy<0?-y/vy:1e9,t=Math.max(0,Math.min(tx,ty));x+=vx*t;y+=vy*t;len+=t;pts.push([x,y]);if(tx<ty)vx=-vx;else vy=-vy;b++}
+    x+=vx*240;y+=vy*240;len+=240;pts.push([x,y]);// the last leg runs well off screen, so no ends are left at the edges
+    out.push(`<path class="t ${cols[n]}" style="--len:${Math.round(len)}px;--du:${(1.1+R()*.4).toFixed(2)}s;--de:${(n*.09).toFixed(2)}s" d="M${pts.map(p=>p.map(v=>Math.round(v)).join(' ')).join('L')}"/>`)}
+  const L=Math.round(m.u*9),D=Math.round(m.u*30),p=m.u*3;
+  [[m.x0-p,m.y0-p,1,.82],[m.x1+p,m.y1+p,-1,.95]].forEach(([cx,cy,d,de])=>{const sx=cx-d*D,sy=cy+d*(L+D),p1=[cx,cy+d*L].map(Math.round),p3=[cx+d*L,cy].map(Math.round),dl=D*Math.SQRT2,len=dl+2*L,du=.42,v=len/du;cx=Math.round(cx);cy=Math.round(cy);
+    out.push(`<path class="cb" style="--bl:${2*L}px;--bd:${(2*L/v).toFixed(3)}s;--bde:${(de+dl/v).toFixed(3)}s" d="M${p1}L${cx},${cy}L${p3}"/><path class="cs" style="--len:${Math.round(len)+90}px;--du:${du}s;--de:${de}s" d="M${Math.round(sx)},${Math.round(sy)}L${p1}L${cx},${cy}L${p3}"/>`)});
+  return `<svg class="tr" viewBox="0 0 ${W} ${H}">${out.join('')}</svg>`}
+function champFx(v,W,H,m){const R=Math.random,u=m.u,px=n=>n.toFixed(1)+'px';
+  if(v==='A')return `<i class="ln l1"></i><i class="ln l2"></i>`;
+  if(v==='C')return `<div class="glow"></div>`+Array.from({length:40},()=>`<i class="em" style="--m:${[100,100,70,45][R()*4|0]}%;left:${(R()*100).toFixed(1)}%;--dx:${Math.round(R()*100-50)}px;animation-duration:${(3+R()*3).toFixed(2)}s;animation-delay:${(R()*4).toFixed(2)}s"></i>`).join('');
+  if(v==='D')return [5,1,2,3,4].map(i=>`<i class="bar b${i}"></i>`).join('')+`<div class="band"></div>`;
+  if(v==='E')return `<div class="black"></div><div class="spot s1"></div><div class="spot s2"></div><div class="spot s3"></div><div class="floor"></div>`+Array.from({length:18},()=>`<i class="dust" style="left:${(30+R()*40).toFixed(1)}%;top:${(20+R()*50).toFixed(1)}%;animation-delay:${(1.2+R()*3).toFixed(2)}s"></i>`).join('');
+  if(v==='F')return champRico(W,H,m);
+  if(v==='H')return `<div class="lane"><i class="trk a"></i><i class="trk b"></i>${CHAMP_TANK}</div><i class="hl h1"></i><i class="hl h2"></i>`;
+  if(v==='K')return `<div class="wash"></div><div class="br"><i></i><i></i><i></i><i></i></div>`;
+  if(v==='L'){const J=[.3,.8,.1,.6,.95,.45,.2,.7,.05,.55,.85,.35,.15];
+    return [-34,-20,-7,7,20,34].map((x,i)=>`<i class="sl" style="margin-left:${px(x*u)};animation-delay:${(.18+(i%3)*.02).toFixed(2)}s"></i>`).join('')
+    +Array.from({length:26},(_,i)=>{const q=J[i%13],sd=i%2?1:-1,r=Math.floor(i/2)/12,f=.2+r*.8,s=(14+q*12+(1-r)*6)*u;return `<i class="pf" style="--s:${px(s)};--x:${px(sd*(f*80+q*6)*u)};--y:${px(-(q*q)*22*u-(1-f)*6*u)};--t:${(1.3+r*.9+q*.4).toFixed(2)}s"></i>`}).join('')
+    +Array.from({length:9},(_,i)=>{const q=J[(i*5)%13],sd=i%2?1:-1,s=(12+q*10)*u;return `<i class="hz" style="--s:${px(s)};margin-left:${px(sd*(8+i*7)*u-s/2)};--dx:${px(sd*(6+q*10)*u)};--t:${(4+q*3).toFixed(1)}s"></i>`}).join('')
+    +Array.from({length:28},()=>{const sd=R()<.5?1:-1;return `<i class="ch" style="--w:${(2+R()*3.5).toFixed(1)}px;margin-left:${px(sd*(3+R()*24)*u)};--x:${px(sd*(18+R()*55)*u)};--y:${px(-(2+R()*16)*u)};--t:${(.55+R()*.35).toFixed(2)}s;--to:${(1+R()*1.4).toFixed(2)}s;margin-top:${px((R()*3-1.5)*u)};--dl:${(.4+R()*.06).toFixed(2)}s"></i>`}).join('')}
+  return ''}
+function showChamp(k,vi){const w=winInfo(k),el=$('champ');if(!w||!el)return;el.style.setProperty('--wc',w.c);
+  const v=CHV[(vi|0)-1]||CHV[champPick()-1];
   const rows=tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0));
   const sc=cfg&&cfg.teams?'':rows.map(t=>`<span style="color:${t.col.c}">${esc(pname(t.slot))} ${scores[t.slot]|0}</span>`).join('');
-  let cf='';for(let i=0;i<18;i++){const c=i%3===0?'#ffd24a':i%3===1?w.c:'#fff';cf+=`<i class="cf" style="left:${(Math.random()*100).toFixed(1)}%;background:${c};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(.5+Math.random()*1.4).toFixed(2)}s;--dx:${Math.round(Math.random()*160-80)}px;--rot:${Math.round(Math.random()*1440-720)}deg"></i>`}
-  el.innerHTML=`<div class="chr"></div><div class="chk">CHAMPION</div><span class="chc">${CROWN_SVG}</span><div class="chn">${esc(w.n)}</div><div class="chw">wins the match</div>${sc?`<div class="chs">${sc}</div>`:''}${cf}`;
-  el.classList.remove('hide');$('banner').classList.add('off');
-  /* fireworks over the winner in the arena */
-  const win=k[0]===2?tanks.filter(t=>t.slot===(k[1]|0)):tanks.filter(t=>t.team===(k[1]|0));
-  for(let i=0;i<3;i++)setTimeout(()=>{if(!['matchEnd','e'].includes(state)&&state!=='net')return;for(const t of win){const x=t.x+rnd(-120,120),y=t.y+rnd(-90,90);sparkBurst(x,y,34,i%2?'#ffd24a':w.c,520);parts.push({k:'ring',x,y,r:8,R:90,life:.45,age:0})}},500+i*380)}
-function hideChamp(){const el=$('champ');if(el){el.classList.add('hide');el.innerHTML=''}}
+  el.className='cv'+v;
+  el.innerHTML=`<div class="cfx"></div><div class="chk">CHAMPION</div><span class="chc">${CROWN_SVG}</span><div class="chn" data-t="${esc(w.n)}">${esc(w.n)}</div><div class="chw">wins the match</div>${sc?`<div class="chs">${sc}</div>`:''}`;
+  $('banner').classList.add('off');
+  /* measure where the name and the title block sit (layout only, so the slam animations don't change it) */
+  const W=el.clientWidth||innerWidth,H=el.clientHeight||innerHeight,q=c=>el.querySelector(c),n=q('.chn'),kk=q('.chk'),ww=q('.chw'),cr=q('.chc');
+  const bw=Math.max(n.offsetWidth-24,kk.offsetWidth*.8,cr.offsetWidth),y0=kk.offsetTop,y1=ww.offsetTop+ww.offsetHeight,u=Math.min(H,W*.6)/100;
+  const m={u,y0,y1,x0:(W-bw)/2,x1:(W+bw)/2},th=Math.min(H*.78,W*.62),pad=u*4,st=el.style;
+  [['--u',u],['--W',W],['--H',H],['--ny',n.offsetTop+n.offsetHeight/2],['--nh',n.offsetHeight],['--y0',y0],['--y1',y1],['--th',th],['--lw',W*1.4],['--bx',m.x0-pad],['--by',y0-pad],['--bw',bw+pad*2],['--bh',y1-y0+pad*2]].forEach(([a,b])=>st.setProperty(a,b.toFixed(1)+'px'));
+  q('.cfx').innerHTML=champFx(v,W,H,m);
+  if(v==='L')setTimeout(()=>{if(['matchEnd','e','net'].includes(state))addShake(.35)},400);
+  return v}
+function hideChamp(){const el=$('champ');if(el){el.className='hide';el.innerHTML=''}}
 // after each round: a stats table, then the host (or anyone on this device) presses Continue
 const pct=(h,n)=>n?Math.round(h/n*100)+'%':'–';
 function rRows(){return tanks.slice().sort((a,b)=>(scores[b.slot]|0)-(scores[a.slot]|0)||b.st.kills-a.st.kills).map(t=>[t.slot,t.st.kills,t.st.shots,t.st.hits,t.st.best,t.st.rico,t.alive?1:0,scores[t.slot]|0,t.st.taken|0])}
@@ -141,9 +174,9 @@ function endRound(){store.set('learn',LEARN);recLast();rpCut();
   for(const t of tanks)if(t.pf&&t.human&&t.ctrl!=='Online')pfAdd(t.pf,{rounds:1,rwins:rWon(t)?1:0});
   state='roundEnd';stTimer=2.6;if(MUS.mode==='tense')setMusicMode('game');
   if(cfg.teams&&alive.length){const tm=alive[0].team;const mem=tanks.filter(t=>t.team===tm);mem.forEach(t=>{scores[t.slot]++;chipFx(t.slot,'bump')});hud();
-    if(mem.some(t=>scores[t.slot]>=cfg.wins)){pfMatchEnd(t=>t.team===tm);state='matchEnd';stTimer=99;rpFinal(()=>{announce('tmwin',tm,0);stTimer=4.6})}else announce('twin',tm,round)}
+    if(mem.some(t=>scores[t.slot]>=cfg.wins)){pfMatchEnd(t=>t.team===tm);state='matchEnd';stTimer=99;rpFinal(()=>{announce('tmwin',tm,champPick());stTimer=4.6})}else announce('twin',tm,round)}
   else if(alive.length===1){const w=alive[0];scores[w.slot]++;hud();chipFx(w.slot,'bump');
-    if(scores[w.slot]>=cfg.wins){pfMatchEnd(t=>t===w);state='matchEnd';stTimer=99;rpFinal(()=>{announce('mwin',w.slot,0);stTimer=4.6})}
+    if(scores[w.slot]>=cfg.wins){pfMatchEnd(t=>t===w);state='matchEnd';stTimer=99;rpFinal(()=>{announce('mwin',w.slot,champPick());stTimer=4.6})}
     else announce('rwin',w.slot,round);
   }else announce('draw',0,0);
 }
