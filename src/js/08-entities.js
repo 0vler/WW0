@@ -7,7 +7,7 @@ function makeTank(slot,sc,sp){
   if(!t.human){const lvl=sc.c.slice(5);const style=sc.style==='Random'||!(STYLES[sc.style]||sc.style==='Copycat')?pick(stylePool()):sc.style;t.bot=newBrain(lvl,style);t.label=style;if(lvl==='Bob'){t.bot=newBrain('Bob','Bob');t.label='BOB';t.bob=true;t.col=BOB_COL;t.desc='Bob'}}
   return t;
 }
-function fire(t){
+function fire(t){if(vk(t).air)return planeFire(t);
   if(t.cd>0||!t.alive)return false;if(puOf(t)==='mine')return dropMine(t);if(gunOff(t,t.aimWant))return false;t.firedT=SIMT;
   const P=puOf(t);
   if(shells.filter(s=>s.owner===t).length>=maxSh(t))return false;
@@ -43,7 +43,7 @@ function shellBoom(s){
     else hitBlock(k,{x:nx*CELL+25,y:ny*CELL+25,vx:(nx-cx)*300,vy:(ny-cy)*300,owner:by})}});
   mineChain(area);blastFx(x,y,0,.8);
 }
-function fxShot(t,kind){
+function fxShot(t,kind){if(kind==='bul'){planeMuzzle(t,t.x+Math.cos(t.ang)*8,t.y+Math.sin(t.ang)*8);return}
   const ca=Math.cos(t.tur),sa=Math.sin(t.tur),x=t.x+ca*34,y=t.y+sa*34;
   t.recoil=1;SFX.shot(t.x,kind);addShake(kind==='big'||kind==='boom'?.3:.14);
   for(let i=0;i<7;i++)parts.push({k:'smoke',x,y,vx:ca*rnd(40,120)+rnd(-30,30),vy:sa*rnd(40,120)+rnd(-30,30),life:rnd(.4,.8),age:0,r:rnd(6,12),g:rnd(18,30)});
@@ -119,11 +119,11 @@ function damage(t,s,by,n){if(t.away)return;/* held for a friend who lost connect
   if(puOf(t)==='repair')t.pu=null;
   n=n||s.dmg||1;t.hp-=n;if(t.st)t.st.taken=(t.st.taken||0)+1;if(t.pf)pfAdd(t.pf,{taken:1});const lethal=t.hp<=0;{const B=by||s.owner;if(B&&B!==t&&B.st){B.st.hits++;if(B.pf)pfAdd(B.pf,{hits:1})}}
   const sp=Math.hypot(s.vx,s.vy)||1,kn=TUNE.knock*(vk(t).knock||1);t.vx+=s.vx/sp*kn;t.vy+=s.vy/sp*kn;if(vk(t).crash)t.crashT=SIMT+.8;// being knocked into a wall doesn't count as a crash
-  fxHit(t,s.x,s.y,s.vx,s.vy,lethal,n);rumble(t,.25,.8,1);
+  if(s.k==='bul')bulHitFx(t,s,lethal);else fxHit(t,s.x,s.y,s.vx,s.vy,lethal,n);rumble(t,.25,.8,1);
   if(t.bot)t.bot.hurtT=1.5;
   if(t.bob&&!lethal&&(by||s.owner)&&(by||s.owner).human)bobChat('hit');
   if(lethal)kill(t,by||s.owner,s);
-  else{const B=by||s.owner,m=s.crate||s.ram?0:s.age!=null?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0;feed(B,t,m,s.b|0,1,s.ram?2:s.crate);NET.kf.push([++NET.kfSeq,B?B.slot:-1,t.slot,m,s.b|0,1,s.ram?2:s.crate?1:0]);if(NET.kf.length>6)NET.kf.shift()}
+  else if(s.k!=='bul'){const B=by||s.owner,m=s.crate||s.ram?0:s.age!=null?Math.max(1,Math.round((s.age*TUNE.shellSpeed+34)/10)):0;feed(B,t,m,s.b|0,1,s.ram?2:s.crate);NET.kf.push([++NET.kfSeq,B?B.slot:-1,t.slot,m,s.b|0,1,s.ram?2:s.crate?1:0]);if(NET.kf.length>6)NET.kf.shift()}
 }
 function fxShield(t,s){SFX.shield(t.x);sparkBurst(s.x,s.y,18,PU.shield.c,420);parts.push({k:'ring',x:t.x,y:t.y,life:.4,age:0,r:30,R:80});parts.push({k:'text',x:t.x,y:t.y-50,vx:0,vy:-60,life:.8,age:0,s:'Blocked!',c:PU.shield.c});addShake(.2)}
 function fxHit(t,sx,sy,svx,svy,lethal,n){

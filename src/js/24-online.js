@@ -44,4 +44,4 @@ function renderShare(){const el=NET.mode==='host'?$('lvShareH'):NET.mode==='gues
   el.innerHTML=h}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='lvPick'&&e.target.value!==''){const i=+e.target.value;e.target.blur();shareLevel(i)}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-lvs],button[data-lvp]');if(!b)return;const id=b.dataset.lvs||b.dataset.lvp;const ent=NET.lvs.find(x=>x.id===id);if(!ent)return;
-  const mi=saveShared(ent);if(mi<0)return;SFX.blip(1.3);if(b.dataset.lvp&&NET.mode==='host'){{const m=allMaps()[mi];if(m&&mapMode(m)!==VMODE)setVMode(mapMode(m))}mapIdx=mi;saveLobby();renderLobby();hostSend(performance.now(),true)}renderShare()});
+  const mi=saveShared(ent);if(mi<0)return;SFX.blip(1.3);if(b.dataset.lvp&&NET.mode==='host'){{const m=allMaps()[mi];if(m&&!mOk(m,VMODE))setVMode(mapMode(m))}mapIdx=mi;saveLobby();renderLobby();hostSend(performance.now(),true)}renderShare()});

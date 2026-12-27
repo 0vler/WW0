@@ -15,7 +15,7 @@ $('lmOpen').addEventListener('click',openLevels);$('lmBack').addEventListener('c
 $('lmQ').addEventListener('input',lmRender);$('lmF').addEventListener('change',lmRender);
 $('lmNew').addEventListener('click',()=>{$('lvMgr').classList.add('hide');openEditor(false);setDims(32,18);edLoadLevel({rows:blankRows()},'')});
 $('lmGrid').addEventListener('click',async e=>{const b=e.target.closest('button[data-l]');if(!b)return;const i=+b.closest('.gcard').dataset.i,m=allMaps()[i];if(!m)return;const a=b.dataset.l,rows=levelRows(m);
-  if(a==='play'){if(mapMode(m)!==VMODE)setVMode(mapMode(m));mapIdx=i;saveLobby();closeLevels();$('rulesBox').open=true;rulesTab('a');showNotice(`Arena set to "${m.n}". Press Play!`,-1);hostSend(performance.now(),true)}
+  if(a==='play'){if(!mOk(m,VMODE))setVMode(mapMode(m));mapIdx=i;saveLobby();closeLevels();$('rulesBox').open=true;rulesTab('a');showNotice(`Arena set to "${m.n}". Press Play!`,-1);hostSend(performance.now(),true)}
   else if(a==='pl'){plPop(b,i);return}
   else if(a==='shuf'){let off=store.get('lvOff',[])||[];const k=lvKey(m);off=off.includes(k)?off.filter(x=>x!==k):[...off,k];store.set('lvOff',off);lmRender()}
   else if(a==='edit'){$('lvMgr').classList.add('hide');openEditor(false);edLoadLevel(m,m.user?m.n:lmUnique(m.n+' edit'));edMsg(m.user?`Editing "${m.n}". Save keeps your changes.`:`Editing a copy of "${m.n}". Save it to keep it.`,'good')}
@@ -40,7 +40,7 @@ $('galGrid').addEventListener('click',async e=>{const b=e.target.closest('button
   if(a==='unrep'){galClearRep(l);return}
   if(a==='rep'){if(new Set(store.get('galRep',[])).has(l.id))return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Report it?';setTimeout(()=>{if(b.isConnected&&b.textContent==='Report it?'){b.dataset.arm='';b.textContent='🚩'}},3500);return}galReport(l,b);return}
   if(a==='save'){galSave(l);galRender()}
-  else if(a==='play'){const gi=galSave(l);if(mapMode(l)!==VMODE)setVMode(mapMode(l));mapIdx=gi;saveLobby();closeGallery();$('rulesBox').open=true;$('err').textContent='';showNotice(`Arena set to "${allMaps()[mapIdx].n}". Press Play!`,-1);hostSend(performance.now(),true)}
+  else if(a==='play'){const gi=galSave(l);if(!mOk(l,VMODE))setVMode(mapMode(l));mapIdx=gi;saveLobby();closeGallery();$('rulesBox').open=true;$('err').textContent='';showNotice(`Arena set to "${allMaps()[mapIdx].n}". Press Play!`,-1);hostSend(performance.now(),true)}
   else if(a==='edit'){$('gallery').classList.add('hide');openEditor(false);edLoadLevel({rows:l.rows,vm:l.vm},l.n+' remix'.slice(0,Math.max(0,20-l.n.length)));edMsg(`Opened "${l.n}". Change it and save it as your own.`,'good')}
   else if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Delete for good?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Delete'}},3500);return}
     b.textContent='Deleting…';try{const au=await galAuth();const r=await fetch(`https://firestore.googleapis.com/v1/projects/${GAL.pid}/databases/(default)/documents/levels/${encodeURIComponent(id)}?key=${GAL.key}`,{method:'DELETE',headers:{Authorization:'Bearer '+au.id}});

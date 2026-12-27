@@ -55,7 +55,7 @@ setInterval(()=>{$('recTag').classList.toggle('hide',!(REC.on&&NET.mode!=='guest
 function puReach(){if(map.reach)return map.reach;const seen=new Uint8Array(NC),q=map.spawns.map(p=>cellOf(p.x,p.y));q.forEach(c=>seen[c]=1);
   while(q.length){const k=q.pop(),x=k%GW,y=(k/GW)|0;for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx,v=map.grid[nk];if(seen[nk]||!(v===0||(v===T_BLOCK&&!(map.bf[nk]&B_HOLE))))continue;seen[nk]=1;q.push(nk)}}
   return map.reach=seen}
-function spawnPickups(){const on=PU_KEYS.filter(k=>!(cfg.puOff||[]).includes(k));if(!on.length)return;const R=PU_RATE[cfg.pu];const reach=puReach();
+function spawnPickups(){if(cfg&&cfg.vm==='planes')return;/* no power ups for planes yet */const on=PU_KEYS.filter(k=>!(cfg.puOff||[]).includes(k));if(!on.length)return;const R=PU_RATE[cfg.pu];const reach=puReach();
   const ok=c=>{if(map.grid[c]!==0||!reach[c])return false;const x=(c%GW)*CELL+25,y=((c/GW)|0)*CELL+25;
     if(tanks.some(t=>t.alive&&Math.hypot(t.x-x,t.y-y)<200))return false;if(pickups.some(p=>Math.hypot(p.x-x,p.y-y)<CELL*3))return false;
     if(map.spawns.some(p=>Math.hypot(p.x-x,p.y-y)<CELL*2.5))return false;return true};
@@ -89,9 +89,9 @@ function learnSample(){
   learnSaveT+=.25;if(learnSaveT>10){learnSaveT=0;store.set('learn',L)}
 }
 function learnShot(t){const L=LEARN;L.shots++;const f=nearestFoe(t);if(f&&los(t.x,t.y,f.x,f.y,TUNE.shellR))L.visShots++;else if(!tanks.some(o=>o!==t&&o.alive&&los(t.x,t.y,o.x,o.y,TUNE.shellR)))L.blind++}
-function engineSound(){if(AU.ac&&AU.eng){const sp=tanks.reduce((a,t)=>a+(t.alive?Math.hypot(t.vx,t.vy):0),0);const n=sp/TUNE.speed,B=cfg&&cfg.vm==='boats'&&INGAME.includes(state),T=AU.ac.currentTime;
+function engineSound(){if(AU.ac&&AU.eng){const sp=tanks.reduce((a,t)=>a+(t.alive?Math.hypot(t.vx,t.vy):0),0);const PL=cfg&&cfg.vm==='planes'&&INGAME.includes(state),n=sp/TUNE.speed*(PL?.45:1),B=cfg&&cfg.vm==='boats'&&INGAME.includes(state),T=AU.ac.currentTime;
   // boats: a softer, lower outboard hum plus the rush of water past the hulls
-  AU.eng.gain.setTargetAtTime(Math.min(B?.09:.16,n*(B?.035:.06)),T,.1);AU.engOsc.frequency.setTargetAtTime(B?24+Math.min(18,n*9):34+Math.min(26,n*12),T,.2);AU.engF.frequency.setTargetAtTime(B?90+Math.min(110,n*50):110+Math.min(160,n*70),T,.2);
+  AU.eng.gain.setTargetAtTime(Math.min(B?.09:.16,n*(B?.035:.06)),T,.1);AU.engOsc.frequency.setTargetAtTime(PL?52+Math.min(30,n*14):B?24+Math.min(18,n*9):34+Math.min(26,n*12),T,.2);AU.engF.frequency.setTargetAtTime(B?90+Math.min(110,n*50):110+Math.min(160,n*70),T,.2);
   if(B&&!AU.wat&&AU.noise){const s=AU.ac.createBufferSource();s.buffer=AU.noise;s.loop=true;s.playbackRate.value=.6;const f=AU.ac.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.6;const g=AU.ac.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(AU.sfx);s.start();AU.wat=g;AU.watF=f}
   if(AU.wat){AU.wat.gain.setTargetAtTime(B?Math.min(.07,n*.025):0,T,.25);AU.watF.frequency.setTargetAtTime(500+Math.min(700,n*220),T,.3)}}}
 const INGAME=['play','countdown','roundEnd','slowmo','matchEnd','net','resuming'];

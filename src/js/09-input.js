@@ -100,12 +100,12 @@ function drainFire(t){if(t.ctrl==='Touch')ftapSeen=TS.ftap;else if(t.ctrl==='Onl
 function readInput(t){
   if(t.dummy)return t.dummy(t);// test bench only
   const c=t.ctrl;const I={mx:0,my:0,aim:null,fire:false,lock:false};
-  if(isKeysOnly(c)){const k=keysOf(c,t.keys);const m=kb(k.up,k.down,k.left,k.right);I.mx=m.x;I.my=m.y;I.fire=keys.has(k.fire)||(c==='Arrows'&&(keys.has('NumpadEnter')||keys.has('ControlRight')));I.lock=keys.has(k.hold);
-    if(aimOn()){I.aim=Math.atan2(mouse.y-t.y,mouse.x-t.x);I.fire=I.fire||mouse.down}}
+  if(isKeysOnly(c)){const k=keysOf(c,t.keys);const m=kb(k.up,k.down,k.left,k.right);I.mx=m.x;I.my=m.y;I.fire=keys.has(k.fire)||(c==='Arrows'&&(keys.has('NumpadEnter')||keys.has('ControlRight')));I.lock=keys.has(k.hold);I.kb=1;
+    if(aimOn()){I.aim=Math.atan2(mouse.y-t.y,mouse.x-t.x);I.mouse=I.aim;I.fire=I.fire||mouse.down}}
   else if(c==='Touch')touchInput(I,t);
   else if(c==='Online')return netInput(t);
   else if(c==='Gamepad'){const gp=t.pad!=null?pads()[t.pad]:null;if(gp)padInput(gp,I)}
-  else if(t.bot)return botMineAdj(t,botThink(t));
+  else if(t.bot)return t.vk==='plane'?planeBot(t):botMineAdj(t,botThink(t));
   if(!aimOn()){I.aim=null;if(c==='Touch')I.lock=false}
   return I;
 }

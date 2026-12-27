@@ -6,13 +6,13 @@ function arenaPl(){const id=store.get('apl','');return id&&plGet(id)?id:''}
 function setArena(kind,v){/* kind: 'r' random, 'p' playlist id, 'm' map index */
   if(kind==='p'){store.set('apl',v);mapIdx=-1}else{store.set('apl','');mapIdx=kind==='m'?v:-1}saveLobby();renderLobby();hostSend(performance.now(),true)}
 function mapByKey(k){return allMaps().findIndex(m=>lvKey(m)===k)}
-function plMaps(p,vm){const AM=allMaps();return p.k.map(mapByKey).filter(i=>i>=0&&(!vm||mapMode(AM[i])===vm))}
+function plMaps(p,vm){const AM=allMaps();return p.k.map(mapByKey).filter(i=>i>=0&&(!vm||mOk(AM[i],vm)))}
 function plName(n){n=String(n||'').replace(/[^\w .'!?&-]/g,'').slice(0,24).trim();return n||'Playlist'}
 function plNew(n,keys=[]){const L=plList(),id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);let nm=plName(n),k=2;while(L.some(p=>p.n===nm))nm=plName(n).slice(0,20)+' '+k++;L.push({id,n:nm,k:keys.slice(),sh:0});plSave(L);return id}
 function plEdit(id,fn){const L=plList(),p=L.find(x=>x.id===id);if(!p)return;fn(p);plSave(L)}
 /* the next map of a playlist for this round (only maps of this vehicle with enough spawns, unless none fit) */
 function plNext(nOn){const P=cfg.pl;if(!P)return -1;const AM=allMaps(),vm=cfg.vm||'tanks';
-  let L=P.k.map(mapByKey).filter(i=>i>=0&&mapMode(AM[i])===vm);const fit=L.filter(i=>spawnsOf(AM[i])>=nOn);if(fit.length)L=fit;if(!L.length)return -1;
+  let L=P.k.map(mapByKey).filter(i=>i>=0&&mOk(AM[i],vm));const fit=L.filter(i=>spawnsOf(AM[i])>=nOn);if(fit.length)L=fit;if(!L.length)return -1;
   if(P.sh){P.bag=(P.bag||[]).filter(i=>L.includes(i));if(!P.bag.length){P.bag=L.slice();for(let i=P.bag.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[P.bag[i],P.bag[j]]=[P.bag[j],P.bag[i]]}if(P.bag.length>1&&P.bag[0]===P.last)P.bag.push(P.bag.shift())}
     P.last=P.bag.shift();return P.last}
   const i=L[(P.i|0)%L.length];P.i=(P.i|0)+1;return i}
@@ -23,24 +23,24 @@ function arenaMini(){const cv=$('o-mapMini');if(!cv)return;const id=arenaPl(),AM
   if(i>=0&&AM[i]){drawMini(cv,levelRows(AM[i]));cv.classList.remove('rnd')}else{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);cv.classList.add('rnd')}
   cv.classList.toggle('pl',!!id)}
 /* the cycle the ‹ › arrows go through: Random, playlists, then single maps of this vehicle */
-function arenaCycle(d){const AM=allMaps(),L=[['r',-1],...plList().map(p=>['p',p.id]),...AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===VMODE).map(i=>['m',i])];
+function arenaCycle(d){const AM=allMaps(),L=[['r',-1],...plList().map(p=>['p',p.id]),...AM.map((m,i)=>i).filter(i=>mOk(AM[i],VMODE)).map(i=>['m',i])];
   const id=arenaPl(),cur=L.findIndex(([k,v])=>id?k==='p'&&v===id:mapIdx<0?k==='r':k==='m'&&v===mapIdx);const n=L[((cur<0?0:cur)+d+L.length)%L.length];setArena(n[0],n[1])}
 
 // ---- the arena picker (tap the Arena rule) ----
 function openArena(){if(vmRandom())return;initAudio();$('arPick').classList.remove('hide');apRender()}
 function closeArena(){$('arPick').classList.add('hide')}
 function apRender(){const AM=allMaps(),id=arenaPl(),nOn=slotCfg.filter(s=>s.c!=='Off').length;
-  const rndN=AM.filter(m=>mapMode(m)===VMODE&&!lvOut(m)).length;
+  const rndN=AM.filter(m=>mOk(m,VMODE)&&!lvOut(m)).length;
   const card=(attr,sel,title,sub,cls='')=>`<div class="gcard apc ${cls}${sel?' sel':''}" ${attr}><canvas width="320" height="180"></canvas><div class="gt"><b title="${esc(title)}">${esc(title)}</b></div><small>${sub}</small></div>`;
   let h=`<h3 class="aph">Random and playlists</h3><div class="galgrid apgrid">`;
   h+=card('data-ap="r"',!id&&mapIdx<0,'🎲 Random',`${rndN} map${rndN===1?'':'s'} · any that fit`,'rndc');
   for(const p of plList()){const L=plMaps(p,VMODE);h+=card(`data-ap="p" data-id="${p.id}"`,id===p.id,'🔁 '+p.n,`${L.length} ${VMODES[VMODE].n.toLowerCase().slice(0,-1)} map${L.length===1?'':'s'}${p.k.length>L.length?` (+${p.k.length-L.length} other)`:''} · ${p.sh?'shuffled':'in order'}`)}
   h+=`<div class="gcard apc apnew" data-ap="new"><div class="plus">＋</div><b>New playlist</b><small>Pick maps in Manage maps</small></div></div>`;
   h+=`<h3 class="aph">One map every round</h3><div class="galgrid apgrid">`;
-  AM.forEach((m,i)=>{if(mapMode(m)!==VMODE)return;const n=spawnsOf(m);h+=card(`data-ap="m" data-i="${i}"`,!id&&mapIdx===i,m.n,`${m.user?'Yours':'Built-in'} · ${sizeName(m)} · ${n} spawns${n<nOn?' <i class="warn">(too few)</i>':''}`)});
+  AM.forEach((m,i)=>{if(!mOk(m,VMODE))return;const n=spawnsOf(m);h+=card(`data-ap="m" data-i="${i}"`,!id&&mapIdx===i,m.n,`${m.user?'Yours':'Built-in'} · ${sizeName(m)} · ${n} spawns${n<nOn?' <i class="warn">(too few)</i>':''}`)});
   h+='</div>';$('apBody').innerHTML=h;
   $('apBody').querySelectorAll('.apc').forEach(el=>{const cv=el.querySelector('canvas');if(!cv)return;const k=el.dataset.ap;let i=-1;
-    if(k==='m')i=+el.dataset.i;else if(k==='p'){const L=plMaps(plGet(el.dataset.id),VMODE);i=L.length?L[0]:-1}else if(k==='r'){const L=AM.map((m,j)=>j).filter(j=>mapMode(AM[j])===VMODE&&!lvOut(AM[j]));i=L.length?L[(Date.now()/4000|0)%L.length]:-1}
+    if(k==='m')i=+el.dataset.i;else if(k==='p'){const L=plMaps(plGet(el.dataset.id),VMODE);i=L.length?L[0]:-1}else if(k==='r'){const L=AM.map((m,j)=>j).filter(j=>mOk(AM[j],VMODE)&&!lvOut(AM[j]));i=L.length?L[(Date.now()/4000|0)%L.length]:-1}
     if(i>=0)drawMini(cv,levelRows(AM[i]))})}
 $('apBody').addEventListener('click',e=>{const c=e.target.closest('.apc');if(!c)return;SFX.blip(1.3);const k=c.dataset.ap;
   if(k==='new'){closeArena();openLevels();lmTab('pl');plCreateUI();return}

@@ -3,12 +3,12 @@ function guestInputTick(){
   const me=tanks.find(t=>t.slot===NET.mySlot);
   if(NET.gpad==null||!pads()[NET.gpad]){const k=pads().findIndex(g=>g);NET.gpad=k>=0?k:null}
   const I=readInput({ctrl:GUEST_CTL[NET.ctlIdx],pad:NET.gpad,x:me?me.x:W/2,y:me?me.y:H/2,tur:me?me.tur:undefined});
-  if(I.fire&&!NET.lastFire){NET.fc++;const now=performance.now(),k=puOf(me);if(me&&me.alive&&NET.prev&&NET.prev.st==='p'&&!gunOff(me,I.aim!=null?I.aim:NET.myAim)&&now-(NET.shotT||0)>TUNE.cooldown*1000*(vk(me).reload||1)*(k==='rapid'?.5:1)*((rldN(NET.prev&&NET.prev.vm===1?'boats':'tanks')[NET.hostRl|0]||{v:1}).v)){NET.shotT=now;{const gp=store.get('gPf','');if(gp)pfAdd(gp,{shots:1})}fxShot(me,k==='big'||k==='boom'||k==='triple'||k==='rapid'?k:'n')}}NET.lastFire=I.fire;
+  if(I.fire&&!NET.lastFire){NET.fc++;const now=performance.now(),k=puOf(me);if(me&&me.alive&&!isAir(me)&&NET.prev&&NET.prev.st==='p'&&!gunOff(me,I.aim!=null?I.aim:NET.myAim)&&now-(NET.shotT||0)>TUNE.cooldown*1000*(vk(me).reload||1)*(k==='rapid'?.5:1)*((rldN(NET.prev&&NET.prev.vm===1?'boats':'tanks')[NET.hostRl|0]||{v:1}).v)){NET.shotT=now;{const gp=store.get('gPf','');if(gp)pfAdd(gp,{shots:1})}fxShot(me,k==='big'||k==='boom'||k==='triple'||k==='rapid'?k:'n')}}NET.lastFire=I.fire;
   NET.in=I;NET.myAim=I.aim!=null?I.aim:(I.lock?NET.myAim:null);
 }
 function guestSend(now){
   if(NET.mode!=='guest'||!NET.room||now-NET.sendT<33||!NET.in)return;NET.sendT=now;const I=NET.in;
-  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),rq:NET.rq||null,gid:NET.gid,tid:NET.tid||(NET.tid=(()=>{let v='';try{v=sessionStorage.getItem('ww0.tid')||''}catch(_){}if(!/^[a-z0-9]{8}$/.test(v)){v=Math.random().toString(36).slice(2,10).padEnd(8,'0');try{sessionStorage.setItem('ww0.tid',v)}catch(_){}}return v})()),ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,rr:NET.qp?NET.rrReady|0:0,qg:NET.qp&&QP.myPings?QP.myPings:null,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
+  NET.room.presence({role:'guest',in:[Math.round(I.mx*100)/100,Math.round(I.my*100)/100,I.aim==null?null:Math.round(I.aim*1000)/1000,I.fire?1:0,I.lock?1:0,NET.fc,I.kb?1:0],ctl:GUEST_CTL[NET.ctlIdx],nm:myName(),rq:NET.rq||null,gid:NET.gid,tid:NET.tid||(NET.tid=(()=>{let v='';try{v=sessionStorage.getItem('ww0.tid')||''}catch(_){}if(!/^[a-z0-9]{8}$/.test(v)){v=Math.random().toString(36).slice(2,10).padEnd(8,'0');try{sessionStorage.setItem('ww0.tid',v)}catch(_){}}return v})()),ch:NET.chOut,pr:NET.pReq,ur:NET.uReq||0,qv:NET.qp?[QPV.p,QPV.a]:null,qi:NET.qp?idleSec():null,qc:NET.qp&&QPV.ask?QPV.ask:null,qy:NET.qp?QPV.ans:null,cq:NET.cq||null,cy:NET.cy||null,rd:NET.ready?1:0,rr:NET.qp?NET.rrReady|0:0,qg:NET.qp&&QP.myPings?QP.myPings:null,lv:NET.lvOut?[NET.lvOut.id,NET.lvOut.n,NET.lvOut.p]:null,pt:Math.round(performance.now()),rt:Math.round(NET.rtt)}).catch(()=>{});
 }
 let INTERP=110;// grows when snapshots arrive unevenly (bad connection), shrinks back when they're smooth
 function netJitter(){const S=NET.snaps,n=S.length;if(n<2)return;const d=S[n-1].t-S[n-2].t;NET.gapAvg=NET.gapAvg?NET.gapAvg*.9+d*.1:d;NET.gapDev=NET.gapDev!=null?NET.gapDev*.9+Math.abs(d-NET.gapAvg)*.1:0;
@@ -19,7 +19,7 @@ function predStep(dt,me){const st=NET.prev&&NET.prev.st;
   let P=NET.pred;if(!P)P=NET.pred={vk:me.vk,x:me.x,y:me.y,vx:me.vx,vy:me.vy,ang:me.ang,tur:me.tur,human:true,hist:[],cx:0,cy:0};
   P.pu=me.pu;const I={...NET.in};if(me.dz>0){I.mx=-I.mx;I.my=-I.my}driveVel(P,I,dt);
   const ox=P.x,oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;pushBody(P,vk(me).radius());
-  for(const o of tanks){if(o===me||!o.alive||vk(o).layer!==vk(me).layer)continue;const dx=P.x-o.x,dy=P.y-o.y,d=Math.hypot(dx,dy),m=vk(me).radius()+vk(o).radius();if(d<m&&d>0){P.x+=dx/d*(m-d);P.y+=dy/d*(m-d)}}
+  for(const o of tanks){if(o===me||!o.alive||vk(o).layer!==vk(me).layer||(isAir(me)&&isAir(o)))continue;const dx=P.x-o.x,dy=P.y-o.y,d=Math.hypot(dx,dy),m=vk(me).radius()+vk(o).radius();if(d<m&&d>0){P.x+=dx/d*(m-d);P.y+=dy/d*(m-d)}}
   const k=Math.min(1,dt*7),ax=P.cx*k,ay=P.cy*k,aa=(P.ca||0)*k;P.cx-=ax;P.cy-=ay;P.x+=ax;P.y+=ay;P.ca=(P.ca||0)-aa;P.ang+=aa;for(const h of P.hist){h.x+=ax;h.y+=ay;h.a+=aa}pushBody(P,vk(me).radius());
   const now=performance.now();P.hist.push({t:now,x:P.x,y:P.y,a:P.ang});while(P.hist.length&&P.hist[0].t<now-1500)P.hist.shift();
   const last=NET.snaps[NET.snaps.length-1];
@@ -33,7 +33,7 @@ function applySnap(g){
   const lz=typeof g.lv==='string'?SIZES.find(z=>g.lv.length===z.w*z.h):null;const lvl=lz&&LV_RE.test(g.lv)&&spOk(spN(g.lv))?{n:'Custom',rows:Array.from({length:lz.h},(_,y)=>g.lv.slice(y*lz.w,y*lz.w+lz.w))}:null;
   const mi=lvl?(g.m|0):MAPS[g.m|0]?g.m|0:0;
   const newRound=!P||P.r!==g.r||P.m!==g.m;
-  cfg={vm:g.vm===1?'boats':'tanks',hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1,blastR:clamp(g.br|0,1,3),blind:g.bl>=1,dark:g.bl===2};
+  cfg={vm:VM_OF[g.vm]||'tanks',hp:clamp(g.hp|0,1,9),wins:clamp(g.w|0,1,10),teams:g.tms===1,blastR:clamp(g.br|0,1,3),blind:g.bl>=1,dark:g.bl===2};
   if(Array.isArray(g.nm))for(let i=0;i<MAXP;i++)NAMES[i]=cleanName(g.nm[i]);scores=Array.isArray(g.sc)?g.sc.slice(0,MAXP).map(v=>v|0):Array(MAXP).fill(0);
   if(newRound){cam.snap=true;NET.introT=performance.now();
     buildMap(mi,lvl);buildStatic(false);parts=[];$('feed').innerHTML='';NET.shellObjs=new Map();

@@ -3,7 +3,7 @@ const GR_OPTS={mode:['modeIdx',()=>MODES.map(x=>x.n)],ff:['ffIdx',()=>ONOFF.map(
   ram:['ramIdx',()=>RAMS.map(x=>x.n)],wave:['waveIdx',()=>WAVES.map(x=>x.n)],gun:['gunIdx',()=>GUNS.map(x=>x.n)],rld:['rldIdx',vm=>rldN(vm||(NET.mode==='guest'?NET.hostVm:VMODE)).map(x=>x.n)],pu:['puIdx',()=>PU_RATES.map(x=>x.n)],mys:['mysIdx',()=>ONOFF2.slice()],pum:['pumIdx',()=>PUMODES.map(x=>x.n)],blast:['blastIdx',()=>BLASTS.map(x=>x.n)],chain:['chainIdx',()=>CHAINS.map(x=>x.n)],vis:['visIdx',()=>VISM.map(x=>x.n)],big:['bigIdx',()=>BIGRND.map(x=>x.n)]};
 const GR_KEY=Object.fromEntries(Object.entries(GR_OPTS).map(([o,[k,L]])=>[k,[o,L]]));// rule key -> [option, labels]
 const GR_NAME={modeIdx:'Mode',ffIdx:'Friendly fire',winIdx:'First to',hpIdx:'Health',spdIdx:'Speed',aimIdx:'Aiming',bncIdx:'Ricochets',selfIdx:'Self-hits',ramIdx:'Ramming',waveIdx:'Waves',gunIdx:'Gun speed',rldIdx:'Reload',puIdx:'Power ups',mysIdx:'Mystery power ups',pumIdx:'Power up spots',blastIdx:'Crate blast size',chainIdx:'Crate chain reach',visIdx:'Vision',bigIdx:'Random arena',vm:'Vehicles'};
-const VM_N={tanks:'Tanks',boats:'Boats'};
+const VM_N={tanks:'Tanks',boats:'Boats',planes:'Planes'};
 const GR={E:{},rt:'m',seq:(Date.now()/1000|0)-1.7e9,/* keeps growing across reloads (the host ignores numbers it has already seen) */sent:0,built:false,lb:null};
 function grLabel(k,i,vm){if(k==='vm')return VM_N[i]||'Tanks';const g=GR_KEY[k];if(!g)return '';const L=g[1](vm);const s=L[i]!=null?String(L[i]):'';if(k==='hpIdx'&&vm==='boats'&&HPS[i]&&HPS[i].v>1)return Math.ceil(HPS[i].v*1.5)+' hits';return s}
 function grBuild(){const el=$('gRules');if(!el)return;
@@ -14,21 +14,21 @@ function grBuild(){const el=$('gRules');if(!el)return;
     if(k==='map'||k==='pz')return `<div class="opt ro" data-c="${o.dataset.c}" data-ro="${k}"><label>${esc(lab)}</label><span></span></div>`;return ''}).join('');
   el.className='grules rulesBox';
   el.innerHTML=`<div class="grhead"><b>Game rules</b><small>Change something to ask the host for it</small></div>
-    <div class="grveh"><span>Vehicles</span><button data-gv="tanks">Tanks</button><button data-gv="boats">Boats</button><i class="grrnd hide">Random every round</i></div>
+    <div class="grveh"><span>Vehicles</span><button data-gv="tanks">Tanks</button><button data-gv="boats">Boats</button><button data-gv="planes">Planes</button><i class="grrnd hide">Random every round</i></div>
     <div class="rtabs">${tabs}</div><div class="rgrid">${opts}</div>
     <div class="grbar"><button class="ghost hide" data-ga="undo">Undo</button><button class="go" data-ga="send" disabled>Request change</button><span class="grst"></span></div>`;
   el.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;initAudio();
     if(t.dataset.rt){GR.rt=t.dataset.rt;grRender();return}
     const H=GR.lb&&GR.lb.ri;if(!H)return;
     if(t.dataset.gd){const o=t.closest('[data-go]').dataset.go,[k,L]=GR_OPTS[o],n=L().length,cur=k in GR.E?GR.E[k]:H[k]|0,v=(cur+(+t.dataset.gd)+n)%n;if(v===(H[k]|0))delete GR.E[k];else GR.E[k]=v;SFX.blip(1.1);grRender();return}
-    if(t.dataset.gv){const hv=GR.lb.vm===1?'boats':'tanks';if(t.dataset.gv===hv)delete GR.E.vm;else GR.E.vm=t.dataset.gv;SFX.blip(1.1);grRender();return}
+    if(t.dataset.gv){const hv=VM_OF[GR.lb.vm]||'tanks';if(t.dataset.gv===hv)delete GR.E.vm;else GR.E.vm=t.dataset.gv;SFX.blip(1.1);grRender();return}
     if(t.dataset.ga==='undo'){GR.E={};grRender();return}
     if(t.dataset.ga==='send'&&Object.keys(GR.E).length){GR.seq=Math.max(GR.seq,NET.rq?NET.rq[0]|0:0)+1;NET.rq=[GR.seq,Object.assign({},GR.E)];GR.sent=GR.seq;GR.sentT=performance.now();SFX.blip(1.4);grRender();setTimeout(()=>{if(GR.sent===NET.rq[0]){GR.sent=0;grRender()}},26500)}};
   GR.built=true}
 function grRender(lb){if(lb)GR.lb=lb;lb=GR.lb;const el=$('gRules');if(!el||!lb)return;
   if(!lb.ri||typeof lb.ri!=='object'){GR.built=false;el.className='rules';setHTML('gRules',rulesHTML(lb));return}// an older host: plain list
   if(!GR.built||!el.querySelector('.grbar')){el._h=null;grBuild()}
-  const H=lb.ri,E=GR.E,hv=lb.vm===1?'boats':'tanks',vm=E.vm||hv;
+  const H=lb.ri,E=GR.E,hv=VM_OF[lb.vm]||'tanks',vm=E.vm||hv;
   for(const k of Object.keys(E))if(k!=='vm'&&E[k]===(H[k]|0))delete E[k];if(E.vm===hv)delete E.vm;
   el.classList.toggle('boats',vm==='boats');
   el.querySelectorAll('.rtabs button').forEach(b=>b.classList.toggle('on',b.dataset.rt===GR.rt));

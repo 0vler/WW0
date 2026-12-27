@@ -108,7 +108,7 @@ function drawYou(g,t){if(!t.alive||!isMine(t)||!(t.spawnT<2.6))return;const a=cl
 /* a thin bar under your own tank while the gun reloads */
 function reloadFrac(t){if(NET.mode==='guest'){const k=puOf(t),T=TUNE.cooldown*1000*(vk(t).reload||1)*(k==='rapid'?.5:1)*((rldN(NET.prev&&NET.prev.vm===1?'boats':'tanks')[NET.hostRl|0]||{v:1}).v);return clamp((performance.now()-(NET.shotT||0))/T,0,1)}
   return t.cdM>0?clamp(1-t.cd/t.cdM,0,1):1}
-function drawReload(g,t){if(!t.alive||!isMine(t))return;const f=reloadFrac(t),now=performance.now();
+function drawReload(g,t){if(!t.alive||!isMine(t)||isAir(t))return;const f=reloadFrac(t),now=performance.now();
   if(f<1)t.rlDone=0;else if(!t.rlDone)t.rlDone=now;const a=f<1?1:1-clamp((now-t.rlDone-350)/300,0,1);if(a<=0)return;
   const n=maxHp(),w=n>3?9:12,tot=n*w+(n-1)*3,y=t.y-38+10;/* right under the health pips */
   g.save();g.globalAlpha=a;g.fillStyle='rgba(0,0,0,.55)';rr(g,t.x-tot/2-4,y,tot+8,5,2.5);g.fill();g.fillStyle=f<1?'rgba(255,255,255,.75)':t.col.c;rr(g,t.x-tot/2,y+1.25,tot*f,2.5,1.25);g.fill();g.restore()}
@@ -172,10 +172,10 @@ function drawShieldFx(g,t){if(!t.alive||puOf(t)!=='shield')return;const now=perf
 function drawTags(g,t){// health and name, drawn above the walls so they never hide
   if(!t.alive)return;const C=t.col;
   g.save();g.translate(t.x,t.y-38);
-  const n=maxHp(),w=n>3?9:12,gap=3,tot=n*w+(n-1)*gap;
+  const PK=isAir(t)&&maxHp()>1?PLANE.hpK:1,n=maxHp()/PK,w=n>3?9:12,gap=3,tot=n*w+(n-1)*gap;/* planes: each pip holds 4 bullets and empties a quarter at a time */
   g.fillStyle='rgba(0,0,0,.55)';rr(g,-tot/2-4,-4,tot+8,12,5);g.fill();
-  for(let i=0;i<n;i++){g.fillStyle=i<t.hp?C.c:'rgba(255,255,255,.12)';rr(g,-tot/2+i*(w+gap),-1,w,6,2);g.fill()}
-  if(t.hurtV>.3&&t.hp<n){g.globalAlpha=(t.hurtV-.3)/.7;g.fillStyle='#fff';rr(g,-tot/2+t.hp*(w+gap)-2,-3,w+4,10,3);g.fill();g.globalAlpha=1}
+  for(let i=0;i<n;i++){g.fillStyle='rgba(255,255,255,.12)';rr(g,-tot/2+i*(w+gap),-1,w,6,2);g.fill();const f=clamp(t.hp/PK-i,0,1);if(f>0){g.fillStyle=C.c;rr(g,-tot/2+i*(w+gap),-1,w*f,6,2);g.fill()}}
+  if(PK===1&&t.hurtV>.3&&t.hp<n){g.globalAlpha=(t.hurtV-.3)/.7;g.fillStyle='#fff';rr(g,-tot/2+t.hp*(w+gap)-2,-3,w+4,10,3);g.fill();g.globalAlpha=1}
   if(SYM_ON){g.font='700 14px sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(SYMS[t.slot]||'',-tot/2-14,6)}
   if(t.pu&&PU[t.pu.k]){const D=PU[t.pu.k],ix=tot/2+15;
     if(t.pu.k==='repair'&&t.hp<n){const f=1-clamp(t.pu.t/t.pu.T,0,1);g.fillStyle=D.c;g.globalAlpha=.5+.5*Math.sin(performance.now()/90);rr(g,-tot/2+t.hp*(w+gap),-1,w*f,6,2);g.fill();g.globalAlpha=1}
@@ -213,7 +213,7 @@ function render(){
   ctx.globalAlpha=1;
   if(cfg&&cfg.teams)tanks.forEach(t=>{if(t.alive&&TEAM_C[t.team]){ctx.globalAlpha=.85;ctx.strokeStyle=TEAM_C[t.team].c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t.x,t.y,31,0,7);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=TEAM_C[t.team].c;ctx.fill();ctx.globalAlpha=1}});
   drawPickups(ctx);
-  tanks.forEach(t=>{if(t.alive)drawTank(ctx,t)});
+  tanks.forEach(t=>{if(t.alive){if(isAir(t))drawPlaneShadow(ctx,t);else drawTank(ctx,t)}});
   tanks.forEach(t=>drawShieldFx(ctx,t));drawMineRings(ctx);
   if(cfg&&cfg.vm==='boats')for(const t of tanks){const g=NET.mode==='guest';if(g?t.slot!==NET.mySlot:!(t.human&&t.ctrl!=='Online'))continue;const aim=frozenAim(t,g?NET.myAim:t.aimWant);drawGunLag(ctx,t,aim);
     if(t.alive&&aim!=null&&gunOff(t,aim)&&(g?GUEST_CTL[NET.ctlIdx]:t.ctrl)==='Gamepad')drawTouchPtr(ctx,t,aim)}// gamepad players also see where they are trying to aim while the gun catches up
@@ -221,6 +221,7 @@ function render(){
   drawFindMe(ctx);
   {const BS0=cfg&&cfg.blind?blindState():null;if(BS0&&BS0.full)for(const t of tanks){if(!t.alive||blindSees(BS0.v,t))continue;/* a hidden tank's gun must not poke out over a crate that your view lights up */ctx.save();ctx.beginPath();ctx.arc(t.x,t.y,48,0,7);ctx.clip();ctx.drawImage(blkL,0,0,W,H);ctx.restore()}}
   ctx.drawImage(wallL,0,0,W,H);
+  tanks.forEach(t=>{if(t.alive&&isAir(t))drawTank(ctx,t)});/* planes fly above the walls */
   for(const p of parts){if(p.k!=='smoke'||p.dust)continue;const a=1-p.age/p.life;ctx.globalAlpha=a*(p.dark?.75:.6);const r=p.r+p.g*p.age;ctx.drawImage(p.dark?SPR.dark:SPR.smoke,p.x-r,p.y-r,r*2,r*2)}
   for(const p of parts){if(p.k!=='debris')continue;ctx.globalAlpha=1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
   ctx.globalAlpha=1;

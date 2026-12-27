@@ -143,10 +143,10 @@ function startRound(){hideChamp();rpRoundStart();
   if(cfg.mix){const was=cfg.vm;cfg.vm=pick(cfg.mix);const R=cfg.vmR[cfg.vm];if(R){Object.assign(cfg,R,{puOff:R.puOff.slice()});TUNE.bounces=cfg.bounces;TUNE.speed=cfg.spd}if(round>1&&was!==cfg.vm)vflash(cfg.vm)}
   const AM=allMaps(),nOn=cfg.slots.filter(s=>s.c!=='Off').length;
   // random arena: big arenas only when more than 4 tanks play
-  const mine=AM.map((m,i)=>i).filter(i=>mapMode(AM[i])===(cfg.vm||'tanks')),fits=mine.filter(i=>spawnsOf(AM[i])>=nOn&&!(cfg.qp&&AM[i].user)),inPool=fits.filter(i=>!lvOut(AM[i])&&(cfg.teams||!isTeamLv(levelRows(AM[i]))));
+  const mine=AM.map((m,i)=>i).filter(i=>mOk(AM[i],cfg.vm)),fits=mine.filter(i=>spawnsOf(AM[i])>=nOn&&!(cfg.qp&&AM[i].user)),inPool=fits.filter(i=>!lvOut(AM[i])&&(cfg.teams||!isTeamLv(levelRows(AM[i]))));
   let pool=inPool.filter(i=>cfg.bigAny||(isHugeLv(AM[i])?nOn>5:nOn>4||!isBigLv(AM[i])));if(!pool.length)pool=inPool.length?inPool:fits.length?fits:mine;
   const plMi=cfg.pl?plNext(nOn):-1;
-  const mi=plMi>=0?plMi:cfg.map<0||cfg.map>=AM.length||mapMode(AM[cfg.map])!==(cfg.vm||'tanks')?(pool.length?pick(pool):0):cfg.map;
+  const mi=plMi>=0?plMi:cfg.map<0||cfg.map>=AM.length||!mOk(AM[cfg.map],cfg.vm)?(pool.length?pick(pool):0):cfg.map;
   buildMap(mi);
   buildStatic(false);
   tanks=[];shells=[];parts=[];pickups=[];clearMines();puT=cfg.pu?PU_RATE[cfg.pu].first:0;$('feed').innerHTML='';

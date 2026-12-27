@@ -33,6 +33,9 @@ function noise(t,dur,type,f0,f1,peak,dest,q=1){const ac=AU.ac;const s=ac.createB
 function tone(t,type,f0,f1,dur,peak,dest,a=.003){const ac=AU.ac;const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=ac.createGain();env(g,t,a,peak,dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+a+dur+.05)}
 function samp(n,t,dest,rate=1,gain=1,off=0,dur){const b=AU.buf[n];if(!b)return false;const s=AU.ac.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const g=AU.ac.createGain();g.gain.value=gain;s.connect(g);g.connect(dest);if(dur){g.gain.setValueAtTime(gain,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur)}s.start(t,off);if(dur)s.stop(t+dur+.02);return true}
 const SFX={
+  // plane wing guns: a short dry rattle; throttled so several planes firing at once don't pile up
+  mg(x){if(!AU.ac)return;const t=AU.ac.currentTime;if(t-(AU.mgT||0)<.035)return;AU.mgT=t;const o=out(x,.3);if(!samp('click',t,o,rnd(1.7,2.1),.32))tone(t,'square',900,500,.025,.05,o);noise(t,.04,'bandpass',2400,1200,.22,o,1.2);tone(t,'sine',160,70,.05,.25,o)},
+  tick2(x){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.2);if(!samp(pick(['tink1','tink2','tink3']),t,o,rnd(1.5,1.9),.35))tone(t,'triangle',1500,900,.04,.08,o)},
   shot(x,kind){if(!AU.ac)return;const t=AU.ac.currentTime,o=out(x,.6),p=rnd(.93,1.07)*(kind==='big'||kind==='boom'?.72:kind==='rapid'?1.12:1);
     if(kind==='big'||kind==='boom')samp('deep',t,o,1.3,.7);
     noise(t,.09,'highpass',3000,900,.5,AU.drive);
@@ -129,7 +132,7 @@ const TRACKS={
     basses:[[[0,0,1],[1,0,1],[2,12,1],[3,0,1],[4,0,1],[5,0,1],[6,1,1],[7,0,1],[8,0,1],[9,0,1],[10,12,1],[11,0,1],[12,3,1],[13,0,1],[14,1,1],[15,0,1]]],lead:'acc',pent:[0,1,5,7,10],hat:1.3,toms:true,wash:1.5},
   harbor:{bpm:84,swing:.28,root:50,scale:[0,2,4,5,7,9,10],kicks:[[0,8]],snares:[[12]],basses:BASSES,lead:'acc',pent:[0,2,4,7,9],hat:.35,wash:1.3}};
 // which music set plays: the menu follows the mode you picked (a guest follows the host's), a match follows the match
-function musVM(){if(MUS.mode==='menu')return NET.mode==='guest'?(NET.hostVm||'tanks'):VMODE;return cfg&&cfg.vm==='boats'?'boats':'tanks'}
+function musVM(){const v=MUS.mode==='menu'?(NET.mode==='guest'?(NET.hostVm||'tanks'):VMODE):cfg&&cfg.vm;return v==='boats'?'boats':'tanks'}/* planes use the tank music until they get their own */
 const BATTLES={tanks:['drive','blitz','siege'],boats:['tide','squall','reef']};
 function musRefresh(){if(MUS.mode!=='menu')return;const want=musVM()==='boats'?'harbor':'menu';if(MUS.tn!==want){MUS.mode='';setMusicMode('menu')}}
 // a new round: if the vehicle changed (Random mode), the battle music changes with it

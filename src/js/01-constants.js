@@ -104,6 +104,16 @@ const MAPS=[
  {n:"Open Sea",vm:'boats',huge:1,rows:["########################################################", "#..........................##..........................#", "#.S........................##........................S.#", "#.....z#a.....za........................za.....z#a.....#", "#.....w#q.....wq........................wq.....w#q.....#", "#......................................................#", "#...za..............za............za..............za...#", "#...##.....za.......##............##.......za.....##...#", "#...wq.....##.......wq............wq.......##.....wq...#", "#..........##.S............##............S.##..........#", "##.........wq..............................wq.........##", "#z......................x......x......................a#", "#.........za............x......x............za.........#", "#.........wq........za............za........wq.........#", "#.....x.............wq............wq.............x.....#", "###.........z#a..........................z#a.........###", "###.........w#q..........................w#q.........###", "#.....x.............za............za.............x.....#", "#.........za........wq............wq........za.........#", "#.........wq............x......x............wq.........#", "#w......................x......x......................q#", "##.........za..............................za.........##", "#..........##.S............##............S.##..........#", "#...za.....##.......za............za.......##.....za...#", "#...##.....wq.......##............##.......wq.....##...#", "#...wq..............wq............wq..............wq...#", "#......................................................#", "#.....z#a.....za........................za.....z#a.....#", "#.....w#q.....wq........................wq.....w#q.....#", "#.S........................##........................S.#", "#..........................##..........................#", "########################################################"]}
 ];
 const mapMode=m=>m&&m.vm==='boats'?'boats':'tanks';
+/* does this map fit that vehicle? planes fly over the tank maps for now */
+const mOk=(m,vm)=>mapMode(m)===(vm==='planes'?'tanks':vm||'tanks')&&(vm!=='planes'||planeFit(m));
+/* planes are wide and can't stop: they only get tank maps where every spawn is joined by gaps at least 2 squares wide (crates count as open, they can be shot) */
+const PFIT=new Map();
+function planeFit(m){const rows=levelRows(m),key=rows.join('/');if(PFIT.has(key))return PFIT.get(key);const h=rows.length,w=rows[0].length,bad=(x,y)=>{const c=rows[y][x];return c==='#'||c in SHAPE_CH||c in HSH_CH};
+  const ok=(x,y)=>x>=0&&y>=0&&x<w-1&&y<h-1&&!bad(x,y)&&!bad(x+1,y)&&!bad(x,y+1)&&!bad(x+1,y+1);
+  const sp=[];rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c in SP_CH)sp.push([x,y])}));
+  const seen=new Set(),q=[];for(const [x,y] of [[0,0],[-1,0],[0,-1],[-1,-1]].map(([a,b])=>[sp[0][0]+a,sp[0][1]+b]))if(ok(x,y)){seen.add(y*w+x);q.push([x,y])}
+  while(q.length){const [x,y]=q.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!ok(nx,ny)||seen.has(ny*w+nx))continue;seen.add(ny*w+nx);q.push([nx,ny])}}
+  const r=sp.length>=2&&sp.every(([x,y])=>[[0,0],[-1,0],[0,-1],[-1,-1]].some(([a,b])=>seen.has((y+b)*w+x+a)));PFIT.set(key,r);return r}
 // Level chars: # wall, x crate (breaks after 3 shots), p pit block (breaks into a hole), o hole (shells fly over, tanks can't cross), S spawn, . floor
 const T_WALL=1,T_BLOCK=2,T_HOLE=4,T_SHAPE=5,BLOCK_HP=3;
 // half walls (t r u l = top/right/bottom/left half) and slanted walls (q w z a = the solid corner is top-left/top-right/bottom-right/bottom-left)
@@ -159,8 +169,8 @@ const rldN=vm=>RLD[vm==='boats'?'boats':'tanks'];
 const BLASTS=[{n:'Small',v:1},{n:'Big',v:2},{n:'Huge',v:3}],CHAINS=[{n:'1 block',v:1},{n:'2 blocks',v:2},{n:'3 blocks',v:3}],PUMODES=[{n:'Fair',v:0},{n:'Random',v:1}],VISM=[{n:'Normal',v:0},{n:'Dark',v:1},{n:'Blind',v:2}],BIGRND=[{n:'Fit players',v:false},{n:'All sizes',v:true}];
 // shell kinds: n normal, big, boom (explosive), triple, rapid
 function shellSpec(k){const r=TUNE.shellR,v=TUNE.shellSpeed,b=TUNE.bounces;
-  return k==='big'?{r:10,v:v*.72,mb:b,dmg:2}:k==='boom'?{r:8,v:v*.5,mb:0,dmg:1}:k==='triple'?{r,v,mb:0,dmg:1}:k==='rapid'?{r,v,mb:0,dmg:1}:{r,v,mb:b,dmg:1}}
-const SH_K=['n','big','boom','triple','rapid'];
+  return k==='big'?{r:10,v:v*.72,mb:b,dmg:2}:k==='boom'?{r:8,v:v*.5,mb:0,dmg:1}:k==='triple'?{r,v,mb:0,dmg:1}:k==='rapid'?{r,v,mb:0,dmg:1}:k==='bul'?{r:2.2,v:900,mb:0,dmg:1}:{r,v,mb:b,dmg:1}}
+const SH_K=['n','big','boom','triple','rapid','bul'];
 let pickups=[],puId=0,puT=0;
 const puOf=t=>t&&t.pu?t.pu.k:null;
 const spdK=t=>puOf(t)==='speed'?1.3:1;

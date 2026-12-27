@@ -20,7 +20,9 @@ const VEHICLES={
 };
 const vk=t=>VEHICLES[t&&t.vk]||VEHICLES.tank;
 // which vehicle everyone drives in this match ('tanks' or 'boats'; planes later). Chosen on the menu, kept per device.
-const VMODES={tanks:{n:'Tanks',vk:'tank'},boats:{n:'Boats',vk:'boat'}};
+const VMODES={tanks:{n:'Tanks',vk:'tank'},boats:{n:'Boats',vk:'boat'},planes:{n:'Planes',vk:'plane'}};
+/* modes as numbers for the network: 0 tanks, 1 boats, 2 planes */
+const VM_OF=['tanks','boats','planes'],VM_I=m=>Math.max(0,VM_OF.indexOf(m));
 let VMODE=VMODES[store.get('vmode','tanks')]?store.get('vmode','tanks'):'tanks';
 // Random: a mix of modes; every round rolls one of them (with that mode's own rules and arena). Off when fewer than 2 are picked
 let VMIX=(store.get('vmix',[])||[]).filter(m=>VMODES[m]);if(VMIX.length<2)VMIX=[];
@@ -46,12 +48,14 @@ function boatDrive(t,I,dt){const V=vk(t),sp=V.speed()*spdK(t),ca=Math.cos(t.ang)
   if(!aimOn()&&!t.bot){if(!I.lock)t.aimWant=t.ang;I.aim=null}
 }
 // hitbox helpers: tanks are circles; boats are capsules (a line from stern to bow, with a radius)
-function capEnds(t){const c=vk(t).cap,ca=Math.cos(t.ang),sa=Math.sin(t.ang);return [t.x+ca*c[0],t.y+sa*c[0],t.x+ca*c[1],t.y+sa*c[1]]}
+function capEnds(t,c=vk(t).cap,a=vk(t).capA||0){const ca=Math.cos(t.ang+a),sa=Math.sin(t.ang+a);return [t.x+ca*c[0],t.y+sa*c[0],t.x+ca*c[1],t.y+sa*c[1]]}
+/* every stick of a body: boats have one, planes two (wings across, body along) */
+function capSegs(t){const V=vk(t);if(!V.cap)return [[t.x,t.y,t.x,t.y]];const L=[capEnds(t)];if(V.cap2)L.push(capEnds(t,V.cap2,0));return L}
 function segPt(ax,ay,bx,by,x,y){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,k=L?clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1):0;return [ax+dx*k,ay+dy*k]}
-function bodyD2(t,x,y){if(!vk(t).cap){const dx=t.x-x,dy=t.y-y;return dx*dx+dy*dy}const e=capEnds(t),q=segPt(e[0],e[1],e[2],e[3],x,y);return (q[0]-x)**2+(q[1]-y)**2}
+function bodyD2(t,x,y){if(!vk(t).cap){const dx=t.x-x,dy=t.y-y;return dx*dx+dy*dy}let b=1e12;for(const e of capSegs(t)){const q=segPt(e[0],e[1],e[2],e[3],x,y),d=(q[0]-x)**2+(q[1]-y)**2;if(d<b)b=d}return b}
 // push a body out of walls; a capsule is pushed at its stern, middle and bow
-function pushBody(t,r){const c=vk(t).cap;if(!c){pushOut(t,r);return}const ca=Math.cos(t.ang),sa=Math.sin(t.ang);FL_PUSH=flOn()?t:null;/* boats nudge floating crates */
-  try{for(const k of [c[1],c[1]/2,0,c[0]/2,c[0]]){const p={x:t.x+ca*k,y:t.y+sa*k,vx:t.vx,vy:t.vy};pushOut(p,r);t.x+=p.x-(t.x+ca*k);t.y+=p.y-(t.y+sa*k);t.vx=p.vx;t.vy=p.vy}}finally{FL_PUSH=null}}
+function pushBody(t,r){const V=vk(t),c=V.cap;PUSH_AIR=!!V.air;/* planes fly over holes */if(!c){try{pushOut(t,r)}finally{PUSH_AIR=false}return}FL_PUSH=flOn()?t:null;/* boats nudge floating crates */
+  try{for(const [cc,a] of V.cap2?[[c,V.capA||0],[V.cap2,0]]:[[c,V.capA||0]]){const ca=Math.cos(t.ang+a),sa=Math.sin(t.ang+a);for(const k of [cc[1],cc[1]/2,0,cc[0]/2,cc[0]]){const p={x:t.x+ca*k,y:t.y+sa*k,vx:t.vx,vy:t.vy};pushOut(p,r);t.x+=p.x-(t.x+ca*k);t.y+=p.y-(t.y+sa*k);t.vx=p.vx;t.vy=p.vy}}}finally{FL_PUSH=null;PUSH_AIR=false}}
 // closest points of two bodies: gap (negative = overlap), normal from o to t, contact point
 function bodyGap(t,o){const rt=vk(t).radius(),ro=vk(o).radius();
   const A=vk(t).cap?capEnds(t):[t.x,t.y,t.x,t.y],B=vk(o).cap?capEnds(o):[o.x,o.y,o.x,o.y];let best=null;
@@ -73,7 +77,7 @@ function wakeFx(t,moved){bowFx(t,moved);t.lastMark+=moved;const v=Math.hypot(t.v
   const ca=Math.cos(t.ang),sa=Math.sin(t.ang),k=Math.min(1,v/TUNE.speed),bk=t.vx*ca+t.vy*sa<0?-1:1,e=bk>0?24:30;// reversing: the wake trails from the bow
   for(const s of [-1,1])parts.push({k:'wake',a:t.ang-bk*s*.5,x:t.x-ca*e*bk-sa*s*8,y:t.y-sa*e*bk+ca*s*8,vx:-sa*s*40*k-ca*12*bk,vy:ca*s*40*k-sa*12*bk,life:1.1+k*.6,age:0,r:4+k*4,g:9})}
 // full health: boats get half as much again (the "One shot" rule stays one shot)
-const maxHp=()=>!cfg?3:cfg.vm==='boats'&&cfg.hp>1?Math.ceil(cfg.hp*1.5):cfg.hp;
+const maxHp=()=>!cfg?3:cfg.vm==='boats'&&cfg.hp>1?Math.ceil(cfg.hp*1.5):cfg.vm==='planes'&&cfg.hp>1?cfg.hp*4:cfg.hp;/* planes: 4 bullets per hit point */
 // ---- boats: crashes, ramming and wake ----
 // hitting a wall or rock fast costs 1 health (a light bump is free); boats bounce off a little
 function boatCrash(t,dx,dy,vx0,vy0){const d=Math.hypot(dx,dy);if(d<.01)return;const nx=dx/d,ny=dy/d,vn=vx0*nx+vy0*ny;if(vn>=0)return;

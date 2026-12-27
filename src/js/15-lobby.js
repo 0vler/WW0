@@ -17,8 +17,8 @@ pzIdx=store.get('pz',0)===1?1:0;let ramIdx=clamp(store.get('ram',1)|0,0,2),waveI
 let mysIdx=store.get('mys',0)===1?1:0;const ONOFF2=['Off','On'];
 // ---- player profiles: kept on this device only (no accounts) ----
 const PF_STATS=['started','matches','wins','rounds','rwins','kills','deaths','hits','taken','shots','best','bob'];
-function pfNorm(p){const st={},stb={};for(const k of PF_STATS){st[k]=Math.max(0,Math.round(+((p.st||{})[k])||0));stb[k]=Math.max(0,Math.round(+((p.stb||{})[k])||0))}const uses={};if(p.uses&&typeof p.uses==='object')for(const k in p.uses)if(CTRL.includes(k))uses[k]=Math.max(0,p.uses[k]|0);
-  return {id:String(p.id).replace(/[^a-z0-9]/g,'').slice(0,12)||Math.random().toString(36).slice(2,10),name:cleanName(p.name)||'Player',col:Number.isInteger(p.col)&&p.col>=0&&p.col<MAXP?p.col:-1,ctl:CTRL.includes(p.ctl)?p.ctl:'',keys:p.keys?cleanKeys(p.keys):null,uses,st,stb}}
+function pfNorm(p){const st={},stb={},stp={};for(const k of PF_STATS){st[k]=Math.max(0,Math.round(+((p.st||{})[k])||0));stb[k]=Math.max(0,Math.round(+((p.stb||{})[k])||0));stp[k]=Math.max(0,Math.round(+((p.stp||{})[k])||0))}const uses={};if(p.uses&&typeof p.uses==='object')for(const k in p.uses)if(CTRL.includes(k))uses[k]=Math.max(0,p.uses[k]|0);
+  return {id:String(p.id).replace(/[^a-z0-9]/g,'').slice(0,12)||Math.random().toString(36).slice(2,10),name:cleanName(p.name)||'Player',col:Number.isInteger(p.col)&&p.col>=0&&p.col<MAXP?p.col:-1,ctl:CTRL.includes(p.ctl)?p.ctl:'',keys:p.keys?cleanKeys(p.keys):null,uses,st,stb,stp}}
 let PROFILES=(store.get('profiles',[])||[]).filter(p=>p&&typeof p==='object').map(pfNorm);
 const pfSave=()=>store.set('profiles',PROFILES),pfById=id=>id?PROFILES.find(p=>p.id===id)||null:null;
 function pfNew(name,from){const p=pfNorm({id:Math.random().toString(36).slice(2,10),name:name||'Player '+(PROFILES.length+1),col:-1});if(from){p.ctl=from.c;p.keys=from.c==='Custom keys'?cleanKeys(from.keys):null}PROFILES.push(p);pfSave();return p}
@@ -37,7 +37,7 @@ function pfLoadMany(ids){slotCfg.forEach(o=>{if(o.pf&&ids.includes(o.pf))o.pf=nu
   SFX.blip(1.3);saveLobby();renderLobby();hostSend(performance.now(),true)}
 // stats
 // stats are kept per vehicle mode (Tanks / Boats); beating Bob counts everywhere
-const pfVM=()=>cfg&&cfg.vm?cfg.vm:VMODE,pst=(p,vm)=>vm==='boats'?p.stb:p.st;
+const pfVM=()=>cfg&&cfg.vm?cfg.vm:VMODE,pst=(p,vm)=>vm==='boats'?p.stb:vm==='planes'?(p.stp||(p.stp={})):p.st;
 function pfAdd(id,d){const p=pfById(id);if(!p)return;const S=pst(p,pfVM());for(const k in d){const T=k==='bob'?p.st:S;if(k==='best')T.best=Math.max(T.best,d.best|0);else T[k]=(T[k]||0)+(d[k]|0)}pfSave()}
 function pfMatchStart(){for(const s of slotCfg){const p=pfById(s.pf);if(!p||!isLocalPlayer(s))continue;p.ctl=s.c;if(s.c==='Custom keys')p.keys=cleanKeys(s.keys);p.uses[s.c]=(p.uses[s.c]||0)+1;pst(p,VMODE).started++;if(s.name)p.name=s.name}pfSave()}
 const pfAcc=S=>S.shots?Math.round(S.hits/S.shots*100)+'%':'–',pfKD=S=>S.deaths?(S.kills/S.deaths).toFixed(1):String(S.kills);
@@ -90,14 +90,14 @@ const lvKey=m=>(m.user?'u:':'b:')+m.n,lvOut=m=>(store.get('lvOff',[])||[]).inclu
 const spawnsOf=m=>spN(levelRows(m).join(''));
 function renderLobby(){
   if(vmRandom())mapIdx=-1;/* Random vehicles: each round uses that mode's random arena */
-  if(mapIdx>=allMaps().length||(mapIdx>=0&&mapMode(allMaps()[mapIdx])!==VMODE))mapIdx=-1;
+  if(mapIdx>=allMaps().length||(mapIdx>=0&&!mOk(allMaps()[mapIdx],VMODE)))mapIdx=-1;
   if(mapIdx>=0&&store.get('apl',''))store.set('apl','');/* picking one map ends the playlist */
   const ae=document.activeElement,focusName=ae&&ae.classList&&ae.classList.contains('nm')?+ae.dataset.s:-1;
   let nv=4;slotCfg.forEach((s,i)=>{if(s.c!=='Off')nv=Math.max(nv,i+2)});nv=Math.min(MAXP,nv);
   $('slots').innerHTML=slotCfg.slice(0,nv).map(slotHTML).join('');
   if(focusName>=0){const el=$('slots').querySelector(`.nm[data-s="${focusName}"]`);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('o-rld').textContent=rldN(VMODE)[rldIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.remove('hide');rulesLocks();$('o-map').textContent=arenaLabel();arenaMini();$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
-  const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mapMode(m)===VMODE)):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
+  $('o-pz').textContent=PZS[pzIdx].n;$('o-wins').textContent=WINS[winIdx];$('o-aim').textContent=AIMS[aimIdx].n;$('o-mode').textContent=MODES[modeIdx].n;$('o-bnc').textContent=BOUNCES[bncIdx];$('o-ram').textContent=RAMS[ramIdx].n;$('o-wave').textContent=WAVES[waveIdx].n;$('o-gun').textContent=GUNS[gunIdx].n;$('o-rld').textContent=rldN(VMODE)[rldIdx].n;$('rTitle').textContent=vmSame()?'Random rules':VMODE==='boats'?'Boat rules':VMODE==='planes'?'Plane rules':'Tank rules';$('rTabT').textContent=vmSame()?'Vehicles & shots':VMODE==='boats'?'Boats & shots':VMODE==='planes'?'Planes & guns':'Tanks & shots';$('o-self').textContent=ONOFF[selfIdx].n;$('o-ff').textContent=ONOFF[ffIdx].n;$('ffOpt').classList.remove('hide');rulesLocks();$('o-map').textContent=arenaLabel();arenaMini();$('o-hp').textContent=!vmSame()&&VMODE==='boats'&&HPS[hpIdx].v>1?Math.ceil(HPS[hpIdx].v*1.5)+' hits':HPS[hpIdx].n;/* boats are sturdier: show what they really get */$('o-pu').textContent=PU_RATES[puIdx].n;$('o-blast').textContent=BLASTS[blastIdx].n;$('o-chain').textContent=CHAINS[chainIdx].n;$('o-pum').textContent=PUMODES[pumIdx].n;$('o-mys').textContent=ONOFF2[mysIdx];$('o-vis').textContent=VISM[visIdx].n;$('o-big').textContent=BIGRND[bigIdx].n;renderPuPick();$('o-spd').textContent=SPEEDS[spdIdx].n;$('rulesSum').textContent=[vmRandom()?'random vehicles':'',MODES[modeIdx].n+(MODES[modeIdx].v?' (friendly fire '+ONOFF[ffIdx].n.toLowerCase()+')':''),'first to '+WINS[winIdx],'aiming '+AIMS[aimIdx].n.toLowerCase(),BOUNCES[bncIdx]+' ricochet'+(BOUNCES[bncIdx]===1?'':'s'),mapIdx<0?'random arena':allMaps()[mapIdx].n,PU_RATES[puIdx].v?'power ups '+PU_RATES[puIdx].n.toLowerCase():'no power ups',VISM[visIdx].v?VISM[visIdx].n.toLowerCase():'',VMODE==='boats'?'ramming '+RAMS[ramIdx].n.toLowerCase():''].filter(Boolean).join(' · ');
+  const pm=mapIdx<0?Math.max(0,allMaps().findIndex(m=>mOk(m,VMODE))):mapIdx;if(!map||map.idx!==pm){buildMap(pm);buildStatic(false)}
   renderPads();renderPresets();try{rulesDots()}catch(_){}renderAsks();renderPfBar();$('err').textContent='';
   {const on=slotCfg.filter(s=>s.c==='Online');const r=on.filter(s=>(NET.info.get(s.peer)||{}).rd).length;$('start').innerHTML='<span class="gp" data-k="st"></span>'+(NET.mode==='host'&&on.length?`Play (${r}/${on.length} ready)`:'Play')}
 }
@@ -211,6 +211,7 @@ $('pfNew').addEventListener('click',()=>{pfNew();SFX.blip(1.3);pfRender();const 
 // ---- vehicles: Tanks / Boats (Planes later). Switching keeps every player, color, name, team and bot; each mode remembers its own rules ----
 const VSUB={tanks:'Tank party. Last one rolling takes the round. Shells bounce off walls, so use the angles (and watch your own shots).',
   boats:'Boat party. Last one afloat takes the round. Boats drift and turn slowly, the guns are heavy, and ramming hurts both of you.'};
+VSUB.planes='Plane party. Last one flying takes the round. Planes never stop: steer, throttle and hose them down with your wing guns.';
 VSUB.random='Random party. Every round rolls the vehicle, with its own arena and rules. Tap a card to leave that one out.';
 function renderVModes(){const R=vmRandom();document.querySelectorAll('#vModes [data-vm]').forEach(b=>{const on=R?VMIX.includes(b.dataset.vm):b.dataset.vm===VMODE;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
   const rb=$('vRnd');if(rb){rb.classList.toggle('on',R);rb.setAttribute('aria-pressed',R?'true':'false')}
@@ -220,15 +221,15 @@ function renderVModes(){const R=vmRandom();document.querySelectorAll('#vModes [d
 // each card's little move: the tank rolls forward and back, the boat bobs along, the plane loops
 function vAnim(m){const b=document.querySelector(`#vModes [data-vm="${m}"]`);if(!b)return;b.classList.remove('anim','fade');void b.offsetWidth;b.classList.add('anim');clearTimeout(b._at);clearTimeout(b._af);/* ~2 s of motion, then the details fade out while it settles */b._af=setTimeout(()=>b.classList.add('fade'),2000);b._at=setTimeout(()=>b.classList.remove('anim','fade'),2700)}
 function vflash(m){let el=$('vflash');if(!el){el=document.createElement('div');el.id='vflash';el.className='vflash';document.body.appendChild(el)}
-  el.style.background=m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
+  el.style.background=m==='planes'?'radial-gradient(circle at 50% 40%,rgba(200,230,255,.9),rgba(40,70,110,.95))':m==='boats'?'radial-gradient(circle at 50% 40%,rgba(120,220,235,.9),rgba(20,70,90,.95))':'radial-gradient(circle at 50% 40%,rgba(255,200,90,.85),rgba(45,51,38,.95))';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 function setVMode(m){if(!VMODES[m]||m===VMODE||state!=='menu')return;
-  store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mapMode(AM[mi])===m?mi:-1}if(!vmRandom())vflash(m);musRefresh();SFX.blip(m==='boats'?.8:1.3);renderVModes();
+  store.set('rules_'+VMODE,rulesNow());store.set('map_'+VMODE,mapIdx);VMODE=m;store.set('vmode',m);{const mi=store.get('map_'+m,-1),AM=allMaps();mapIdx=mi>=0&&AM[mi]&&mOk(AM[mi],m)?mi:-1}if(!vmRandom())vflash(m);musRefresh();SFX.blip(m==='boats'?.8:1.3);renderVModes();
   const r=store.get('rules_'+m,null);if(!(r&&'rldIdx' in r))rldIdx=RLD_DEF[m]|0;if(r&&typeof r==='object')rulesSet(r);else{saveLobby();renderLobby();hostSend(performance.now(),true)}
   if(map)buildStatic(false)}
 function setVMix(L){VMIX=L.length>1?L:[];store.set('vmix',VMIX);renderVModes();saveLobby();renderLobby();hostSend(performance.now(),true)}
 function toggleRandom(){if(state!=='menu')return;initAudio();if(vmRandom()){setVMix([]);SFX.blip(.9);return}
   const L=Object.keys(VMODES);setVMix(L);L.forEach((m,i)=>setTimeout(()=>vAnim(m),i*90));SFX.blip(1.5)}
-function pickVCard(m){if(state!=='menu')return;initAudio();if(!VMODES[m]){vAnim(m);return}/* planes: not built yet, just show it off */
+function pickVCard(m){if(state!=='menu')return;initAudio();if(!VMODES[m]){vAnim(m);return}
   if(!vmRandom()){if(m!==VMODE){setVMode(m);vAnim(m)}return}
   if(VMIX.includes(m)){const L=VMIX.filter(x=>x!==m);if(L.length<2){setVMix([]);if(L[0]&&L[0]!==VMODE)setVMode(L[0]);else SFX.blip(.9)}else{setVMix(L);if(m===VMODE)setVMode(L[0])}}
   else{setVMix([...VMIX,m]);vAnim(m);SFX.blip(1.3)}}

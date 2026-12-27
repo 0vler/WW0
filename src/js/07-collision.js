@@ -6,6 +6,7 @@ function pushRect(o,r,w){
     if(d2>1e-6){const d=Math.sqrt(d2);const p=r-d;dx/=d;dy/=d;o.x+=dx*p;o.y+=dy*p;const vn=o.vx*dx+o.vy*dy;if(vn<0){o.vx-=vn*dx;o.vy-=vn*dy}}
     else{const l=o.x-w.x,ri=w.x+w.w-o.x,t=o.y-w.y,b=w.y+w.h-o.y;const m=Math.min(l,ri,t,b);if(m===l)o.x=w.x-r;else if(m===ri)o.x=w.x+w.w+r;else if(m===t)o.y=w.y-r;else o.y=w.y+w.h+r}
 }
+let PUSH_AIR=false;/* true while pushing a plane: holes don't stop it */
 const HOLE_CUT=12;// hole squares have slightly rounded corners, so you can slide round them
 function pushRound(o,r,x0,y0){const k=HOLE_CUT,cx=clamp(o.x,x0+k,x0+CELL-k),cy=clamp(o.y,y0+k,y0+CELL-k);pushCircle(o,r,cx,cy,k)}
 function pushCircle(o,r,hx,hy,R){let dx=o.x-hx,dy=o.y-hy;const d=Math.hypot(dx,dy),m=r+R;if(d>=m)return;if(d<1e-6){dx=1;dy=0}else{dx/=d;dy/=d}
@@ -15,8 +16,8 @@ function pushOut(o,r){
   // blocks and holes, cell by cell
   const fl=map.flo&&map.flo.size?FL_MAX:0;/* floating blocks can sit a few pixels off their square */
   const x0=Math.floor((o.x-r-fl)/CELL),x1=Math.floor((o.x+r+fl)/CELL),y0=Math.floor((o.y-r-fl)/CELL),y1=Math.floor((o.y+r+fl)/CELL);
-  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK){const c=cy*GW+cx;if(FL_PUSH){const vx=o.vx,vy=o.vy;pushRect(o,r,flRect(c));if(vx!==o.vx||vy!==o.vy)flKick(c,vx-o.vx,vy-o.vy)}else pushRect(o,r,fl?flRect(c):{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL})}else if(v===T_HOLE)pushRound(o,r,cx*CELL,cy*CELL);
-    else if(v===T_SHAPE&&map.shh&&map.shh[cy*GW+cx])pushRound(o,r,cx*CELL,cy*CELL);/* half/slant wall over a hole: tanks can't go anywhere in that square */
+  for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK){const c=cy*GW+cx;if(FL_PUSH){const vx=o.vx,vy=o.vy;pushRect(o,r,flRect(c));if(vx!==o.vx||vy!==o.vy)flKick(c,vx-o.vx,vy-o.vy)}else pushRect(o,r,fl?flRect(c):{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL})}else if(v===T_HOLE){if(!PUSH_AIR)pushRound(o,r,cx*CELL,cy*CELL)}
+    else if(v===T_SHAPE&&map.shh&&map.shh[cy*GW+cx]&&!PUSH_AIR)pushRound(o,r,cx*CELL,cy*CELL);/* half/slant wall over a hole: tanks can't go anywhere in that square */
     else if(v===T_SHAPE){const h=polyHit(o.x,o.y,r,shapePts(map.shp[cy*GW+cx],cx*CELL,cy*CELL));if(h){o.x+=h.nx*h.pen;o.y+=h.ny*h.pen;const vn=o.vx*h.nx+o.vy*h.ny;if(vn<0){o.vx-=vn*h.nx;o.vy-=vn*h.ny}}}}
 }
 function segRect(x1,y1,x2,y2,w,pad=0){
