@@ -3,9 +3,9 @@ let map=null;
 function buildMap(idx,lvl,noVis){
   const m=lvl||allMaps()[idx]||MAPS[0];const full=levelRows(m);const key=full.join('');const dimCh=setDims(full[0].length,full.length);
   if(map&&map.key===key&&(map.vis||noVis)){map.idx=idx;map.n=m.n;map.user=!!(m.user||lvl);map.grid.set(map.grid0);map.bhp.set(map.bhp0);map.fuse.fill(0);map.fuseD={};map.fuseBy={};map.bver=0;map.flo=new Map();map.flSpr=null;syncBlocks();return}
-  const grid=new Uint8Array(NC),bf=new Uint8Array(NC),bhp0=new Uint8Array(NC),shp=new Uint8Array(NC);const spawns=[];let nsh=0;
+  const grid=new Uint8Array(NC),bf=new Uint8Array(NC),bhp0=new Uint8Array(NC),shp=new Uint8Array(NC),shh=new Uint8Array(NC);const spawns=[];let nsh=0;
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=full[y][x],c=y*GW+x;
-    if(ch==='#')grid[c]=T_WALL;else if(ch in SHAPE_CH){grid[c]=T_SHAPE;shp[c]=SHAPE_CH[ch];nsh++}else if(ch==='o')grid[c]=T_HOLE;else if(ch in BLK_CH){grid[c]=T_BLOCK;bf[c]=BLK_CH[ch];bhp0[c]=bf[c]&B_ONE?1:BLOCK_HP}
+    if(ch==='#')grid[c]=T_WALL;else if(ch in SHAPE_CH){grid[c]=T_SHAPE;shp[c]=SHAPE_CH[ch];nsh++}else if(ch in HSH_CH){grid[c]=T_SHAPE;shp[c]=SHAPE_CH[HSH_CH[ch]];shh[c]=1;nsh++}else if(ch==='o')grid[c]=T_HOLE;else if(ch in BLK_CH){grid[c]=T_BLOCK;bf[c]=BLK_CH[ch];bhp0[c]=bf[c]&B_ONE?1:BLOCK_HP}
     if(ch in SP_CH)spawns.push({x:x*CELL+CELL/2,y:y*CELL+CELL/2,tm:SP_CH[ch]})}
   spawns.sort((a,b)=>(a.y-b.y)||(a.x-b.x));
   // first two spawns are the farthest apart, so a 1v1 starts across the arena
@@ -15,7 +15,7 @@ function buildMap(idx,lvl,noVis){
   const rects=[];runs.forEach(r=>{const up=rects.find(q=>q.x===r.x&&q.w===r.w&&q.y+q.h===r.y);if(up)up.h++;else rects.push({...r})});
   const walls=rects.map(r=>({x:r.x*CELL,y:r.y*CELL,w:r.w*CELL,h:r.h*CELL,border:r.x===0||r.y===0||r.x+r.w===GW||r.y+r.h===GH}));
   if(dimCh)setTimeout(resize,0);
-  map={idx,n:m.n,key,big:GW>32,teamLv:spawns.some(p=>p.tm>=0),user:!!(m.user||lvl),grid,grid0:grid.slice(),bf,bhp0,bhp:bhp0.slice(),fuse:new Float32Array(NC),flo:new Map(),bver:0,walls,spawns:sp,spD,vis:null,shp,nsh,shapes:[]};
+  map={idx,n:m.n,key,big:GW>32,teamLv:spawns.some(p=>p.tm>=0),user:!!(m.user||lvl),grid,shh,grid0:grid.slice(),bf,bhp0,bhp:bhp0.slice(),fuse:new Float32Array(NC),flo:new Map(),bver:0,walls,spawns:sp,spD,vis:null,shp,nsh,shapes:[]};
   extraSpawns();
   for(let c=0;c<NC;c++)if(shp[c]){const x=(c%GW)*CELL,y=((c/GW)|0)*CELL;map.shapes.push({c,k:shp[c],pts:shapePts(shp[c],x,y),bb:{x,y,w:CELL,h:CELL}})}
   syncBlocks();shapeNav();

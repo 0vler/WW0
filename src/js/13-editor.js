@@ -3,7 +3,7 @@ const ED={spc:0,rot:0,rows:null,name:'',mirror:3,tool:'#',under:false,exp:0,hist
 const ED_TOOLS=[['#','Wall','#b7ab8c'],['t','Half','#b7ab8c'],['q','Slant','#b7ab8c'],['x','Crate','#a8733a'],['c','Cork','#c0915a'],['o','Hole','#060705'],['S','Spawn','#ffb020'],['.','Erase','#2d3326']];
 const ED_EXP=['Off','3 hits','1 hit'];
 const SWT_CLIP={t:['inset(0 0 50% 0)','inset(0 0 0 50%)','inset(50% 0 0 0)','inset(0 50% 0 0)'],q:['polygon(0 0,100% 0,0 100%)','polygon(0 0,100% 0,100% 100%)','polygon(100% 0,100% 100%,0 100%)','polygon(0 0,100% 100%,0 100%)']};
-function edBrush(){if(ED.tool==='S')return 'SRU'[ED.spc|0];if(ED.tool==='t')return HALF_CH[ED.rot&3];if(ED.tool==='q')return SLANT_CH[ED.rot&3];if(ED.tool!=='x'&&ED.tool!=='c')return ED.tool;return CH_OF[(ED.tool==='c'?B_CORK:0)|(ED.under?B_HOLE:0)|(ED.exp?B_EXP:0)|(ED.exp===2?B_ONE:0)]}
+function edBrush(){if(ED.tool==='S')return 'SRU'[ED.spc|0];if(ED.tool==='t'){const c=HALF_CH[ED.rot&3];return ED.under?HSH_OF[c]:c}if(ED.tool==='q'){const c=SLANT_CH[ED.rot&3];return ED.under?HSH_OF[c]:c}if(ED.tool!=='x'&&ED.tool!=='c')return ED.tool;return CH_OF[(ED.tool==='c'?B_CORK:0)|(ED.under?B_HOLE:0)|(ED.exp?B_EXP:0)|(ED.exp===2?B_ONE:0)]}
 const MIRRORS=['Off','Left-right','Top-bottom','Both'];
 function blankRows(){const r=[];const big=GW>32;for(let y=0;y<GH;y++){let row='';for(let x=0;x<GW;x++)row+=(x===0||y===0||x===GW-1||y===GH-1)?'#':'.';r.push(row)}
   for(const [x,y] of [[2,2],[GW-3,2],[2,GH-3],[GW-3,GH-3],...(big?(()=>{const a=Math.round(GW/3),b=Math.floor((GH-1)/3.5);return [[a,b],[GW-1-a,b],[a,GH-1-b],[GW-1-a,GH-1-b]]})():[])])r[y]=r[y].slice(0,x)+'S'+r[y].slice(x+1);return r}
@@ -11,7 +11,7 @@ function edMsg(t,cls){const m=$('edMsg');m.textContent=t;m.className=cls||''}
 function edSetCell(x,y,ch){if(x<=0||y<=0||x>=GW-1||y>=GH-1)return false;const r=ED.rows[y];if(r[x]===ch)return false;ED.rows[y]=r.slice(0,x)+ch+r.slice(x+1);return true}
 function edMirrors(x,y){const pts=[[x,y]],m=ED.mirror;if(m===1||m===3)pts.push([GW-1-x,y]);if(m===2||m===3)pts.push([x,GH-1-y]);if(m===3)pts.push([GW-1-x,GH-1-y]);return pts}
 // mirrored halves/slants face the mirrored way
-function edMirCh(c,fx,fy){if(c==='R'||c==='U'){const sw=ED.mirror===2?fy:fx;return sw?(c==='R'?'U':'R'):c}if(!(c in SHAPE_CH))return c;let k=SHAPE_CH[c];if(fx)k=SH_FLIPX[k];if(fy)k=SH_FLIPY[k];return SH_OF[k]}
+function edMirCh(c,fx,fy){if(c==='R'||c==='U'){const sw=ED.mirror===2?fy:fx;return sw?(c==='R'?'U':'R'):c}const hh=c in HSH_CH;if(hh)c=HSH_CH[c];if(!(c in SHAPE_CH))return c;let k=SHAPE_CH[c];if(fx)k=SH_FLIPX[k];if(fy)k=SH_FLIPY[k];return hh?HSH_OF[SH_OF[k]]:SH_OF[k]}
 function edPaint(x,y){let ch=false;for(const [px,py] of edMirrors(x,y))ch=edSetCell(px,py,edMirCh(ED.paint,px!==x,py!==y))||ch;return ch}
 const edFam=c=>HALF_CH.includes(c)?HALF_CH:SLANT_CH.includes(c)?SLANT_CH:null;
 function edCell(e){const x=Math.floor((e.clientX-view.x)/view.s/CELL),y=Math.floor((e.clientY-view.y)/view.s/CELL);return x<0||y<0||x>=GW||y>=GH?null:{x,y}}
@@ -87,7 +87,7 @@ function edRedo(){const r=ED.redo&&ED.redo.pop();if(!r){edMsg('Nothing to redo.'
 function drawEdOverlay(g){
   const key=map?map.key:'';const tile={'#':'#b7ab8c',o:'#060705','.':'#2d3326',S:'#2d3326'};
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const ch=ED.rows[y][x];if(key[y*GW+x]===ch)continue;
-    if(ch in SHAPE_CH){g.fillStyle='#2d3326';g.fillRect(x*CELL,y*CELL,CELL,CELL);drawShape(g,SHAPE_CH[ch],x*CELL,y*CELL)}
+    if(shK(ch)){g.fillStyle=ch in HSH_CH?'#060705':'#2d3326';g.fillRect(x*CELL,y*CELL,CELL,CELL);drawShape(g,shK(ch),x*CELL,y*CELL)}
     else if(ch in BLK_CH){g.fillStyle='#2d3326';g.fillRect(x*CELL,y*CELL,CELL,CELL);const sd=seed;drawBlock(g,y*GW+x,BLK_CH[ch],3,3,x*CELL+2,y*CELL+2);seed=sd}
     else{g.fillStyle=tile[ch];g.fillRect(x*CELL+1,y*CELL+1,CELL-2,CELL-2)}}
   g.strokeStyle='rgba(255,255,230,.07)';g.lineWidth=1;g.beginPath();for(let x=1;x<GW;x++){g.moveTo(x*CELL,CELL);g.lineTo(x*CELL,H-CELL)}for(let y=1;y<GH;y++){g.moveTo(CELL,y*CELL);g.lineTo(W-CELL,y*CELL)}g.stroke();
@@ -96,13 +96,13 @@ function drawEdOverlay(g){
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(ED.rows[y][x] in SP_CH){const tm=SP_CH[ED.rows[y][x]],C=tm>=0?TEAM_C[tm]:COLORS[k%MAXP];k++;const cx=x*CELL+25,cy=y*CELL+25;g.fillStyle=C.c+'55';g.beginPath();g.arc(cx,cy,20,0,7);g.fill();g.strokeStyle=C.c;g.lineWidth=3;g.stroke();g.fillStyle='#fff';g.fillText(k,cx,cy+1)}
   g.textBaseline='alphabetic';
   if(ED.hover>=0&&!touchLayout){const hx=ED.hover%GW,hy=(ED.hover/GW)|0;g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;const br=edBrush();for(const [px,py] of edMirrors(hx,hy)){g.strokeRect(px*CELL+2,py*CELL+2,CELL-4,CELL-4);
-    if(br in SHAPE_CH){const P=shapePts(SHAPE_CH[edMirCh(br,px!==hx,py!==hy)],px*CELL,py*CELL);g.fillStyle='rgba(255,255,230,.35)';g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.fill()}}}
+    if(shK(br)){const P=shapePts(shK(edMirCh(br,px!==hx,py!==hy)),px*CELL,py*CELL);g.fillStyle='rgba(255,255,230,.35)';g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.fill()}}}
 }
 $('edOpen').addEventListener('click',()=>openEditor(false));
 $('edBack').addEventListener('click',closeEditor);
 $('edMore').addEventListener('click',e=>{e.stopPropagation();$('edMenu').classList.toggle('hide')});
 document.addEventListener('click',e=>{const m=$('edMenu');if(!m.classList.contains('hide')&&!(e.target.closest&&e.target.closest('#edMore'))&&!(e.target.id==='edDel'&&ED.delArm))m.classList.add('hide')});
-const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){ED.open=ED.open===b.dataset.g?null:b.dataset.g;edFill();return}if(b.dataset.r!=null)ED.rot=+b.dataset.r;if(b.dataset.sp!=null){ED.spc=+b.dataset.sp;ED.tool='S';ED.open=null;edFill();return}if(b.dataset.t)ED.open=null;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;if(ED.tool!=='t'&&ED.tool!=='q')ED.tool='t';edFill();return}if(b.dataset.m==='spc'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c')ED.tool='x';edFill()};$('edTools').addEventListener('click',edToolClick);$('edDrop').addEventListener('click',edToolClick);document.addEventListener('pointerdown',e=>{if(ED.open&&!(e.target.closest&&e.target.closest('#edDrop,#edTools'))){ED.open=null;edFill()}});$('edMods').addEventListener('click',edToolClick);
+const edToolClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){ED.open=ED.open===b.dataset.g?null:b.dataset.g;edFill();return}if(b.dataset.r!=null)ED.rot=+b.dataset.r;if(b.dataset.sp!=null){ED.spc=+b.dataset.sp;ED.tool='S';ED.open=null;edFill();return}if(b.dataset.t)ED.open=null;if(b.dataset.m==='rot'){ED.rot=(ED.rot+1)%4;if(ED.tool!=='t'&&ED.tool!=='q')ED.tool='t';edFill();return}if(b.dataset.m==='spc'){ED.spc=((ED.spc|0)+1)%3;ED.tool='S';edFill();return}if(b.dataset.m==='under')ED.under=!ED.under;else if(b.dataset.m==='exp')ED.exp=(ED.exp+1)%3;else{ED.tool=b.dataset.t}if(b.dataset.m&&ED.tool!=='x'&&ED.tool!=='c'&&!(b.dataset.m==='under'&&(ED.tool==='t'||ED.tool==='q')))ED.tool='x';edFill()};$('edTools').addEventListener('click',edToolClick);$('edDrop').addEventListener('click',edToolClick);document.addEventListener('pointerdown',e=>{if(ED.open&&!(e.target.closest&&e.target.closest('#edDrop,#edTools'))){ED.open=null;edFill()}});$('edMods').addEventListener('click',edToolClick);
 cv.addEventListener('contextmenu',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('auxclick',e=>{if(state==='edit')e.preventDefault()});cv.addEventListener('mousedown',e=>{if(state==='edit'&&e.button===1)e.preventDefault()});
 $('edMir').addEventListener('click',()=>{ED.mirror=(ED.mirror+1)%4;edFill()});
 $('edUndo').addEventListener('click',edUndo);$('edRedo').addEventListener('click',edRedo);$('edZi').addEventListener('click',()=>edZoom(1.5));$('edZo').addEventListener('click',()=>edZoom(1/1.5));
@@ -156,17 +156,17 @@ $('edShare').addEventListener('click',async()=>{const p=edProblem();if(p){edMsg(
 const ED_GROUPS=[{g:'wall',n:'Walls',has:'#tq'},{g:'block',n:'Crates & cork',has:'xc'},{g:'o',n:'Hole',has:'o'},{g:'spawn',n:'Spawns',has:'S'},{g:'.',n:'Erase',has:'.'}];
 function edSw(k,rot,big){const T=ED_TOOLS.find(x=>x[0]===k)||ED_TOOLS[0];const cl=k==='t'||k==='q'?'clip-path:'+SWT_CLIP[k][rot&3]+';':'';
   const sp=k==='S'?`background:${ED.spc?TEAM_C[ED.spc-1].c:'#ffb020'};border-radius:50%;`:`background:${T[2]};`;
-  const ex=(k==='x'||k==='c')&&ED.exp?`box-shadow:inset 0 0 0 2px #d8322a;`:'';const hu=(k==='x'||k==='c')&&ED.under?`outline:2px solid #e8b02a;outline-offset:1px;`:'';
+  const ex=(k==='x'||k==='c')&&ED.exp?`box-shadow:inset 0 0 0 2px #d8322a;`:'';const hu=(k==='x'||k==='c'||k==='t'||k==='q')&&ED.under?`outline:2px solid #e8b02a;outline-offset:1px;`:'';
   return `<span class="swt${big?' big':''}" style="${sp}${cl}${ex}${hu}"></span>`}
 function edToolName(){const k=ED.tool,T=ED_TOOLS.find(x=>x[0]===k);let n=T?T[1]:k;const dir=['top','right','bottom','left'];
-  if(k==='t')n='Half wall ('+dir[ED.rot&3]+')';if(k==='q')n='Slant wall';if(k==='S')n=['Spawn','Red spawn','Blue spawn'][ED.spc|0];
+  if(k==='t')n='Half wall ('+dir[ED.rot&3]+')'+(ED.under?' + hole':'');if(k==='q')n='Slant wall'+(ED.under?' + hole':'');if(k==='S')n=['Spawn','Red spawn','Blue spawn'][ED.spc|0];
   if(k==='x'||k==='c'){if(ED.exp)n='Explosive '+n.toLowerCase()+(ED.exp===2?' (1 hit)':'');if(ED.under)n+=' + hole under'}return n}
 function edToolbar(){const cur=ED.tool;
   $('edTools').innerHTML=ED_GROUPS.map(G=>{const on=G.has.includes(cur);const k=on?cur:G.has[0];const multi=G.has.length>1||G.g==='spawn';
     return multi?`<button data-g="${G.g}" class="edg${on?' on':''}${ED.open===G.g?' open':''}" title="${G.n}" aria-haspopup="true" aria-expanded="${ED.open===G.g}">${edSw(k,ED.rot)}<span class="edgn">${G.n}</span> ▾</button>`
       :`<button data-t="${k}" class="edg${on?' on':''}" title="${G.n} (${ED_TOOLS.findIndex(x=>x[0]===k)+1})">${edSw(k,ED.rot)}<span class="edgn">${G.n}</span></button>`}).join('');
   const D=$('edDrop');let h='';
-  if(ED.open==='wall')h=`<button data-t="#" class="${cur==='#'?'on':''}">${edSw('#')}Wall</button><b>Half</b><span class="edrot">${[0,1,2,3].map(r=>`<button data-t="t" data-r="${r}" class="${cur==='t'&&(ED.rot&3)===r?'on':''}" title="Half wall">${edSw('t',r)}</button>`).join('')}</span><b>Slant</b><span class="edrot">${[0,1,2,3].map(r=>`<button data-t="q" data-r="${r}" class="${cur==='q'&&(ED.rot&3)===r?'on':''}" title="Slant wall">${edSw('q',r)}</button>`).join('')}</span><small>R turns the piece</small>`;
+  if(ED.open==='wall')h=`<button data-t="#" class="${cur==='#'?'on':''}">${edSw('#')}Wall</button><b>Half</b><span class="edrot">${[0,1,2,3].map(r=>`<button data-t="t" data-r="${r}" class="${cur==='t'&&(ED.rot&3)===r?'on':''}" title="Half wall">${edSw('t',r)}</button>`).join('')}</span><b>Slant</b><span class="edrot">${[0,1,2,3].map(r=>`<button data-t="q" data-r="${r}" class="${cur==='q'&&(ED.rot&3)===r?'on':''}" title="Slant wall">${edSw('q',r)}</button>`).join('')}</span><b>Extras</b><button data-m="under" class="${ED.under?'on':''}" title="Half and slant walls sit over a hole: tanks can't drive in that square, shells fly over (H)">Hole under</button><small>R turns the piece</small>`;
   else if(ED.open==='block')h=`<button data-t="x" class="${cur==='x'?'on':''}">${edSw('x')}Crate</button><button data-t="c" class="${cur==='c'?'on':''}">${edSw('c')}Cork</button><b>Extras</b><button data-m="under" class="${ED.under?'on':''}" title="Crates and cork leave a hole when they break (H)">Hole under: ${ED.under?'On':'Off'}</button><button data-m="exp" class="${ED.exp?'on':''}" title="Explosive crates and cork (X)">Explosive: ${ED_EXP[ED.exp]}</button>`;
   else if(ED.open==='spawn')h=['Any team','Red team','Blue team'].map((n,i)=>`<button data-sp="${i}" class="${cur==='S'&&(ED.spc|0)===i?'on':''}"><span class="swt" style="background:${i?TEAM_C[i-1].c:'#ffb020'};border-radius:50%"></span>${n}</button>`).join('')+`<small>Red and blue spawns make a team level</small>`;
   D.innerHTML=h;D.classList.toggle('hide',!h);

@@ -31,7 +31,7 @@ function drawMini(cv,rows){const gh=rows.length,gw=rows[0].length;MINI.width=gw*
   g.fillStyle='#3b4430';g.fillRect(0,0,MINI.width,MINI.height);g.fillStyle='rgba(255,255,230,.05)';for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if((x+y)%2)g.fillRect(x*CELL,y*CELL,CELL,CELL);
   let k=0;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const ch=rows[y][x],X=x*CELL,Y=y*CELL;
     if(ch==='#'){g.fillStyle='#8f8670';g.fillRect(X,Y,CELL,CELL);g.fillStyle='#b7ab8c';g.fillRect(X+2,Y+2,CELL-4,CELL-12)}
-    else if(ch in SHAPE_CH){const P=shapePts(SHAPE_CH[ch],X,Y);g.fillStyle='#b7ab8c';g.strokeStyle='#8f8670';g.lineWidth=3;g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fill();g.stroke()}
+    else if(shK(ch)){if(ch in HSH_CH){g.fillStyle='#060705';g.fillRect(X+4,Y+4,CELL-8,CELL-8)}const P=shapePts(shK(ch),X,Y);g.fillStyle='#b7ab8c';g.strokeStyle='#8f8670';g.lineWidth=3;g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fill();g.stroke()}
     else if(ch==='o'){g.fillStyle='#060705';g.beginPath();g.arc(X+25,Y+25,21,0,7);g.fill()}
     else if(ch in BLK_CH){const f=BLK_CH[ch];drawBlock(g,y*gw+x,f,f&B_ONE?1:3,3,X+2,Y+2);if(f&B_EXP){g.strokeStyle='#d8322a';g.lineWidth=5;g.beginPath();g.moveTo(X+10,Y+8);g.lineTo(X+40,Y+34);g.moveTo(X+40,Y+8);g.lineTo(X+10,Y+34);g.stroke()}}
     else if(ch in SP_CH){const tm=SP_CH[ch],C=tm>=0?TEAM_C[tm]:COLORS[k++%MAXP];g.fillStyle=C.c;g.beginPath();g.arc(X+25,Y+25,16,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}

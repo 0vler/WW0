@@ -16,6 +16,7 @@ function pushOut(o,r){
   const fl=map.flo&&map.flo.size?FL_MAX:0;/* floating blocks can sit a few pixels off their square */
   const x0=Math.floor((o.x-r-fl)/CELL),x1=Math.floor((o.x+r+fl)/CELL),y0=Math.floor((o.y-r-fl)/CELL),y1=Math.floor((o.y+r+fl)/CELL);
   for(let cy=Math.max(0,y0);cy<=Math.min(GH-1,y1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(GW-1,x1);cx++){const v=map.grid[cy*GW+cx];if(v===T_BLOCK){const c=cy*GW+cx;if(FL_PUSH){const vx=o.vx,vy=o.vy;pushRect(o,r,flRect(c));if(vx!==o.vx||vy!==o.vy)flKick(c,vx-o.vx,vy-o.vy)}else pushRect(o,r,fl?flRect(c):{x:cx*CELL,y:cy*CELL,w:CELL,h:CELL})}else if(v===T_HOLE)pushRound(o,r,cx*CELL,cy*CELL);
+    else if(v===T_SHAPE&&map.shh&&map.shh[cy*GW+cx])pushRound(o,r,cx*CELL,cy*CELL);/* half/slant wall over a hole: tanks can't go anywhere in that square */
     else if(v===T_SHAPE){const h=polyHit(o.x,o.y,r,shapePts(map.shp[cy*GW+cx],cx*CELL,cy*CELL));if(h){o.x+=h.nx*h.pen;o.y+=h.ny*h.pen;const vn=o.vx*h.nx+o.vy*h.ny;if(vn<0){o.vx-=vn*h.nx;o.vy-=vn*h.ny}}}}
 }
 function segRect(x1,y1,x2,y2,w,pad=0){

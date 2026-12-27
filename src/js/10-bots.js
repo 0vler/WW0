@@ -25,7 +25,7 @@ function bfsField(start,danger){
     for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const nk=ny*GW+nx,v=map.grid[nk];
       // crates can be shot open, so a route through one is allowed, just expensive
       const sh=v===T_SHAPE||map.grid[k]===T_SHAPE;
-      if(sh){if(v!==0&&v!==T_SHAPE&&!(v===T_BLOCK&&!(map.bf[nk]&(B_HOLE|B_EXP))))continue;if(v===T_SHAPE&&!map.wp.has(nk))continue;if(!navEdge(k,nk))continue}
+      if(sh){if(v!==0&&v!==T_SHAPE&&!(v===T_BLOCK&&!(map.bf[nk]&(B_HOLE|B_EXP))))continue;if(v===T_SHAPE&&(!map.wp.has(nk)||(map.shh&&map.shh[nk])))continue;if(!navEdge(k,nk))continue}
       else{if(v!==0&&!(v===T_BLOCK&&!(map.bf[nk]&(B_HOLE|B_EXP))&&!dx!==!dy))continue;if(dx&&dy&&(solidAt(x+dx,y)||solidAt(x,y+dy)))continue}if(done[nk])continue;
       const nc=c+1+(v===T_BLOCK?6:0)+(danger?danger[nk]:0);if(d[nk]<0||nc<d[nk]){d[nk]=nc;prev[nk]=k;push([nc,nk])}}}
   d.prev=prev;return d;

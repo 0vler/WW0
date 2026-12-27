@@ -13,7 +13,7 @@ function drawBlocks(){
   const at=(cx,cy)=>cx<0||cy<0||cx>=GW||cy>=GH?T_WALL:map.grid[cy*GW+cx];
   // holes: four round pits per square, cut into the ground. The camera looks a little from the south (like the block sides),
   // so you see the north inner wall of each pit as a crescent of earth fading into black.
-  for(let c=0;c<NC;c++)if(map.grid[c]===T_HOLE){const x0=(c%GW)*CELL,y0=((c/GW)|0)*CELL;
+  for(let c=0;c<NC;c++)if(map.grid[c]===T_HOLE||(map.shh&&map.shh[c])){const x0=(c%GW)*CELL,y0=((c/GW)|0)*CELL;
     g.fillStyle='rgba(20,18,12,.35)';rr(g,x0+3,y0+3,CELL-6,CELL-6,10);g.fill();
     for(const [hx,hy] of [[.26,.26],[.74,.26],[.26,.74],[.74,.74]])drawPit(g,x0+CELL*hx,y0+CELL*hy,11)}
   const fl=map.flo&&map.flo.size?map.flo:null;/* floating (moving) blocks are drawn each frame instead */

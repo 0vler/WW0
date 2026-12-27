@@ -108,6 +108,9 @@ const mapMode=m=>m&&m.vm==='boats'?'boats':'tanks';
 const T_WALL=1,T_BLOCK=2,T_HOLE=4,T_SHAPE=5,BLOCK_HP=3;
 // half walls (t r u l = top/right/bottom/left half) and slanted walls (q w z a = the solid corner is top-left/top-right/bottom-right/bottom-left)
 const SHAPE_CH={t:1,r:2,u:3,l:4,q:5,w:6,z:7,a:8},HALF_CH=['t','r','u','l'],SLANT_CH=['q','w','z','a'];
+/* half and slanted walls with a hole in the open part of their square: g i j k = half top/right/bottom/left, m n s v = slants */
+const HSH_CH={g:'t',i:'r',j:'u',k:'l',m:'q',n:'w',s:'z',v:'a'},HSH_OF={t:'g',r:'i',u:'j',l:'k',q:'m',w:'n',z:'s',a:'v'};
+const shK=ch=>SHAPE_CH[ch]||SHAPE_CH[HSH_CH[ch]]||0;/* shape number for any half/slant char, with or without a hole */
 const SH_FLIPX=[0,1,4,3,2,6,5,8,7],SH_FLIPY=[0,3,2,1,4,8,7,6,5],SH_OF='.trulqwza';
 function shapePts(k,X,Y,C=CELL){const h=C/2;switch(k){
   case 1:return [[X,Y],[X+C,Y],[X+C,Y+h],[X,Y+h]];case 2:return [[X+h,Y],[X+C,Y],[X+C,Y+C],[X+h,Y+C]];
@@ -166,7 +169,7 @@ const maxSh=t=>TUNE.maxShells+(puOf(t)==='rapid'?2:0);
 const B_CORK=1,B_HOLE=2,B_EXP=4,B_ONE=8;
 const BLK_CH={x:0,h:2,e:4,E:12,f:6,F:14,c:1,p:3,b:5,B:13,d:7,D:15};
 const CH_OF={};for(const k in BLK_CH)CH_OF[BLK_CH[k]]=k;
-const LV_RE=/^[#.oSRUxhefEFcpbBdDtrulqwza]+$/;
+const LV_RE=/^[#.oSRUxhefEFcpbBdDtrulqwzagijkmnsv]+$/;
 // spawns: S any team, R red team, U blue team. A level with R/U spawns is a team level
 const SP_CH={S:-1,R:0,U:1},spN=str=>(String(str).match(/[SRU]/g)||[]).length,isTeamLv=rows=>/[RU]/.test(Array.isArray(rows)?rows.join(''):String(rows));
 function okLevel(l){const z=l&&sizeOf(l.rows);return !!z&&typeof l.n==='string'&&l.rows.every(r=>LV_RE.test(r))&&spOk(spN(l.rows.join('')))}
